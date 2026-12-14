@@ -2,6 +2,8 @@
 
 App web (GitHub Pages) para que Fernando (guía de tours en jeep y buggy en Cozumel) controle sus tours. Todo en español (México); la vista del cliente es bilingüe (inglés/español).
 
+Link: https://cozumellow.github.io/cozumel-route/ (antes repo `tours-control`).
+
 ## Forma de trabajar (preferencias de Fernando)
 - Solo se actualiza esta app de GitHub. NO usar ni actualizar artifacts de claude.ai.
 - Ante cada cambio, mostrar primero solo la previsualización (imágenes). Subir (commit y push) únicamente cuando Fernando lo diga; entonces probar antes y dar la liga.

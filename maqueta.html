@@ -144,7 +144,7 @@ function sheet(k){const t=tour();let h='';
     <label><span>Anticipo recibido</span><input inputmode="decimal" value="${x.anticipo}"></label><label class="chk"><input type="checkbox" ${x.pagado?'checked':''}> Pagado completo</label>
     <div class="row"><label style="flex:1"><span>Propina</span><input inputmode="decimal" value="${x.propina}"></label><label style="flex:1"><span>Comisión</span><input inputmode="decimal" value="${x.com}"></label></div>
     <p style="color:var(--mute);font-size:14px;margin:10px 0 0">Origen: ${esc(t.ag)}</p>`}
-  if(k==='liga')h=`<h2>📤 Liga del cliente</h2><div class="link">cozumellow.github.io/tours-control/?t=Uc5D3Eih…</div>
+  if(k==='liga')h=`<h2>📤 Liga del cliente</h2><div class="link">cozumellow.github.io/cozumel-route/?t=Uc5D3Eih…</div>
     <button class="go big" style="width:100%;margin-top:10px;flex:none" data-a="sendliga">🟢 Mandar por WhatsApp</button><div class="row" style="margin-top:8px"><button style="flex:1">🔗 Copiar</button><button style="flex:1">👁 Abrir</button></div>
     <p style="color:var(--mute);font-size:14px">Sirve solo para este tour. Al terminar se cierra sola.</p>`;
   if(k==='cliente')h=`<h2>👁 Así lo ve ${esc(t.nm.split(' ')[0])}</h2><div class="phone"><div class="cl"><div class="hi">${L('Hola','Hi')} 👋</div><div class="nm">${esc(t.nm.split(' ')[0])}</div><div class="d">${DAYS[di].d}</div></div>
