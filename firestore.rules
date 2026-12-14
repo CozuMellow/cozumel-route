@@ -1,11 +1,11 @@
 rules_version = '2';
 // Reglas de seguridad de CozuMellow Tours.
 // Copia todo este archivo en Firebase → Firestore → Reglas y toca Publicar.
-// Cambia TU_ID por el ID que te muestra la app la primera vez que entras con Google.
+// El ID es el de la cuenta de Google de Fernando.
 service cloud.firestore {
   match /databases/{database}/documents {
     function isOwner() {
-      return request.auth != null && request.auth.uid == 'TU_ID';
+      return request.auth != null && request.auth.uid == 'Ii76lfWlhFeSzEogDKPj1e3271s2';
     }
 
     // Tours completos (cliente, pagos, notas, cronómetro): solo Fernando.

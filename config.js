@@ -11,4 +11,4 @@ export const firebaseConfig = {
 };
 
 // ID de la cuenta de Google de Fernando (la página lo muestra la primera vez que entras).
-export const OWNER_UID = '';
+export const OWNER_UID = 'Ii76lfWlhFeSzEogDKPj1e3271s2';
