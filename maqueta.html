@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maqueta · Panel en una pantalla</title>
+<meta name="theme-color" content="#120a2e">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+/* MAQUETA: solo para ver cómo se sentiría el panel nuevo. Los datos son de ejemplo y no se guarda nada. */
+:root{color-scheme:dark;--bg:#120a2e;--card:#1e1347;--deep:#0b0620;--ink:#f3eeff;--mute:#b9aee0;--line:#3b2a7a;--g:#39ff88;--y:#ffd84a;--t:#2de2e6;--pk:#ff4fa3;--r:#ff5c6d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--line);background:var(--card);border-radius:12px;font-weight:700;min-height:44px;padding:0 12px}
+input,textarea,select{width:100%;min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--deep)}
+.app{height:100dvh;display:flex;flex-direction:column;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto}
+.demo{font-size:11px;text-align:center;color:var(--y);letter-spacing:.04em}
+.top{display:flex;align-items:center;gap:6px}
+.top .day{flex:1;text-align:center;font-weight:800;font-size:18px;text-transform:capitalize}
+.top button{min-width:44px;padding:0;font-size:20px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:40px;font-size:15px;position:relative}
+.chips button.on{background:var(--t);border-color:var(--t);color:#120a2e}
+.chips .add{border-color:var(--g);color:var(--g);min-width:44px}
+.dot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--pk);border:2px solid var(--bg)}
+.sum{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 14px;text-align:left;width:100%;display:block}
+.sum b{font-size:22px;display:block;line-height:1.15}.sum span{color:var(--mute);font-size:15px;display:block}
+.sum .t{color:var(--y);font-weight:800;font-size:16px}
+.sum.live{border-color:var(--g);box-shadow:0 0 16px rgba(57,255,136,.25)}
+.clock{font-size:44px;font-weight:800;color:var(--g);font-variant-numeric:tabular-nums;line-height:1.05}
+.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px;min-height:0}
+.tile{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;text-align:left;border-radius:16px;padding:8px 12px;position:relative;min-height:0}
+.tile i{font-style:normal;font-size:24px;line-height:1}.tile b{font-size:16px}.tile small{font-weight:600;font-size:14px;color:var(--mute)}
+.tile.ok small{color:var(--g)}.tile.warn{border-color:var(--y)}.tile.warn small{color:var(--y)}.tile.new{border-color:var(--pk)}.tile.new small{color:var(--pk)}
+.main{display:flex;gap:8px}
+.go{background:var(--g);border-color:var(--g);color:#120a2e;box-shadow:0 0 14px rgba(57,255,136,.4)}
+.big{flex:1;min-height:64px;font-size:19px;border-radius:16px}
+.side{width:64px;min-height:64px;font-size:22px;border-radius:16px;padding:0}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);text-align:center}
+/* ventanitas */
+.sh{position:fixed;inset:0;z-index:50;background:rgba(5,2,15,.7);display:flex;align-items:flex-end;justify-content:center}
+.pan{background:var(--bg);border:2px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;width:100%;max-width:520px;max-height:86dvh;overflow:auto;padding:8px 16px calc(16px + env(safe-area-inset-bottom))}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
+.pan h2{margin:0 0 10px;font-size:22px}
+.pan label{display:block;margin-top:10px}.pan label>span{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.close{width:100%;margin-top:14px}
+.st{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.st .n{color:var(--mute);font-weight:800;text-align:center}.st button{min-height:36px;min-width:36px;padding:0}
+.bar{height:12px;border-radius:6px;background:var(--deep);border:1px solid var(--line);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--g)}
+.addc{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.addc button{min-height:38px;font-size:14px;font-weight:600}
+.warnbox{background:#4a3a0a;color:#fff1b8;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600;margin-top:10px}
+.link{font:600 14px/1.4 monospace;overflow-wrap:anywhere;background:var(--deep);border:2px solid var(--line);border-radius:10px;padding:10px}
+.th{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
+.msg{max-width:85%;padding:8px 12px;border-radius:16px;background:var(--deep);border:1px solid var(--line)}.msg small{display:block;color:var(--mute);font-size:12px}
+.msg.me{align-self:flex-end;background:#14361f;border-color:#1f6b3b}
+.chatin{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:8px}.chatin button{font-size:20px;padding:0}
+.chk{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:600}.chk input{width:24px;min-height:24px;height:24px;accent-color:var(--g)}
+.phone{border:3px solid var(--line);border-radius:24px;overflow:hidden}
+.cl{background:linear-gradient(180deg,#120a2e 0%,#3a1170 55%,#b3308a 85%,#ff7a59 100%);padding:22px 14px 24px;text-align:center}
+.cl .hi{font-size:18px}.cl .nm{font-size:44px;font-weight:800;line-height:1.05}.cl .d{font-weight:800}
+.cli{padding:10px 14px 14px}.cli p{margin:6px 0}
+.menu button{width:100%;justify-content:flex-start;text-align:left;margin-top:8px;display:flex;align-items:center;gap:10px;min-height:52px}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div id="sheet"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Datos de ejemplo
+const DAYS=[
+ {d:'Miércoles 9 dic',tours:[]},
+ {d:'Jueves 10 dic',tours:[
+  {nm:'Kathleen Seitz',pp:2,veh:'Jeep',ship:'Eurodam',hora:'12:00',reg:'16:05',lim:'22:00',lang:'Inglés',tel:'+1 616 258 9209',ag:'Viator',
+   stops:[['🥃','Cata de tequila',45],['🌊','Costa este',30],['🌮','Comida frente al mar',60],['🤿','Esnórquel',60]],
+   meet:{es:'7-Eleven de Plaza Maya, junto a PEMEX',en:''},
+   chat:[['c','Hi! Can we start at 12:30?','9:41'],['c','Also, should we bring towels?','9:42']],nuevos:2,
+   dinero:{precio:'',anticipo:'',pagado:true,propina:'',com:''},liga:false},
+  {nm:'Mike Rivera',pp:4,veh:'Buggy',ship:'Hotel Presidente',hora:'15:00',reg:'18:10',lim:'',lang:'Inglés',tel:'+1 312 555 0101',ag:'Directo',
+   stops:[['🗿','San Gervasio',90],['🏖️','Club de playa',60]],
+   meet:{es:'Lobby del Hotel Presidente',en:'Hotel Presidente lobby'},chat:[],nuevos:0,
+   dinero:{precio:'320',anticipo:'240',pagado:false,propina:'',com:''},liga:true}]},
+ {d:'Viernes 11 dic',tours:[
+  {nm:'Ana López',pp:2,veh:'Jeep',ship:'Ferry',hora:'10:30',reg:'14:00',lim:'',lang:'Español',tel:'+52 55 1234 5678',ag:'Arma tu tour',
+   stops:[['💎','Cenote Jade',60],['🌽','Pueblo del Maíz',90]],meet:{es:'Salida del muelle de ferris',en:''},chat:[],nuevos:0,
+   dinero:{precio:'3500',anticipo:'3500',pagado:true,propina:'',com:''},liga:true}]}
+];
+let di=1,ti=0,live=null,tick=0;
+const tour=()=>DAYS[di].tours[ti];
+const mins=t=>t.stops.reduce((a,s)=>a+s[2],0)+(t.stops.length+1)*20;
+const hm=m=>{const h=Math.floor(m/60),r=m%60;return h?(r?`${h} h ${r}`:`${h} h`):`${r} min`};
+const debe=t=>t.dinero.pagado?0:Math.max(0,(+t.dinero.precio||0)-(+t.dinero.anticipo||0));
+const pad=n=>String(n).padStart(2,'0');
+const fmt=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}:${pad(m)}:${pad(s%60)}`:`${pad(m)}:${pad(s%60)}`};
+
+function segs(t){const l=[];t.stops.forEach(s=>{l.push({k:'d',n:s[1]});l.push({k:'s',n:s[1],e:s[0]})});l.push({k:'d',n:'muelle',last:1});return l}
+function mainLabel(t){
+  if(!live)return t.done?'🎁 ANOTAR PROPINA':'▶ EMPEZAR TOUR';
+  const sg=segs(t),s=sg[live.i],nx=sg[live.i+1];
+  if(s.k==='d')return s.last?'🏁 LLEGAMOS · FIN':'📍 LLEGAMOS';
+  return nx&&nx.last?'🚗 DE REGRESO':'🚗 SALIMOS';
+}
+function draw(){
+  const D=DAYS[di],t=tour();
+  let h=`<div class="demo">MAQUETA · datos de ejemplo · no se guarda nada</div>
+  <div class="top"><button data-a="prev" aria-label="Día anterior">◀</button><div class="day">${D.d}</div><button data-a="next" aria-label="Día siguiente">▶</button><button data-a="menu" aria-label="Menú">☰</button></div>
+  <div class="chips">${D.tours.map((x,i)=>`<button class="${i===ti?'on':''}" data-a="tour" data-i="${i}">${esc(x.nm.split(' ')[0])} ${x.hora}${x.nuevos?'<span class="dot"></span>':''}</button>`).join('')}<button class="add" data-a="new" aria-label="Nuevo tour">＋</button></div>`;
+  if(!t){h+=`<div class="empty"><div style="font-size:48px">🌴</div><b style="font-size:20px;color:var(--ink)">No hay tours este día</b><button class="go big" style="flex:none;width:100%" data-a="new">＋ Nuevo tour</button></div>`;$('#app').innerHTML=h;return}
+  if(live){const sg=segs(t),s=sg[live.i];
+    h+=`<button class="sum live" data-a="datos"><span style="color:var(--g);font-weight:800">● EN CURSO · ${esc(t.nm.split(' ')[0])}</span><div class="clock" id="clk">00:00</div>
+    <span><b style="font-size:18px;display:inline">${s.k==='d'?'🚗 Rumbo a '+esc(s.last?'el muelle':s.n):'📍 En '+esc(s.e+' '+s.n)}</b></span><span>Regreso ≈ ${t.reg} · <span style="color:var(--g);white-space:nowrap">a tiempo</span></span></button>`}
+  else h+=`<button class="sum" data-a="datos"><b>${esc(t.nm)}</b><span>${t.pp} pers · ${t.veh} · ${esc(t.ship)}</span><span class="t">${t.hora} · regreso ≈ ${t.reg}${t.lim?' · límite '+t.lim:''}</span></button>`;
+  const mt=mins(t),d=debe(t),meetOk=t.meet.es&&(t.lang!=='Inglés'||t.meet.en);
+  const tiles=[
+    ['paradas','🗺','Paradas',`${t.stops.length} · ${hm(mt)}`,mt>300?'warn':'ok'],
+    ['encuentro','📍','Encuentro',meetOk?t.hora+' ✓':'Falta inglés ⚠️',meetOk?'ok':'warn'],
+    ['chat','💬','Chat',t.nuevos?`${t.nuevos} nuevos`:(t.chat.length?'Sin pendientes':'Sin mensajes'),t.nuevos?'new':''],
+    ['dinero','💵','Dinero',d?`Debe $${d}`:(t.dinero.pagado?'Pagado ✓':'Sin precio'),d?'warn':(t.dinero.pagado?'ok':'')],
+    ['liga','📤','Liga',t.liga?'Enviada ✓':'Sin mandar',t.liga?'ok':'warn'],
+    ['cliente','👁','Cliente','Ver su pantalla','']];
+  h+=`<div class="grid">${tiles.map(x=>`<button class="tile ${x[4]}" data-a="sheet" data-k="${x[0]}"><i>${x[1]}</i><b>${x[2]}</b><small>${x[3]}</small></button>`).join('')}</div>
+  <div class="main">${live?`<button class="side" data-a="pause" aria-label="Pausa">${live.p?'▶':'⏸'}</button>`:''}<button class="go big" data-a="main">${mainLabel(t)}</button>${live?`<button class="side" data-a="more" aria-label="Más">⋯</button>`:''}</div>`;
+  $('#app').innerHTML=h;upd();
+}
+function upd(){const c=$('#clk');if(c&&live)c.textContent=fmt((live.p||Date.now())-live.s-live.pm)}
+setInterval(upd,1000);
+
+function sheet(k){const t=tour();let h='';
+  const L=(es,en)=>t.lang==='Inglés'?en:es;
+  if(k==='paradas'){const mt=mins(t);h=`<h2>🗺 Paradas</h2><div class="row" style="justify-content:space-between"><b>≈ ${hm(mt)} de 5 h</b><small style="color:var(--mute)">20 min de manejo por tramo</small></div><div class="bar"><i style="width:${Math.min(100,mt/3)}%"></i></div>
+    ${t.stops.map((s,i)=>`<div class="st"><span class="n">${i+1}</span><span>${s[0]} ${esc(s[1])}<br><small style="color:var(--mute)">≈ ${hm(s[2])}</small></span><span class="row"><button data-a="up" data-i="${i}" ${i?'':'disabled'}>↑</button><button data-a="rm" data-i="${i}">✕</button></span></div>`).join('')}
+    <p style="margin:10px 0 0;color:var(--mute);font-size:14px">Agregar:</p><div class="addc">${[['🗿','San Gervasio',90],['💎','Cenote Jade',60],['🐢','Punta Sur',90],['🏖️','Club de playa',60],['🛍️','Centro',45]].filter(x=>!t.stops.some(s=>s[1]===x[1])).map(x=>`<button data-a="addst" data-v='${JSON.stringify(x)}'>${x[0]} ${x[1]}</button>`).join('')}<button>✏️ Otra</button></div>`}
+  if(k==='encuentro')h=`<h2>📍 Encuentro</h2><label><span>Hora</span><input type="time" value="${t.hora}"></label><label><span>Lugar (español)</span><input value="${esc(t.meet.es)}"></label><label><span>Lugar (inglés)</span><input id="men" value="${esc(t.meet.en)}" placeholder="Ej. 7-Eleven at Plaza Maya, next to the gas station"></label>
+    ${t.lang==='Inglés'&&!t.meet.en?'<div class="warnbox">🇺🇸 Tu cliente lee en inglés: escribe el lugar en inglés.</div>':''}<label><span>Liga de Google Maps (opcional)</span><input placeholder="https://maps.app.goo.gl/…"></label>`;
+  if(k==='chat'){t.nuevos=0;h=`<h2>💬 Chat con ${esc(t.nm.split(' ')[0])}</h2><div class="th">${t.chat.length?t.chat.map(m=>`<div class="msg ${m[0]==='f'?'me':''}">${esc(m[1])}<small>${m[0]==='f'?'Tú':esc(t.nm.split(' ')[0])} · ${m[2]}</small></div>`).join(''):'<p style="color:var(--mute)">Todavía no hay mensajes.</p>'}</div>
+    <div class="chatin"><textarea id="om" rows="2" placeholder="Escríbele… lo ve en su liga"></textarea><button class="go" data-a="send">➤</button></div>
+    <div class="row" style="margin-top:10px"><button style="flex:1">🟢 WhatsApp</button><button style="flex:1">📞 Llamar</button></div>`}
+  if(k==='dinero'){const x=t.dinero;h=`<h2>💵 Dinero</h2><div class="row"><label style="flex:1"><span>Precio</span><input inputmode="decimal" value="${x.precio}"></label><label style="width:100px"><span>Moneda</span><select><option>USD</option><option>MXN</option></select></label></div>
+    <label><span>Anticipo recibido</span><input inputmode="decimal" value="${x.anticipo}"></label><label class="chk"><input type="checkbox" ${x.pagado?'checked':''}> Pagado completo</label>
+    <div class="row"><label style="flex:1"><span>Propina</span><input inputmode="decimal" value="${x.propina}"></label><label style="flex:1"><span>Comisión</span><input inputmode="decimal" value="${x.com}"></label></div>
+    <p style="color:var(--mute);font-size:14px;margin:10px 0 0">Origen: ${esc(t.ag)}</p>`}
+  if(k==='liga')h=`<h2>📤 Liga del cliente</h2><div class="link">cozumellow.github.io/tours-control/?t=Uc5D3Eih…</div>
+    <button class="go big" style="width:100%;margin-top:10px;flex:none" data-a="sendliga">🟢 Mandar por WhatsApp</button><div class="row" style="margin-top:8px"><button style="flex:1">🔗 Copiar</button><button style="flex:1">👁 Abrir</button></div>
+    <p style="color:var(--mute);font-size:14px">Sirve solo para este tour. Al terminar se cierra sola.</p>`;
+  if(k==='cliente')h=`<h2>👁 Así lo ve ${esc(t.nm.split(' ')[0])}</h2><div class="phone"><div class="cl"><div class="hi">${L('Hola','Hi')} 👋</div><div class="nm">${esc(t.nm.split(' ')[0])}</div><div class="d">${DAYS[di].d}</div></div>
+    <div class="cli"><p style="color:var(--mute);font-size:14px">${L('Punto de encuentro','Meeting point')}</p><p style="font-size:26px;color:var(--g);font-weight:800">${t.hora}</p><p><b>${esc(L(t.meet.es,t.meet.en||t.meet.es))}</b></p>
+    <p style="color:var(--t);font-weight:800;margin-top:12px">${L('Itinerario','Itinerary')}</p>${t.stops.map(s=>`<p>○ ${s[0]} ${esc(s[1])}</p>`).join('')}</div></div>`;
+  if(k==='datos')h=`<h2>👤 Datos del tour</h2><label><span>Nombre</span><input value="${esc(t.nm)}"></label><div class="row"><label style="flex:1"><span>WhatsApp</span><input value="${esc(t.tel)}"></label><label style="width:120px"><span>Idioma</span><select><option>${t.lang}</option></select></label></div>
+    <div class="row"><label style="flex:1"><span>Personas</span><input inputmode="numeric" value="${t.pp}"></label><label style="flex:1"><span>Vehículo</span><select><option>${t.veh}</option></select></label></div>
+    <label><span>Barco / hotel</span><input value="${esc(t.ship)}"></label><label><span>Notas privadas</span><textarea rows="2"></textarea></label>`;
+  if(k==='menu')h=`<h2>☰ Menú</h2><div class="menu"><button>📍 Mis lugares</button><button>📊 Registro y dinero del mes</button><button>👤 Mis datos de contacto</button><button>🗂 Todos los tours</button><button style="color:var(--r)">✕ Cancelar este tour</button><button>🚪 Cerrar sesión</button></div>`;
+  if(k==='new')h=`<h2>＋ Nuevo tour</h2><label><span>Pega el mensaje de WhatsApp (Arma tu tour, tu jefe o la agencia)</span><textarea rows="6" placeholder="Hola Fernando, te envío tu operación de mañana…"></textarea></label><button class="go big" style="width:100%;margin-top:10px;flex:none" data-a="x">Leer mensaje</button><button style="width:100%;margin-top:8px">✏️ Llenar a mano</button>`;
+  if(k==='more')h=`<h2>Durante el tour</h2><div class="menu"><button data-a="undo">↩️ Deshacer último paso</button><button>➕ Parada extra</button><button>⏭ Quitar próxima parada</button><button data-a="finish">🏁 Terminar tour ya</button></div>`;
+  if(k==='propina')h=`<h2>🎉 ¡Tour terminado!</h2><p>¿Cuánto te dieron de propina?</p><div class="row"><input inputmode="decimal" placeholder="0" style="flex:1"><select style="width:100px"><option>USD</option><option>MXN</option></select></div><button class="go big" style="width:100%;margin-top:12px;flex:none" data-a="x">Guardar propina</button>`;
+  $('#sheet').innerHTML=`<div class="sh" data-a="x"><div class="pan"><div class="grab"></div>${h}<button class="close" data-a="x">Cerrar</button></div></div>`;
+  if(k==='chat'){draw()}
+}
+const close=()=>{$('#sheet').innerHTML=''};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,t=tour();
+  if(a==='x'){if(b.classList.contains('sh')&&e.target!==b)return;close();return}
+  ({prev:()=>{di=(di+DAYS.length-1)%DAYS.length;ti=0;live=null;draw()},next:()=>{di=(di+1)%DAYS.length;ti=0;live=null;draw()},
+    tour:()=>{ti=+b.dataset.i;live=null;draw()},menu:()=>sheet('menu'),new:()=>sheet('new'),datos:()=>sheet('datos'),
+    sheet:()=>sheet(b.dataset.k),more:()=>sheet('more'),
+    up:()=>{const i=+b.dataset.i,s=t.stops;[s[i-1],s[i]]=[s[i],s[i-1]];sheet('paradas');draw()},
+    rm:()=>{t.stops.splice(+b.dataset.i,1);sheet('paradas');draw()},
+    addst:()=>{t.stops.push(JSON.parse(b.dataset.v));sheet('paradas');draw()},
+    send:()=>{const v=$('#om').value.trim();if(!v)return;const d=new Date();t.chat.push(['f',v,d.getHours()+':'+pad(d.getMinutes())]);sheet('chat')},
+    sendliga:()=>{t.liga=true;close();draw()},
+    pause:()=>{if(live.p){live.pm+=Date.now()-live.p;live.p=0}else live.p=Date.now();draw()},
+    undo:()=>{if(live&&live.i)live.i--;close();draw()},
+    finish:()=>{live=null;t.done=1;close();draw();sheet('propina')},
+    main:()=>{if(!live){if(t.done){sheet('propina');return}live={i:0,s:Date.now(),pm:0,p:0};draw();return}
+      const sg=segs(t);if(live.i>=sg.length-1){live=null;t.done=1;draw();sheet('propina');return}live.i++;draw()}
+  })[a]?.();
+});
+draw();
+}
+</script>
+</body>
+</html>
