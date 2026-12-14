@@ -11,6 +11,11 @@ App web (GitHub Pages) para que Fernando (guía de tours en jeep y buggy en Cozu
 - Nombre de la app según el idioma: "Ruta CozuMellow" (español) y "CozuMellow Route" (inglés). `setAppLang()` en el `<head>` arma el manifest al vuelo; el del cliente abre directo su liga.
 - Icono: el jeep con atardecer que mandó Fernando (`icon-192/512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `favicon.png`).
 
+## Versión
+- Versión visible: **1.0** (pie del panel). No cambiarla hasta que Fernando lo diga; los `?v=` y `CACHE` internos sí se suben.
+- `index.html` es el diseño nuevo (antes `prueba.html`). El panel anterior quedó en `v0.html` por si hay que regresar.
+- Precios, Mis datos y reseñas: `ajustes/extra`; capturas de reseñas: `resenas/{id}`; Mis lugares: `ajustes/lugares` (`watchLug`/`saveLug`).
+
 ## Reglas del negocio
 - Las actividades, duraciones, 20 min de manejo por tramo y el máximo de 5 h vienen de la herramienta "Arma tu tour" de la guía (repo `likealocal`, `ATS` en index.html). Si cambian allá, actualizar `ATS` aquí.
 - Se cuenta un tramo de manejo hacia cada parada y uno de regreso.

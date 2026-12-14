@@ -48,6 +48,16 @@ const api = {
   // Datos de contacto de Fernando que ve el cliente (WhatsApp, correo)
   watchPerfil: (cb, err) => onSnapshot(doc(fs, 'ajustes', 'perfil'), s => cb(s.exists() ? s.data() : null), err),
   savePerfil: o => setDoc(doc(fs, 'ajustes', 'perfil'), o),
+  // Precios, Mis datos y reseñas del panel
+  watchExtra: (cb, err) => onSnapshot(doc(fs, 'ajustes', 'extra'), s => cb(s.exists() ? s.data() : null), err),
+  saveExtra: o => setDoc(doc(fs, 'ajustes', 'extra'), o),
+  // Capturas de reseñas: solo Fernando
+  saveCap: (id, d) => setDoc(doc(fs, 'resenas', id), { d }),
+  getCap: id => getDoc(doc(fs, 'resenas', id)).then(s => s.exists() ? s.data().d : ''),
+  delCap: id => deleteDoc(doc(fs, 'resenas', id)),
+  // Mis lugares (mismo documento que usaba el panel anterior)
+  watchLug: (cb, err) => onSnapshot(doc(fs, 'ajustes', 'lugares'), s => cb(s.exists() ? s.data().items : null), err),
+  saveLug: items => setDoc(doc(fs, 'ajustes', 'lugares'), { items, v: 2 }),
   signOut: () => signOut(auth).then(() => location.reload())
 };
 
