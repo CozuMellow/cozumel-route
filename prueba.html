@@ -4,7 +4,7 @@
 :root{--g:#39ff9c;--y:#ffd84d;--p:#ff5fc4;--v:#8b3dff}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#1b1033;color:#f6f1ff;font:15px system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-#app{max-width:430px;margin:auto;min-height:100vh;min-height:100dvh;padding:8px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px}
+#app{max-width:430px;margin:auto;min-height:calc(100vh - 22px);min-height:calc(100dvh - 22px);padding:8px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px}
 #app>*{flex:none}
 .tag{background:var(--y);color:#241800;text-align:center;font-size:12px;font-weight:700;padding:3px}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -26,6 +26,8 @@ button,a.btn{cursor:pointer}
 .btn.ghost{background:none;color:#f6f1ff;border-color:var(--v);font-size:16px;padding:10px}
 .btn.pk{border-color:var(--p)}
 .end{margin-top:auto}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.three .tile{text-align:center;padding:6px 3px}.three .tile b{font-size:13px;line-height:1.2}.three .tile span{font-size:12px}
+.foot{display:flex;justify-content:space-between}.foot.mid{justify-content:center}.foot button{background:none;border:0;color:#bcaee0;font-size:13px;min-height:32px}
 .li{display:flex;gap:10px;align-items:center;background:#2a1a4d;border-radius:15px;padding:8px 11px;font-weight:600}
 .li small{display:block;color:#bcaee0;font-weight:400;font-size:12.5px}
 .ic{width:38px;height:38px;border-radius:12px;background:linear-gradient(160deg,#ff5fc4,#8b3dff);display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
@@ -213,7 +215,7 @@ function seed(){
 }
 const isSale=v=>Object.values(v.b||{}).some(x=>x>0);
 let S;
-function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.tours){S=seed();save()}S.day=today();}
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.tours){S=seed();save()}S.day=today();if(S.sug)LUG.forEach(c=>{if(c.id in S.sug)c.sug=S.sug[c.id]});}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const tour=id=>S.tours.find(t=>t.id===id);
 const dayTours=()=>S.tours.filter(t=>t.date===S.day&&t.estado!=='cancelado').sort((a,b)=>(startMin(a)??9999)-(startMin(b)??9999));
@@ -227,16 +229,18 @@ const row=(i,t,v='',attr='')=>`<div class="li" ${attr}><div class="ic">${i}</div
 
 function vDia(){
   const l=dayTours(),t=sel();
-  let h=`<div class="top"><span><button class="x" data-a="day" data-n="-1">◀</button> ${esc(new Date(dayTs(S.day,0)).toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'}))} <button class="x" data-a="day" data-n="1">▶</button></span><button class="x" data-a="sheet" data-s="menu">☰</button></div>
+  let h=`<div class="top"><span><button class="x" data-a="day" data-n="-1">◀</button> ${esc(new Date(dayTs(S.day,0)).toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'}))} <button class="x" data-a="day" data-n="1">▶</button></span></div>
   <div class="chips">${l.map(x=>`<button class="chip ${t&&x.id===t.id?'on':''}" data-a="sel" data-id="${x.id}">${startMin(x)!=null?fromMin(startMin(x))+' ':''}${esc((x.client||'Sin nombre').split(' ')[0])}${x.estado==='terminado'?' ✓':''}</button>`).join('')}<button class="chip" data-a="new">＋</button></div>`;
-  const bono=`<div class="two end"><button class="btn ghost" data-a="go" data-v="hist">📊 Historial</button><button class="btn ghost" data-a="go" data-v="bono">🥃 Bono ${ventas().length%10}/10</button></div>`;
-  if(!t)return h+`<div class="card c">No hay tours este día.<br>Toca ＋ para agregar uno.</div>`+bono+`<button class="btn" data-a="new">＋ NUEVO TOUR</button>`;
+  const mk=(i,n,v,s='',c='')=>`<button class="tile" data-a="go" data-v="${v}"><i>${i}</i><b>${n}</b><span class="${c}">${s}</span></button>`;
+  const neg=`<div class="m">Mi negocio</div><div class="three">${mk('📊','Historial','hist')}${mk('🥃','Bono','bono',ventas().length%10+'/10','g')}${mk('💲','Precios','precios')}${mk('📌','Mis lugares','lugares')}${mk('📇','Mis datos','datos')}${mk('📅','Todos los tours','todos')}</div>`;
+  const foot=`<div class="foot">${t&&t.estado!=='terminado'&&!isLive(t)?'<button data-a="cancel">✕ Cancelar tour</button>':'<span></span>'}<button data-a="logout">Cerrar sesión</button></div><div class="foot mid"><button data-a="reset">♻️ Reiniciar datos de prueba</button></div>`;
+  if(!t)return h+`<div class="card c">No hay tours este día.<br>Toca ＋ para agregar uno.</div>`+neg+`<button class="btn end" data-a="new">＋ NUEVO TOUR</button>`+foot;
   const nuevos=t.chat.length?t.chat.filter((m,i)=>m.de==='c'&&i>=(t.leido||0)).length:0;
   const tile=(i,n,s,c,sh)=>`<button class="tile" data-a="${sh==='cliente'?'cliente':'sheet'}" data-s="${sh}"><i>${i}</i><b>${n}</b><span class="${c}">${s}</span></button>`;
   h+=`<div class="card"><div class="big">${esc(t.client||'Sin nombre')}</div><div class="m">👥 ${t.a+t.n} · 🚙 ${t.v==='buggy'?'Buggy':'Jeep'}${t.ship?' · 🚢 '+esc(t.ship):''}<br>📍 ${startMin(t)!=null?fromMin(startMin(t))+' ':''}${esc(t.meet.es||'Sin punto de encuentro')}</div></div>
-  <div class="two">${tile('🗺️','Paradas',t.stops.length?'✓ '+t.stops.length+' listas':'Faltan',t.stops.length?'g':'y','paradas')}${tile('📍','Encuentro',t.meet.es&&startMin(t)!=null?'✓ Listo':'Falta',t.meet.es&&startMin(t)!=null?'g':'y','encuentro')}${tile('💬','Chat',nuevos?nuevos+' nuevos':'Al día',nuevos?'p':'g','chat')}${tile('💵','Dinero',Object.values(t.cierre).some(Boolean)?'✓ Anotado':'Falta anotar',Object.values(t.cierre).some(Boolean)?'g':'y','dinero')}${tile('🔗','Liga','Ver','g','liga')}${tile('👁️','Cliente','Su pantalla','','cliente')}</div>`+bono;
-  h+=isLive(t)?`<button class="btn" data-a="go" data-v="tour">⏱ VOLVER AL TOUR</button>`:t.estado==='terminado'?`<button class="btn" data-a="detail" data-id="${t.id}">VER RESUMEN</button>`:`<button class="btn" data-a="start">▶ EMPEZAR TOUR</button>`;
-  return h;
+  <div class="m">Este tour</div><div class="three">${tile('🗺️','Paradas',t.stops.length?'✓ '+t.stops.length+' listas':'Faltan',t.stops.length?'g':'y','paradas')}${tile('📍','Encuentro',t.meet.es&&startMin(t)!=null?'✓ Listo':'Falta',t.meet.es&&startMin(t)!=null?'g':'y','encuentro')}${tile('💬','Chat',nuevos?nuevos+' nuevos':'Al día',nuevos?'p':'g','chat')}${tile('💵','Dinero',Object.values(t.cierre).some(Boolean)?'✓ Anotado':'Falta anotar',Object.values(t.cierre).some(Boolean)?'g':'y','dinero')}${tile('🔗','Liga','Ver','g','liga')}${tile('👁️','Cliente','Su pantalla','','cliente')}</div>`+neg;
+  h+=isLive(t)?`<button class="btn end" data-a="go" data-v="tour">⏱ VOLVER AL TOUR</button>`:t.estado==='terminado'?`<button class="btn end" data-a="detail" data-id="${t.id}">VER RESUMEN</button>`:`<button class="btn end" data-a="start">▶ EMPEZAR TOUR</button>`;
+  return h+foot;
 }
 
 /* ---------- cronómetro ---------- */
@@ -303,7 +307,7 @@ function vVenta(){
   const cnt=(i,l,n,k)=>row(i,esc(l),`<button class="chip" data-a="cnt" data-k="${esc(k)}" data-n="-1">−</button><b>${n}</b><button class="chip on" data-a="cnt" data-k="${esc(k)}" data-n="1">＋</button>`);
   const com=comVenta(sale);
   return topBar('🥃 Tequilera',V.back)+`<p class="m">${esc(t.client)} · Cada compra es 1 venta, lleve las botellas que lleve.</p>${cnt('🎟️','Entradas',sale.e,'_e')}<p class="m">Botellas</p>${P.botellas.map(b=>cnt('🍾',b.n,sale.b[b.n]||0,b.n)).join('')}
-  <div class="card lock"><div class="m p">🔒 TU COMISIÓN</div><div class="big">${com?money(com,P.mon):'Pon tus precios en ☰'}</div></div><button class="btn end" data-a="savesale">GUARDAR VENTA</button>`;
+  <div class="card lock"><div class="m p">🔒 TU COMISIÓN</div><div class="big">${com?money(com,P.mon):'Pon tus precios en Precios'}</div></div><button class="btn end" data-a="savesale">GUARDAR VENTA</button>`;
 }
 function vBono(){
   const l=ventas(),n=l.length%10,all=S.tours.flatMap(t=>t.ventas);
@@ -410,7 +414,6 @@ const thread=(t,me,en)=>t.chat.map(m=>`<div class="msg ${m.de===me?'me':''}">${e
 /* ---------- ventanitas ---------- */
 function sheetHTML(){
   const t=sel();let h='',title='';
-  if(sheet==='menu'){title='Menú';h=[['hist','📊 Historial y reportes'],['bono','🥃 Mi bono'],['precios','💲 Mis precios']].map(([v,l])=>`<button class="btn ghost" data-a="go" data-v="${v}">${l}</button>`).join('')+`<button class="btn ghost pk" data-a="reset">♻️ Reiniciar datos de prueba</button>`}
   if(sheet==='paradas'){title='Paradas';h=t.stops.map((s,i)=>row(ce(s.id)||'📌',esc(s.n),`${isLive(t)?'':`<button class="chip" data-a="up" data-i="${i}">↑</button><button class="chip" data-a="del" data-i="${i}">✕</button>`}`)).join('')+(isLive(t)?'<p class="m">Puedes agregar paradas; se ponen al final.</p>':'')+`<div class="chips wrap">${LUG.filter(c=>!t.stops.some(s=>s.id===c.id)).map(c=>`<button class="chip" data-a="add" data-id="${c.id}">＋ ${c.e} ${esc(c.n)}</button>`).join('')}</div>`}
   if(sheet==='encuentro'){title='Encuentro';h=`<label>Hora<input type="time" data-e="hora" value="${startMin(t)!=null?fromMin(startMin(t)):''}"></label><label>Lugar<input data-e="meet" value="${esc(t.meet.es)}"></label><label>Barco<input data-e="ship" value="${esc(t.ship)}"></label><button class="btn" data-a="close">LISTO</button>`}
   if(sheet==='chat'){title='Chat con '+esc(t.client);h=thread(t,'f')+`<div class="chips mid"><input id="say" placeholder="Responder…"><button class="chip on" data-a="say" data-de="f">➤</button></div>`}
@@ -421,7 +424,10 @@ function sheetHTML(){
   return `<div class="shade" data-a="close"></div><div class="sheet"><div class="top"><span>${title}</span><button class="x" data-a="close">✕</button></div>${h}</div>`;
 }
 
-const VIEWS={dia:vDia,tour:vTour,nuevo:vNuevo,cierre:vCierre,venta:vVenta,bono:vBono,precios:vPrecios,hist:vHist,detalle:vDetalle,rep:vRep,cliente:vCliente};
+function vLugares(){return topBar('Mis lugares')+LUG.map(c=>row(c.e,`${esc(c.n)}<small>${c.sug?'Se ofrece al cliente':'No se ofrece'}</small>`,`<button class="chip ${c.sug?'on':''}" data-a="sug" data-id="${c.id}">${c.sug?'✓':'＋'}</button>`)).join('')}
+function vDatos(){const d=S.datos||{};return topBar('Mis datos')+`<label>Mi WhatsApp<input type="tel" data-me="wa" value="${esc(d.wa||'')}"></label><label>Mi correo<input type="email" data-me="mail" value="${esc(d.mail??PERFIL.mail)}"></label><p class="m">En la prueba se guardan solo en este celular.</p><button class="btn" data-a="go" data-v="dia">LISTO</button>`}
+function vTodos(){return topBar('Todos los tours')+[...S.tours].sort((a,b)=>a.date<b.date?1:-1).map(t=>row(t.estado==='terminado'?'✅':t.estado==='cancelado'?'✕':'🚙',`${esc(t.client)}<small>${dayName(t.date,'es')} · ${t.estado}</small>`,'›',`data-a="open" data-id="${t.id}"`)).join('')}
+const VIEWS={lugares:vLugares,datos:vDatos,todos:vTodos,dia:vDia,tour:vTour,nuevo:vNuevo,cierre:vCierre,venta:vVenta,bono:vBono,precios:vPrecios,hist:vHist,detalle:vDetalle,rep:vRep,cliente:vCliente};
 let lastV='';
 function render(){
   const y=scrollY,key=V.v+clPage;
@@ -448,6 +454,10 @@ let tT=0;function toast(m){const e=document.querySelector('#toast');e.textConten
 /* ---------- acciones ---------- */
 let armed=0;
 const A={
+  sug:d=>{CAT[d.id].sug=!CAT[d.id].sug;S.sug=Object.fromEntries(LUG.map(c=>[c.id,c.sug]))},
+  open:d=>{const t=tour(d.id);if(t.estado==='terminado')V={v:'detalle',id:t.id};else if(t.estado==='cancelado'){toast('Ese tour está cancelado');return false}else{S.day=t.date;S.sel=t.id;V={v:'dia'}}},
+  cancel:()=>{const t=sel();if(armed!==t.id){armed=t.id;toast('Toca otra vez para cancelar el tour de '+t.client);setTimeout(()=>armed=0,4000);return false}armed=0;t.estado='cancelado';S.sel=null;toast('Tour cancelado')},
+  logout:()=>{toast('En la versión final, aquí cierras sesión');return false},
   go:d=>{V={v:d.v};sheet=null;draft=null},
   day:d=>{S.day=addDays(S.day,+d.n);S.sel=null},
   sel:d=>{S.sel=d.id},
@@ -485,7 +495,7 @@ const A={
   say:d=>{const x=document.querySelector('#say').value.trim();if(!x)return false;const t=V.v==='cliente'?tour(V.id):sel();t.chat.push({de:d.de,txt:x,t:Date.now()});if(d.de==='f')t.leido=t.chat.length},
   aviso:d=>{const t=sel();t.chat.push({de:'f',txt:d.t,t:Date.now()});t.leido=t.chat.length;sheet=null;toast('✓ Aviso enviado al chat')},
   copy:()=>{const l=location.origin+location.pathname+'?c='+sel().id;(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('✓ Liga copiada'),()=>toast('Mantén presionada la liga para copiarla'));return false},
-  reset:()=>{if(Date.now()-armed>4000){armed=Date.now();toast('Toca otra vez para borrar y reiniciar');return false}S=seed();V={v:'dia'};sheet=null},
+  reset:()=>{if(armed!=='reset'){armed='reset';setTimeout(()=>armed=0,4000);toast('Toca otra vez para borrar y reiniciar');return false}S=seed();V={v:'dia'};sheet=null},
 };
 function addStop(t,id){if(t.stops.some(s=>s.id===id))return;const s={id,n:CAT[id].n,m:DUR};t.stops.push(s);
   if(isLive(t)){const r=t.run,back=r.segs[r.segs.length-1],add=segsOf(Object.assign({},t,{stops:[s]})).slice(0,2);add.forEach(x=>x.lim=x.k==='s'?DUR:x.plan);
@@ -495,6 +505,7 @@ document.addEventListener('input',e=>{const d=e.target.dataset,v=e.target.value;
   if(d.d){if(d.d==='meet'){draft.meet={es:v,en:'',mapa:''}}else if(d.d==='a'){draft.a=Math.max(1,num(v));draft.n=0}else draft[d.d]=v;return}
   if(d.c){tour(V.id).cierre[d.c]=v;save()}
   if(d.e){const t=sel();if(d.e==='meet')t.meet={es:v,en:'',mapa:t.meet.mapa};else t[d.e]=v;save()}
+  if(d.me){(S.datos=S.datos||{})[d.me]=v;save()}
   if(d.pr){S.precios[d.pr]=v;save()}
   if(d.bot){S.precios.botellas[+d.bot].p=v;save()}
 });
