@@ -31,6 +31,20 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/publico/$(request.resource.data.clave)).data.activo == true;
       allow read, update, delete: if isOwner();
     }
+    // Mensajes: el cliente lee y escribe solo en el chat de su tour (si su liga está activa).
+    match /chats/{clave}/msgs/{id} {
+      allow read: if isOwner() || get(/databases/$(database)/documents/publico/$(clave)).data.activo == true;
+      allow create: if isOwner() || (request.resource.data.keys().hasOnly(['de', 'txt', 't'])
+        && request.resource.data.de == 'c'
+        && request.resource.data.txt is string && request.resource.data.txt.size() > 0 && request.resource.data.txt.size() <= 1000
+        && request.resource.data.t == request.time
+        && get(/databases/$(database)/documents/publico/$(clave)).data.activo == true);
+      allow update, delete: if isOwner();
+    }
+    // Fernando ve los mensajes de todos sus tours juntos.
+    match /{path=**}/msgs/{id} {
+      allow read: if isOwner();
+    }
     // Todo lo demás (Mis lugares, ajustes): solo Fernando.
     match /{document=**} {
       allow read, write: if isOwner();

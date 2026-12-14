@@ -3,7 +3,7 @@
 // y solo puede leer el documento publico/{clave} de su tour.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initializeFirestore, persistentLocalCache, doc, collection, setDoc, getDoc, deleteDoc, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, doc, collection, collectionGroup, setDoc, getDoc, addDoc, deleteDoc, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { firebaseConfig, OWNER_UID } from './config.js?v=19f27de';
 
 const $ = id => document.getElementById(id);
@@ -21,6 +21,7 @@ let fs;
 try { fs = initializeFirestore(app, { localCache: persistentLocalCache() }); } // sigue funcionando sin señal
 catch { fs = initializeFirestore(app, {}); }
 
+const msgsOf = q => q.docs.map(d => { const x = d.data({ serverTimestamps: 'estimate' }); return { id: d.id, clave: d.ref.parent.parent.id, de: x.de, txt: x.txt, t: x.t && x.t.toMillis ? x.t.toMillis() : Date.now() }; }).sort((a, b) => a.t - b.t);
 const api = {
   watchTours: (cb, err) => onSnapshot(collection(fs, 'tours'), { includeMetadataChanges: true },
     q => cb(q.docs.map(d => ({ ...d.data(), id: d.id })), q.metadata.fromCache, q.metadata.hasPendingWrites), err),
@@ -40,6 +41,13 @@ const api = {
   pedir: (clave, id) => setDoc(doc(fs, 'pedidos', clave + '_' + id), { clave, id, t: serverTimestamp() }),
   watchPedidos: (cb, err) => onSnapshot(collection(fs, 'pedidos'), q => cb(q.docs.map(d => ({ ...d.data(), pid: d.id }))), err),
   delPedido: pid => deleteDoc(doc(fs, 'pedidos', pid)),
+  // Mensajes entre el cliente y Fernando: chats/{clave}/msgs (de: 'c' cliente, 'f' Fernando)
+  watchChat: (k, cb, err) => onSnapshot(collection(fs, 'chats', k, 'msgs'), q => cb(msgsOf(q)), err),
+  watchAllChats: (cb, err) => onSnapshot(collectionGroup(fs, 'msgs'), q => cb(msgsOf(q)), err),
+  sendMsg: (k, de, txt) => addDoc(collection(fs, 'chats', k, 'msgs'), { de, txt, t: serverTimestamp() }),
+  // Datos de contacto de Fernando que ve el cliente (WhatsApp, correo)
+  watchPerfil: (cb, err) => onSnapshot(doc(fs, 'ajustes', 'perfil'), s => cb(s.exists() ? s.data() : null), err),
+  savePerfil: o => setDoc(doc(fs, 'ajustes', 'perfil'), o),
   signOut: () => signOut(auth).then(() => location.reload())
 };
 

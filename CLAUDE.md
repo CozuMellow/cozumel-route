@@ -24,6 +24,8 @@ App web (GitHub Pages) para que Fernando (guía de tours en jeep y buggy en Cozu
 - `ajustes/lugares`: Mis lugares (`items`: id, e icono, n, en, m minutos, d/de descripción, tp/tpe tip, f foto, sug = se ofrece al cliente). Se arranca con los de Arma tu tour (fotos en `img/`).
 - `fotos/{id}`: fotos subidas desde el celular (`d` = data URL JPEG). Lectura pública, escribe Fernando. En `f` se guardan como `fs:id`.
 - `pedidos/{clave}_{lugar}`: paradas que pide el cliente desde su liga; Fernando las acepta o rechaza (rechazadas van a `tour.no`).
+- `chats/{clave}/msgs/{id}`: mensajes (`de` 'c' cliente / 'f' Fernando, `txt`, `t`). El cliente lee y escribe solo en el de su tour activo; Fernando los ve todos (collection group). `tour.leido` = hasta cuándo los leyó.
+- `ajustes/perfil`: WhatsApp y correo de Fernando (se copian a `publico` como `wa`, `mail`).
 - `publico/{clave}`: lo que ve el cliente (`activo`, `lang`, `nombre`, `fecha`, `hora`, `meet{es,en,mapa}`, `segs`, `horas`, `live{estado,idx,k,eta,u,horas}`, `lug` fichas, `sug` sugerencias, `dr`). Al terminar el tour queda `cerrado` (liga de un solo uso). Se reescribe al guardar el tour y en cada paso del cronómetro (y cada 5 min durante el tour).
 - Reglas: Fernando todo; cualquiera puede `get` un `publico/{clave}` activo, nadie puede listarlos.
 
