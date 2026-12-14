@@ -23,3 +23,6 @@ App web (GitHub Pages) para que Fernando (guía de tours en jeep y buggy en Cozu
 
 ## Pruebas
 Se prueba con Playwright contra una copia de `index.html` que carga un `fake.js` (mismo `api` que `firebase.js`, datos en localStorage, `?t=clave` para el cliente), servida con `python3 -m http.server`.
+
+## Publicar cambios
+- GitHub Pages guarda copias 10 min. Al cambiar `firebase.js` o `config.js`, sube el `?v=` en `index.html` (script de firebase.js) y en el import de `config.js` dentro de `firebase.js`; si cambian los archivos base, sube también `CACHE` en `sw.js`.
