@@ -58,6 +58,9 @@ const api = {
   // Mis lugares (mismo documento que usaba el panel anterior)
   watchLug: (cb, err) => onSnapshot(doc(fs, 'ajustes', 'lugares'), s => cb(s.exists() ? s.data().items : null), err),
   saveLug: items => setDoc(doc(fs, 'ajustes', 'lugares'), { items, v: 2 }),
+  // Avisos push: celulares suscritos y cuáles avisos están apagados (lo lee el enviador de Cloudflare)
+  watchPush: (cb, err) => onSnapshot(doc(fs, 'ajustes', 'push'), s => cb(s.exists() ? s.data() : null), err),
+  savePush: o => setDoc(doc(fs, 'ajustes', 'push'), o, { merge: true }),
   signOut: () => signOut(auth).then(() => location.reload())
 };
 

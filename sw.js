@@ -1,6 +1,6 @@
 // Service worker de CozuMellow Tours: permite instalar la app y abrirla aunque falle la señal.
 // Siempre intenta la red primero; si no hay red, usa la última copia guardada.
-const CACHE = 'tours-v11';
+const CACHE = 'tours-v12';
 const BASE = ['./', './index.html', './firebase.js', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).catch(() => {}).then(() => self.skipWaiting()));
@@ -17,4 +17,17 @@ self.addEventListener('fetch', e => {
     if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); }
     return res;
   }).catch(() => caches.match(r, {ignoreSearch: true}).then(m => m || (r.mode === 'navigate' ? caches.match('./index.html') : Response.error()))));
+});
+// Avisos push (los manda avisos/worker.js)
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data.json(); } catch {}
+  e.waitUntil(self.registration.showNotification(d.t || 'CozuMellow', { body: d.b || '', tag: d.tag, icon: 'icon-192.png', badge: 'favicon.png' }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(l => {
+    const w = l.find(c => c.url.startsWith(self.registration.scope) && !c.url.includes('?t='));
+    return w ? w.focus() : self.clients.openWindow('./');
+  }));
 });

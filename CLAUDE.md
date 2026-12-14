@@ -36,6 +36,9 @@ Link: https://cozumellow.github.io/cozumel-route/ (antes repo `tours-control`).
 - `publico/{clave}`: lo que ve el cliente (`activo`, `lang`, `nombre`, `fecha`, `hora`, `meet{es,en,mapa}`, `segs`, `horas`, `live{estado,idx,k,eta,u,horas}`, `lug` fichas, `sug` sugerencias, `dr`). Al terminar el tour queda `cerrado` (liga de un solo uso). Se reescribe al guardar el tour y en cada paso del cronómetro (y cada 5 min durante el tour).
 - Reglas: Fernando todo; cualquiera puede `get` un `publico/{clave}` activo, nadie puede listarlos.
 
+## Avisos push
+`avisos/worker.js` corre en Cloudflare (`cozumellow-avisos`, cron cada minuto, secreto `FIREBASE_KEY`). Lee `ajustes/push` (`subs`, `off`, `prueba`) y guarda lo suyo en `push_srv/`. Se pega a mano en Cloudflare: subirlo a GitHub no lo actualiza.
+
 ## Pruebas
 Se prueba con Playwright contra una copia de `index.html` que carga un `fake.js` (mismo `api` que `firebase.js`, datos en localStorage, `?t=clave` para el cliente), servida con `python3 -m http.server`.
 
