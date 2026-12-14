@@ -1,0 +1,29 @@
+rules_version = '2';
+// Reglas de seguridad de CozuMellow Tours.
+// Copia todo este archivo en Firebase → Firestore → Reglas y toca Publicar.
+// Cambia TU_ID por el ID que te muestra la app la primera vez que entras con Google.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null && request.auth.uid == 'TU_ID';
+    }
+
+    // Tours completos (cliente, pagos, notas, cronómetro): solo Fernando.
+    match /tours/{id} {
+      allow read, write: if isOwner();
+    }
+
+    // Lo que ve cada cliente: itinerario, punto de encuentro y avance en vivo.
+    // Cualquiera con la liga puede leer SU documento si la liga está activa,
+    // pero nadie puede listar los demás. Solo Fernando escribe.
+    match /publico/{clave} {
+      allow get: if isOwner() || (resource != null && resource.data.activo == true);
+      allow list, write: if isOwner();
+    }
+
+    // Todo lo demás: solo Fernando.
+    match /{document=**} {
+      allow read, write: if isOwner();
+    }
+  }
+}

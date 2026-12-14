@@ -1,0 +1,25 @@
+# CozuMellow Tours — guía para Claude
+
+App web (GitHub Pages) para que Fernando (guía de tours en jeep y buggy en Cozumel) controle sus tours. Todo en español (México); la vista del cliente es bilingüe (inglés/español).
+
+## Forma de trabajar (preferencias de Fernando)
+- Solo se actualiza esta app de GitHub. NO usar ni actualizar artifacts de claude.ai.
+- Después de cada cambio: probar, commit, push y dar la liga.
+- Respuestas cortas, en español.
+- Revisar en celular (360–412 px); nada debe salirse ni obligar a deslizar de lado.
+
+## Reglas del negocio
+- Las actividades, duraciones, 20 min de manejo por tramo y el máximo de 5 h vienen de la herramienta "Arma tu tour" de la guía (repo `likealocal`, `ATS` en index.html). Si cambian allá, actualizar `ATS` aquí.
+- Se cuenta un tramo de manejo hacia cada parada y uno de regreso.
+- Crucero: la hora límite de regreso es 1 h antes de que salga el barco; la hora de encuentro por omisión es 30 min después de que llega.
+- Lista de barcos: `https://raw.githubusercontent.com/CozuMellow/Cozumel-cruceros/main/cruceros.json` (`fechas[AAAA-MM-DD]` = [barco, naviera, llega HHMM, sale HHMM, muelle, estado]; estado `c` = cancelado).
+- El cliente SOLO ve: punto de encuentro, itinerario con horas aproximadas y el avance en vivo. Nunca precios, pagos, teléfono ni notas.
+- Dinero: USD y MXN por separado, sin convertir.
+
+## Datos (Firestore)
+- `tours/{id}`: todo el tour (solo Fernando). Incluye `run` (cronómetro: segs con s/e/p en ms, cur, pausas, limit, end).
+- `publico/{clave}`: lo que ve el cliente (`activo`, `lang`, `nombre`, `fecha`, `hora`, `meet{es,en,mapa}`, `segs`, `horas`, `live{estado,idx,k,eta,u,horas}`). Se reescribe al guardar el tour y en cada paso del cronómetro (y cada 5 min durante el tour).
+- Reglas: Fernando todo; cualquiera puede `get` un `publico/{clave}` activo, nadie puede listarlos.
+
+## Pruebas
+Se prueba con Playwright contra una copia de `index.html` que carga un `fake.js` (mismo `api` que `firebase.js`, datos en localStorage, `?t=clave` para el cliente), servida con `python3 -m http.server`.
