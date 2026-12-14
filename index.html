@@ -182,16 +182,16 @@ canvas{width:100%;border-radius:14px;border:2px solid var(--g)}
 .dos-l{display:-webkit-inline-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;vertical-align:top;max-width:calc(100% - 66px)}
 
 /* ===== v2: más fresca y moderna (mismo estilo) ===== */
-:root{--glass:rgba(42,26,77,.62);--line:rgba(167,128,255,.28);--glow:0 0 0 1px rgba(255,255,255,.04) inset,0 8px 24px -12px rgba(0,0,0,.6)}
+:root{--glass:rgba(42,26,77,.82);--line:rgba(167,128,255,.28);--glow:0 0 0 1px rgba(255,255,255,.04) inset,0 8px 24px -12px rgba(0,0,0,.6)}
 body{background:#140b28}
 body::before{content:"";position:fixed;inset:-20%;z-index:-2;pointer-events:none;background:
  radial-gradient(40% 35% at 15% 10%,rgba(139,61,255,.45),transparent 70%),
  radial-gradient(35% 30% at 90% 20%,rgba(255,95,196,.28),transparent 70%),
  radial-gradient(45% 35% at 70% 95%,rgba(57,255,156,.16),transparent 70%),
- radial-gradient(35% 30% at 5% 85%,rgba(79,216,255,.16),transparent 70%);animation:aurora 22s ease-in-out infinite alternate}
+ radial-gradient(35% 30% at 5% 85%,rgba(79,216,255,.16),transparent 70%)}
 body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;background-image:linear-gradient(rgba(167,128,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(167,128,255,.07) 1px,transparent 1px);background-size:28px 28px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);mask-image:linear-gradient(180deg,#000,transparent 70%)}
 @keyframes aurora{0%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(-4%,3%,0) rotate(6deg)}100%{transform:translate3d(3%,-2%,0) rotate(-4deg)}}
-.card,.tile,.cal,.li,.chip,.acc,.trip{background:var(--glass);border-color:var(--line);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);box-shadow:var(--glow)}
+.card,.tile,.cal,.li,.chip,.acc,.trip{background:var(--glass);border-color:var(--line);box-shadow:var(--glow)}
 .li{border:1px solid var(--line)}
 .card,.cal{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 45%),var(--glass)}
 .tile{position:relative;overflow:hidden;transition:transform .15s,border-color .2s,box-shadow .2s}
@@ -234,7 +234,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:#a77bff;box-shado
 .entra>*:nth-child(2){animation-delay:.04s}.entra>*:nth-child(3){animation-delay:.08s}.entra>*:nth-child(4){animation-delay:.12s}.entra>*:nth-child(5){animation-delay:.16s}.entra>*:nth-child(6){animation-delay:.2s}.entra>*:nth-child(7){animation-delay:.24s}.entra>*:nth-child(n+8){animation-delay:.28s}
 @keyframes sube{from{opacity:0;transform:translateY(10px)}}
 @media(prefers-reduced-motion:reduce){body::before,.btn::after,.sec::before,.pp.ya i,.entra>*{animation:none}}
-.act{display:flex;flex-direction:column;padding:0;text-align:left;color:inherit;font:inherit;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--glow);width:100%;position:relative}
+.act{display:flex;flex-direction:column;padding:0;text-align:left;color:inherit;font:inherit;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--glass);box-shadow:var(--glow);width:100%;position:relative}
 .act .af{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:16/8;font-size:44px;background:#3a2468 center/cover}
 .act .af::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(20,11,40,.75))}
 .act .an{position:absolute;left:10px;top:10px;z-index:1;width:30px;height:30px;border-radius:30px;display:flex;align-items:center;justify-content:center;font-size:15px;background:linear-gradient(135deg,#8b3dff,#ff5fc4);box-shadow:0 4px 12px rgba(0,0,0,.5)}
@@ -265,6 +265,9 @@ i.mj{background:repeating-linear-gradient(135deg,#5b4a86 0 5px,#3e3066 5px 10px)
 .sq .nm{flex-direction:column}.sq .nm small{display:block;font-weight:600;font-size:11px;color:var(--g);margin-top:2px}
 .cli .tbh span,.cli .tbl{font-size:15px}
 .ver{font-size:11px;color:#8f80bd;letter-spacing:.05em}
+.dia .calgrid.r6 button{min-height:25px!important;height:25px}.dia .calgrid.r6 span{font-size:11px}
+@media(max-height:700px){.dia .calgrid button{min-height:24px!important;height:24px}.dia .calgrid.r6 button{min-height:20px!important;height:20px}.dia .calhead button{min-height:30px!important;height:30px}.dia .calgrid span{font-size:10.5px;line-height:1.1}.dia .cal{padding:4px 8px}.dia .calhead{margin-bottom:2px}}
+@media(max-height:700px){.dia .four{min-height:78px}.dia .five{min-height:50px}.dia .card{padding:5px 10px}.dia .big{font-size:17px}.dia .pasos{margin-top:2px}.dia .pp{font-size:9px;padding-top:2px}.dia .pp i{font-size:13px}.dia .sec{font-size:11px;margin:2px 2px 2px}.dia .sec.mio{padding-top:2px}.dia .chips .chip{min-height:30px;padding:2px 10px}.dia .btn.end,.dia .btn{padding-top:6px;padding-bottom:6px}.dia .foot button{min-height:24px}.dia .tile{padding:3px 2px}.dia .four .tile i,.dia .five .tile i{font-size:16px}.dia #app>*,#app.dia>*{margin-top:0}}
 </style></head>
 <body><div id="status" class="card c" hidden style="margin-top:40px"></div><div id="app"></div><div id="toast" role="status"></div>
 <script>
@@ -2746,7 +2749,7 @@ const dayTours=()=>S.tours.filter(t=>t.date===S.day&&t.estado!=='cancelado').sor
 const sel=()=>{const l=dayTours();let t=l.find(t=>t.id===S.sel);if(!t){t=l.find(isLive)||l[0];S.sel=t&&t.id}return t};
 
 /* ---------- vistas ---------- */
-let V={v:'dia'},sheet=null,draft=null,mode='msg',per='sem',repMode='sem',clPage=0,clLang=null,sale=null,wk=0,who='yo',calOpen=false,calM=0,played=false,quitar=false;
+let V={v:'dia'},sheet=null,draft=null,mode='msg',per='sem',repMode='sem',clPage=0,clLang=null,sale=null,wk=0,who='yo',calOpen=true,calM=0,played=false,quitar=false;
 const app=()=>document.querySelector('#app');
 const topBar=(t,back='dia')=>`<div class="top"><span>${t}</span><button class="x" data-a="go" data-v="${back}" aria-label="Cerrar">✕</button></div>`;
 const row=(i,t,v='',attr='')=>`<div class="li" ${attr}><div class="ic">${i}</div><div class="gr">${t}</div><div class="val">${v}</div></div>`;
@@ -2757,8 +2760,8 @@ function calHTML(){
   if(calOpen){const first=addDays(ymd(base),-base.getDay()),n=Math.ceil((base.getDay()+new Date(base.getFullYear(),base.getMonth()+1,0).getDate())/7)*7;for(let i=0;i<n;i++)days.push(addDays(first,i))}
   else{const first=addDays(S.day,-new Date(dayTs(S.day,0)).getDay());for(let i=0;i<7;i++)days.push(addDays(first,i))}
   const name=base.toLocaleDateString('es-MX',{month:'long'}),title=name[0].toUpperCase()+name.slice(1)+(base.getFullYear()!==new Date().getFullYear()?' '+base.getFullYear():'');
-  return `<div class="cal"><div class="calhead"><button data-a="calnav" data-n="-1" aria-label="Anterior">‹</button><button data-a="caltoggle">${title} ${calOpen?'▴':'▾'}</button><button data-a="calnav" data-n="1" aria-label="Siguiente">›</button></div>
-  <div class="calgrid">${[...'DLMMJVS'].map(d=>`<span>${d}</span>`).join('')}${days.map(d=>{const dots=S.tours.filter(t=>t.date===d&&t.estado!=='cancelado').slice(0,3).map(t=>`<i class="${isJ(t)?'j':isT(t)?'tx':''}"></i>`).join(''),out=calOpen&&+d.slice(5,7)!==base.getMonth()+1;return `<button class="${d===S.day?'sel':''} ${d===today()?'hoy':''} ${out?'out':''}" data-a="pick" data-d="${d}" aria-label="${dayName(d,'es')}">${+d.slice(8)}<b>${dots}</b></button>`}).join('')}</div></div>`;
+  return `<div class="cal"><div class="calhead"><button data-a="calnav" data-n="-1" aria-label="Anterior">‹</button><button data-a="caltoggle">${title}</button><button data-a="calnav" data-n="1" aria-label="Siguiente">›</button></div>
+  <div class="calgrid ${days.length>35?'r6':''}">${[...'DLMMJVS'].map(d=>`<span>${d}</span>`).join('')}${days.map(d=>{const dots=S.tours.filter(t=>t.date===d&&t.estado!=='cancelado').slice(0,3).map(t=>`<i class="${isJ(t)?'j':isT(t)?'tx':''}"></i>`).join(''),out=calOpen&&+d.slice(5,7)!==base.getMonth()+1;return `<button class="${d===S.day?'sel':''} ${d===today()?'hoy':''} ${out?'out':''}" data-a="pick" data-d="${d}" aria-label="${dayName(d,'es')}">${+d.slice(8)}<b>${dots}</b></button>`}).join('')}</div></div>`;
 }
 function vDia(){
   const l=dayTours(),t=sel();
@@ -3140,12 +3143,12 @@ function vBarcos(){
   return topBar('Barcos del día')+nav+(l.length?l.map(x=>row('🚢',`${esc(x[0])}<small>${esc(x[4]||'Muelle por confirmar')}</small>`,`${hhmm(x[2])||'--'}<br>${hhmm(x[3])||'--'}`)).join('')+'<p class="m c">Hora de llegada y de salida.</p>':'<div class="card c">No hay barcos en la lista para este día.</div>');
 }
 const VIEWS={lugar:vLugar,resenas:vResenas,barcos:vBarcos,lugares:vLugares,datos:vDatos,todos:vTodos,dia:vDia,tour:vTour,nuevo:vNuevo,cierre:vCierre,venta:vVenta,bono:vBono,precios:vPrecios,hist:vHist,detalle:vDetalle,rep:vRep,cliente:vCliente,qr:vQr};
-let lastV='';
+let lastV='',lastHTML='';
 function crece(x){x.style.height='auto';x.style.height=x.scrollHeight+2+'px'}
 function render(){
   const y=scrollY,key=V.v+clPage;
   if(key!==lastV){const a=app();a.classList.remove('entra');void a.offsetWidth;a.classList.add('entra');clearTimeout(window.__en);window.__en=setTimeout(()=>a.classList.remove('entra'),800)}
-  app().classList.toggle('dia',V.v==='dia');app().classList.toggle('cli',V.v==='cliente');app().classList.toggle('p0',V.v==='cliente'&&clPage===0&&!cerrada(tour(V.id)||{}));app().classList.toggle('p2',V.v==='cliente'&&clPage===2&&!cerrada(tour(V.id)||{}));app().innerHTML=VIEWS[V.v]()+(sheet?sheetHTML():'');
+  app().classList.toggle('dia',V.v==='dia');app().classList.toggle('cli',V.v==='cliente');app().classList.toggle('p0',V.v==='cliente'&&clPage===0&&!cerrada(tour(V.id)||{}));app().classList.toggle('p2',V.v==='cliente'&&clPage===2&&!cerrada(tour(V.id)||{}));const html=VIEWS[V.v]()+(sheet?sheetHTML():'');if(html===lastHTML&&key===lastV){tick();return}lastHTML=html;app().innerHTML=html;
   if(V.v==='rep')drawRep(document.querySelector('#cv'));
   document.querySelectorAll('textarea.crece').forEach(crece);
   tick();const hl=document.querySelector('.hilo');if(hl)hl.scrollTop=hl.scrollHeight;scrollTo(0,key===lastV?y:0);lastV=key;
@@ -3190,9 +3193,9 @@ const A={
   cancel:()=>{const t=sel();if(armed!==t.id){armed=t.id;toast('Toca otra vez para cancelar el tour de '+t.client);setTimeout(()=>armed=0,4000);return false}armed=0;t.estado='cancelado';S.sel=null;toast('Tour cancelado')},
   logout:()=>{API.signOut();return false},
   go:d=>{V={v:d.v};sheet=null;draft=null},
-  caltoggle:()=>{calOpen=!calOpen;calM=0},
+  caltoggle:()=>{calM=0;S.day=today();S.sel=null},
   calnav:d=>{if(calOpen)calM+=+d.n;else{S.day=addDays(S.day,7*d.n);S.sel=null}},
-  pick:d=>{S.day=d.d;S.sel=null;calOpen=false;calM=0},
+  pick:d=>{S.day=d.d;S.sel=null},
   sel:d=>{S.sel=d.id},
   sheet:d=>{sheet=d.s;if(d.s==='chat'){const t=sel();t.leido=t.chat.length}},
   close:()=>{sheet=null},
@@ -3328,4 +3331,4 @@ window.__tc=x=>{API=x.api;x.mode==='client'?cliente(x.clave):panel()};
 setInterval(()=>{if(S&&(CLIENTE?S.tours.length:ready))tick()},1000);
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
-<script type="module" src="firebase.js?v=v1-0"></script></body></html>
+<script type="module" src="firebase.js?v=v1-1"></script></body></html>
