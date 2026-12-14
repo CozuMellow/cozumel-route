@@ -4,7 +4,7 @@ App web (GitHub Pages) para que Fernando (guía de tours en jeep y buggy en Cozu
 
 ## Forma de trabajar (preferencias de Fernando)
 - Solo se actualiza esta app de GitHub. NO usar ni actualizar artifacts de claude.ai.
-- Después de cada cambio: probar, commit, push y dar la liga.
+- Ante cada cambio, mostrar primero solo la previsualización (imágenes). Subir (commit y push) únicamente cuando Fernando lo diga; entonces probar antes y dar la liga.
 - Respuestas cortas, en español.
 - Revisar en celular (360–412 px); nada debe salirse ni obligar a deslizar de lado.
 
