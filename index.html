@@ -165,6 +165,10 @@ ol.tl li.tap{cursor:pointer}.it .mas{color:var(--t);font-weight:700}
 .perks{list-style:none;padding:0;margin:12px 0 14px;text-align:left;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.perks li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px;font-weight:700}
 .steps{text-align:left;margin:6px 0 0;padding-left:22px;display:grid;gap:6px}.steps li{font-size:16px}
 .k{display:inline-block;background:var(--deep);border:1px solid var(--line);border-radius:8px;padding:0 6px;font-weight:700}
+.clfoot{margin-top:18px;padding-top:16px;border-top:2px solid var(--line)}
+.gad{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:16px;padding:12px;border-radius:16px;text-decoration:none;color:var(--ink);background:linear-gradient(135deg,#2a1260,#5a1f6e);border:2px solid var(--pk);box-shadow:0 0 16px rgba(255,79,163,.25)}
+.gad img{width:58px;height:58px;border-radius:14px}.gad b{display:block;font-size:18px;line-height:1.2}.gad small{display:block;font-size:14px;color:#e6dcff;line-height:1.35;margin-top:2px}
+.gad .k2{color:var(--y);font-weight:700;font-size:13px;margin:0}.gad .chev{font-size:26px;color:var(--pk)}
 .tip{background:#102c40;color:#c9f7f8;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:15px}
 .sugs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .sugs button{flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;overflow:hidden;min-height:0;text-align:left;font-weight:600;font-size:15px;line-height:1.25;gap:0}
@@ -360,6 +364,13 @@ function clHero(lang,btn,P,date){
   const hi=lang==='en'?'Hi,':'Hola,',nm=P&&P.nombre?esc(P.nombre):''
   return `<div class="cl-hero" style="position:relative">${btn}<div class="cl-brand">COZUMELLOW</div>
     <div class="cl-hi">${hi.replace(',','')} 👋</div>${nm?`<div class="cl-nm">${nm}</div>`:''}${date?`<p class="d">${esc(dayName(date,lang))}</p>`:''}</div>`}
+// Invitación a la guía Cozumel Like a Local
+const GUIA='https://cozumellow.github.io/likealocal/';
+function clGuia(lang,after){const L=(es,en)=>lang==='en'?en:es;
+  return `<a class="gad" href="${GUIA}" target="_blank" rel="noopener"><img src="${GUIA}icon-192.png" alt="" width="58" height="58"><span>
+    <small class="k2">${after?L('¿Te quedas más días en la isla?','Staying longer on the island?'):L('Tu guía de bolsillo','Your pocket guide')}</small>
+    <b>${L('Cozumel como local','Cozumel Like a Local')}</b>
+    <small>${L('La guía gratis de CozuMellow: playas, comida, cruceros, clima y tips de local. Ábrela e instálala también.','The free CozuMellow guide: beaches, food, cruise days, weather and local tips. Open it and install it too.')}</small></span><span class="chev">›</span></a>`}
 // Quién es el guía (para que el cliente sepa con quién va)
 function clGuide(lang){return `<div class="card guide"><p class="lab">${lang==='en'?'Your guide':'Tu guía'}</p><p style="margin:2px 0 4px;font-size:20px"><b>Fernando · CozuMellow</b></p><p style="margin:0">${lang==='en'?'Local guide for 5 years. Private jeep and buggy tours in Cozumel.':'Guía local desde hace 5 años. Tours privados en jeep y buggy por Cozumel.'}</p></div>`}
 // Lo que ve el cliente. Se usa en su liga y en la vista previa del panel.
@@ -386,6 +397,7 @@ function instHTML(lang,mode){
       <li>📶 ${L('Funciona sin Internet','Works offline')}</li><li>⚡ ${L('Se actualiza en vivo','Live updates')}</li>
       <li>🔒 ${L('Sin registro','No sign-up')}</li><li>🪶 ${L('Sin tienda de apps','No app store')}</li>
     </ul>
+    <p class="note" style="margin:-4px 0 12px">🧹 ${L('Es solo para tu tour: al terminar la puedes borrar con un toque.','It is just for your tour: when it ends, you can delete it in one tap.')}</p>
     ${how}
     ${mode==='fav'?'':`<button style="width:100%;margin-top:10px" data-fav="1">⭐ ${L('Prefiero guardarla en favoritos','I prefer to bookmark it')}</button>`}
     <button class="danger" style="width:100%;margin-top:6px" data-ci="1">${L('Ahora no','Not now')}</button></div></div></div>`;
@@ -394,7 +406,9 @@ function clientHTML(P,lang,o={}){
   const L=(es,en)=>lang==='en'?en:es;
   const btn=`<div class="lgbox"><span class="lgl">${lang==='en'?'Language':'Idioma'}</span><div class="lseg">${['en','es'].map(l=>`<button class="${lang===l?'on':''}" data-l="${l}" aria-pressed="${lang===l}">${l.toUpperCase()}</button>`).join('')}</div></div>`;
   if(!P||!P.activo)return `${clHero(lang,btn,null)}<div class="w"><div class="card" style="margin-top:20px"><h2>${L('Esta liga ya no está activa','This link is no longer active')}</h2><p>${L('Escríbele a tu guía para pedir la liga nueva.','Please contact your guide for a new link.')}</p></div></div>`;
-  if(P.cerrado)return `${clHero(lang,btn,P)}<div class="w"><div class="card livebox" style="margin-top:-18px"><h2>${L('¡Gracias por venir! 🌴','Thanks for touring with us! 🌴')}</h2><p style="margin:0">${L('Tu tour ya terminó y esta liga quedó cerrada. ¡Esperamos verte pronto en Cozumel!','Your tour has ended and this link is now closed. We hope to see you again in Cozumel!')}</p></div>${clGuide(lang)}</div>`;
+  if(P.cerrado)return `${clHero(lang,btn,P)}<div class="w"><div class="card livebox" style="margin-top:-18px"><h2>${L('¡Gracias por venir! 🌴','Thanks for touring with us! 🌴')}</h2><p style="margin:0">${L('Tu tour ya terminó y esta liga quedó cerrada. ¡Esperamos verte pronto en Cozumel!','Your tour has ended and this link is now closed. We hope to see you again in Cozumel!')}</p>
+    ${isSA()?`<p class="note" style="margin:10px 0 0">🧹 ${L('Ya puedes borrar esta app de tu celular: mantén presionado su icono y elige Eliminar.','You can now delete this app: press and hold its icon and choose Remove.')}</p>`:''}</div>
+    ${clGuia(lang,1)}${clGuide(lang)}</div>`;
   const lv=P.live||{},on=lv.estado==='curso',fin=lv.estado==='fin';
   const it=P.segs||[],G=P.lug||{},sent=o.sent||new Set();
   const nm=g=>lang==='en'?(g.en||g.n):(g.n||g.en);
@@ -429,8 +443,10 @@ function clientHTML(P,lang,o={}){
   ${sg.length?`<h3>${L('¿Te gustaría agregar algo?','Would you like to add something?')}</h3><p class="lab" style="margin-bottom:10px">${L('Toca para ver la info y pídeselo a tu guía. Tu guía revisa que alcance el tiempo y te confirma.','Tap to see the details and ask your guide. Your guide will check that it fits your time and confirm.')}</p>
   <div class="sugs">${sg.map(id=>{const g=G[id];return `<button data-op="${esc(id)}">${okImg(g.f)?imgTag(g.f):`<span class="ei">${esc(g.e||'📍')}</span>`}<span>${esc((g.e?g.e+' ':'')+nm(g))}<small>${sent.has(id)?`<b class="sent">✓ ${L('Pedido','Requested')}</b>`:'+≈ '+hm((+g.m||0)+(+P.dr||0))}</small></span></button>`}).join('')}</div>`:''}
   ${clGuide(lang)}
-  ${!o.pv&&!isSA()?`<p style="text-align:center;margin-top:14px"><button class="go" data-io="1">📲 ${L('Guarda tu tour en el celular','Save your tour on your phone')}</button></p><p class="note" style="text-align:center">${L('Gratis · sin publicidad · funciona sin Internet','Free · no ads · works offline')}</p>`:''}
-  </div>${sheet||(o.inst?instHTML(lang,o.inst):'')}`;
+  <footer class="clfoot">
+  ${!isSA()?`<button class="go big" data-io="1">📲 ${L('Instala la app de tu tour','Install your tour app')}</button><p class="note" style="text-align:center;margin:6px 0 0">${L('Gratis · sin publicidad · funciona sin Internet','Free · no ads · works offline')}</p>`:''}
+  ${clGuia(lang)}
+  </footer></div>${sheet||(o.inst?instHTML(lang,o.inst):'')}`;
 }
 function client(clave){
   const box=$('#client');box.hidden=false;$('#status').hidden=true;
