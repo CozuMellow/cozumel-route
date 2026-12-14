@@ -3,13 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CozuMellow Tours</title>
-<link rel="manifest" href="manifest.webmanifest">
+<title>Ruta CozuMellow</title>
+<link rel="manifest" id="mf" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
 <meta name="theme-color" content="#120a2e">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="CozuMellow Tours">
+<meta name="apple-mobile-web-app-title" content="Ruta CozuMellow">
+<script>
+// Nombre de la app según el idioma: "CozuMellow Route" en inglés y "Ruta CozuMellow" en español.
+// El cliente instala su propia liga (abre directo en su tour).
+window.setAppLang=function(l){
+  var en=l==='en',name=en?'CozuMellow Route':'Ruta CozuMellow',base=new URL('./',location.href).href;
+  var m={name:name,short_name:name,description:en?'Your Cozumel tour, live':'Tu tour en Cozumel, en vivo',lang:en?'en':'es-MX',
+    start_url:location.href.split('#')[0],scope:base,display:'standalone',orientation:'portrait',background_color:'#120a2e',theme_color:'#120a2e',
+    icons:[{src:base+'icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:base+'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'},{src:base+'icon-maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}]};
+  try{document.getElementById('mf').href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m))}catch(e){}
+  document.title=name;var t=document.querySelector('meta[name=apple-mobile-web-app-title]');if(t)t.content=name;document.documentElement.lang=en?'en':'es';
+};
+setAppLang(/^es/i.test(navigator.language||'')?'es':'en');
+</script>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -29,12 +43,17 @@ input[type=checkbox]{width:24px;min-height:24px;height:24px;accent-color:var(--g
 header{background:var(--deep);border-bottom:2px solid var(--line);padding-top:env(safe-area-inset-top)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-block:12px}
 h1{margin:0;font:400 14px/1.5 "Press Start 2P",monospace;color:var(--g);text-shadow:0 0 8px rgba(57,255,136,.6)}
-nav{display:flex;gap:2px;flex-wrap:wrap}
-nav a{color:var(--mute);text-decoration:none;padding:8px 10px;border-radius:10px;font-weight:700;min-height:44px;display:flex;align-items:center;font-size:16px}
+nav.bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:var(--deep);border-top:2px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+nav.bnav a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:0;color:var(--mute);text-decoration:none;font-size:12px;font-weight:700;border-radius:12px}
+nav.bnav a i{font-style:normal;font-size:22px;line-height:1.1}
+nav.bnav a.new i{background:var(--g);color:#120a2e;width:44px;height:30px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 0 10px rgba(57,255,136,.4)}
+nav.bnav .nb{position:absolute;top:3px;left:calc(50% + 6px);background:var(--pk);color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;padding:0 4px;display:flex;align-items:center;justify-content:center}
+nav.bnav .nb[hidden]{display:none}
+nav.x{color:var(--mute);text-decoration:none;padding:8px 10px;border-radius:10px;font-weight:700;min-height:44px;display:flex;align-items:center;font-size:16px}
 nav a[aria-current]{background:var(--card);color:var(--g)}
 nav a.live{color:var(--y)}
 .sync{font-size:13px;color:var(--mute);padding-bottom:8px}
-main{padding-bottom:70px}
+main{padding-bottom:120px}
 #status{margin:24px auto;max-width:520px}
 .uid{font:600 17px/1.4 monospace;overflow-wrap:anywhere;background:var(--deep);padding:10px;border-radius:10px;border:2px solid var(--line)}
 .warn{color:var(--y)}
@@ -74,6 +93,7 @@ label.f{display:block;margin-top:10px}label.f>span{display:block;font-size:14px;
 .trow.s-confirmado{border-left-color:var(--t)}.trow.s-pendiente{border-left-color:var(--y)}.trow.s-curso{border-left-color:var(--g)}.trow.s-cancelado{opacity:.6}
 .trow .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .trow b{font-size:18px}
+.tq{margin-bottom:10px}.tq .trow{margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}.tq .qa{background:var(--deep);border:2px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:8px}
 .trow .when{color:var(--y);font-weight:700;white-space:nowrap}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stat{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px}
@@ -105,7 +125,7 @@ ol.tl li.cur{color:var(--ink);font-weight:700}ol.tl li.cur .dot{background:var(-
 .cmp .b .p{top:0;background:var(--line)}.cmp .b .q{top:10px;background:var(--g)}.cmp .b .q.x{background:var(--r)}
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600;font-size:13px}td.n,th.n{text-align:end;font-variant-numeric:tabular-nums}
 /* cliente */
-.cl-hero{background:linear-gradient(180deg,#120a2e 0%,#3a1170 55%,#b3308a 85%,#ff7a59 100%);padding:64px 16px 44px;text-align:center}
+.cl-hero{background:linear-gradient(180deg,#120a2e 0%,#3a1170 55%,#b3308a 85%,#ff7a59 100%);padding:92px 16px 44px;text-align:center}
 .cl-brand{position:absolute;left:14px;top:20px;font:400 11px/1.4 "Press Start 2P",monospace;color:var(--g);text-shadow:0 0 8px rgba(57,255,136,.6)}
 .cl-hi{font-size:24px;font-weight:600;opacity:.9}
 .cl-nm{font-size:clamp(46px,16vw,76px);font-weight:800;line-height:1.05;overflow-wrap:anywhere}
@@ -120,12 +140,16 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:start;
 .livebox .k{color:var(--g);font-weight:800;font-size:14px;margin:0}
 .livebox h2{margin:4px 0}
 .it li{grid-template-columns:22px minmax(0,1fr) auto}
-.lang{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top))}
+.lgbox{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:4px;z-index:2}
+.lgl{font:700 13px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);text-shadow:0 1px 4px #120a2e}
+.lseg{display:flex;border:2px solid var(--t);border-radius:999px;overflow:hidden}
+.lseg button{border:0;border-radius:0;min-height:38px;padding:0 16px;background:transparent;font-weight:700;font-size:15px}
+.lseg button.on{background:var(--t);color:#120a2e}
 .tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);padding:10px 0;margin-top:6px}
 .tabs button{min-height:48px}.tabs button.on{background:var(--y);border-color:var(--y);color:#120a2e}
 .phone{max-width:420px;margin:0 auto 30px;border:3px solid var(--line);border-radius:28px;overflow:hidden;background:var(--bg);padding-bottom:16px}
-.phone .lang{top:12px}
-.savebar{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--deep);border:2px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px;margin-top:14px;font-size:14px;color:var(--mute)}
+.phone .lgbox{top:10px}
+.savebar{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));z-index:5;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--deep);border:2px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px;margin-top:14px;font-size:14px;color:var(--mute)}
 .savebar.ok{color:var(--g)}
 ol.tl li.tap{cursor:pointer}.it .mas{color:var(--t);font-weight:700}
 .sheet{position:fixed;inset:0;z-index:50;background:rgba(5,2,15,.72);display:flex;align-items:flex-end;justify-content:center}
@@ -153,18 +177,19 @@ ol.tl li.tap{cursor:pointer}.it .mas{color:var(--t);font-weight:700}
 <div id="owner" hidden>
 <header>
   <div class="w top">
-    <h1>CozuMellow Tours</h1>
-    <nav>
-      <a href="#agenda" data-v="agenda">Agenda</a>
-      <a href="#vivo" data-v="vivo" id="navLive">En curso</a>
-      <a href="#lugares" data-v="lugares">Lugares</a>
-      <a href="#registro" data-v="registro">Registro</a>
-    </nav>
+    <h1>Ruta CozuMellow</h1>
   </div>
   <div class="w sync" id="sync">Conectando…</div>
 </header>
 <div id="hero"></div>
 <main class="w" id="main"></main>
+<nav class="bnav">
+  <a href="#agenda" data-v="agenda"><i>📅</i>Agenda<b class="nb" id="nbPed" hidden></b></a>
+  <a href="#vivo" data-v="vivo" id="navLive"><i>⏱️</i><span>En curso</span></a>
+  <a href="#nuevo" data-v="nuevo" class="new"><i>＋</i>Nuevo</a>
+  <a href="#lugares" data-v="lugares"><i>📍</i>Lugares</a>
+  <a href="#registro" data-v="registro"><i>📊</i>Registro</a>
+</nav>
 </div>
 <div id="client" hidden></div>
 <div class="w"><div id="status" class="card"><p class="note">Cargando…</p></div></div>
@@ -234,7 +259,7 @@ function meetDefault(p){
 }
 function blank(){return{id:uid(),estado:'pendiente',client:'',tel:'',lang:'en',date:today(),a:2,n:0,v:'jeep',p:'cru',ship:'',arr:'',dep:'',pier:'',place:'',limit:'',auto:true,hora:'',drive:20,stops:[],notes:'',
   meet:{es:'',en:'',mapa:''},meetAuto:true,precio:'',moneda:'USD',anticipo:'',metodo:'',pagado:false,propina:'',monedaP:'USD',comision:'',comisionA:'',agencia:'',reserva:'',clave:rnd(),liga:true,sug:true,no:[],run:null,creado:Date.now()}}
-function segsOf(p){const s=[];p.stops.forEach(x=>{s.push({k:'d',n:'Manejo a '+x.n,en:'Driving to '+(CAT[x.id]?CAT[x.id].en:x.n),plan:+p.drive||0,to:x.id||''});s.push({k:'s',id:x.id||'',n:x.n,en:CAT[x.id]?CAT[x.id].en:x.n,plan:+x.m||0})});
+function segsOf(p){const s=[];p.stops.forEach(x=>{s.push({k:'d',n:'Manejo a '+x.n,en:'Driving to '+(CAT[x.id]?CAT[x.id].en:(x.en||x.n)),plan:+p.drive||0,to:x.id||''});s.push({k:'s',id:x.id||'',n:x.n,en:CAT[x.id]?CAT[x.id].en:(x.en||x.n),plan:+x.m||0})});
   if(s.length)s.push({k:'d',n:backLabel(p),en:backLabel(p,1),plan:+p.drive||0,last:1});return s}
 function startMin(p){const h=toMin(p.hora);if(h!=null)return h;if(p.p==='cru'&&toMin(p.arr)!=null)return toMin(p.arr)+30;return null}
 const isLive=t=>t&&t.run&&!t.run.end;
@@ -264,7 +289,7 @@ function parseOp(t){
   p.auto=p.p==='cru';
   p.lang=/en español|in spanish/i.test(t)?'es':'en';
   const enc=get(/Encuentro[^:\n]*:\s*([^\n]*)/i).replace(/\s*Pendiente de confirmar[^.]*\.?/i,'').trim();
-  p.meet=enc?{es:enc,en:enc,mapa:''}:Object.assign(meetDefault(p),{mapa:''});p.meetAuto=!enc;
+  p.meet=enc?{es:enc,en:'',mapa:''}:Object.assign(meetDefault(p),{mapa:''});p.meetAuto=!enc;
   const extra=[];
   ((t.split(/Incluye:/i)[1]||'').split('\n')).forEach(l=>{const m=l.match(/^\s*[•\-*]\s*(.+?)\.?\s*$/);if(!m)return;const x=m[1];
     const ids=KW.filter(k=>k[0].test(x)).map(k=>k[1]).filter(id=>CAT[id]&&!p.stops.some(s=>s.id===id));
@@ -335,7 +360,7 @@ function clGuide(lang){return `<div class="card guide"><p class="lab">${lang==='
 // o: {op: lugar abierto, sent: pedidos enviados, pv: vista previa, err}
 function clientHTML(P,lang,o={}){
   const L=(es,en)=>lang==='en'?en:es;
-  const btn=`<button class="lang" data-l="${lang==='en'?'es':'en'}">${lang==='en'?'Español':'English'}</button>`;
+  const btn=`<div class="lgbox"><span class="lgl">${lang==='en'?'Language':'Idioma'}</span><div class="lseg">${['en','es'].map(l=>`<button class="${lang===l?'on':''}" data-l="${l}" aria-pressed="${lang===l}">${l.toUpperCase()}</button>`).join('')}</div></div>`;
   if(!P||!P.activo)return `${clHero(lang,btn,null)}<div class="w"><div class="card" style="margin-top:20px"><h2>${L('Esta liga ya no está activa','This link is no longer active')}</h2><p>${L('Escríbele a tu guía para pedir la liga nueva.','Please contact your guide for a new link.')}</p></div></div>`;
   if(P.cerrado)return `${clHero(lang,btn,P)}<div class="w"><div class="card livebox" style="margin-top:-18px"><h2>${L('¡Gracias por venir! 🌴','Thanks for touring with us! 🌴')}</h2><p style="margin:0">${L('Tu tour ya terminó y esta liga quedó cerrada. ¡Esperamos verte pronto en Cozumel!','Your tour has ended and this link is now closed. We hope to see you again in Cozumel!')}</p></div>${clGuide(lang)}</div>`;
   const lv=P.live||{},on=lv.estado==='curso',fin=lv.estado==='fin';
@@ -377,7 +402,7 @@ function client(clave){
   const box=$('#client');box.hidden=false;$('#status').hidden=true;
   let P=null,lang=null,op=null,err=false,sent=new Set();const K='tc-ped-'+clave;
   try{sent=new Set(JSON.parse(localStorage.getItem(K)||'[]'))}catch(e){}
-  const draw=()=>{lang=lang||(P&&P.lang)||'en';document.documentElement.lang=lang;box.innerHTML=clientHTML(P,lang,{op,sent,err});hydrate(box);const b=box.querySelector('.sheet [data-cl]');if(b&&draw.f)b.focus();draw.f=0};
+  const draw=()=>{lang=lang||(P&&P.lang)||'en';window.setAppLang&&setAppLang(lang);box.innerHTML=clientHTML(P,lang,{op,sent,err});hydrate(box);const b=box.querySelector('.sheet [data-cl]');if(b&&draw.f)b.focus();draw.f=0};
   box.addEventListener('click',e=>{
     const b=e.target.closest('[data-l]');if(b){lang=b.dataset.l;draw();return}
     const pd=e.target.closest('[data-pd]');if(pd){if(pd.disabled)return;const id=pd.dataset.pd;pd.disabled=true;pd.textContent='…';
@@ -420,8 +445,8 @@ function go(v){if(location.hash==='#'+v)route();else location.hash=v}
 const liveTour=()=>Object.values(T).find(isLive);
 function navMark(){
   document.querySelectorAll('nav a').forEach(a=>(a.dataset.v===view||(a.dataset.v==='agenda'&&view.startsWith('t-'))||(a.dataset.v==='lugares'&&view.startsWith('l-')))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  const na=document.querySelector('nav a[data-v=agenda]'),np=pedList().length;if(na)na.textContent=np?`Agenda 📩${np}`:'Agenda';
-  $('#navLive').classList.toggle('live',!!liveTour());$('#navLive').textContent=liveTour()?'● En curso':'En curso';
+  const nb=$('#nbPed'),np=pedList().length;if(nb){nb.hidden=!np;nb.textContent=np}
+  $('#navLive').classList.toggle('live',!!liveTour());$('#navLive span').textContent=liveTour()?'● En curso':'En curso';
 }
 function render(){
   navMark();hero();
@@ -437,7 +462,17 @@ function render(){
 /* ---------- agenda ---------- */
 function status(t){return isLive(t)?'curso':t.estado}
 function debe(t){if(t.pagado||t.estado==='cancelado')return 0;return Math.max(0,(+t.precio||0)-(+t.anticipo||0))}
-function trow(t){
+const ligaUrl=p=>location.origin+location.pathname+'?t='+p.clave;
+function waLink(p){const n=(p.client||'').split(' ')[0];return `https://wa.me/${String(p.tel||'').replace(/\D/g,'')}?text=${encodeURIComponent((p.lang==='es'?'¡Hola'+(n?' '+n:'')+'! Aquí está tu tour en Cozumel, con el punto de encuentro y el itinerario: ':'Hi'+(n?' '+n:'')+'! Here is your Cozumel tour, with the meeting point and itinerary: ')+ligaUrl(p))}`}
+// Lo que falta en inglés para un cliente que lee en inglés
+function faltaEn(p){if(p.lang!=='en')return[];const f=[];if(p.meet&&p.meet.es&&(!p.meet.en||p.meet.en.trim()===p.meet.es.trim()))f.push('el punto de encuentro');
+  const n=p.stops.filter(s=>!(s.id&&CAT[s.id])&&!s.en).length;if(n)f.push(n===1?'1 parada escrita a mano':n+' paradas escritas a mano');return f}
+function trow(t,q){
+  const st0=status(t),cerr=t.estado==='terminado'||t.estado==='cancelado';
+  if(q){const btns=[!liveTour()&&!cerr&&t.stops.length?`<button class="go" data-a="qstart" data-k="${esc(t.id)}">▶ Empezar</button>`:'',
+      isLive(t)?'<a class="btn go" href="#vivo">⏱️ Cronómetro</a>':'',
+      t.tel&&t.liga&&!cerr?`<a class="btn" href="${waLink(t)}" target="_blank" rel="noopener">💬 Mandar liga</a>`:''].filter(Boolean);
+    if(btns.length)return `<div class="tq">${trow(t)}<div class="row qa">${btns.join('')}</div></div>`}
   const st=status(t),pp=t.a+t.n,d=debe(t);
   return `<a class="trow s-${st}" href="#t-${esc(t.id)}"><div class="h"><b>${esc(t.client||'Sin nombre')}</b><span class="when">${esc(t.hora||(startMin(t)!=null?fromMin(startMin(t)):''))}</span></div>
   <div class="lab">${esc(dayName(t.date))} · ${pp} pers. · ${t.v==='buggy'?'Buggy':'Jeep'}${t.ship?' · '+esc(t.ship):''}${t.agencia&&t.agencia!=='Arma tu tour'?' · '+esc(t.agencia):''}</div>
@@ -449,11 +484,12 @@ function agenda(){
   const act=all.filter(t=>t.estado!=='cancelado'&&t.estado!=='terminado'||isLive(t));
   const hoy=act.filter(t=>t.date===td),prox=act.filter(t=>t.date>td),atras=act.filter(t=>t.date<td&&!isLive(t));
   const hechos=all.filter(t=>t.estado==='terminado'&&!isLive(t)).reverse().slice(0,10),canc=all.filter(t=>t.estado==='cancelado').reverse();
-  const sec=(h,l,empty)=>`<h3>${h}</h3>${l.length?l.map(trow).join(''):`<p class="lab">${empty}</p>`}`;
+  const sec=(h,l,empty,q)=>`<h3>${h}</h3>${l.length?l.map(t=>trow(t,q)).join(''):`<p class="lab">${empty}</p>`}`;
+  const lt=liveTour();
   return `<h2>Agenda</h2>
   <div id="pedbox">${pedBox()}</div>
-  <p><a class="btn go" href="#nuevo">+ Nuevo tour</a></p>
-  ${sec('Hoy',hoy,'No hay tours para hoy.')}
+  ${lt?`<a class="card livebox" href="#vivo" style="display:block;text-decoration:none;color:inherit"><p class="k" style="color:var(--g);font-weight:800;margin:0">● TOUR EN CURSO</p><b style="font-size:20px">${esc(lt.client||'Cliente')}</b><p class="lab" style="margin:2px 0 0">Toca para ver el cronómetro</p></a>`:''}
+  ${sec('Hoy',hoy,'No hay tours para hoy. Toca ＋ Nuevo abajo para agregar uno.',1)}
   ${sec('Próximos',prox,'No hay tours próximos.')}
   ${atras.length?sec('Sin cerrar',atras,''):''}
   ${atras.length?'<p class="note">Son tours de días pasados que no marcaste como terminados ni cancelados.</p>':''}
@@ -481,6 +517,8 @@ function drawForm(){
     <label class="f" style="margin:0"><span>Moneda</span><select id="tipm"><option ${p.monedaP!=='MXN'?'selected':''}>USD</option><option ${p.monedaP==='MXN'?'selected':''}>MXN</option></select></label></div>
     <div class="row" style="margin-top:10px"><button class="go" data-a="tipok">Guardar propina</button><button data-a="tipno">Sin propina</button></div></div>`:''}
   <div id="pedbox">${pedBox(p.clave)}</div>
+  ${!isNew&&p.liga&&!closed&&p.estado!=='cancelado'?`<div class="row" style="margin-top:12px">${p.tel?`<a class="btn" href="${waLink(p)}" target="_blank" rel="noopener">💬 Mandar liga</a>`:''}<button data-a="copylink">🔗 Copiar liga</button></div>`:''}
+  ${faltaEn(p).length?`<div class="alert warn">🇺🇸 Tu cliente lee en inglés. Falta traducir ${faltaEn(p).join(' y ')}. Se lo mostramos en español mientras.</div>`:''}
   ${!lv&&!closed&&p.estado!=='cancelado'&&p.stops.length?`<button class="go big" data-a="start" style="margin-top:12px" ${liveTour()?'disabled':''}>${liveTour()?'Hay otro tour en curso':'▶ Empezar este tour'}</button>`:''}
   ${lv?`<p><a class="btn go big" href="#vivo">Ver el cronómetro</a></p>`:''}
 
@@ -546,7 +584,7 @@ function drawForm(){
     ${closed?`<div class="alert info">Este tour ya terminó: su liga quedó cerrada y el cliente solo ve el agradecimiento. Para otro cliente crea un tour nuevo (o usa “Duplicar”): cada tour tiene su propia liga.</div>`:''}
     ${p.liga&&!closed?`<p class="lab" style="margin-top:10px">Liga del cliente (sirve solo para este tour)</p><div class="link">${esc(url)}</div>
     <div class="row" style="margin-top:8px"><button data-a="copylink">Copiar liga</button>
-    <a class="btn" href="https://wa.me/${esc(String(p.tel).replace(/\D/g,''))}?text=${encodeURIComponent((p.lang==='es'?'¡Hola'+(p.client?' '+p.client:'')+'! Aquí está tu tour en Cozumel, con el punto de encuentro y el itinerario: ':'Hi'+(p.client?' '+p.client:'')+'! Here is your Cozumel tour, with the meeting point and itinerary: ')+url)}" target="_blank" rel="noopener">💬 Mandar por WhatsApp</a>
+    <a class="btn" href="${waLink(p)}" target="_blank" rel="noopener">💬 Mandar por WhatsApp</a>
     <a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Abrir su liga</a></div>
     <p class="note">Si la liga se compartió con alguien más: <button class="danger" style="min-height:36px;padding:0 6px" data-a="newkey">${armed==='newkey'?'Toca otra vez: la anterior dejará de servir':'Crear liga nueva'}</button></p>`:''}
   </div>
@@ -567,7 +605,7 @@ function selList(){
     <div class="sel"><span class="k">${i+1}</span><input data-s="${i}" data-f="n" value="${esc(s.n)}" aria-label="Nombre de la parada ${i+1}">
       <input type="number" inputmode="numeric" min="0" data-s="${i}" data-f="m" value="${esc(s.m)}" aria-label="Minutos de la parada ${i+1}">
       <span class="mv"><button data-a="up" data-i="${i}" aria-label="Subir" ${i?'':'disabled'}>↑</button><button data-a="rm" data-i="${i}" aria-label="Quitar">✕</button></span></div>
-    ${s.id&&CAT[s.id]?'':`<div class="drv" style="padding-top:0"><button class="danger" style="min-height:36px;padding:0 6px;color:var(--t)" data-a="tolug" data-i="${i}">⭐ Guardar en Mis lugares (inglés, foto e info)</button></div>`}`).join('')
+    ${s.id&&CAT[s.id]?'':`<div class="drv" style="padding:0 0 6px 30px"><input data-s="${i}" data-f="en" value="${esc(s.en||'')}" placeholder="Nombre en inglés (lo ve el cliente)" aria-label="Nombre en inglés de la parada ${i+1}"></div><div class="drv" style="padding-top:0"><button class="danger" style="min-height:36px;padding:0 6px;color:var(--t)" data-a="tolug" data-i="${i}">⭐ Guardar en Mis lugares (inglés, foto e info)</button></div>`}`).join('')
     +`<div class="drv">🚗 ${esc(backLabel(p))} · ${esc(p.drive)} min</div>`:'';
 }
 function summary(){
@@ -883,9 +921,10 @@ document.addEventListener('click',e=>{
     out:()=>API.signOut(),
     tipok:()=>{const v=$('#tipv').value;D.propina=v;D.monedaP=$('#tipm').value;askTip=null;ch(()=>{})},
     tipno:()=>{askTip=null;const y=scrollY;drawForm();scrollTo(0,y)},
+    qstart:()=>{const t=T[k];if(!t||liveTour()||!t.stops.length)return;startTour(JSON.parse(JSON.stringify(t)))},
     pedok:()=>pedResp(k,true),
     pedno:()=>pedResp(k,false),
-    tolug:()=>{const s=D.stops[i];if(!s)return;const x={id:uid(),e:'📍',n:s.n,en:s.n,m:+s.m||0,d:'',de:'',tp:'',tpe:'',f:'',sug:false};LUG.push(x);CAT[x.id]=x;s.id=x.id;commit();catSave();lugBack='t-'+D.id;go('l-'+x.id)},
+    tolug:()=>{const s=D.stops[i];if(!s)return;const x={id:uid(),e:'📍',n:s.n,en:s.en||s.n,m:+s.m||0,d:'',de:'',tp:'',tpe:'',f:'',sug:false};LUG.push(x);CAT[x.id]=x;s.id=x.id;commit();catSave();lugBack='t-'+D.id;go('l-'+x.id)},
     lugnew:()=>{const x={id:uid(),e:'📍',n:'',en:'',m:30,d:'',de:'',tp:'',tpe:'',f:'',sug:true};LUG.push(x);CAT[x.id]=x;catSave();go('l-'+x.id)},
     lugdel:()=>{if(armed!=='lugdel'){armed='lugdel';render();return}armed=null;const id=view.slice(2),x=CAT[id];if(x&&/^fs:/.test(x.f))API.delFoto(x.f.slice(3)).catch(()=>{});setCat(LUG.filter(y=>y.id!==id));catSave();go('lugares')},
     lugnofoto:()=>{const x=CAT[view.slice(2)];if(!x)return;if(/^fs:/.test(x.f))API.delFoto(x.f.slice(3)).catch(()=>{});x.f='';catSave();render()}
@@ -916,7 +955,7 @@ document.addEventListener('input',e=>{
     if(['precio','anticipo','moneda'].includes(k))saldo();
     if(k==='moneda'){const y=scrollY;drawForm();scrollTo(0,y);return}
     summary();return}
-  if(t.dataset.s!=null){const s=D.stops[+t.dataset.s];if(!s)return;if(t.dataset.f==='m')s.m=Math.max(0,+t.value||0);else s.n=t.value;summary();autosave()}
+  if(t.dataset.s!=null){const s=D.stops[+t.dataset.s];if(!s)return;if(t.dataset.f==='m')s.m=Math.max(0,+t.value||0);else if(t.dataset.f==='en')s.en=t.value;else s.n=t.value;summary();autosave()}
 });
 document.addEventListener('change',e=>{if(e.target.id==='regP'){regP=e.target.value;render()}if(e.target.id==='lugfile'&&e.target.files[0])upFoto(e.target.files[0])});
 

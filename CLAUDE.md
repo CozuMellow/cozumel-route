@@ -1,4 +1,4 @@
-# CozuMellow Tours — guía para Claude
+# Ruta CozuMellow (CozuMellow Route) — guía para Claude
 
 App web (GitHub Pages) para que Fernando (guía de tours en jeep y buggy en Cozumel) controle sus tours. Todo en español (México); la vista del cliente es bilingüe (inglés/español).
 
@@ -7,6 +7,9 @@ App web (GitHub Pages) para que Fernando (guía de tours en jeep y buggy en Cozu
 - Después de cada cambio: probar, commit, push y dar la liga.
 - Respuestas cortas, en español.
 - Revisar en celular (360–412 px); nada debe salirse ni obligar a deslizar de lado.
+
+- Nombre de la app según el idioma: "Ruta CozuMellow" (español) y "CozuMellow Route" (inglés). `setAppLang()` en el `<head>` arma el manifest al vuelo; el del cliente abre directo su liga.
+- Icono: el jeep con atardecer que mandó Fernando (`icon-192/512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `favicon.png`).
 
 ## Reglas del negocio
 - Las actividades, duraciones, 20 min de manejo por tramo y el máximo de 5 h vienen de la herramienta "Arma tu tour" de la guía (repo `likealocal`, `ATS` en index.html). Si cambian allá, actualizar `ATS` aquí.
