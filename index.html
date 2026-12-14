@@ -379,15 +379,14 @@ function clGuide(lang){return `<div class="card guide"><p class="lab">${lang==='
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isAndroid=()=>/android/i.test(navigator.userAgent);
 const isSA=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const canInst=()=>!isSA()&&(!!window.__bip||(isIOS()&&!!navigator.share));
 function instHTML(lang,mode){
   const L=(es,en)=>lang==='en'?en:es,name=L('Ruta CozuMellow','CozuMellow Route'),ios=isIOS(),and=isAndroid();
   const steps=l=>`<ol class="steps">${l.map(x=>`<li>${x}</li>`).join('')}</ol>`;
   let how;
   if(mode==='fav')how=`<h3 style="margin-top:6px">⭐ ${L('Guardar en favoritos','Add to bookmarks')}</h3>`+steps(ios?[L('Toca <b>Compartir</b> <span class="k">⬆️</span>','Tap <b>Share</b> <span class="k">⬆️</span>'),L('Elige <b>Agregar a favoritos</b>','Choose <b>Add Bookmark</b>')]:and?[L('Toca el menú <span class="k">⋮</span> arriba a la derecha','Tap the menu <span class="k">⋮</span> at the top right'),L('Toca la estrella <span class="k">☆</span>','Tap the star <span class="k">☆</span>')]:[L('Presiona <span class="k">Ctrl + D</span> (o <span class="k">⌘ + D</span> en Mac)','Press <span class="k">Ctrl + D</span> (or <span class="k">⌘ + D</span> on Mac)')])
       +`<button style="width:100%;margin-top:10px" data-cpl="1">🔗 ${L('O copia tu liga','Or copy your link')}</button>`;
-  else if(window.__bip)how=`<button class="go big" data-inst="1">📲 ${L('Instalar app','Install app')}</button>`;
-  else how=`<h3 style="margin-top:6px">${L('Cómo instalarla','How to install it')}</h3>`+steps(ios?[L('Toca <b>Compartir</b> <span class="k">⬆️</span> (abajo en Safari, arriba en Chrome)','Tap <b>Share</b> <span class="k">⬆️</span> (bottom in Safari, top in Chrome)'),L('Elige <b>Agregar a inicio</b>','Choose <b>Add to Home Screen</b>'),L('Toca <b>Agregar</b>','Tap <b>Add</b>')]
-      :[L('Abre esta liga en <b>Chrome</b>','Open this link in <b>Chrome</b>'),L('Toca el menú <span class="k">⋮</span> arriba a la derecha','Tap the menu <span class="k">⋮</span> at the top right'),L('Elige <b>Instalar app</b> o <b>Agregar a la pantalla de inicio</b>','Choose <b>Install app</b> or <b>Add to Home screen</b>')]);
+  else how=`<button class="go big" data-inst="1">📲 ${L('Instalar app','Install app')}</button>${!window.__bip&&ios?`<p class="note" style="margin:6px 0 0">${L('Se abre Compartir: elige «Agregar a inicio».','Share opens: choose “Add to Home Screen”.')}</p>`:''}`;
   return `<div class="sheet" data-ci="1"><div class="pan" role="dialog" aria-modal="true" aria-label="${esc(name)}"><div class="bd" style="text-align:center">
     <img src="icon-192.png" alt="" width="68" height="68" style="border-radius:16px;margin-top:4px">
     <h2 style="margin-top:6px">${L('Lleva tu tour en el celular','Keep your tour on your phone')}</h2>
@@ -444,7 +443,7 @@ function clientHTML(P,lang,o={}){
   <div class="sugs">${sg.map(id=>{const g=G[id];return `<button data-op="${esc(id)}">${okImg(g.f)?imgTag(g.f):`<span class="ei">${esc(g.e||'📍')}</span>`}<span>${esc((g.e?g.e+' ':'')+nm(g))}<small>${sent.has(id)?`<b class="sent">✓ ${L('Pedido','Requested')}</b>`:'+≈ '+hm((+g.m||0)+(+P.dr||0))}</small></span></button>`}).join('')}</div>`:''}
   ${clGuide(lang)}
   <footer class="clfoot">
-  ${!isSA()?`<button class="go big" data-io="1">📲 ${L('Instala la app de tu tour','Install your tour app')}</button><p class="note" style="text-align:center;margin:6px 0 0">${L('Gratis · sin publicidad · funciona sin Internet','Free · no ads · works offline')}</p>`:''}
+  ${!o.pv&&canInst()?`<button class="go big" data-inst="1">📲 ${L('Instala la app de tu tour','Install your tour app')}</button><p class="note" style="text-align:center;margin:6px 0 0">${L('Gratis · sin publicidad · funciona sin Internet','Free · no ads · works offline')}</p>`:''}
   ${clGuia(lang)}
   </footer></div>${sheet||(o.inst?instHTML(lang,o.inst):'')}`;
 }
@@ -453,8 +452,10 @@ function client(clave){
   let P=null,lang=null,op=null,err=false,sent=new Set(),inst=null;const K='tc-ped-'+clave;
   // La ventana de instalar sale sola una vez, 5 s después de abrir la liga (si no está instalada)
   let seen=false;try{seen=!!localStorage.getItem('tc-inst')}catch(e){}
-  setTimeout(()=>{if(!seen&&!isSA()&&!op&&P&&P.activo&&!P.cerrado){inst='app';try{localStorage.setItem('tc-inst','1')}catch(e){}draw()}},5000);
-  addEventListener('bipready',()=>{if(inst==='app')draw()});
+  const show=()=>{if(!seen&&canInst()&&!op&&!inst&&P&&P.activo&&!P.cerrado){seen=true;inst='app';try{localStorage.setItem('tc-inst','1')}catch(e){}draw()}};
+  setTimeout(()=>{show();addEventListener('bipready',()=>setTimeout(show,1500))},5000);
+  addEventListener('bipready',()=>draw()); // aparece el botón de instalar en el pie
+  addEventListener('appinstalled',()=>{inst=null;draw()});
   try{sent=new Set(JSON.parse(localStorage.getItem(K)||'[]'))}catch(e){}
   const draw=()=>{lang=lang||(P&&P.lang)||'en';window.setAppLang&&setAppLang(lang);box.innerHTML=clientHTML(P,lang,{op,sent,err,inst});hydrate(box);const b=box.querySelector('.sheet [data-cl]');if(b&&draw.f)b.focus();draw.f=0};
   box.addEventListener('click',e=>{
@@ -466,7 +467,10 @@ function client(clave){
     if(e.target.closest('[data-io]')){inst='app';draw();return}
     if(e.target.closest('[data-fav]')){inst='fav';draw();return}
     const cp=e.target.closest('[data-cpl]');if(cp){navigator.clipboard.writeText(location.href.split('#')[0]).then(()=>{cp.textContent='✓ '+(lang==='en'?'Copied':'Copiada')},()=>{});return}
-    if(e.target.closest('[data-inst]')&&window.__bip){const bp=window.__bip;bp.prompt();bp.userChoice.then(r=>{window.__bip=null;if(r.outcome==='accepted')inst=null;draw()}).catch(()=>{});return}
+    if(e.target.closest('[data-inst]')){
+      if(window.__bip){const bp=window.__bip;bp.prompt();window.__bip=null;bp.userChoice.then(r=>{if(r.outcome==='accepted')inst=null;draw()}).catch(()=>{})}
+      else if(navigator.share)navigator.share({title:lang==='en'?'CozuMellow Route':'Ruta CozuMellow',url:location.href.split('#')[0]}).catch(()=>{});
+      return}
     const o=e.target.closest('[data-op]');if(o){op=o.dataset.op;err=false;draw.f=1;draw()}
   });
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(op||inst)){op=null;inst=null;draw()}else if(e.key==='Enter'&&e.target.matches&&e.target.matches('li[data-op]'))e.target.click()});
