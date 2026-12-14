@@ -109,6 +109,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:start;
 .cl-hero h1{font-size:clamp(16px,5.4vw,24px);margin-bottom:12px}
 .cl-hero p{margin:0;font-size:18px}
 .cl-hero .d{font-size:24px;font-weight:800;margin-top:4px;text-transform:capitalize}
+.cl-hero~.w .card{position:relative}
 .meet{font-size:20px;font-weight:700}
 .meet .t{font-size:40px;color:var(--g);font-weight:800;line-height:1.1}
 .livebox{border-color:var(--g);box-shadow:0 0 18px rgba(57,255,136,.25)}
@@ -122,6 +123,23 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:start;
 .phone .lang{top:12px}
 .savebar{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--deep);border:2px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px;margin-top:14px;font-size:14px;color:var(--mute)}
 .savebar.ok{color:var(--g)}
+ol.tl li.tap{cursor:pointer}.it .mas{color:var(--t);font-weight:700}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(5,2,15,.72);display:flex;align-items:flex-end;justify-content:center}
+.pan{background:var(--bg);border:2px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;width:100%;max-width:520px;max-height:90vh;overflow:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.pan.inline{max-height:none;border-bottom:2px solid var(--line);border-radius:22px;padding-bottom:4px}
+.pan .ph{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:var(--deep)}
+.pan .em{font-size:56px;text-align:center;padding:24px 0 0}
+.pan .bd{padding:14px 16px}.pan h2{margin:0 0 4px}
+.tip{background:#102c40;color:#c9f7f8;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:15px}
+.sugs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sugs button{flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;overflow:hidden;min-height:0;text-align:left;font-weight:600;font-size:15px;line-height:1.25;gap:0}
+.sugs img,.sugs .ei{width:100%;aspect-ratio:4/3;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:40px;background:var(--deep)}
+.sugs button>span:last-child{padding:8px 10px 10px}.sugs small{display:block;color:var(--mute);font-weight:500;margin-top:2px}.sugs .sent{color:var(--g)}
+.lug{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;text-decoration:none;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 12px 8px 8px;margin-bottom:8px}
+.lug img,.lug .ei{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--deep);display:flex;align-items:center;justify-content:center;font-size:28px}
+.lug .chev{color:var(--mute);font-size:22px}
+.ped{border-color:var(--y)}
+#lugimg img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
 @media(max-width:420px){.cat{grid-template-columns:minmax(0,1fr)}.sel{grid-template-columns:20px minmax(0,1fr) 62px auto}}
 @media(prefers-reduced-motion:no-preference){.tbar .bg i{transition:width .3s}}
 </style>
@@ -133,8 +151,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:start;
     <h1>CozuMellow Tours</h1>
     <nav>
       <a href="#agenda" data-v="agenda">Agenda</a>
-      <a href="#nuevo" data-v="nuevo">+ Nuevo</a>
       <a href="#vivo" data-v="vivo" id="navLive">En curso</a>
+      <a href="#lugares" data-v="lugares">Lugares</a>
       <a href="#registro" data-v="registro">Registro</a>
     </nav>
   </div>
@@ -154,7 +172,28 @@ const rnd=()=>{const a=new Uint8Array(24);crypto.getRandomValues(a);return Array
 
 /* Catálogo de "Arma tu tour" de la guía: id, icono, español, inglés, minutos */
 const ATS=[["ct","🛍️","Centro y artesanías","Downtown and crafts",45],["sg","🗿","Ruinas mayas de San Gervasio","San Gervasio Mayan ruins",90],["jd","💎","Cenote Jade","Jade Cenote",60],["pm","🌽","Pueblo del Maíz","Pueblo del Maíz",90],["rb","🦇","Cuevas y ruinas mayas","Caves and Mayan ruins",60],["ps","🐢","Faro Punta Sur","Punta Sur Lighthouse",90],["cm","🌮","Comida mexicana frente al mar","Mexican lunch by the sea",60],["tq","🥃","Cata de tequila en granja familiar","Tequila tasting at a family farm",45],["th","🥃","Cata de tequila en hacienda mexicana","Tequila tasting at a Mexican hacienda",45],["co","👩‍🍳","Clase de cocina (Mercado Municipal)","Cooking class (Municipal Market)",240],["sn","🤿","Esnórquel en playa","Beach snorkeling",60],["bp","🏖️","Tiempo libre en club de playa","Free time at a beach club",60]];
-const CAT=Object.fromEntries(ATS.map(x=>[x[0],x]));
+const ATD={ps:["Parque ecológico en la punta sur de la isla. Sube al faro Celarain para ver el mar desde arriba, busca cocodrilos y aves en la laguna Colombia y relájate en playas casi vírgenes. También verás El Caracol, una pequeña construcción maya.","An ecological park at the island's southern tip. Climb the Celarain lighthouse for a view of the sea, look for crocodiles and birds in the Colombia lagoon and relax on almost untouched beaches. You'll also see El Caracol, a small Mayan structure."],
+jd:["Un cenote dentro de una caverna, en medio de la selva. Nadas en agua dulce, fresca y cristalina entre formaciones de roca: una experiencia muy distinta al mar.","A cenote inside a cavern, in the middle of the jungle. You swim in cool, crystal-clear fresh water among rock formations: a very different experience from the sea."],
+sn:["Esnórquel desde la playa en la costa oeste, donde el mar suele estar tranquilo y claro. A pocos metros de la orilla ya hay arrecife y peces de colores.","Snorkeling from the beach on the west coast, where the sea is usually calm and clear. Just a few meters from shore there's reef and colorful fish."],
+sg:["El sitio maya más importante de Cozumel, en el centro de la isla. Fue un centro de peregrinación dedicado a Ixchel, diosa de la luna y la fertilidad. Caminas entre templos y antiguos caminos mayas (sacbés), rodeado de selva e iguanas.","Cozumel's most important Mayan site, in the middle of the island. It was a pilgrimage center dedicated to Ixchel, goddess of the moon and fertility. You walk among temples and ancient Mayan roads (sacbés), surrounded by jungle and iguanas."],
+tq:["Visita a una granja familiar para probar distintos tequilas y aprender cómo se hace y la diferencia entre blanco, reposado y añejo. Un rato tranquilo y divertido.","A visit to a family farm to taste different tequilas and learn how it's made and the difference between blanco, reposado and añejo. A relaxed, fun stop."],
+cm:["Comida en un restaurante frente al mar: pescado fresco, ceviche, tacos y otros platillos mexicanos, con los pies casi en la arena.","Lunch at a restaurant by the sea: fresh fish, ceviche, tacos and other Mexican dishes, with your feet almost in the sand."],
+bp:["Tiempo libre en un club de playa para nadar, tomar el sol o descansar en un camastro con una bebida.","Free time at a beach club to swim, sunbathe or relax on a lounge chair with a drink."],
+th:["Cata en una hacienda de estilo mexicano: pruebas distintos tequilas, desde el blanco hasta el añejo, y licores de sabores, mientras aprendes cómo se hace el tequila y qué los distingue.","A tasting at a Mexican-style hacienda: you try different tequilas, from blanco to añejo, plus flavored liqueurs, while you learn how tequila is made and what sets each one apart."],
+pm:["Parque que recrea un pueblo maya: mueles maíz en metate, haces tortillas, ves cómo se sacaba el chicle, pruebas cacao y miel, y terminas con música, danza y una ceremonia frente a un templo de Ixchel.","A park that recreates a Maya village: you grind corn on a metate, make tortillas, see how chicle was tapped, taste cacao and honey, and finish with music, dance and a ceremony at a temple to Ix Chel."],
+rb:["Recorrido por un rancho familiar en el lado este de la isla, con ruinas mayas y una cueva de roca caliza que los mayas usaban para rituales a la diosa Ixchel. En el camino verás estatuas encontradas en el mismo rancho.","A visit to a family ranch on the east side of the island, with Maya ruins and a limestone cave that the Maya used for rituals to the goddess Ix Chel. Along the path you'll see statues found on the ranch itself."],
+ct:["Paseo por el centro de San Miguel: la plaza principal, el malecón y tiendas de artesanías mexicanas para llevarte un recuerdo.","A stroll through downtown San Miguel: the main square, the seafront and Mexican craft shops to take home a souvenir."],
+co:["Clase de cocina tradicional mexicana que empieza en el Mercado Municipal, donde conoces los ingredientes locales. Después cocinas y disfrutas lo que preparaste.","A traditional Mexican cooking class that starts at the Municipal Market, where you get to know local ingredients. Then you cook and enjoy what you made."]};
+/* Tips para el cliente (los puede cambiar Fernando en Mis lugares) */
+const TIPS={ct:["Trae algo de efectivo en pesos para las tiendas.","Bring some cash (pesos) for the shops."],sg:["Zapatos cómodos, agua y bloqueador: hay poca sombra.","Comfortable shoes, water and sunscreen: there's little shade."],jd:["Traje de baño y toalla. En el cenote no se usa bloqueador ni repelente.","Swimsuit and towel. No sunscreen or bug spray in the cenote water."],pm:["Ven con hambre: pruebas tortillas, cacao y miel.","Come hungry: you'll taste tortillas, cacao and honey."],rb:["Zapatos cerrados para la cueva y repelente.","Closed shoes for the cave and bug spray."],ps:["Traje de baño, bloqueador biodegradable y agua.","Swimsuit, reef-safe sunscreen and water."],cm:["Pregunta por la pesca del día.","Ask for the catch of the day."],tq:["Si tú manejas, solo traguitos 😉","If you're driving, just small sips 😉"],th:["Si tú manejas, solo traguitos 😉","If you're driving, just small sips 😉"],co:["Avisa a tu guía si tienes alergias o una dieta especial.","Tell your guide about any allergies or special diet."],sn:["Bloqueador biodegradable. Si tienes tu visor, tráelo.","Reef-safe sunscreen. Bring your own mask if you have one."],bp:["Traje de baño, toalla y bloqueador biodegradable.","Swimsuit, towel and reef-safe sunscreen."]};
+/* Mis lugares: e icono, n español, en inglés, m minutos, d/de descripción, tp/tpe tip, f foto, sug = se ofrece al cliente */
+const SEED=ATS.map(x=>({id:x[0],e:x[1],n:x[2],en:x[3],m:x[4],d:(ATD[x[0]]||[])[0]||'',de:(ATD[x[0]]||[])[1]||'',tp:(TIPS[x[0]]||[])[0]||'',tpe:(TIPS[x[0]]||[])[1]||'',f:'img/'+x[0]+'.webp',sug:x[0]!=='co'}));
+let LUG=[],CAT={};
+function setCat(l){LUG=l;CAT=Object.fromEntries(l.map(x=>[x.id,x]))}
+setCat(SEED);
+const ce=id=>CAT[id]?CAT[id].e+' ':'';
+const cname=id=>CAT[id]?CAT[id].e+' '+CAT[id].n:'Otras paradas';
+const okImg=u=>/^(https:\/\/\S+$|img\/[\w-]+\.(webp|jpe?g|png)$|fs:[\w-]+$)/.test(u||'');
 const MAXT=300;
 const CRU_URL='https://raw.githubusercontent.com/CozuMellow/Cozumel-cruceros/main/cruceros.json';
 const ESTADOS=['pendiente','confirmado','terminado','cancelado'];
@@ -186,8 +225,8 @@ function meetDefault(p){
   return{es:p.place?'En '+p.place:'',en:p.place?'At '+p.place:''};
 }
 function blank(){return{id:uid(),estado:'pendiente',client:'',tel:'',lang:'en',date:today(),a:2,n:0,v:'jeep',p:'cru',ship:'',arr:'',dep:'',pier:'',place:'',limit:'',auto:true,hora:'',drive:20,stops:[],notes:'',
-  meet:{es:'',en:'',mapa:''},meetAuto:true,precio:'',moneda:'USD',anticipo:'',metodo:'',pagado:false,propina:'',monedaP:'USD',comision:'',comisionA:'',clave:rnd(),liga:true,run:null,creado:Date.now()}}
-function segsOf(p){const s=[];p.stops.forEach(x=>{s.push({k:'d',n:'Manejo a '+x.n,en:'Driving to '+(CAT[x.id]?CAT[x.id][3]:x.n),plan:+p.drive||0,to:x.id||''});s.push({k:'s',id:x.id||'',n:x.n,en:CAT[x.id]?CAT[x.id][3]:x.n,plan:+x.m||0})});
+  meet:{es:'',en:'',mapa:''},meetAuto:true,precio:'',moneda:'USD',anticipo:'',metodo:'',pagado:false,propina:'',monedaP:'USD',comision:'',comisionA:'',clave:rnd(),liga:true,sug:true,no:[],run:null,creado:Date.now()}}
+function segsOf(p){const s=[];p.stops.forEach(x=>{s.push({k:'d',n:'Manejo a '+x.n,en:'Driving to '+(CAT[x.id]?CAT[x.id].en:x.n),plan:+p.drive||0,to:x.id||''});s.push({k:'s',id:x.id||'',n:x.n,en:CAT[x.id]?CAT[x.id].en:x.n,plan:+x.m||0})});
   if(s.length)s.push({k:'d',n:backLabel(p),en:backLabel(p,1),plan:+p.drive||0,last:1});return s}
 function startMin(p){const h=toMin(p.hora);if(h!=null)return h;if(p.p==='cru'&&toMin(p.arr)!=null)return toMin(p.arr)+30;return null}
 const isLive=t=>t&&t.run&&!t.run.end;
@@ -209,7 +248,7 @@ function parseMsg(t){
   const sec=(t.split(/(?:Paradas|Stops):/i)[1]||'').split(/⏱️|(?:Tiempo estimado|Estimated time)/i)[0];
   sec.split('\n').forEach(l=>{const m=l.match(/^\s*[•\-*]\s*(.+)$/);if(!m)return;const name=m[1].trim(),lo=name.toLowerCase();
     const x=ATS.find(x=>x[2].toLowerCase()===lo||x[3].toLowerCase()===lo);
-    if(x)p.stops.push({id:x[0],n:x[2],m:x[4]});else if(!/recomiendes|recommendation/i.test(name))p.stops.push({id:'',n:name,m:30})});
+    if(x){const c=CAT[x[0]];p.stops.push({id:x[0],n:c?c.n:x[2],m:c?c.m:x[4]})}else if(!/recomiendes|recommendation/i.test(name))p.stops.push({id:'',n:name,m:30})});
   p.notes=get(/(?:Notas|Notes):\s*([^\n]*)/i);
   p.client=get(/(?:Mi nombre es|My name is):[ \t]*([^\n]*)/i);
   p.meet=Object.assign(meetDefault(p),{mapa:''});
@@ -227,38 +266,72 @@ let API=null,T={},view='agenda',D=null,armed=null,buzz={},pubTimer=0,lastPub=0;
 window.__tc=function(x){API=x.api;if(x.mode==='client')return client(x.clave);owner()};
 
 /* ---------- vista del cliente ---------- */
+// Fotos: archivos del sitio (img/…), ligas https o fotos subidas desde el celular (fs:id, guardadas en fotos/{id}).
+const FOTO={};
+function imgTag(f,cls){if(!okImg(f))return '';if(f.startsWith('fs:')){const id=f.slice(3);return `<img class="${cls||''}" data-fid="${esc(id)}" ${FOTO[id]?`src="${FOTO[id]}"`:''} alt="" loading="lazy">`}return `<img class="${cls||''}" src="${esc(f)}" alt="" loading="lazy">`}
+function hydrate(root){(root||document).querySelectorAll('img[data-fid]:not([src])').forEach(im=>{const id=im.dataset.fid;(FOTO[id]!=null?Promise.resolve(FOTO[id]):API.getFoto(id).then(u=>FOTO[id]=u||'')).then(u=>{if(u)im.src=u}).catch(()=>{})})}
+// Ficha de un lugar (lo que ve el cliente al tocarlo)
+function fichaHTML(g,lang,x={}){
+  const L=(es,en)=>lang==='en'?en:es,nm=lang==='en'?(g.en||g.n):(g.n||g.en),d=lang==='en'?(g.de||g.d):(g.d||g.de),tip=lang==='en'?(g.tpe||g.tp):(g.tp||g.tpe);
+  return `${okImg(g.f)?imgTag(g.f,'ph'):`<div class="em">${esc(g.e||'📍')}</div>`}
+  <div class="bd"><h2>${esc((g.e?g.e+' ':'')+(nm||''))}</h2><p class="lab">⏱️ ${L('Tiempo estimado en el lugar','Estimated time there')}: ≈ ${hm(+g.m||0)}</p>
+  ${d?`<p>${esc(d)}</p>`:''}${tip?`<div class="tip">💡 ${esc(tip)}</div>`:''}${x.extra||''}</div>`;
+}
 // Lo que ve el cliente. Se usa en su liga y en la vista previa del panel.
-function clientHTML(P,lang){
+// o: {op: lugar abierto, sent: pedidos enviados, pv: vista previa, err}
+function clientHTML(P,lang,o={}){
   const L=(es,en)=>lang==='en'?en:es;
   const btn=`<button class="lang" data-l="${lang==='en'?'es':'en'}">${lang==='en'?'Español':'English'}</button>`;
   if(!P||!P.activo)return `<div class="cl-hero" style="position:relative">${btn}<h1>CozuMellow Tours</h1></div><div class="w"><div class="card" style="margin-top:20px"><h2>${L('Esta liga ya no está activa','This link is no longer active')}</h2><p>${L('Escríbele a tu guía para pedir la liga nueva.','Please contact your guide for a new link.')}</p></div></div>`;
   if(P.cerrado)return `<div class="cl-hero" style="position:relative">${btn}<h1>CozuMellow Tours</h1><p>${esc(L('Hola','Hi'))}${P.nombre?' '+esc(P.nombre):''} 👋</p></div><div class="w"><div class="card livebox" style="margin-top:-18px"><h2>${L('¡Gracias por venir! 🌴','Thanks for touring with us! 🌴')}</h2><p style="margin:0">${L('Tu tour ya terminó y esta liga quedó cerrada. ¡Esperamos verte pronto en Cozumel!','Your tour has ended and this link is now closed. We hope to see you again in Cozumel!')}</p></div></div>`;
-  {
-    const lv=P.live||{},on=lv.estado==='curso',fin=lv.estado==='fin';
-    const it=P.segs||[];
-    const hora=i=>{const h=(lv.horas||P.horas||[])[i];return h?clock(h):''};
-    return `<div class="cl-hero" style="position:relative">${btn}
-      <h1>CozuMellow Tours</h1><p>${esc(L('Hola','Hi'))}${P.nombre?' '+esc(P.nombre):''} 👋</p><p class="d">${esc(dayName(P.fecha,lang))}</p></div>
-    <div class="w">
-    ${on?`<div class="card livebox" style="margin-top:-18px"><p class="k">● ${L('EN VIVO','LIVE')}</p><h2>${esc((()=>{const s=it[lv.idx]||{};if(s.last)return '🚗 '+(lang==='en'?s.en:s.n);return lv.k==='d'?L('🚗 Rumbo a ','🚗 On the way to ')+(lang==='en'?s.to_en:s.to):'📍 '+(lang==='en'?s.en:s.n)})())}</h2>
-      ${lv.eta?`<p style="margin:0">${L('Regreso estimado','Estimated return')}: <b>${clock(lv.eta)}</b></p>`:''}<p class="note">${L('Actualizado','Updated')} ${lv.u?clock(lv.u):''}</p></div>`:''}
-    ${fin?`<div class="card livebox" style="margin-top:-18px"><h2>${L('¡Gracias por venir! 🌴','Thanks for touring with us! 🌴')}</h2><p style="margin:0">${L('El tour terminó a las ','The tour ended at ')}${lv.u?clock(lv.u):''}.</p></div>`:''}
-    ${!on&&!fin?`<div class="card" style="margin-top:-18px"><p class="lab">${L('Punto de encuentro','Meeting point')}</p>
-      <div class="meet">${P.hora?`<div class="t">${esc(P.hora)}</div>`:''}${esc(lang==='en'?(P.meet?.en||P.meet?.es||''):(P.meet?.es||P.meet?.en||''))||(P.hora?'':`<span class="note">${L('Tu guía te confirmará el lugar y la hora.','Your guide will confirm the place and time.')}</span>`)}</div>
-      ${/^https:\/\//.test(P.meet?.mapa||'')?`<p style="margin:12px 0 0"><a class="btn" href="${esc(P.meet.mapa)}" target="_blank" rel="noopener">📍 ${L('Ver en el mapa','Open map')}</a></p>`:''}</div>`:''}
-    <h3>${L('Itinerario','Itinerary')}</h3>
-    <ol class="tl it">${it.map((s,i)=>{if(s.k==='d'&&!s.last)return'';const st=on||fin?(i<lv.idx||(fin&&i===lv.idx)?'done':i===lv.idx||(lv.k==='d'&&i===lv.idx+1)?'cur':''):'';
-      const nm=s.last?(lang==='en'?s.en:s.n):(CAT[s.id]?CAT[s.id][1]+' ':'')+(lang==='en'?s.en:s.n);
-      return `<li class="${st}"><span class="dot"></span><span>${esc(nm)}${s.k==='s'&&s.plan?`<br><span class="note">≈ ${hm(s.plan)}</span>`:''}</span><span class="r">${st==='done'?'✓':fin?'—':hora(i)?'≈ '+hora(i):''}</span></li>`}).join('')}</ol>
-    ${it.length?'':`<p class="lab">${L('Tu guía está preparando el itinerario.','Your guide is preparing the itinerary.')}</p>`}
-    <p class="note" style="margin-top:14px">${L('Los horarios son aproximados e incluyen los traslados.','Times are approximate and include driving.')}</p></div>`;
+  const lv=P.live||{},on=lv.estado==='curso',fin=lv.estado==='fin';
+  const it=P.segs||[],G=P.lug||{},sent=o.sent||new Set();
+  const nm=g=>lang==='en'?(g.en||g.n):(g.n||g.en);
+  const hora=i=>{const h=(lv.horas||P.horas||[])[i];return h?clock(h):''};
+  const info=id=>{const g=G[id];return g&&(g.d||g.de||g.f||g.tp||g.tpe)?g:null};
+  const sg=on||fin?[]:(P.sug||[]).filter(id=>G[id]);
+  let sheet='';
+  if(o.op&&G[o.op]){
+    const inT=it.some(s=>s.k==='s'&&s.id===o.op),canAsk=!inT&&sg.includes(o.op),ya=sent.has(o.op);
+    const extra=(canAsk?(ya?`<div class="alert ok" style="margin-top:14px">✓ ${L('Ya se lo pediste a tu guía. Te confirmará pronto.','You asked your guide. They will confirm soon.')}</div>`
+      :`<p class="lab" style="margin-top:14px">${L('Agregarlo suma ≈ ','Adding it takes ≈ ')}${hm((+G[o.op].m||0)+(+P.dr||0))} ${L('con el traslado.','including the drive.')}</p><button class="go big" data-pd="${esc(o.op)}" ${o.pv?'disabled':''}>➕ ${L('Quiero agregarlo a mi tour','Add this to my tour')}</button>${o.pv?'<p class="note">En la vista previa no se envía.</p>':''}`):'')
+      +(o.err?`<div class="alert warn">${L('No se pudo enviar. Escríbele a tu guía por WhatsApp.','It could not be sent. Please message your guide on WhatsApp.')}</div>`:'')
+      +`<button style="width:100%;margin-top:12px" data-cl="1">${L('Cerrar','Close')}</button>`;
+    sheet=`<div class="sheet" data-cl="1"><div class="pan" role="dialog" aria-modal="true" aria-label="${esc(nm(G[o.op]))}">${fichaHTML(G[o.op],lang,{extra})}</div></div>`;
   }
+  return `<div class="cl-hero" style="position:relative">${btn}
+    <h1>CozuMellow Tours</h1><p>${esc(L('Hola','Hi'))}${P.nombre?' '+esc(P.nombre):''} 👋</p><p class="d">${esc(dayName(P.fecha,lang))}</p></div>
+  <div class="w">
+  ${on?`<div class="card livebox" style="margin-top:-18px"><p class="k">● ${L('EN VIVO','LIVE')}</p><h2>${esc((()=>{const s=it[lv.idx]||{};if(s.last)return '🚗 '+(lang==='en'?s.en:s.n);return lv.k==='d'?L('🚗 Rumbo a ','🚗 On the way to ')+(lang==='en'?s.to_en:s.to):'📍 '+(lang==='en'?s.en:s.n)})())}</h2>
+    ${lv.eta?`<p style="margin:0">${L('Regreso estimado','Estimated return')}: <b>${clock(lv.eta)}</b></p>`:''}<p class="note">${L('Actualizado','Updated')} ${lv.u?clock(lv.u):''}</p></div>`:''}
+  ${fin?`<div class="card livebox" style="margin-top:-18px"><h2>${L('¡Gracias por venir! 🌴','Thanks for touring with us! 🌴')}</h2><p style="margin:0">${L('El tour terminó a las ','The tour ended at ')}${lv.u?clock(lv.u):''}.</p></div>`:''}
+  ${!on&&!fin?`<div class="card" style="margin-top:-18px"><p class="lab">${L('Punto de encuentro','Meeting point')}</p>
+    <div class="meet">${P.hora?`<div class="t">${esc(P.hora)}</div>`:''}${esc(lang==='en'?(P.meet?.en||P.meet?.es||''):(P.meet?.es||P.meet?.en||''))||(P.hora?'':`<span class="note">${L('Tu guía te confirmará el lugar y la hora.','Your guide will confirm the place and time.')}</span>`)}</div>
+    ${/^https:\/\//.test(P.meet?.mapa||'')?`<p style="margin:12px 0 0"><a class="btn" href="${esc(P.meet.mapa)}" target="_blank" rel="noopener">📍 ${L('Ver en el mapa','Open map')}</a></p>`:''}</div>`:''}
+  <h3>${L('Itinerario','Itinerary')}</h3>
+  ${it.some(s=>s.k==='s'&&info(s.id))?`<p class="lab">${L('Toca un lugar para ver de qué se trata.','Tap a place to see what it is about.')}</p>`:''}
+  <ol class="tl it">${it.map((s,i)=>{if(s.k==='d'&&!s.last)return'';const st=on||fin?(i<lv.idx||(fin&&i===lv.idx)?'done':i===lv.idx||(lv.k==='d'&&i===lv.idx+1)?'cur':''):'';
+    const n=s.last?(lang==='en'?s.en:s.n):(s.e?s.e+' ':'')+(lang==='en'?s.en:s.n),g=s.k==='s'&&info(s.id);
+    return `<li class="${st}${g?' tap':''}" ${g?`data-op="${esc(s.id)}" role="button" tabindex="0"`:''}><span class="dot"></span><span>${esc(n)}${s.k==='s'&&s.plan?`<br><span class="note">≈ ${hm(s.plan)}${g?` · <span class="mas">${L('Ver info','See info')} ›</span>`:''}</span>`:''}</span><span class="r">${st==='done'?'✓':fin?'—':hora(i)?'≈ '+hora(i):''}</span></li>`}).join('')}</ol>
+  ${it.length?'':`<p class="lab">${L('Tu guía está preparando el itinerario.','Your guide is preparing the itinerary.')}</p>`}
+  <p class="note" style="margin-top:14px">${L('Los horarios son aproximados e incluyen los traslados.','Times are approximate and include driving.')}</p>
+  ${sg.length?`<h3>${L('¿Te gustaría agregar algo?','Would you like to add something?')}</h3><p class="lab" style="margin-bottom:10px">${L('Toca para ver la info y pídeselo a tu guía. Tu guía revisa que alcance el tiempo y te confirma.','Tap to see the details and ask your guide. Your guide will check that it fits your time and confirm.')}</p>
+  <div class="sugs">${sg.map(id=>{const g=G[id];return `<button data-op="${esc(id)}">${okImg(g.f)?imgTag(g.f):`<span class="ei">${esc(g.e||'📍')}</span>`}<span>${esc((g.e?g.e+' ':'')+nm(g))}<small>${sent.has(id)?`<b class="sent">✓ ${L('Pedido','Requested')}</b>`:'+≈ '+hm((+g.m||0)+(+P.dr||0))}</small></span></button>`}).join('')}</div>`:''}
+  </div>${sheet}`;
 }
 function client(clave){
   const box=$('#client');box.hidden=false;$('#status').hidden=true;
-  let P=null,lang=null;
-  const draw=()=>{lang=lang||(P&&P.lang)||'en';document.documentElement.lang=lang;box.innerHTML=clientHTML(P,lang)};
-  box.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){lang=b.dataset.l;draw()}});
+  let P=null,lang=null,op=null,err=false,sent=new Set();const K='tc-ped-'+clave;
+  try{sent=new Set(JSON.parse(localStorage.getItem(K)||'[]'))}catch(e){}
+  const draw=()=>{lang=lang||(P&&P.lang)||'en';document.documentElement.lang=lang;box.innerHTML=clientHTML(P,lang,{op,sent,err});hydrate(box);const b=box.querySelector('.sheet [data-cl]');if(b&&draw.f)b.focus();draw.f=0};
+  box.addEventListener('click',e=>{
+    const b=e.target.closest('[data-l]');if(b){lang=b.dataset.l;draw();return}
+    const pd=e.target.closest('[data-pd]');if(pd){if(pd.disabled)return;const id=pd.dataset.pd;pd.disabled=true;pd.textContent='…';
+      API.pedir(clave,id).then(()=>{sent.add(id);try{localStorage.setItem(K,JSON.stringify([...sent]))}catch(e){}err=false;draw()},()=>{err=true;draw()});return}
+    const c=e.target.closest('[data-cl]');if(c&&(c.tagName==='BUTTON'||e.target===c)){op=null;err=false;draw();return}
+    const o=e.target.closest('[data-op]');if(o){op=o.dataset.op;err=false;draw.f=1;draw()}
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&op){op=null;draw()}else if(e.key==='Enter'&&e.target.matches&&e.target.matches('li[data-op]'))e.target.click()});
   API.watchPub(clave,d=>{P=d;draw()},()=>{P=null;draw()});
 }
 
@@ -266,10 +339,14 @@ function client(clave){
 function owner(){
   $('#owner').hidden=false;
   API.watchTours((list,cache,pending)=>{
-    T=Object.fromEntries(list.map(t=>[t.id,t]));
+    T=Object.fromEntries(list.map(t=>[t.id,t]));if(!cache)loaded=true;cleanPed();
     $('#sync').textContent=cache?'Sin señal: los cambios se guardan y se suben al volver la conexión':pending?'Guardando…':'Todo guardado';
     if(!(view==='nuevo'||view.startsWith('t-'))||!D)render();else navMark();
   },e=>{$('#sync').textContent='No se pudieron leer los datos. Revisa las reglas de Firestore.'});
+  API.watchCat(l=>{if(catDirty)return;setCat(l&&l.length?l:SEED);
+    if(view==='lugares')render();else if((view==='nuevo'||view.startsWith('t-'))&&D&&!pv&&!(document.activeElement&&document.activeElement.matches('input,textarea,select'))){const y=scrollY;drawForm();scrollTo(0,y)}},()=>{});
+  API.watchPedidos(l=>{const n=l.length;if(pedN>=0&&n>pedN)try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}pedN=n;PED=l;cleanPed();navMark();
+    if(view==='agenda')render();else{const b=$('#pedbox');if(b&&D)b.innerHTML=pedBox(D.clave)}},()=>{});
   window.addEventListener('hashchange',route);route();loadCru();
   setInterval(tick,250);
   setInterval(()=>{if(view==='agenda')render()},60000);
@@ -277,8 +354,9 @@ function owner(){
 function route(){
   const h=location.hash.slice(1)||'agenda';
   if(dirty&&D)commit(); // guarda lo pendiente antes de cambiar de pantalla
-  pv=false;
-  const prev=view;view=['agenda','nuevo','vivo','registro'].includes(h)||h.startsWith('t-')?h:'agenda';
+  pv=false;pvOp=null;
+  const prev=view;view=['agenda','nuevo','vivo','registro','lugares'].includes(h)||h.startsWith('t-')||h.startsWith('l-')?h:'agenda';
+  if(view==='lugares')lugBack=null;
   if(view==='nuevo'&&prev!=='nuevo'){D=D&&!T[D.id]?D:blank()}
   if(view.startsWith('t-')){const t=T[view.slice(2)];D=t?JSON.parse(JSON.stringify(t)):null}
   armed=null;render();window.scrollTo(0,0);
@@ -286,7 +364,8 @@ function route(){
 function go(v){if(location.hash==='#'+v)route();else location.hash=v}
 const liveTour=()=>Object.values(T).find(isLive);
 function navMark(){
-  document.querySelectorAll('nav a').forEach(a=>(a.dataset.v===view||(a.dataset.v==='agenda'&&view.startsWith('t-')))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  document.querySelectorAll('nav a').forEach(a=>(a.dataset.v===view||(a.dataset.v==='agenda'&&view.startsWith('t-'))||(a.dataset.v==='lugares'&&view.startsWith('l-')))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  const na=document.querySelector('nav a[data-v=agenda]'),np=pedList().length;if(na)na.textContent=np?`Agenda 📩${np}`:'Agenda';
   $('#navLive').classList.toggle('live',!!liveTour());$('#navLive').textContent=liveTour()?'● En curso':'En curso';
 }
 function render(){
@@ -296,6 +375,8 @@ function render(){
   else if(view==='nuevo'||view.startsWith('t-')){if(!D){m.innerHTML='<h2>No encontré ese tour</h2><p><a class="btn" href="#agenda">Volver a la agenda</a></p>';return}drawForm()}
   else if(view==='vivo'){live();tick.n=0;tick()}
   else if(view==='registro')m.innerHTML=registro();
+  else if(view==='lugares'){m.innerHTML=lugares();hydrate(m)}
+  else if(view.startsWith('l-')){m.innerHTML=lugForm();lugPv();hydrate(m)}
 }
 
 /* ---------- agenda ---------- */
@@ -315,6 +396,7 @@ function agenda(){
   const hechos=all.filter(t=>t.estado==='terminado'&&!isLive(t)).reverse().slice(0,10),canc=all.filter(t=>t.estado==='cancelado').reverse();
   const sec=(h,l,empty)=>`<h3>${h}</h3>${l.length?l.map(trow).join(''):`<p class="lab">${empty}</p>`}`;
   return `<h2>Agenda</h2>
+  <div id="pedbox">${pedBox()}</div>
   <p><a class="btn go" href="#nuevo">+ Nuevo tour</a></p>
   ${sec('Hoy',hoy,'No hay tours para hoy.')}
   ${sec('Próximos',prox,'No hay tours próximos.')}
@@ -325,11 +407,11 @@ function agenda(){
 }
 
 /* ---------- ficha / formulario ---------- */
-let pv=false,pvLang=null;
+let pv=false,pvLang=null,pvOp=null;
 function tabs(){return `<div class="tabs"><button data-a="tab" data-k="0" class="${pv?'':'on'}">✏️ Mi panel</button><button data-a="tab" data-k="1" class="${pv?'on':''}">👁 Vista del cliente</button></div>`}
 function drawPreview(){
   const P=pubDoc(D);pvLang=pvLang||D.lang||'en';
-  $('#main').innerHTML=tabs()+`<p class="lab" style="margin:10px 0">Así lo ve tu cliente en este momento. Cada cambio que haces en tu panel aparece aquí y en su liga.</p><div class="phone">${clientHTML(P,pvLang)}</div>`;
+  $('#main').innerHTML=tabs()+`<p class="lab" style="margin:10px 0">Así lo ve tu cliente en este momento. Cada cambio que haces en tu panel aparece aquí y en su liga.</p><div class="phone">${clientHTML(P,pvLang,{op:pvOp,pv:true})}</div>`;hydrate($('#main'));
 }
 function drawForm(){
   if(pv)return drawPreview();
@@ -339,6 +421,7 @@ function drawForm(){
   ${isNew?`<div class="card" style="margin-top:12px"><label class="f" style="margin:0"><span>Pega el mensaje de WhatsApp que te mandó el cliente desde Arma tu tour y se llena todo solo (o llena los datos a mano abajo)</span>
     <textarea id="msg" rows="4" placeholder="Hola Fernando, armé mi tour en Cozumel:&#10;📅 Fecha: …"></textarea></label>
     <div class="row" style="margin-top:8px"><button class="go" data-a="parse">Leer mensaje</button><span class="note" id="pmsg"></span></div></div>`:''}
+  <div id="pedbox">${pedBox(p.clave)}</div>
   ${!lv&&!closed&&p.estado!=='cancelado'&&p.stops.length?`<button class="go big" data-a="start" style="margin-top:12px" ${liveTour()?'disabled':''}>${liveTour()?'Hay otro tour en curso':'▶ Empezar este tour'}</button>`:''}
   ${lv?`<p><a class="btn go big" href="#vivo">Ver el cronómetro</a></p>`:''}
 
@@ -369,9 +452,9 @@ function drawForm(){
 
   <h3>3 · Paradas</h3>
   <p class="lab">Toca para agregar o quitar. El orden de abajo es el del recorrido.</p>
-  <div class="cat" style="margin-top:8px">${ATS.map(x=>`<button data-a="tog" data-k="${x[0]}" class="${p.stops.some(s=>s.id===x[0])?'on':''}"><i>${x[1]}</i><span>${esc(x[2])}<small>≈ ${hm(x[4])}</small></span></button>`).join('')}</div>
+  <div class="cat" style="margin-top:8px">${LUG.map(x=>`<button data-a="tog" data-k="${esc(x.id)}" class="${p.stops.some(s=>s.id===x.id)?'on':''}"><i>${esc(x.e)}</i><span>${esc(x.n)}<small>≈ ${hm(x.m)}</small></span></button>`).join('')}</div>
   <div id="selwrap"></div>
-  <div class="row" style="margin-top:8px"><button data-a="custom">+ Otra parada</button>
+  <div class="row" style="margin-top:8px"><button data-a="custom">+ Otra parada</button><a class="btn" href="#lugares">✏️ Mis lugares</a>
   <label class="row" style="gap:6px"><span class="lab">Manejo por tramo</span><input type="number" inputmode="numeric" min="0" data-k="drive" value="${esc(p.drive)}" style="width:78px"><span class="lab">min</span></label></div>
   <div id="sum"></div>
 
@@ -392,11 +475,12 @@ function drawForm(){
 
   <h3>6 · Lo que ve el cliente</h3>
   <div class="card">
-    <p class="lab" style="margin-bottom:6px">Solo esto: el punto de encuentro, el itinerario con horarios aproximados y, el día del tour, en qué parada van.</p>
+    <p class="lab" style="margin-bottom:6px">Solo esto: el punto de encuentro, el itinerario con horarios aproximados, la ficha de cada lugar (la editas en <a href="#lugares">Mis lugares</a>) y, el día del tour, en qué parada van.</p>
     <label class="f"><span>Punto de encuentro (español)</span><input data-m="es" value="${esc(p.meet.es)}"></label>
     <label class="f"><span>Punto de encuentro (inglés)</span><input data-m="en" value="${esc(p.meet.en)}"></label>
     <label class="f"><span>Liga de Google Maps (opcional)</span><input data-m="mapa" type="url" value="${esc(p.meet.mapa)}" placeholder="https://maps.app.goo.gl/…"></label>
     <label class="chk"><input type="checkbox" data-k="liga" ${p.liga?'checked':''}> Liga del cliente activa</label>
+    <label class="chk"><input type="checkbox" data-k="sug" ${p.sug!==false?'checked':''}> Que pueda pedirte más paradas (tus lugares con ➕)</label>
     ${closed?`<div class="alert info">Este tour ya terminó: su liga quedó cerrada y el cliente solo ve el agradecimiento. Para otro cliente crea un tour nuevo (o usa “Duplicar”): cada tour tiene su propia liga.</div>`:''}
     ${p.liga&&!closed?`<p class="lab" style="margin-top:10px">Liga del cliente (sirve solo para este tour)</p><div class="link">${esc(url)}</div>
     <div class="row" style="margin-top:8px"><button data-a="copylink">Copiar liga</button>
@@ -420,7 +504,8 @@ function selList(){
     <div class="drv">🚗 Manejo · ${esc(p.drive)} min</div>
     <div class="sel"><span class="k">${i+1}</span><input data-s="${i}" data-f="n" value="${esc(s.n)}" aria-label="Nombre de la parada ${i+1}">
       <input type="number" inputmode="numeric" min="0" data-s="${i}" data-f="m" value="${esc(s.m)}" aria-label="Minutos de la parada ${i+1}">
-      <span class="mv"><button data-a="up" data-i="${i}" aria-label="Subir" ${i?'':'disabled'}>↑</button><button data-a="rm" data-i="${i}" aria-label="Quitar">✕</button></span></div>`).join('')
+      <span class="mv"><button data-a="up" data-i="${i}" aria-label="Subir" ${i?'':'disabled'}>↑</button><button data-a="rm" data-i="${i}" aria-label="Quitar">✕</button></span></div>
+    ${s.id&&CAT[s.id]?'':`<div class="drv" style="padding-top:0"><button class="danger" style="min-height:36px;padding:0 6px;color:var(--t)" data-a="tolug" data-i="${i}">⭐ Guardar en Mis lugares (inglés, foto e info)</button></div>`}`).join('')
     +`<div class="drv">🚗 ${esc(backLabel(p))} · ${esc(p.drive)} min</div>`:'';
 }
 function summary(){
@@ -438,18 +523,23 @@ function syncMeet(){if(!D.meetAuto)return;const m=meetDefault(D);D.meet.es=m.es;
 
 /* ---------- publicar lo que ve el cliente ---------- */
 function pubDoc(t){
-  const segs=segsOf(t).map(s=>({k:s.k,id:s.id||'',n:s.n,en:s.en,plan:s.plan,last:s.last?1:0,to:s.k==='d'&&!s.last?s.n.replace(/^Manejo a /,''):'',to_en:s.k==='d'&&!s.last?s.en.replace(/^Driving to /,''):''}));
+  const segs=segsOf(t).map(s=>({k:s.k,id:s.id||'',e:s.k==='s'&&CAT[s.id]?CAT[s.id].e:'',n:s.n,en:s.en,plan:s.plan,last:s.last?1:0,to:s.k==='d'&&!s.last?s.n.replace(/^Manejo a /,''):'',to_en:s.k==='d'&&!s.last?s.en.replace(/^Driving to /,''):''}));
   const s0=startMin(t);let horas=[];
   if(s0!=null&&t.date){let c=dayTs(t.date,s0);horas=segs.map(s=>{const h=c;c+=s.plan*60000;return h})}
   const nombre=(t.client||'').split(' ')[0];
   // Liga de un solo uso: al terminar el tour se cierra y solo muestra el agradecimiento.
   if(t.estado==='terminado'&&!isLive(t))return{activo:!!t.liga,cerrado:true,lang:t.lang,nombre,u:Date.now()};
   const o={activo:!!t.liga&&t.estado!=='cancelado',lang:t.lang,nombre,fecha:t.date,hora:t.hora||(s0!=null?fromMin(s0):''),meet:{es:t.meet.es||'',en:t.meet.en||'',mapa:/^https:\/\//.test(t.meet.mapa||'')?t.meet.mapa:''},segs,horas,u:Date.now()};
-  if(t.run){const r=t.run;o.segs=r.segs.map(s=>({k:s.k,id:s.id||'',n:s.n,en:s.en||s.n,plan:s.plan,last:s.last?1:0,to:s.k==='d'&&!s.last?s.n.replace(/^Manejo a /,''):'',to_en:s.k==='d'&&!s.last?(s.en||s.n).replace(/^Driving to /,''):''}));
+  if(t.run){const r=t.run;o.segs=r.segs.map(s=>({k:s.k,id:s.id||'',e:s.k==='s'&&CAT[s.id]?CAT[s.id].e:'',n:s.n,en:s.en||s.n,plan:s.plan,last:s.last?1:0,to:s.k==='d'&&!s.last?s.n.replace(/^Manejo a /,''):'',to_en:s.k==='d'&&!s.last?(s.en||s.n).replace(/^Driving to /,''):''}));
     const now=Date.now(),st=r.end?null:stats(r,now);
     o.live={estado:r.end?'fin':'curso',idx:r.cur,k:r.segs[r.cur]?.k||'d',eta:st?st.eta:r.end,u:now,horas:estHoras(r,now)}}
+  // Sugerencias: tus lugares marcados ➕ que no están en el tour y que no rechazaste
+  o.sug=t.sug!==false&&!t.run&&t.estado!=='cancelado'?LUG.filter(c=>c.sug&&c.n&&!t.stops.some(s=>s.id===c.id)&&!(t.no||[]).includes(c.id)).map(c=>c.id):[];
+  o.dr=+t.drive||0;
+  o.lug=lugInfo([...new Set([...o.segs.filter(s=>s.k==='s'&&s.id).map(s=>s.id),...o.sug])]);
   return o;
 }
+function lugInfo(ids){const o={};ids.forEach(id=>{const c=CAT[id];if(c)o[id]={e:c.e||'',n:c.n||'',en:c.en||'',m:+c.m||0,d:c.d||'',de:c.de||'',tp:c.tp||'',tpe:c.tpe||'',f:okImg(c.f)?c.f:''}});return o}
 function estHoras(r,now){const out=[];let c=0;r.segs.forEach((s,i)=>{if(s.s&&i<=r.cur){out.push(s.s);c=i===r.cur&&!s.e?Math.max(now,s.s+s.plan*60000+(s.p||0)):(s.e||now)}else{out.push(c);c+=s.plan*60000}});return out}
 function publish(t){if(!t.clave)return;lastPub=Date.now();API.savePub(t.clave,pubDoc(t)).catch(()=>{})}
 function saveT(t){t.u=Date.now();T[t.id]=t;API.saveTour(t).catch(()=>{$('#sync').textContent='No se pudo guardar. Revisa la conexión.'});publish(t)}
@@ -504,7 +594,7 @@ function live(){
   const hasNext=r.segs.some((x,i)=>i>r.cur&&x.k==='s');
   m.innerHTML=`<div class="card now">
     <p class="k">${s.k==='d'?'🚗 Manejando':'📍 En la parada'}${s.plan?` · previsto ${hm(s.plan)}`:''}</p>
-    <h2>${esc(s.k==='d'?s.n:(CAT[s.id]?CAT[s.id][1]+' ':'')+s.n)}</h2>
+    <h2>${esc(s.k==='d'?s.n:ce(s.id)+s.n)}</h2>
     <div class="row between" style="align-items:baseline"><span class="stime" id="st">00:00</span><span class="lab" id="sl"></span></div>
     <div class="tbar" style="margin:10px 0 0"><div class="bg" id="sb"><i style="width:0"></i></div></div>
     <div id="warn"></div>
@@ -526,7 +616,7 @@ function timeline(now){
   el.innerHTML=r.segs.map((s,i)=>{
     const st=i<r.cur?'done':i===r.cur?'cur':'';
     let x;if(i<=r.cur){const ms=segMs(r,i,now),d=ms-s.plan*60000;x=fmt(ms)+(i<r.cur&&s.plan?` <span class="${d>60000?'late':'early'}">${d>=0?'+':'−'}${fmin(d)}</span>`:'')}else x=`${s.plan} min`;
-    return `<li class="${s.k} ${st}"><span class="dot"></span><span>${esc(s.k==='s'&&CAT[s.id]?CAT[s.id][1]+' '+s.n:s.n)}</span><span class="r">${x}</span></li>`}).join('');
+    return `<li class="${s.k} ${st}"><span class="dot"></span><span>${esc(s.k==='s'?ce(s.id)+s.n:s.n)}</span><span class="r">${x}</span></li>`}).join('');
 }
 function tick(){
   const t=liveTour();if(!t)return;const r=t.run,now=Date.now();
@@ -588,13 +678,85 @@ function registro(){
     <div class="stat"><b>${canc.length}</b><span>cancelados</span></div>
   </div>
   <p class="note">Dólares y pesos van por separado, sin convertir.</p>
-  ${top.length?`<h3>Actividades más pedidas</h3><table><thead><tr><th>Actividad</th><th class="n">Tours</th></tr></thead><tbody>${top.map(([k,n])=>`<tr><td>${esc(CAT[k]?CAT[k][1]+' '+CAT[k][2]:'Otras paradas')}</td><td class="n">${n}</td></tr>`).join('')}</tbody></table>`:''}
+  ${top.length?`<h3>Actividades más pedidas</h3><table><thead><tr><th>Actividad</th><th class="n">Tours</th></tr></thead><tbody>${top.map(([k,n])=>`<tr><td>${esc(cname(k))}</td><td class="n">${n}</td></tr>`).join('')}</tbody></table>`:''}
   ${avg.length?`<h3>Tiempo real promedio</h3><p class="lab">De todos los tours cronometrados, para ajustar las duraciones de Arma tu tour.</p>
   <table><thead><tr><th>Actividad</th><th class="n">Veces</th><th class="n">Real</th><th class="n">Plan</th></tr></thead><tbody>
-  ${avg.map(([k,x])=>`<tr><td>${k==='_d'?'🚗 Manejo por tramo':esc(CAT[k]?CAT[k][1]+' '+CAT[k][2]:k)}</td><td class="n">${x.n}</td><td class="n ${x.ms/x.n>x.plan/x.n*60000+60000?'late':''}">${Math.round(x.ms/x.n/60000)} min</td><td class="n">${Math.round(x.plan/x.n)} min</td></tr>`).join('')}</tbody></table>`:''}
+  ${avg.map(([k,x])=>`<tr><td>${k==='_d'?'🚗 Manejo por tramo':esc(CAT[k]?cname(k):'Parada ya borrada')}</td><td class="n">${x.n}</td><td class="n ${x.ms/x.n>x.plan/x.n*60000+60000?'late':''}">${Math.round(x.ms/x.n/60000)} min</td><td class="n">${Math.round(x.plan/x.n)} min</td></tr>`).join('')}</tbody></table>`:''}
   <h3>Tours del periodo</h3>${L.length?L.sort((a,b)=>b.date.localeCompare(a.date)).map(trow).join(''):'<p class="lab">No hay tours en este periodo.</p>'}
   ${L.length?`<p style="margin-top:14px"><button data-a="csv">Copiar como tabla (CSV)</button> <span class="note" id="cpmsg"></span></p>`:''}
   <p style="margin-top:26px"><button data-a="out">Cerrar sesión</button></p>`;
+}
+
+/* ---------- pedidos de los clientes ---------- */
+let PED=[],pedN=-1,loaded=false;
+const tourBy=k=>Object.values(T).find(t=>t.clave===k);
+const pedList=k=>PED.filter(x=>{const t=tourBy(x.clave);return t&&CAT[x.id]&&(!k||x.clave===k)});
+// Borra pedidos de tours que ya no existen, terminaron o ya tienen esa parada
+function cleanPed(){if(!loaded)return;PED.forEach(x=>{const t=tourBy(x.clave);if(!t||t.estado==='terminado'||t.estado==='cancelado'||!CAT[x.id]||t.stops.some(s=>s.id===x.id)){API.delPedido(x.pid).catch(()=>{});PED=PED.filter(p=>p!==x)}})}
+function pedBox(k){
+  return pedList(k).map(x=>{const t=tourBy(x.clave),c=CAT[x.id],add=(+c.m||0)+(+t.drive||0),tot=planMin(t)+add;
+    return `<div class="card ped"><p style="margin:0">📩 <b>${esc(t.client||'Tu cliente')}</b> quiere agregar <b>${esc(c.e+' '+c.n)}</b></p>
+    <p class="lab" style="margin-top:4px">Suma ≈ ${hm(add)} con el manejo. El tour quedaría en ≈ ${hm(tot)}${tot>MAXT?' <b class="late">(se pasa de 5 h)</b>':''}.</p>
+    <div class="row" style="margin-top:8px"><button class="go" data-a="pedok" data-k="${esc(x.pid)}">Agregar</button><button data-a="pedno" data-k="${esc(x.pid)}">No, gracias</button>${k?'':`<a class="btn" href="#t-${esc(t.id)}">Ver tour</a>`}</div></div>`}).join('');
+}
+function pedResp(pid,ok){
+  const x=PED.find(p=>p.pid===pid),tt=x&&tourBy(x.clave);if(!tt)return;
+  const editing=D&&D.id===tt.id,t=editing?D:JSON.parse(JSON.stringify(tt)),c=CAT[x.id];
+  if(ok&&c&&!t.stops.some(s=>s.id===c.id)){t.stops.push({id:c.id,n:c.n,m:+c.m||0});
+    const r=tt.run;if(r&&!r.end&&r.segs.length-1>r.cur){const d=+t.drive||0;r.segs.splice(r.segs.length-1,0,{k:'d',n:'Manejo a '+c.n,en:'Driving to '+c.en,plan:d,to:c.id,s:null,e:null,p:0},{k:'s',id:c.id,n:c.n,en:c.en,plan:+c.m||0,s:null,e:null,p:0})}}
+  if(!ok)t.no=[...(t.no||[]),x.id];
+  PED=PED.filter(p=>p.pid!==pid);API.delPedido(pid).catch(()=>{});
+  if(editing){const y=scrollY;drawForm();scrollTo(0,y);commit()}else{if(tt.run)t.run=tt.run;saveT(t);render()}
+}
+
+/* ---------- Mis lugares ---------- */
+let catT=0,catDirty=false,lugBack=null,lugLang='en';
+// Se guarda solo y se vuelve a publicar en las ligas de los tours que no han terminado
+function catSave(){catDirty=true;const m=$('#savemsg');if(m)m.textContent='Guardando…';clearTimeout(catT);
+  catT=setTimeout(()=>{catDirty=false;API.saveCat(LUG).catch(()=>{});Object.values(T).forEach(t=>{if(isLive(t)||t.estado==='pendiente'||t.estado==='confirmado')publish(t)});const m=$('#savemsg');if(m)m.textContent='✓ Guardado · tus clientes ya lo ven'},700)}
+function lugares(){
+  return `<h2>Mis lugares</h2><p class="lab">Tus paradas, con la ficha que ve el cliente al tocarlas en su liga. Las que tienen ➕ se le ofrecen como sugerencia.</p>
+  <p style="margin-top:12px"><button class="go" data-a="lugnew">+ Nuevo lugar</button></p>
+  ${LUG.map(x=>`<a class="lug" href="#l-${esc(x.id)}">${okImg(x.f)?imgTag(x.f):`<span class="ei">${esc(x.e||'📍')}</span>`}<span><b>${esc((x.e||'')+' '+(x.n||'Sin nombre'))}</b><br><span class="lab">${esc(x.en||'Falta el nombre en inglés')} · ≈ ${hm(+x.m||0)}${x.sug?' · ➕':''}</span></span><span class="chev">›</span></a>`).join('')}`;
+}
+function lugForm(){
+  const x=CAT[view.slice(2)];if(!x)return '<h2>No encontré ese lugar</h2><p><a class="btn" href="#lugares">Ver mis lugares</a></p>';
+  const back=lugBack?'#'+lugBack:'#lugares';
+  return `<p style="margin-top:14px"><a class="btn" href="${back}">← ${lugBack?'Volver al tour':'Mis lugares'}</a></p>
+  <h2 id="lugh">${esc((x.e||'')+' '+(x.n||'Nuevo lugar'))}</h2>
+  <div class="grid2" style="grid-template-columns:90px minmax(0,1fr)"><label class="f"><span>Icono</span><input data-g="e" value="${esc(x.e)}" style="text-align:center;font-size:22px"></label>
+  <label class="f"><span>Minutos en el lugar</span><input type="number" inputmode="numeric" min="0" data-g="m" value="${esc(x.m)}"></label></div>
+  <label class="f"><span>Nombre en español</span><input data-g="n" value="${esc(x.n)}" placeholder="Ej. Tequilera"></label>
+  <label class="f"><span>Nombre en inglés</span><input data-g="en" value="${esc(x.en)}" placeholder="Ej. Tequila tasting"></label>
+  <h3>Ficha para el cliente</h3>
+  <div id="lugimg" style="border-radius:14px;overflow:hidden">${okImg(x.f)?imgTag(x.f):''}</div>
+  <div class="row" style="margin-top:8px"><label class="btn">📷 ${x.f?'Cambiar foto':'Subir foto'}<input type="file" accept="image/*" id="lugfile" hidden></label>${x.f?'<button class="danger" data-a="lugnofoto">Quitar foto</button>':''}</div>
+  <label class="f"><span>Descripción (español)</span><textarea data-g="d" rows="4" placeholder="Qué van a hacer y por qué vale la pena">${esc(x.d)}</textarea></label>
+  <label class="f"><span>Descripción (inglés)</span><textarea data-g="de" rows="4">${esc(x.de)}</textarea></label>
+  <label class="f"><span>💡 Tip: qué llevar o qué saber (español)</span><input data-g="tp" value="${esc(x.tp)}" placeholder="Ej. Traigan traje de baño"></label>
+  <label class="f"><span>💡 Tip (inglés)</span><input data-g="tpe" value="${esc(x.tpe)}"></label>
+  <label class="chk"><input type="checkbox" data-g="sug" ${x.sug?'checked':''}> ➕ Ofrecerlo a mis clientes como sugerencia</label>
+  <div class="savebar"><span id="savemsg">Se guarda solo</span><a class="btn go" href="${back}">Listo</a></div>
+  <h3>Así lo ve el cliente</h3>
+  <div class="seg" style="margin-bottom:10px"><button data-lpl="en" id="lpl-en">English</button><button data-lpl="es" id="lpl-es">Español</button></div>
+  <div id="lugpv"></div>
+  <p style="margin-top:18px"><button class="danger" data-a="lugdel">${armed==='lugdel'?'Toca otra vez para borrarlo':'Borrar este lugar'}</button></p>
+  <p class="note">Los tours que ya lo tienen conservan la parada, pero sin ficha.</p>`;
+}
+function lugPv(){const e=$('#lugpv'),x=CAT[view.slice(2)];if(!e||!x)return;
+  ['en','es'].forEach(l=>{const b=$('#lpl-'+l);if(b)b.classList.toggle('on',lugLang===l)});
+  e.innerHTML=`<div class="pan inline">${fichaHTML(x,lugLang)}</div>`;hydrate(e)}
+// Foto desde el celular: se achica a 900 px y se guarda en Firestore (fotos/{id})
+async function upFoto(file){
+  const x=CAT[view.slice(2)];if(!x)return;const m=$('#savemsg');if(m)m.textContent='Subiendo foto…';
+  try{
+    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)});
+    const W=Math.min(900,img.naturalWidth),H=Math.round(img.naturalHeight*W/img.naturalWidth),c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(img,0,0,W,H);
+    let q=.75,u=c.toDataURL('image/jpeg',q);while(u.length>600000&&q>.3){q-=.15;u=c.toDataURL('image/jpeg',q)}
+    const id=uid();FOTO[id]=u;API.saveFoto(id,u).catch(()=>{});
+    const old=x.f;x.f='fs:'+id;if(/^fs:/.test(old||''))API.delFoto(old.slice(3)).catch(()=>{});
+    catSave();render();
+  }catch(e){if(m)m.textContent='No se pudo leer esa foto'}
 }
 
 /* ---------- eventos ---------- */
@@ -616,6 +778,9 @@ function commit(){
 const ch=f=>{f();const y=scrollY;drawForm();scrollTo(0,y);autosave()};
 document.addEventListener('click',e=>{
   const l=e.target.closest('[data-l]');if(l&&pv&&!$('#owner').hidden){pvLang=l.dataset.l;drawPreview();return}
+  if(pv&&!$('#owner').hidden&&e.target.closest('.phone,.sheet')){const c=e.target.closest('[data-cl]');if(c&&(c.tagName==='BUTTON'||e.target===c)){pvOp=null;drawPreview();return}
+    const o=e.target.closest('[data-op]');if(o){pvOp=o.dataset.op;drawPreview();return}}
+  const lp=e.target.closest('[data-lpl]');if(lp){lugLang=lp.dataset.lpl;lugPv();return}
   const b=e.target.closest('[data-a]');if(!b||b.disabled||!API)return;
   const a=b.dataset.a,k=b.dataset.k,i=+b.dataset.i;
   if(A[a])return A[a]();
@@ -629,7 +794,7 @@ document.addEventListener('click',e=>{
     veh:()=>ch(()=>D.v=k),
     pick:()=>ch(()=>{D.p=k;D.auto=k==='cru';syncMeet()}),
     auto:()=>ch(()=>{D.auto=true;D.limit=''}),
-    tog:()=>ch(()=>{const j=D.stops.findIndex(s=>s.id===k);if(j>=0)D.stops.splice(j,1);else D.stops.push({id:k,n:CAT[k][2],m:CAT[k][4]})}),
+    tog:()=>ch(()=>{const j=D.stops.findIndex(s=>s.id===k);if(j>=0)D.stops.splice(j,1);else D.stops.push({id:k,n:CAT[k].n,m:CAT[k].m})}),
     custom:()=>{ch(()=>D.stops.push({id:'',n:'Otra parada',m:30}));const l=document.querySelectorAll('#selwrap input[data-f=n]');l[l.length-1]?.select()},
     up:()=>ch(()=>{const s=D.stops;[s[i-1],s[i]]=[s[i],s[i-1]]}),
     rm:()=>ch(()=>D.stops.splice(i,1)),
@@ -647,13 +812,24 @@ document.addEventListener('click',e=>{
       Object.values(T).filter(t=>regP==='all'||t.date.startsWith(regP)).sort((a,b)=>a.date.localeCompare(b.date)).forEach(t=>rows.push([t.date,t.hora,t.client,t.estado,t.a,t.n,t.v,t.ship,t.stops.map(s=>s.n).join(' / '),t.precio,t.moneda,t.anticipo,t.pagado?'sí':'no',debe(t),t.propina||'',t.propina?(t.monedaP||'USD'):'',t.comision||'',t.comisionA||'',t.run&&t.run.end?Math.round((t.run.end-t.run.start-(t.run.pausedMs||0))/60000):'']));
       const csv=rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n');
       navigator.clipboard.writeText(csv).then(()=>$('#cpmsg').textContent='Copiado',()=>$('#cpmsg').textContent='No se pudo copiar')},
-    out:()=>API.signOut()
+    out:()=>API.signOut(),
+    pedok:()=>pedResp(k,true),
+    pedno:()=>pedResp(k,false),
+    tolug:()=>{const s=D.stops[i];if(!s)return;const x={id:uid(),e:'📍',n:s.n,en:s.n,m:+s.m||0,d:'',de:'',tp:'',tpe:'',f:'',sug:false};LUG.push(x);CAT[x.id]=x;s.id=x.id;commit();catSave();lugBack='t-'+D.id;go('l-'+x.id)},
+    lugnew:()=>{const x={id:uid(),e:'📍',n:'',en:'',m:30,d:'',de:'',tp:'',tpe:'',f:'',sug:true};LUG.push(x);CAT[x.id]=x;catSave();go('l-'+x.id)},
+    lugdel:()=>{if(armed!=='lugdel'){armed='lugdel';render();return}armed=null;const id=view.slice(2),x=CAT[id];if(x&&/^fs:/.test(x.f))API.delFoto(x.f.slice(3)).catch(()=>{});setCat(LUG.filter(y=>y.id!==id));catSave();go('lugares')},
+    lugnofoto:()=>{const x=CAT[view.slice(2)];if(!x)return;if(/^fs:/.test(x.f))API.delFoto(x.f.slice(3)).catch(()=>{});x.f='';catSave();render()}
   })[a]?.();
 });
 // "Descartar cronómetro" pide confirmación
 A.cancelrun=(f=>()=>{if(armed==='cancelrun'){armed=null;f()}else{armed='cancelrun';render()}})(A.cancelrun);
 document.addEventListener('input',e=>{
-  const t=e.target;if(!D||!t.closest('#main'))return;
+  const t=e.target;
+  if(t.dataset.g!=null&&view.startsWith('l-')){const x=CAT[view.slice(2)];if(!x)return;const g=t.dataset.g;
+    x[g]=t.type==='checkbox'?t.checked:g==='m'?Math.max(0,+t.value||0):t.value;catSave();lugPv();
+    if(g==='e'||g==='n'){const h=$('#lugh');if(h)h.textContent=(x.e||'')+' '+(x.n||'Nuevo lugar')}
+    if(g==='f'){const im=$('#lugimg');if(im)im.innerHTML=okImg(x.f)?imgTag(x.f):''}return}
+  if(!D||!t.closest('#main'))return;
   if(t.id==='regP'){regP=t.value;render();return}
   if(t.id==='shipSel'){const x=ships(D.date)[+t.value];if(x){D.ship=x[0];D.arr=hhmm(x[2]);D.dep=hhmm(x[3]);D.pier=x[4]||'';D.auto=true;D.hora='';syncMeet();const y=scrollY;drawForm();scrollTo(0,y);autosave()}return}
   if(t.dataset.m){D.meet[t.dataset.m]=t.value;D.meetAuto=false;autosave();return}
@@ -672,7 +848,7 @@ document.addEventListener('input',e=>{
     summary();return}
   if(t.dataset.s!=null){const s=D.stops[+t.dataset.s];if(!s)return;if(t.dataset.f==='m')s.m=Math.max(0,+t.value||0);else s.n=t.value;summary();autosave()}
 });
-document.addEventListener('change',e=>{if(e.target.id==='regP'){regP=e.target.value;render()}});
+document.addEventListener('change',e=>{if(e.target.id==='regP'){regP=e.target.value;render()}if(e.target.id==='lugfile'&&e.target.files[0])upFoto(e.target.files[0])});
 
 /* pantalla encendida durante el tour */
 let wl=null;
@@ -683,6 +859,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&API&&!$('
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
-<script type="module" src="firebase.js?v=19f27de"></script>
+<script type="module" src="firebase.js?v=lug1"></script>
 </body>
 </html>

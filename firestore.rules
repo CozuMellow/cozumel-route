@@ -7,21 +7,31 @@ service cloud.firestore {
     function isOwner() {
       return request.auth != null && request.auth.uid == 'Ii76lfWlhFeSzEogDKPj1e3271s2';
     }
-
-    // Tours completos (cliente, pagos, notas, cronómetro): solo Fernando.
+    // Tours completos: solo Fernando.
     match /tours/{id} {
       allow read, write: if isOwner();
     }
-
-    // Lo que ve cada cliente: itinerario, punto de encuentro y avance en vivo.
-    // Cualquiera con la liga puede leer SU documento si la liga está activa,
-    // pero nadie puede listar los demás. Solo Fernando escribe.
+    // Lo que ve el cliente: cualquiera con la clave puede leer su tour si está activo; nadie puede listarlos.
     match /publico/{clave} {
       allow get: if isOwner() || (resource != null && resource.data.activo == true);
       allow list, write: if isOwner();
     }
-
-    // Todo lo demás: solo Fernando.
+    // Fotos de Mis lugares: se ven en las fichas de los clientes.
+    match /fotos/{id} {
+      allow get: if true;
+      allow list, write: if isOwner();
+    }
+    // Paradas que pide el cliente: solo puede crear una, para su propio tour activo.
+    match /pedidos/{pid} {
+      allow create: if request.resource.data.keys().hasOnly(['clave', 'id', 't'])
+        && request.resource.data.clave is string && request.resource.data.clave.size() < 64
+        && request.resource.data.id is string && request.resource.data.id.size() < 40
+        && pid == request.resource.data.clave + '_' + request.resource.data.id
+        && request.resource.data.t == request.time
+        && get(/databases/$(database)/documents/publico/$(request.resource.data.clave)).data.activo == true;
+      allow read, update, delete: if isOwner();
+    }
+    // Todo lo demás (Mis lugares, ajustes): solo Fernando.
     match /{document=**} {
       allow read, write: if isOwner();
     }

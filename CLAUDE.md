@@ -13,12 +13,15 @@ App web (GitHub Pages) para que Fernando (guía de tours en jeep y buggy en Cozu
 - Se cuenta un tramo de manejo hacia cada parada y uno de regreso.
 - Crucero: la hora límite de regreso es 1 h antes de que salga el barco; la hora de encuentro por omisión es 30 min después de que llega.
 - Lista de barcos: `https://raw.githubusercontent.com/CozuMellow/Cozumel-cruceros/main/cruceros.json` (`fechas[AAAA-MM-DD]` = [barco, naviera, llega HHMM, sale HHMM, muelle, estado]; estado `c` = cancelado).
-- El cliente SOLO ve: punto de encuentro, itinerario con horas aproximadas y el avance en vivo. Nunca precios, pagos, teléfono ni notas.
+- El cliente SOLO ve: punto de encuentro, itinerario con horas aproximadas, fichas de los lugares, sugerencias (que puede pedir) y el avance en vivo. Nunca precios, pagos, teléfono ni notas.
 - Dinero: USD y MXN por separado, sin convertir.
 
 ## Datos (Firestore)
 - `tours/{id}`: todo el tour (solo Fernando). Incluye `run` (cronómetro: segs con s/e/p en ms, cur, pausas, limit, end).
-- `publico/{clave}`: lo que ve el cliente (`activo`, `lang`, `nombre`, `fecha`, `hora`, `meet{es,en,mapa}`, `segs`, `horas`, `live{estado,idx,k,eta,u,horas}`). Se reescribe al guardar el tour y en cada paso del cronómetro (y cada 5 min durante el tour).
+- `ajustes/lugares`: Mis lugares (`items`: id, e icono, n, en, m minutos, d/de descripción, tp/tpe tip, f foto, sug = se ofrece al cliente). Se arranca con los de Arma tu tour (fotos en `img/`).
+- `fotos/{id}`: fotos subidas desde el celular (`d` = data URL JPEG). Lectura pública, escribe Fernando. En `f` se guardan como `fs:id`.
+- `pedidos/{clave}_{lugar}`: paradas que pide el cliente desde su liga; Fernando las acepta o rechaza (rechazadas van a `tour.no`).
+- `publico/{clave}`: lo que ve el cliente (`activo`, `lang`, `nombre`, `fecha`, `hora`, `meet{es,en,mapa}`, `segs`, `horas`, `live{estado,idx,k,eta,u,horas}`, `lug` fichas, `sug` sugerencias, `dr`). Al terminar el tour queda `cerrado` (liga de un solo uso). Se reescribe al guardar el tour y en cada paso del cronómetro (y cada 5 min durante el tour).
 - Reglas: Fernando todo; cualquiera puede `get` un `publico/{clave}` activo, nadie puede listarlos.
 
 ## Pruebas

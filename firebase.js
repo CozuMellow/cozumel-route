@@ -3,7 +3,7 @@
 // y solo puede leer el documento publico/{clave} de su tour.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initializeFirestore, persistentLocalCache, doc, collection, setDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, doc, collection, setDoc, getDoc, deleteDoc, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { firebaseConfig, OWNER_UID } from './config.js?v=19f27de';
 
 const $ = id => document.getElementById(id);
@@ -29,6 +29,17 @@ const api = {
   savePub: (k, o) => setDoc(doc(fs, 'publico', k), o),
   delPub: k => deleteDoc(doc(fs, 'publico', k)),
   watchPub: (k, cb, err) => onSnapshot(doc(fs, 'publico', k), s => cb(s.exists() ? s.data() : null), err),
+  // Mis lugares (catálogo con las fichas que ve el cliente)
+  watchCat: (cb, err) => onSnapshot(doc(fs, 'ajustes', 'lugares'), s => cb(s.exists() ? s.data().items : null), err),
+  saveCat: items => setDoc(doc(fs, 'ajustes', 'lugares'), { items }),
+  // Fotos subidas desde el celular
+  saveFoto: (id, d) => setDoc(doc(fs, 'fotos', id), { d }),
+  getFoto: id => getDoc(doc(fs, 'fotos', id)).then(s => s.exists() ? s.data().d : ''),
+  delFoto: id => deleteDoc(doc(fs, 'fotos', id)),
+  // Paradas que pide el cliente desde su liga
+  pedir: (clave, id) => setDoc(doc(fs, 'pedidos', clave + '_' + id), { clave, id, t: serverTimestamp() }),
+  watchPedidos: (cb, err) => onSnapshot(collection(fs, 'pedidos'), q => cb(q.docs.map(d => ({ ...d.data(), pid: d.id }))), err),
+  delPedido: pid => deleteDoc(doc(fs, 'pedidos', pid)),
   signOut: () => signOut(auth).then(() => location.reload())
 };
 
