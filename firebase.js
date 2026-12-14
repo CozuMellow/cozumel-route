@@ -30,8 +30,8 @@ const api = {
   delPub: k => deleteDoc(doc(fs, 'publico', k)),
   watchPub: (k, cb, err) => onSnapshot(doc(fs, 'publico', k), s => cb(s.exists() ? s.data() : null), err),
   // Mis lugares (catálogo con las fichas que ve el cliente)
-  watchCat: (cb, err) => onSnapshot(doc(fs, 'ajustes', 'lugares'), s => cb(s.exists() ? s.data().items : null), err),
-  saveCat: items => setDoc(doc(fs, 'ajustes', 'lugares'), { items }),
+  watchCat: (cb, err) => onSnapshot(doc(fs, 'ajustes', 'lugares'), s => cb(s.exists() ? s.data().items : null, s.exists() ? s.data().v : 0), err),
+  saveCat: items => setDoc(doc(fs, 'ajustes', 'lugares'), { items, v: 2 }),
   // Fotos subidas desde el celular
   saveFoto: (id, d) => setDoc(doc(fs, 'fotos', id), { d }),
   getFoto: id => getDoc(doc(fs, 'fotos', id)).then(s => s.exists() ? s.data().d : ''),
