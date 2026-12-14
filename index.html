@@ -105,7 +105,11 @@ ol.tl li.cur{color:var(--ink);font-weight:700}ol.tl li.cur .dot{background:var(-
 .cmp .b .p{top:0;background:var(--line)}.cmp .b .q{top:10px;background:var(--g)}.cmp .b .q.x{background:var(--r)}
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600;font-size:13px}td.n,th.n{text-align:end;font-variant-numeric:tabular-nums}
 /* cliente */
-.cl-hero{background:linear-gradient(180deg,#120a2e 0%,#3a1170 55%,#b3308a 85%,#ff7a59 100%);padding:70px 0 36px;text-align:center}
+.cl-hero{background:linear-gradient(180deg,#120a2e 0%,#3a1170 55%,#b3308a 85%,#ff7a59 100%);padding:64px 16px 44px;text-align:center}
+.cl-brand{position:absolute;left:14px;top:20px;font:400 11px/1.4 "Press Start 2P",monospace;color:var(--g);text-shadow:0 0 8px rgba(57,255,136,.6)}
+.cl-hi{font-size:24px;font-weight:600;opacity:.9}
+.cl-nm{font-size:clamp(46px,16vw,76px);font-weight:800;line-height:1.05;overflow-wrap:anywhere}
+.guide{margin-top:22px;text-align:center}
 .cl-hero h1{font-size:clamp(16px,5.4vw,24px);margin-bottom:12px}
 .cl-hero p{margin:0;font-size:18px}
 .cl-hero .d{font-size:24px;font-weight:800;margin-top:4px;text-transform:capitalize}
@@ -320,13 +324,20 @@ function fichaHTML(g,lang,x={}){
   <div class="bd"><h2>${esc((g.e?g.e+' ':'')+(nm||''))}</h2><p class="lab">⏱️ ${L('Tiempo estimado en el lugar','Estimated time there')}: ≈ ${hm(+g.m||0)}</p>
   ${d?`<p>${esc(d)}</p>`:''}${tip?`<div class="tip">💡 ${esc(tip)}</div>`:''}${x.extra||''}</div>`;
 }
+// Encabezado del cliente: el saludo y su nombre son lo principal
+function clHero(lang,btn,P,date){
+  const hi=lang==='en'?'Hi,':'Hola,',nm=P&&P.nombre?esc(P.nombre):''
+  return `<div class="cl-hero" style="position:relative">${btn}<div class="cl-brand">COZUMELLOW</div>
+    <div class="cl-hi">${hi.replace(',','')} 👋</div>${nm?`<div class="cl-nm">${nm}</div>`:''}${date?`<p class="d">${esc(dayName(date,lang))}</p>`:''}</div>`}
+// Quién es el guía (para que el cliente sepa con quién va)
+function clGuide(lang){return `<div class="card guide"><p class="lab">${lang==='en'?'Your guide':'Tu guía'}</p><p style="margin:2px 0 4px;font-size:20px"><b>Fernando · CozuMellow</b></p><p style="margin:0">${lang==='en'?'Local guide for private jeep and buggy tours in Cozumel.':'Guía local de tours privados en jeep y buggy por Cozumel.'}</p></div>`}
 // Lo que ve el cliente. Se usa en su liga y en la vista previa del panel.
 // o: {op: lugar abierto, sent: pedidos enviados, pv: vista previa, err}
 function clientHTML(P,lang,o={}){
   const L=(es,en)=>lang==='en'?en:es;
   const btn=`<button class="lang" data-l="${lang==='en'?'es':'en'}">${lang==='en'?'Español':'English'}</button>`;
-  if(!P||!P.activo)return `<div class="cl-hero" style="position:relative">${btn}<h1>CozuMellow Tours</h1></div><div class="w"><div class="card" style="margin-top:20px"><h2>${L('Esta liga ya no está activa','This link is no longer active')}</h2><p>${L('Escríbele a tu guía para pedir la liga nueva.','Please contact your guide for a new link.')}</p></div></div>`;
-  if(P.cerrado)return `<div class="cl-hero" style="position:relative">${btn}<h1>CozuMellow Tours</h1><p>${esc(L('Hola','Hi'))}${P.nombre?' '+esc(P.nombre):''} 👋</p></div><div class="w"><div class="card livebox" style="margin-top:-18px"><h2>${L('¡Gracias por venir! 🌴','Thanks for touring with us! 🌴')}</h2><p style="margin:0">${L('Tu tour ya terminó y esta liga quedó cerrada. ¡Esperamos verte pronto en Cozumel!','Your tour has ended and this link is now closed. We hope to see you again in Cozumel!')}</p></div></div>`;
+  if(!P||!P.activo)return `${clHero(lang,btn,null)}<div class="w"><div class="card" style="margin-top:20px"><h2>${L('Esta liga ya no está activa','This link is no longer active')}</h2><p>${L('Escríbele a tu guía para pedir la liga nueva.','Please contact your guide for a new link.')}</p></div></div>`;
+  if(P.cerrado)return `${clHero(lang,btn,P)}<div class="w"><div class="card livebox" style="margin-top:-18px"><h2>${L('¡Gracias por venir! 🌴','Thanks for touring with us! 🌴')}</h2><p style="margin:0">${L('Tu tour ya terminó y esta liga quedó cerrada. ¡Esperamos verte pronto en Cozumel!','Your tour has ended and this link is now closed. We hope to see you again in Cozumel!')}</p></div>${clGuide(lang)}</div>`;
   const lv=P.live||{},on=lv.estado==='curso',fin=lv.estado==='fin';
   const it=P.segs||[],G=P.lug||{},sent=o.sent||new Set();
   const nm=g=>lang==='en'?(g.en||g.n):(g.n||g.en);
@@ -342,8 +353,7 @@ function clientHTML(P,lang,o={}){
       +`<button style="width:100%;margin-top:12px" data-cl="1">${L('Cerrar','Close')}</button>`;
     sheet=`<div class="sheet" data-cl="1"><div class="pan" role="dialog" aria-modal="true" aria-label="${esc(nm(G[o.op]))}">${fichaHTML(G[o.op],lang,{extra})}</div></div>`;
   }
-  return `<div class="cl-hero" style="position:relative">${btn}
-    <h1>CozuMellow Tours</h1><p>${esc(L('Hola','Hi'))}${P.nombre?' '+esc(P.nombre):''} 👋</p><p class="d">${esc(dayName(P.fecha,lang))}</p></div>
+  return `${clHero(lang,btn,P,P.fecha)}
   <div class="w">
   ${on?`<div class="card livebox" style="margin-top:-18px"><p class="k">● ${L('EN VIVO','LIVE')}</p><h2>${esc((()=>{const s=it[lv.idx]||{};if(s.last)return '🚗 '+(lang==='en'?s.en:s.n);return lv.k==='d'?L('🚗 Rumbo a ','🚗 On the way to ')+(lang==='en'?s.to_en:s.to):'📍 '+(lang==='en'?s.en:s.n)})())}</h2>
     <div class="tmr" data-st="${+lv.st||0}" data-pm="${+lv.pm||0}" data-pa="${+lv.pa||0}">--:--</div><p class="note" style="margin:0 0 6px">${lv.pa?'⏸ '+L('En pausa','Paused'):L('Tiempo de tour','Tour time')}</p>
@@ -361,7 +371,7 @@ function clientHTML(P,lang,o={}){
   <p class="note" style="margin-top:14px">${L('Los horarios son aproximados e incluyen los traslados.','Times are approximate and include driving.')}</p>
   ${sg.length?`<h3>${L('¿Te gustaría agregar algo?','Would you like to add something?')}</h3><p class="lab" style="margin-bottom:10px">${L('Toca para ver la info y pídeselo a tu guía. Tu guía revisa que alcance el tiempo y te confirma.','Tap to see the details and ask your guide. Your guide will check that it fits your time and confirm.')}</p>
   <div class="sugs">${sg.map(id=>{const g=G[id];return `<button data-op="${esc(id)}">${okImg(g.f)?imgTag(g.f):`<span class="ei">${esc(g.e||'📍')}</span>`}<span>${esc((g.e?g.e+' ':'')+nm(g))}<small>${sent.has(id)?`<b class="sent">✓ ${L('Pedido','Requested')}</b>`:'+≈ '+hm((+g.m||0)+(+P.dr||0))}</small></span></button>`}).join('')}</div>`:''}
-  </div>${sheet}`;
+  ${clGuide(lang)}</div>${sheet}`;
 }
 function client(clave){
   const box=$('#client');box.hidden=false;$('#status').hidden=true;
