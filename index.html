@@ -225,14 +225,52 @@ function meetDefault(p){
   return{es:p.place?'En '+p.place:'',en:p.place?'At '+p.place:''};
 }
 function blank(){return{id:uid(),estado:'pendiente',client:'',tel:'',lang:'en',date:today(),a:2,n:0,v:'jeep',p:'cru',ship:'',arr:'',dep:'',pier:'',place:'',limit:'',auto:true,hora:'',drive:20,stops:[],notes:'',
-  meet:{es:'',en:'',mapa:''},meetAuto:true,precio:'',moneda:'USD',anticipo:'',metodo:'',pagado:false,propina:'',monedaP:'USD',comision:'',comisionA:'',clave:rnd(),liga:true,sug:true,no:[],run:null,creado:Date.now()}}
+  meet:{es:'',en:'',mapa:''},meetAuto:true,precio:'',moneda:'USD',anticipo:'',metodo:'',pagado:false,propina:'',monedaP:'USD',comision:'',comisionA:'',agencia:'',reserva:'',clave:rnd(),liga:true,sug:true,no:[],run:null,creado:Date.now()}}
 function segsOf(p){const s=[];p.stops.forEach(x=>{s.push({k:'d',n:'Manejo a '+x.n,en:'Driving to '+(CAT[x.id]?CAT[x.id].en:x.n),plan:+p.drive||0,to:x.id||''});s.push({k:'s',id:x.id||'',n:x.n,en:CAT[x.id]?CAT[x.id].en:x.n,plan:+x.m||0})});
   if(s.length)s.push({k:'d',n:backLabel(p),en:backLabel(p,1),plan:+p.drive||0,last:1});return s}
 function startMin(p){const h=toMin(p.hora);if(h!=null)return h;if(p.p==='cru'&&toMin(p.arr)!=null)return toMin(p.arr)+30;return null}
 const isLive=t=>t&&t.run&&!t.run.end;
 
 /* ---------- leer el mensaje de WhatsApp de Arma tu tour ---------- */
+/* ---------- mensaje de operación (tu jefe o una agencia) ---------- */
+const MESES={enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12};
+const h12=s=>{const m=String(s||'').match(/(\d{1,2})(?::(\d{2}))?\s*([ap])\.?\s*m\b/i)||String(s||'').match(/\b(\d{1,2}):(\d{2})\b/);if(!m)return '';let h=+m[1];const mi=+(m[2]||0);if(m[3]){const pm=/p/i.test(m[3]);if(h===12)h=pm?12:0;else if(pm)h+=12}return pad(h)+':'+pad(mi)};
+// Palabras que llevan a tus lugares (para los "Incluye")
+const KW=[[/tequila/i,'tq'],[/almuerzo|comida|lunch/i,'cm'],[/snorkel|esn[oó]rquel/i,'sn'],[/san gervasio|ruinas/i,'sg'],[/cenote/i,'jd'],[/punta sur|faro/i,'ps'],[/centro|artesan/i,'ct'],[/ma[ií]z/i,'pm'],[/cueva/i,'rb'],[/club de playa|beach club/i,'bp'],[/cocina|cooking/i,'co']];
+function parseOp(t){
+  const p=blank(),get=re=>((t.match(re)||[])[1]||'').trim();
+  const d=t.match(/(\d{1,2})\s+de\s+([a-záéíóú]+)(?:\s+(?:de|del)\s+(\d{4}))?/i);
+  if(d&&MESES[d[2].toLowerCase()]){const mo=MESES[d[2].toLowerCase()],now=new Date(),y0=now.getFullYear();
+    const ys=d[3]?[+d[3]]:[y0-1,y0,y0+1];p.date=ys.map(y=>`${y}-${pad(mo)}-${pad(+d[1])}`).sort((a,b)=>Math.abs(new Date(a)-now)-Math.abs(new Date(b)-now))[0]}
+  else if(/\bmañana\b/i.test(t)){const x=new Date();x.setDate(x.getDate()+1);p.date=ymd(x)}
+  p.hora=h12(get(/Hora:\s*([^\n]*)/i));
+  const pax=get(/Pax:\s*([^\n]*)/i),a=pax.match(/(\d+)\s*adult/i),n=pax.match(/(\d+)\s*(?:niñ|menor|child)/i);
+  p.a=a?+a[1]:(+(pax.match(/\d+/)||[2])[0]);p.n=n?+n[1]:0;
+  p.client=get(/Cliente:\s*([^\n]*)/i);p.tel=get(/Tel(?:éfono)?:\s*([^\n]*)/i);
+  p.agencia=get(/Agencia:\s*([^\n]*)/i);
+  const res=get(/Reserva:\s*([^\n]*)/i),ref=get(/Referencia[^:\n]*:\s*([^\n]*)/i);p.reserva=[res,ref&&'Ref. '+ref].filter(Boolean).join(' · ');
+  const tour=get(/Tour:\s*([^\n]*)/i);if(/buggy/i.test(tour))p.v='buggy';
+  const ship=get(/Crucero:\s*([^\n]*)/i);
+  if(ship){p.p='cru';p.ship=ship;p.pier=get(/Muelle:\s*([^\n]*)/i);p.arr=h12(get(/Llegada:\s*([^\n]*)/i));p.dep=h12(get(/Zarpe:\s*([^\n]*)/i))}
+  else if(/ferry/i.test(t))p.p='fer';else{p.p='hot';p.place=get(/(?:Hotel|Recogida|Pickup):\s*([^\n]*)/i)}
+  p.auto=p.p==='cru';
+  p.lang=/en español|in spanish/i.test(t)?'es':'en';
+  const enc=get(/Encuentro[^:\n]*:\s*([^\n]*)/i).replace(/\s*Pendiente de confirmar[^.]*\.?/i,'').trim();
+  p.meet=enc?{es:enc,en:enc,mapa:''}:Object.assign(meetDefault(p),{mapa:''});p.meetAuto=!enc;
+  const extra=[];
+  ((t.split(/Incluye:/i)[1]||'').split('\n')).forEach(l=>{const m=l.match(/^\s*[•\-*]\s*(.+?)\.?\s*$/);if(!m)return;const x=m[1];
+    const ids=KW.filter(k=>k[0].test(x)).map(k=>k[1]).filter(id=>CAT[id]&&!p.stops.some(s=>s.id===id));
+    const mine=LUG.find(c=>c.n&&x.toLowerCase().includes(c.n.toLowerCase())&&!p.stops.some(s=>s.id===c.id));
+    if(mine)p.stops.push({id:mine.id,n:mine.n,m:+mine.m||0});
+    else if(ids.length)ids.forEach(id=>p.stops.push({id,n:CAT[id].n,m:+CAT[id].m||0}));
+    else if(/nevera|hielera|cerveza|refresco|agua|bebida|snack/i.test(x))extra.push(x);
+    else p.stops.push({id:'',n:x.replace(/^(Recorrido|Visita)\s+(por|a)\s+(la\s+|el\s+)?/i,s=>'').replace(/^./,c=>c.toUpperCase()),m:30})});
+  const des=get(/Desembarque[^:\n]*:\s*([^\n]*)/i);
+  p.notes=[tour&&'Tour: '+tour,des&&'Desembarque: '+des,/Pendiente de confirmar/i.test(t)&&'Encuentro pendiente de confirmar con el cliente',extra.length&&'Incluye: '+extra.join('; ')].filter(Boolean).join('\n');
+  return p;
+}
 function parseMsg(t){
+  if(/Cliente:|Pax:|Agencia:/i.test(t)&&!/Arma tu tour|armé mi tour|built my tour/i.test(t))return parseOp(t);
   const p=blank(),get=re=>((t.match(re)||[])[1]||'').trim();
   p.lang=/armé mi tour|Fecha:/i.test(t)?'es':'en';
   const f=get(/(?:Fecha|Date):\s*(\d{4}-\d{2}-\d{2})/i);if(f)p.date=f;
@@ -252,6 +290,7 @@ function parseMsg(t){
   p.notes=get(/(?:Notas|Notes):\s*([^\n]*)/i);
   p.client=get(/(?:Mi nombre es|My name is):[ \t]*([^\n]*)/i);
   p.meet=Object.assign(meetDefault(p),{mapa:''});
+  p.agencia='Arma tu tour';
   return p;
 }
 
@@ -385,7 +424,7 @@ function debe(t){if(t.pagado||t.estado==='cancelado')return 0;return Math.max(0,
 function trow(t){
   const st=status(t),pp=t.a+t.n,d=debe(t);
   return `<a class="trow s-${st}" href="#t-${esc(t.id)}"><div class="h"><b>${esc(t.client||'Sin nombre')}</b><span class="when">${esc(t.hora||(startMin(t)!=null?fromMin(startMin(t)):''))}</span></div>
-  <div class="lab">${esc(dayName(t.date))} · ${pp} pers. · ${t.v==='buggy'?'Buggy':'Jeep'}${t.ship?' · '+esc(t.ship):''}</div>
+  <div class="lab">${esc(dayName(t.date))} · ${pp} pers. · ${t.v==='buggy'?'Buggy':'Jeep'}${t.ship?' · '+esc(t.ship):''}${t.agencia&&t.agencia!=='Arma tu tour'?' · '+esc(t.agencia):''}</div>
   <div class="lab">${t.stops.map(s=>esc(s.n)).join(' → ')||'Sin paradas'}</div>
   <div class="row" style="margin-top:6px"><span class="badge b-${st}">${st==='curso'?'En curso':st[0].toUpperCase()+st.slice(1)}</span>${+t.precio?(d?`<span class="badge b-debe">Debe ${money(d,t.moneda)}</span>`:`<span class="badge b-pagado">Pagado</span>`):''}</div></a>`;
 }
@@ -418,7 +457,7 @@ function drawForm(){
   const p=D,lim=limitMin(p),isNew=!T[p.id],m=$('#main'),lv=isLive(T[p.id]),sl=ships(p.date),closed=p.estado==='terminado'&&!lv;
   const url=location.origin+location.pathname+'?t='+p.clave;
   m.innerHTML=`${tabs()}<div class="row between" style="margin-top:16px"><h2 style="margin:0">${isNew?'Nuevo tour':esc(p.client||'Tour')}</h2>${isNew?'':`<span class="badge b-${status(p)}">${lv?'En curso':esc(p.estado)}</span>`}</div>
-  ${isNew?`<div class="card" style="margin-top:12px"><label class="f" style="margin:0"><span>Pega el mensaje de WhatsApp que te mandó el cliente desde Arma tu tour y se llena todo solo (o llena los datos a mano abajo)</span>
+  ${isNew?`<div class="card" style="margin-top:12px"><label class="f" style="margin:0"><span>Pega el mensaje de WhatsApp (de Arma tu tour o la operación que te manda tu jefe o la agencia) y se llena todo solo. O llena los datos a mano abajo</span>
     <textarea id="msg" rows="4" placeholder="Hola Fernando, armé mi tour en Cozumel:&#10;📅 Fecha: …"></textarea></label>
     <div class="row" style="margin-top:8px"><button class="go" data-a="parse">Leer mensaje</button><span class="note" id="pmsg"></span></div></div>`:''}
   <div id="pedbox">${pedBox(p.clave)}</div>
@@ -431,6 +470,9 @@ function drawForm(){
   <h3>1 · Cliente</h3>
   <div class="grid2"><label class="f"><span>Nombre</span><input data-k="client" value="${esc(p.client)}"></label>
   <label class="f"><span>WhatsApp (con lada)</span><input data-k="tel" type="tel" inputmode="tel" value="${esc(p.tel)}" placeholder="1 555 123 4567"></label></div>
+  <div class="grid2"><label class="f"><span>¿De dónde viene?</span><input data-k="agencia" list="agencias" value="${esc(p.agencia||'')}" placeholder="Viator, directo…"></label>
+  <label class="f"><span>Número de reserva</span><input data-k="reserva" value="${esc(p.reserva||'')}"></label></div>
+  <datalist id="agencias">${[...new Set(['Arma tu tour','Directo',...Object.values(T).map(t=>t.agencia).filter(Boolean)])].map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
   <div class="grid2"><label class="f"><span>Fecha</span><input type="date" data-k="date" value="${esc(p.date)}"></label>
   <label class="f"><span>Idioma del cliente</span><select data-k="lang"><option value="en" ${p.lang==='en'?'selected':''}>Inglés</option><option value="es" ${p.lang==='es'?'selected':''}>Español</option></select></label></div>
   <div class="grid2" style="margin-top:12px">
@@ -678,6 +720,8 @@ function registro(){
     <div class="stat"><b>${canc.length}</b><span>cancelados</span></div>
   </div>
   <p class="note">Dólares y pesos van por separado, sin convertir.</p>
+  ${(()=>{const g={};open.forEach(t=>{const k=t.agencia||'Sin indicar',x=g[k]=g[k]||{n:0,p:0};x.n++;x.p+=t.a+t.n});const l=Object.entries(g).sort((a,b)=>b[1].n-a[1].n);
+    return l.length?`<h3>De dónde vienen</h3><table><thead><tr><th>Origen</th><th class="n">Tours</th><th class="n">Personas</th></tr></thead><tbody>${l.map(([k,x])=>`<tr><td>${esc(k)}</td><td class="n">${x.n}</td><td class="n">${x.p}</td></tr>`).join('')}</tbody></table>`:''})()}
   ${top.length?`<h3>Actividades más pedidas</h3><table><thead><tr><th>Actividad</th><th class="n">Tours</th></tr></thead><tbody>${top.map(([k,n])=>`<tr><td>${esc(cname(k))}</td><td class="n">${n}</td></tr>`).join('')}</tbody></table>`:''}
   ${avg.length?`<h3>Tiempo real promedio</h3><p class="lab">De todos los tours cronometrados, para ajustar las duraciones de Arma tu tour.</p>
   <table><thead><tr><th>Actividad</th><th class="n">Veces</th><th class="n">Real</th><th class="n">Plan</th></tr></thead><tbody>
@@ -787,8 +831,8 @@ document.addEventListener('click',e=>{
   ({
     parse:()=>{const t=$('#msg').value;if(!t.trim()){$('#pmsg').textContent='Pega primero el mensaje';return}
       const p=parseMsg(t);p.id=D.id;p.clave=D.clave;D=p;
-      if(p.p==='cru'&&p.ship){const x=ships(p.date).find(x=>x[0].toLowerCase()===p.ship.toLowerCase());if(x){p.pier=x[4]||'';p.meet=Object.assign(meetDefault(p),{mapa:''})}}
-      drawForm();autosave(1);const m=$('#pmsg');if(m)m.textContent=`Listo: ${p.stops.length} ${p.stops.length===1?'parada':'paradas'}${p.ship?', barco '+p.ship:''}. Ya quedó guardado; revisa el orden.`},
+      if(p.p==='cru'&&p.ship){const x=ships(p.date).find(x=>x[0].toLowerCase()===p.ship.toLowerCase());if(x){p.pier=p.pier||x[4]||'';if(p.meetAuto)p.meet=Object.assign(meetDefault(p),{mapa:''})}}
+      drawForm();autosave(1);const m=$('#pmsg');if(m)m.textContent=`Listo: ${p.stops.length} ${p.stops.length===1?'parada':'paradas'}${p.ship?', barco '+p.ship:''}. Ya quedó guardado; revisa el orden${p.agencia&&p.agencia!=='Arma tu tour'?' y el punto de encuentro en inglés':''}.`},
     est:()=>ch(()=>D.estado=k),
     cnt:()=>ch(()=>{D[k]=Math.max(k==='a'?1:0,Math.min(30,D[k]+ +b.dataset.d))}),
     veh:()=>ch(()=>D.v=k),
@@ -808,8 +852,8 @@ document.addEventListener('click',e=>{
     deltour:()=>{if(armed==='deltour'){const t=T[D.id];API.delTour(D.id).catch(()=>{});if(t&&t.clave)API.delPub(t.clave).catch(()=>{});delete T[D.id];D=null;armed=null;go('agenda')}else{armed='deltour';drawForm()}},
     start:()=>{clearTimeout(saveT0);if(!D.stops.length)return;const t=JSON.parse(JSON.stringify(D));if(T[t.id]&&T[t.id].run)return;startTour(t)},
     csv:()=>{
-      const rows=[['fecha','hora','cliente','estado','adultos','niños','vehículo','barco','paradas','precio','moneda','anticipo','pagado','por_cobrar','propina','moneda_propina','comisión','comisión_a','duración_real_min']];
-      Object.values(T).filter(t=>regP==='all'||t.date.startsWith(regP)).sort((a,b)=>a.date.localeCompare(b.date)).forEach(t=>rows.push([t.date,t.hora,t.client,t.estado,t.a,t.n,t.v,t.ship,t.stops.map(s=>s.n).join(' / '),t.precio,t.moneda,t.anticipo,t.pagado?'sí':'no',debe(t),t.propina||'',t.propina?(t.monedaP||'USD'):'',t.comision||'',t.comisionA||'',t.run&&t.run.end?Math.round((t.run.end-t.run.start-(t.run.pausedMs||0))/60000):'']));
+      const rows=[['fecha','hora','cliente','estado','adultos','niños','vehículo','barco','paradas','precio','moneda','anticipo','pagado','por_cobrar','propina','moneda_propina','comisión','comisión_a','agencia','reserva','duración_real_min']];
+      Object.values(T).filter(t=>regP==='all'||t.date.startsWith(regP)).sort((a,b)=>a.date.localeCompare(b.date)).forEach(t=>rows.push([t.date,t.hora,t.client,t.estado,t.a,t.n,t.v,t.ship,t.stops.map(s=>s.n).join(' / '),t.precio,t.moneda,t.anticipo,t.pagado?'sí':'no',debe(t),t.propina||'',t.propina?(t.monedaP||'USD'):'',t.comision||'',t.comisionA||'',t.agencia||'',t.reserva||'',t.run&&t.run.end?Math.round((t.run.end-t.run.start-(t.run.pausedMs||0))/60000):'']));
       const csv=rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n');
       navigator.clipboard.writeText(csv).then(()=>$('#cpmsg').textContent='Copiado',()=>$('#cpmsg').textContent='No se pudo copiar')},
     out:()=>API.signOut(),
