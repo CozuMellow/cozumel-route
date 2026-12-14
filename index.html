@@ -116,6 +116,12 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:start;
 .livebox h2{margin:4px 0}
 .it li{grid-template-columns:22px minmax(0,1fr) auto}
 .lang{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top))}
+.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);padding:10px 0;margin-top:6px}
+.tabs button{min-height:48px}.tabs button.on{background:var(--y);border-color:var(--y);color:#120a2e}
+.phone{max-width:420px;margin:0 auto 30px;border:3px solid var(--line);border-radius:28px;overflow:hidden;background:var(--bg);padding-bottom:16px}
+.phone .lang{top:12px}
+.savebar{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--deep);border:2px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px;margin-top:14px;font-size:14px;color:var(--mute)}
+.savebar.ok{color:var(--g)}
 @media(max-width:420px){.cat{grid-template-columns:minmax(0,1fr)}.sel{grid-template-columns:20px minmax(0,1fr) 62px auto}}
 @media(prefers-reduced-motion:no-preference){.tbar .bg i{transition:width .3s}}
 </style>
@@ -180,9 +186,9 @@ function meetDefault(p){
   return{es:p.place?'En '+p.place:'',en:p.place?'At '+p.place:''};
 }
 function blank(){return{id:uid(),estado:'pendiente',client:'',tel:'',lang:'en',date:today(),a:2,n:0,v:'jeep',p:'cru',ship:'',arr:'',dep:'',pier:'',place:'',limit:'',auto:true,hora:'',drive:20,stops:[],notes:'',
-  meet:{es:'',en:'',mapa:''},meetAuto:true,precio:'',moneda:'USD',anticipo:'',metodo:'',pagado:false,clave:rnd(),liga:true,run:null,creado:Date.now()}}
+  meet:{es:'',en:'',mapa:''},meetAuto:true,precio:'',moneda:'USD',anticipo:'',metodo:'',pagado:false,propina:'',monedaP:'USD',comision:'',comisionA:'',clave:rnd(),liga:true,run:null,creado:Date.now()}}
 function segsOf(p){const s=[];p.stops.forEach(x=>{s.push({k:'d',n:'Manejo a '+x.n,en:'Driving to '+(CAT[x.id]?CAT[x.id][3]:x.n),plan:+p.drive||0,to:x.id||''});s.push({k:'s',id:x.id||'',n:x.n,en:CAT[x.id]?CAT[x.id][3]:x.n,plan:+x.m||0})});
-  s.push({k:'d',n:backLabel(p),en:backLabel(p,1),plan:+p.drive||0,last:1});return s}
+  if(s.length)s.push({k:'d',n:backLabel(p),en:backLabel(p,1),plan:+p.drive||0,last:1});return s}
 function startMin(p){const h=toMin(p.hora);if(h!=null)return h;if(p.p==='cru'&&toMin(p.arr)!=null)return toMin(p.arr)+30;return null}
 const isLive=t=>t&&t.run&&!t.run.end;
 
@@ -221,33 +227,39 @@ let API=null,T={},view='agenda',D=null,armed=null,buzz={},pubTimer=0,lastPub=0;
 window.__tc=function(x){API=x.api;if(x.mode==='client')return client(x.clave);owner()};
 
 /* ---------- vista del cliente ---------- */
-function client(clave){
-  const box=$('#client');box.hidden=false;$('#status').hidden=true;
-  let P=null,lang=null;
+// Lo que ve el cliente. Se usa en su liga y en la vista previa del panel.
+function clientHTML(P,lang){
   const L=(es,en)=>lang==='en'?en:es;
-  const draw=()=>{
-    if(!P){box.innerHTML=`<div class="cl-hero"><h1>CozuMellow Tours</h1></div><div class="w"><div class="card" style="margin-top:20px"><h2>${L('Esta liga ya no está activa','This link is no longer active')}</h2><p>${L('Escríbele a tu guía para pedir la liga nueva.','Please contact your guide for a new link.')}</p></div></div>`;return}
-    lang=lang||P.lang||'en';document.documentElement.lang=lang;
+  const btn=`<button class="lang" data-l="${lang==='en'?'es':'en'}">${lang==='en'?'Español':'English'}</button>`;
+  if(!P||!P.activo)return `<div class="cl-hero" style="position:relative">${btn}<h1>CozuMellow Tours</h1></div><div class="w"><div class="card" style="margin-top:20px"><h2>${L('Esta liga ya no está activa','This link is no longer active')}</h2><p>${L('Escríbele a tu guía para pedir la liga nueva.','Please contact your guide for a new link.')}</p></div></div>`;
+  if(P.cerrado)return `<div class="cl-hero" style="position:relative">${btn}<h1>CozuMellow Tours</h1><p>${esc(L('Hola','Hi'))}${P.nombre?' '+esc(P.nombre):''} 👋</p></div><div class="w"><div class="card livebox" style="margin-top:-18px"><h2>${L('¡Gracias por venir! 🌴','Thanks for touring with us! 🌴')}</h2><p style="margin:0">${L('Tu tour ya terminó y esta liga quedó cerrada. ¡Esperamos verte pronto en Cozumel!','Your tour has ended and this link is now closed. We hope to see you again in Cozumel!')}</p></div></div>`;
+  {
     const lv=P.live||{},on=lv.estado==='curso',fin=lv.estado==='fin';
     const it=P.segs||[];
     const hora=i=>{const h=(lv.horas||P.horas||[])[i];return h?clock(h):''};
-    box.innerHTML=`<div class="cl-hero" style="position:relative"><button class="lang" data-l="${lang==='en'?'es':'en'}">${lang==='en'?'Español':'English'}</button>
+    return `<div class="cl-hero" style="position:relative">${btn}
       <h1>CozuMellow Tours</h1><p>${esc(L('Hola','Hi'))}${P.nombre?' '+esc(P.nombre):''} 👋</p><p class="d">${esc(dayName(P.fecha,lang))}</p></div>
     <div class="w">
     ${on?`<div class="card livebox" style="margin-top:-18px"><p class="k">● ${L('EN VIVO','LIVE')}</p><h2>${esc((()=>{const s=it[lv.idx]||{};if(s.last)return '🚗 '+(lang==='en'?s.en:s.n);return lv.k==='d'?L('🚗 Rumbo a ','🚗 On the way to ')+(lang==='en'?s.to_en:s.to):'📍 '+(lang==='en'?s.en:s.n)})())}</h2>
       ${lv.eta?`<p style="margin:0">${L('Regreso estimado','Estimated return')}: <b>${clock(lv.eta)}</b></p>`:''}<p class="note">${L('Actualizado','Updated')} ${lv.u?clock(lv.u):''}</p></div>`:''}
     ${fin?`<div class="card livebox" style="margin-top:-18px"><h2>${L('¡Gracias por venir! 🌴','Thanks for touring with us! 🌴')}</h2><p style="margin:0">${L('El tour terminó a las ','The tour ended at ')}${lv.u?clock(lv.u):''}.</p></div>`:''}
     ${!on&&!fin?`<div class="card" style="margin-top:-18px"><p class="lab">${L('Punto de encuentro','Meeting point')}</p>
-      <div class="meet">${P.hora?`<div class="t">${esc(P.hora)}</div>`:''}${esc(lang==='en'?(P.meet?.en||P.meet?.es||''):(P.meet?.es||P.meet?.en||''))}</div>
+      <div class="meet">${P.hora?`<div class="t">${esc(P.hora)}</div>`:''}${esc(lang==='en'?(P.meet?.en||P.meet?.es||''):(P.meet?.es||P.meet?.en||''))||(P.hora?'':`<span class="note">${L('Tu guía te confirmará el lugar y la hora.','Your guide will confirm the place and time.')}</span>`)}</div>
       ${/^https:\/\//.test(P.meet?.mapa||'')?`<p style="margin:12px 0 0"><a class="btn" href="${esc(P.meet.mapa)}" target="_blank" rel="noopener">📍 ${L('Ver en el mapa','Open map')}</a></p>`:''}</div>`:''}
     <h3>${L('Itinerario','Itinerary')}</h3>
     <ol class="tl it">${it.map((s,i)=>{if(s.k==='d'&&!s.last)return'';const st=on||fin?(i<lv.idx||(fin&&i===lv.idx)?'done':i===lv.idx||(lv.k==='d'&&i===lv.idx+1)?'cur':''):'';
       const nm=s.last?(lang==='en'?s.en:s.n):(CAT[s.id]?CAT[s.id][1]+' ':'')+(lang==='en'?s.en:s.n);
       return `<li class="${st}"><span class="dot"></span><span>${esc(nm)}${s.k==='s'&&s.plan?`<br><span class="note">≈ ${hm(s.plan)}</span>`:''}</span><span class="r">${st==='done'?'✓':fin?'—':hora(i)?'≈ '+hora(i):''}</span></li>`}).join('')}</ol>
+    ${it.length?'':`<p class="lab">${L('Tu guía está preparando el itinerario.','Your guide is preparing the itinerary.')}</p>`}
     <p class="note" style="margin-top:14px">${L('Los horarios son aproximados e incluyen los traslados.','Times are approximate and include driving.')}</p></div>`;
-  };
+  }
+}
+function client(clave){
+  const box=$('#client');box.hidden=false;$('#status').hidden=true;
+  let P=null,lang=null;
+  const draw=()=>{lang=lang||(P&&P.lang)||'en';document.documentElement.lang=lang;box.innerHTML=clientHTML(P,lang)};
   box.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){lang=b.dataset.l;draw()}});
-  API.watchPub(clave,d=>{P=d&&d.activo?d:null;draw()},()=>{P=null;draw()});
+  API.watchPub(clave,d=>{P=d;draw()},()=>{P=null;draw()});
 }
 
 /* ---------- panel de Fernando ---------- */
@@ -264,6 +276,8 @@ function owner(){
 }
 function route(){
   const h=location.hash.slice(1)||'agenda';
+  if(dirty&&D)commit(); // guarda lo pendiente antes de cambiar de pantalla
+  pv=false;
   const prev=view;view=['agenda','nuevo','vivo','registro'].includes(h)||h.startsWith('t-')?h:'agenda';
   if(view==='nuevo'&&prev!=='nuevo'){D=D&&!T[D.id]?D:blank()}
   if(view.startsWith('t-')){const t=T[view.slice(2)];D=t?JSON.parse(JSON.stringify(t)):null}
@@ -311,14 +325,21 @@ function agenda(){
 }
 
 /* ---------- ficha / formulario ---------- */
+let pv=false,pvLang=null;
+function tabs(){return `<div class="tabs"><button data-a="tab" data-k="0" class="${pv?'':'on'}">✏️ Mi panel</button><button data-a="tab" data-k="1" class="${pv?'on':''}">👁 Vista del cliente</button></div>`}
+function drawPreview(){
+  const P=pubDoc(D);pvLang=pvLang||D.lang||'en';
+  $('#main').innerHTML=tabs()+`<p class="lab" style="margin:10px 0">Así lo ve tu cliente en este momento. Cada cambio que haces en tu panel aparece aquí y en su liga.</p><div class="phone">${clientHTML(P,pvLang)}</div>`;
+}
 function drawForm(){
-  const p=D,lim=limitMin(p),isNew=!T[p.id],m=$('#main'),lv=isLive(T[p.id]),sl=ships(p.date);
+  if(pv)return drawPreview();
+  const p=D,lim=limitMin(p),isNew=!T[p.id],m=$('#main'),lv=isLive(T[p.id]),sl=ships(p.date),closed=p.estado==='terminado'&&!lv;
   const url=location.origin+location.pathname+'?t='+p.clave;
-  m.innerHTML=`<div class="row between" style="margin-top:22px"><h2 style="margin:0">${isNew?'Nuevo tour':esc(p.client||'Tour')}</h2>${isNew?'':`<span class="badge b-${status(p)}">${lv?'En curso':esc(p.estado)}</span>`}</div>
-  ${isNew?`<div class="card" style="margin-top:12px"><label class="f" style="margin:0"><span>Pega el mensaje de WhatsApp que te mandó el cliente desde Arma tu tour y se llena todo solo</span>
+  m.innerHTML=`${tabs()}<div class="row between" style="margin-top:16px"><h2 style="margin:0">${isNew?'Nuevo tour':esc(p.client||'Tour')}</h2>${isNew?'':`<span class="badge b-${status(p)}">${lv?'En curso':esc(p.estado)}</span>`}</div>
+  ${isNew?`<div class="card" style="margin-top:12px"><label class="f" style="margin:0"><span>Pega el mensaje de WhatsApp que te mandó el cliente desde Arma tu tour y se llena todo solo (o llena los datos a mano abajo)</span>
     <textarea id="msg" rows="4" placeholder="Hola Fernando, armé mi tour en Cozumel:&#10;📅 Fecha: …"></textarea></label>
     <div class="row" style="margin-top:8px"><button class="go" data-a="parse">Leer mensaje</button><span class="note" id="pmsg"></span></div></div>`:''}
-  ${!isNew&&!lv&&p.estado!=='terminado'&&p.estado!=='cancelado'?`<button class="go big" data-a="start" style="margin-top:12px" ${liveTour()?'disabled':''}>${liveTour()?'Hay otro tour en curso':'▶ Empezar este tour'}</button>`:''}
+  ${!lv&&!closed&&p.estado!=='cancelado'&&p.stops.length?`<button class="go big" data-a="start" style="margin-top:12px" ${liveTour()?'disabled':''}>${liveTour()?'Hay otro tour en curso':'▶ Empezar este tour'}</button>`:''}
   ${lv?`<p><a class="btn go big" href="#vivo">Ver el cronómetro</a></p>`:''}
 
   <h3>Estado</h3>
@@ -361,6 +382,10 @@ function drawForm(){
   <label class="f"><span>Forma de pago</span><select data-k="metodo">${['','Efectivo','Transferencia','Tarjeta','PayPal','Otro'].map(x=>`<option ${p.metodo===x?'selected':''} value="${x}">${x||'—'}</option>`).join('')}</select></label></div>
   <label class="chk"><input type="checkbox" data-k="pagado" ${p.pagado?'checked':''}> Pagado completo</label>
   <p class="lab" id="saldo" style="margin-top:6px"></p>
+  <div class="grid2"><label class="f"><span>Propina</span><input type="number" inputmode="decimal" min="0" data-k="propina" value="${esc(p.propina||'')}"></label>
+  <label class="f"><span>Moneda de la propina</span><select data-k="monedaP"><option ${p.monedaP!=='MXN'?'selected':''}>USD</option><option ${p.monedaP==='MXN'?'selected':''}>MXN</option></select></label></div>
+  <div class="grid2"><label class="f"><span>Comisión pagada (${esc(p.moneda)})</span><input type="number" inputmode="decimal" min="0" data-k="comision" value="${esc(p.comision||'')}"></label>
+  <label class="f"><span>¿A quién?</span><input data-k="comisionA" value="${esc(p.comisionA||'')}" placeholder="Agencia, hotel, vendedor…"></label></div>
 
   <h3>5 · Notas privadas</h3>
   <textarea data-k="notes" rows="2" placeholder="Solo las ves tú">${esc(p.notes)}</textarea>
@@ -372,18 +397,20 @@ function drawForm(){
     <label class="f"><span>Punto de encuentro (inglés)</span><input data-m="en" value="${esc(p.meet.en)}"></label>
     <label class="f"><span>Liga de Google Maps (opcional)</span><input data-m="mapa" type="url" value="${esc(p.meet.mapa)}" placeholder="https://maps.app.goo.gl/…"></label>
     <label class="chk"><input type="checkbox" data-k="liga" ${p.liga?'checked':''}> Liga del cliente activa</label>
-    ${p.liga?`<p class="lab" style="margin-top:10px">Liga del cliente${isNew?' (funciona después de guardar)':''}</p><div class="link">${esc(url)}</div>
+    ${closed?`<div class="alert info">Este tour ya terminó: su liga quedó cerrada y el cliente solo ve el agradecimiento. Para otro cliente crea un tour nuevo (o usa “Duplicar”): cada tour tiene su propia liga.</div>`:''}
+    ${p.liga&&!closed?`<p class="lab" style="margin-top:10px">Liga del cliente (sirve solo para este tour)</p><div class="link">${esc(url)}</div>
     <div class="row" style="margin-top:8px"><button data-a="copylink">Copiar liga</button>
     <a class="btn" href="https://wa.me/${esc(String(p.tel).replace(/\D/g,''))}?text=${encodeURIComponent((p.lang==='es'?'¡Hola'+(p.client?' '+p.client:'')+'! Aquí está tu tour en Cozumel, con el punto de encuentro y el itinerario: ':'Hi'+(p.client?' '+p.client:'')+'! Here is your Cozumel tour, with the meeting point and itinerary: ')+url)}" target="_blank" rel="noopener">💬 Mandar por WhatsApp</a>
-    ${isNew?'':`<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Ver como cliente</a>`}</div>
+    <a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Abrir su liga</a></div>
     <p class="note">Si la liga se compartió con alguien más: <button class="danger" style="min-height:36px;padding:0 6px" data-a="newkey">${armed==='newkey'?'Toca otra vez: la anterior dejará de servir':'Crear liga nueva'}</button></p>`:''}
   </div>
 
-  <div style="position:sticky;bottom:0;background:var(--bg);padding:10px 0 12px;margin-top:12px;border-top:2px solid var(--line)">
-    <div class="row"><button class="go" data-a="save" style="flex:1;min-height:54px;font-size:18px">${isNew?'Guardar tour':'Guardar cambios'}</button>${isNew?'':`<a class="btn" href="#agenda">Volver</a>`}</div>
-    <p class="note" id="savemsg" style="margin:4px 0 0"></p>
+  <div class="savebar">
+    <span id="savemsg">${isNew?'Se guarda solo en cuanto escribes el nombre o eliges una parada':'✓ Guardado · el cliente ya lo ve'}</span>
+    <button class="go" data-a="save">Listo</button>
   </div>
-  ${!isNew?`<p style="margin-top:8px"><button class="danger" data-a="deltour">${armed==='deltour'?'Toca otra vez para borrarlo para siempre':'Borrar tour'}</button></p>`:''}
+  <p style="margin-top:8px" class="row">${isNew?'':`<button data-a="dup">Duplicar para otro cliente</button>`}
+  ${isNew?'':`<button class="danger" data-a="deltour">${armed==='deltour'?'Toca otra vez para borrarlo para siempre':'Borrar tour'}</button>`}</p>
   ${p.run&&p.run.end?`<h3>Cómo salió</h3>${runDetail(p)}`:''}`;
   selList();summary();saldo();
 }
@@ -414,7 +441,10 @@ function pubDoc(t){
   const segs=segsOf(t).map(s=>({k:s.k,id:s.id||'',n:s.n,en:s.en,plan:s.plan,last:s.last?1:0,to:s.k==='d'&&!s.last?s.n.replace(/^Manejo a /,''):'',to_en:s.k==='d'&&!s.last?s.en.replace(/^Driving to /,''):''}));
   const s0=startMin(t);let horas=[];
   if(s0!=null&&t.date){let c=dayTs(t.date,s0);horas=segs.map(s=>{const h=c;c+=s.plan*60000;return h})}
-  const o={activo:!!t.liga&&t.estado!=='cancelado',lang:t.lang,nombre:(t.client||'').split(' ')[0],fecha:t.date,hora:t.hora||(s0!=null?fromMin(s0):''),meet:{es:t.meet.es||'',en:t.meet.en||'',mapa:/^https:\/\//.test(t.meet.mapa||'')?t.meet.mapa:''},segs,horas,u:Date.now()};
+  const nombre=(t.client||'').split(' ')[0];
+  // Liga de un solo uso: al terminar el tour se cierra y solo muestra el agradecimiento.
+  if(t.estado==='terminado'&&!isLive(t))return{activo:!!t.liga,cerrado:true,lang:t.lang,nombre,u:Date.now()};
+  const o={activo:!!t.liga&&t.estado!=='cancelado',lang:t.lang,nombre,fecha:t.date,hora:t.hora||(s0!=null?fromMin(s0):''),meet:{es:t.meet.es||'',en:t.meet.en||'',mapa:/^https:\/\//.test(t.meet.mapa||'')?t.meet.mapa:''},segs,horas,u:Date.now()};
   if(t.run){const r=t.run;o.segs=r.segs.map(s=>({k:s.k,id:s.id||'',n:s.n,en:s.en||s.n,plan:s.plan,last:s.last?1:0,to:s.k==='d'&&!s.last?s.n.replace(/^Manejo a /,''):'',to_en:s.k==='d'&&!s.last?(s.en||s.n).replace(/^Driving to /,''):''}));
     const now=Date.now(),st=r.end?null:stats(r,now);
     o.live={estado:r.end?'fin':'curso',idx:r.cur,k:r.segs[r.cur]?.k||'d',eta:st?st.eta:r.end,u:now,horas:estHoras(r,now)}}
@@ -538,6 +568,7 @@ function registro(){
   const sum=(l,c,f)=>l.filter(t=>t.moneda===c).reduce((x,t)=>x+f(t),0);
   const ing=c=>sum(open.filter(t=>t.estado!=='pendiente'),c,t=>+t.precio||0),cob=c=>sum(open,c,t=>t.pagado?+t.precio||0:+t.anticipo||0),por=c=>sum(open,c,debe);
   const pers=done.reduce((x,t)=>x+t.a+t.n,0);
+  const prop=c=>open.filter(t=>(t.monedaP||'USD')===c).reduce((x,t)=>x+(+t.propina||0),0),com=c=>sum(open,c,t=>+t.comision||0),neto=c=>cob(c)+prop(c)-com(c);
   const cnt={},agg={};
   open.forEach(t=>t.stops.forEach(s=>{const k=s.id||'otro';cnt[k]=(cnt[k]||0)+1}));
   all.filter(t=>t.run&&t.run.end).forEach(t=>t.run.segs.forEach(s=>{if(!(s.s&&s.e))return;const k=s.k==='d'?'_d':s.id;if(!k)return;const a=agg[k]=agg[k]||{n:0,ms:0,plan:0};a.n++;a.ms+=s.e-s.s-(s.p||0);a.plan+=s.plan}));
@@ -551,6 +582,9 @@ function registro(){
     <div class="stat"><b style="font-size:20px">${both(ing)}</b><span>vendido (confirmados y terminados)</span></div>
     <div class="stat"><b style="font-size:20px">${both(cob)}</b><span>cobrado</span></div>
     <div class="stat"><b style="font-size:20px" class="warn">${both(por)}</b><span>por cobrar</span></div>
+    <div class="stat"><b style="font-size:20px">${both(prop)}</b><span>propinas</span></div>
+    <div class="stat"><b style="font-size:20px">${both(com)}</b><span>comisiones pagadas</span></div>
+    <div class="stat" style="grid-column:1/-1;border-color:var(--g)"><b style="font-size:24px">${both(neto)}</b><span>te quedó: cobrado + propinas − comisiones</span></div>
     <div class="stat"><b>${canc.length}</b><span>cancelados</span></div>
   </div>
   <p class="note">Dólares y pesos van por separado, sin convertir.</p>
@@ -565,8 +599,23 @@ function registro(){
 
 /* ---------- eventos ---------- */
 const twice=k=>{if(armed===k){armed=null;return true}armed=k;render();setTimeout(()=>{if(armed===k){armed=null;render()}},4000);return false};
-const ch=f=>{f();const y=scrollY;drawForm();scrollTo(0,y)};
+let saveT0=0;
+// Se guarda solo: cada cambio se guarda y se publica para el cliente al momento.
+let dirty=false;
+function autosave(now){dirty=true;clearTimeout(saveT0);const m=$('#savemsg');if(m){m.textContent='Guardando…';m.parentElement.classList.remove('ok')}saveT0=setTimeout(commit,now?0:700)}
+function commit(){
+  clearTimeout(saveT0);dirty=false;
+  if(!D||(!D.client.trim()&&!D.stops.length)){const m=$('#savemsg');if(m)m.textContent='Escribe el nombre o elige una parada para guardar';return false}
+  const was=T[D.id],t=JSON.parse(JSON.stringify(D));if(was&&was.run)t.run=was.run;
+  if(was&&was.clave!==t.clave)API.delPub(was.clave).catch(()=>{});
+  saveT(t);
+  if(view==='nuevo'&&location.hash==='#nuevo'){view='t-'+t.id;history.replaceState(null,'','#t-'+t.id)}
+  const m=$('#savemsg');if(m){m.textContent='✓ Guardado · el cliente ya lo ve';m.parentElement.classList.add('ok')}
+  return true;
+}
+const ch=f=>{f();const y=scrollY;drawForm();scrollTo(0,y);autosave()};
 document.addEventListener('click',e=>{
+  const l=e.target.closest('[data-l]');if(l&&pv&&!$('#owner').hidden){pvLang=l.dataset.l;drawPreview();return}
   const b=e.target.closest('[data-a]');if(!b||b.disabled||!API)return;
   const a=b.dataset.a,k=b.dataset.k,i=+b.dataset.i;
   if(A[a])return A[a]();
@@ -574,7 +623,7 @@ document.addEventListener('click',e=>{
     parse:()=>{const t=$('#msg').value;if(!t.trim()){$('#pmsg').textContent='Pega primero el mensaje';return}
       const p=parseMsg(t);p.id=D.id;p.clave=D.clave;D=p;
       if(p.p==='cru'&&p.ship){const x=ships(p.date).find(x=>x[0].toLowerCase()===p.ship.toLowerCase());if(x){p.pier=x[4]||'';p.meet=Object.assign(meetDefault(p),{mapa:''})}}
-      drawForm();const m=$('#pmsg');if(m)m.textContent=`Listo: ${p.stops.length} ${p.stops.length===1?'parada':'paradas'}${p.ship?', barco '+p.ship:''}. Revisa y guarda.`},
+      drawForm();autosave(1);const m=$('#pmsg');if(m)m.textContent=`Listo: ${p.stops.length} ${p.stops.length===1?'parada':'paradas'}${p.ship?', barco '+p.ship:''}. Ya quedó guardado; revisa el orden.`},
     est:()=>ch(()=>D.estado=k),
     cnt:()=>ch(()=>{D[k]=Math.max(k==='a'?1:0,Math.min(30,D[k]+ +b.dataset.d))}),
     veh:()=>ch(()=>D.v=k),
@@ -585,18 +634,17 @@ document.addEventListener('click',e=>{
     up:()=>ch(()=>{const s=D.stops;[s[i-1],s[i]]=[s[i],s[i-1]]}),
     rm:()=>ch(()=>D.stops.splice(i,1)),
     copylink:()=>navigator.clipboard.writeText(location.origin+location.pathname+'?t='+D.clave).then(()=>{b.textContent='Copiada ✓'},()=>{}),
-    newkey:()=>{if(armed==='newkey'){armed=null;const old=D.clave;D.clave=rnd();if(T[D.id]){API.delPub(old).catch(()=>{});saveT(JSON.parse(JSON.stringify(D)))}drawForm()}else{armed='newkey';drawForm()}},
-    save:()=>{
-      if(!D.client.trim()&&!D.stops.length){$('#savemsg').textContent='Escribe al menos el nombre o una parada.';return}
-      const was=T[D.id],t=JSON.parse(JSON.stringify(D));if(was&&was.run)t.run=was.run;
-      if(was&&was.clave!==t.clave)API.delPub(was.clave).catch(()=>{});
-      saveT(t);D=JSON.parse(JSON.stringify(t));
-      if(view==='nuevo'){location.hash='t-'+t.id}else{drawForm();$('#savemsg').textContent='Guardado ✓'}},
+    newkey:()=>{if(armed==='newkey'){armed=null;D.clave=rnd();drawForm();autosave(1)}else{armed='newkey';drawForm()}},
+    save:()=>{clearTimeout(saveT0);if(commit()===false&&!T[D.id]){D=null;go('agenda');return}D=null;go('agenda')},
+    tab:()=>{pv=k==='1';const y=scrollY;drawForm();if(!pv)scrollTo(0,y);else scrollTo(0,0)},
+    dup:()=>{clearTimeout(saveT0);commit();const n=blank(),c=JSON.parse(JSON.stringify(D));
+      ['v','p','ship','arr','dep','pier','place','limit','auto','hora','drive','stops','meet','meetAuto','lang','moneda'].forEach(k=>n[k]=c[k]);
+      n.date=today();D=n;pv=false;view='nuevo';history.replaceState(null,'','#nuevo');render();window.scrollTo(0,0);const m=$('#savemsg');if(m)m.textContent='Copia lista: escribe el nombre del nuevo cliente'},
     deltour:()=>{if(armed==='deltour'){const t=T[D.id];API.delTour(D.id).catch(()=>{});if(t&&t.clave)API.delPub(t.clave).catch(()=>{});delete T[D.id];D=null;armed=null;go('agenda')}else{armed='deltour';drawForm()}},
-    start:()=>{const t=JSON.parse(JSON.stringify(D));if(T[t.id]&&T[t.id].run)return;startTour(t)},
+    start:()=>{clearTimeout(saveT0);if(!D.stops.length)return;const t=JSON.parse(JSON.stringify(D));if(T[t.id]&&T[t.id].run)return;startTour(t)},
     csv:()=>{
-      const rows=[['fecha','hora','cliente','estado','adultos','niños','vehículo','barco','paradas','precio','moneda','anticipo','pagado','por_cobrar','duración_real_min']];
-      Object.values(T).filter(t=>regP==='all'||t.date.startsWith(regP)).sort((a,b)=>a.date.localeCompare(b.date)).forEach(t=>rows.push([t.date,t.hora,t.client,t.estado,t.a,t.n,t.v,t.ship,t.stops.map(s=>s.n).join(' / '),t.precio,t.moneda,t.anticipo,t.pagado?'sí':'no',debe(t),t.run&&t.run.end?Math.round((t.run.end-t.run.start-(t.run.pausedMs||0))/60000):'']));
+      const rows=[['fecha','hora','cliente','estado','adultos','niños','vehículo','barco','paradas','precio','moneda','anticipo','pagado','por_cobrar','propina','moneda_propina','comisión','comisión_a','duración_real_min']];
+      Object.values(T).filter(t=>regP==='all'||t.date.startsWith(regP)).sort((a,b)=>a.date.localeCompare(b.date)).forEach(t=>rows.push([t.date,t.hora,t.client,t.estado,t.a,t.n,t.v,t.ship,t.stops.map(s=>s.n).join(' / '),t.precio,t.moneda,t.anticipo,t.pagado?'sí':'no',debe(t),t.propina||'',t.propina?(t.monedaP||'USD'):'',t.comision||'',t.comisionA||'',t.run&&t.run.end?Math.round((t.run.end-t.run.start-(t.run.pausedMs||0))/60000):'']));
       const csv=rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n');
       navigator.clipboard.writeText(csv).then(()=>$('#cpmsg').textContent='Copiado',()=>$('#cpmsg').textContent='No se pudo copiar')},
     out:()=>API.signOut()
@@ -607,10 +655,11 @@ A.cancelrun=(f=>()=>{if(armed==='cancelrun'){armed=null;f()}else{armed='cancelru
 document.addEventListener('input',e=>{
   const t=e.target;if(!D||!t.closest('#main'))return;
   if(t.id==='regP'){regP=t.value;render();return}
-  if(t.id==='shipSel'){const x=ships(D.date)[+t.value];if(x){D.ship=x[0];D.arr=hhmm(x[2]);D.dep=hhmm(x[3]);D.pier=x[4]||'';D.auto=true;D.hora='';syncMeet();const y=scrollY;drawForm();scrollTo(0,y)}return}
-  if(t.dataset.m){D.meet[t.dataset.m]=t.value;D.meetAuto=false;return}
+  if(t.id==='shipSel'){const x=ships(D.date)[+t.value];if(x){D.ship=x[0];D.arr=hhmm(x[2]);D.dep=hhmm(x[3]);D.pier=x[4]||'';D.auto=true;D.hora='';syncMeet();const y=scrollY;drawForm();scrollTo(0,y);autosave()}return}
+  if(t.dataset.m){D.meet[t.dataset.m]=t.value;D.meetAuto=false;autosave();return}
   if(t.dataset.k){const k=t.dataset.k;
-    if(t.type==='checkbox'){D[k]=t.checked;if(k==='liga'){const y=scrollY;drawForm();scrollTo(0,y)}else saldo();return}
+    if(t.type==='checkbox'){D[k]=t.checked;if(k==='liga'){const y=scrollY;drawForm();scrollTo(0,y)}else saldo();autosave();return}
+    autosave();
     if(k==='limit'){D.limit=t.value;if(D.p==='cru'&&D.auto){D.auto=false;const y=scrollY;drawForm();scrollTo(0,y);return}}
     else if(k==='drive')D.drive=Math.max(0,+t.value||0);
     else D[k]=t.value;
@@ -619,8 +668,9 @@ document.addEventListener('input',e=>{
     if(k==='place')syncMeet();
     if(k==='date'&&D.p==='cru'){const y=scrollY;drawForm();scrollTo(0,y);return}
     if(['precio','anticipo','moneda'].includes(k))saldo();
+    if(k==='moneda'){const y=scrollY;drawForm();scrollTo(0,y);return}
     summary();return}
-  if(t.dataset.s!=null){const s=D.stops[+t.dataset.s];if(!s)return;if(t.dataset.f==='m')s.m=Math.max(0,+t.value||0);else s.n=t.value;summary()}
+  if(t.dataset.s!=null){const s=D.stops[+t.dataset.s];if(!s)return;if(t.dataset.f==='m')s.m=Math.max(0,+t.value||0);else s.n=t.value;summary();autosave()}
 });
 document.addEventListener('change',e=>{if(e.target.id==='regP'){regP=e.target.value;render()}});
 
