@@ -23,6 +23,9 @@ window.setAppLang=function(l){
   document.title=name;var t=document.querySelector('meta[name=apple-mobile-web-app-title]');if(t)t.content=name;document.documentElement.lang=en?'en':'es';
 };
 setAppLang(/^es/i.test(navigator.language||'')?'es':'en');
+// Chrome avisa cuando la app se puede instalar: lo guardamos para nuestro botón "Instalar"
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;dispatchEvent(new Event('bipready'))});
+addEventListener('appinstalled',function(){window.__bip=null;try{localStorage.setItem('tc-inst','1')}catch(e){}});
 </script>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -159,6 +162,9 @@ ol.tl li.tap{cursor:pointer}.it .mas{color:var(--t);font-weight:700}
 .pan .em{font-size:56px;text-align:center;padding:24px 0 0}
 .pan .bd{padding:14px 16px}.pan h2{margin:0 0 4px}
 .tmr{font-size:clamp(44px,15vw,64px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--g);text-shadow:0 0 14px rgba(57,255,136,.4);margin:6px 0 0}
+.perks{list-style:none;padding:0;margin:12px 0 14px;text-align:left;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.perks li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px;font-weight:700}
+.steps{text-align:left;margin:6px 0 0;padding-left:22px;display:grid;gap:6px}.steps li{font-size:16px}
+.k{display:inline-block;background:var(--deep);border:1px solid var(--line);border-radius:8px;padding:0 6px;font-weight:700}
 .tip{background:#102c40;color:#c9f7f8;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:15px}
 .sugs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .sugs button{flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;overflow:hidden;min-height:0;text-align:left;font-weight:600;font-size:15px;line-height:1.25;gap:0}
@@ -355,9 +361,35 @@ function clHero(lang,btn,P,date){
   return `<div class="cl-hero" style="position:relative">${btn}<div class="cl-brand">COZUMELLOW</div>
     <div class="cl-hi">${hi.replace(',','')} 👋</div>${nm?`<div class="cl-nm">${nm}</div>`:''}${date?`<p class="d">${esc(dayName(date,lang))}</p>`:''}</div>`}
 // Quién es el guía (para que el cliente sepa con quién va)
-function clGuide(lang){return `<div class="card guide"><p class="lab">${lang==='en'?'Your guide':'Tu guía'}</p><p style="margin:2px 0 4px;font-size:20px"><b>Fernando · CozuMellow</b></p><p style="margin:0">${lang==='en'?'Local guide for private jeep and buggy tours in Cozumel.':'Guía local de tours privados en jeep y buggy por Cozumel.'}</p></div>`}
+function clGuide(lang){return `<div class="card guide"><p class="lab">${lang==='en'?'Your guide':'Tu guía'}</p><p style="margin:2px 0 4px;font-size:20px"><b>Fernando · CozuMellow</b></p><p style="margin:0">${lang==='en'?'Local guide for 5 years. Private jeep and buggy tours in Cozumel.':'Guía local desde hace 5 años. Tours privados en jeep y buggy por Cozumel.'}</p></div>`}
 // Lo que ve el cliente. Se usa en su liga y en la vista previa del panel.
 // o: {op: lugar abierto, sent: pedidos enviados, pv: vista previa, err}
+// Ventana que invita a instalar la app (o a guardarla en favoritos)
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAndroid=()=>/android/i.test(navigator.userAgent);
+const isSA=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function instHTML(lang,mode){
+  const L=(es,en)=>lang==='en'?en:es,name=L('Ruta CozuMellow','CozuMellow Route'),ios=isIOS(),and=isAndroid();
+  const steps=l=>`<ol class="steps">${l.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+  let how;
+  if(mode==='fav')how=`<h3 style="margin-top:6px">⭐ ${L('Guardar en favoritos','Add to bookmarks')}</h3>`+steps(ios?[L('Toca <b>Compartir</b> <span class="k">⬆️</span>','Tap <b>Share</b> <span class="k">⬆️</span>'),L('Elige <b>Agregar a favoritos</b>','Choose <b>Add Bookmark</b>')]:and?[L('Toca el menú <span class="k">⋮</span> arriba a la derecha','Tap the menu <span class="k">⋮</span> at the top right'),L('Toca la estrella <span class="k">☆</span>','Tap the star <span class="k">☆</span>')]:[L('Presiona <span class="k">Ctrl + D</span> (o <span class="k">⌘ + D</span> en Mac)','Press <span class="k">Ctrl + D</span> (or <span class="k">⌘ + D</span> on Mac)')])
+      +`<button style="width:100%;margin-top:10px" data-cpl="1">🔗 ${L('O copia tu liga','Or copy your link')}</button>`;
+  else if(window.__bip)how=`<button class="go big" data-inst="1">📲 ${L('Instalar app','Install app')}</button>`;
+  else how=`<h3 style="margin-top:6px">${L('Cómo instalarla','How to install it')}</h3>`+steps(ios?[L('Toca <b>Compartir</b> <span class="k">⬆️</span> (abajo en Safari, arriba en Chrome)','Tap <b>Share</b> <span class="k">⬆️</span> (bottom in Safari, top in Chrome)'),L('Elige <b>Agregar a inicio</b>','Choose <b>Add to Home Screen</b>'),L('Toca <b>Agregar</b>','Tap <b>Add</b>')]
+      :[L('Abre esta liga en <b>Chrome</b>','Open this link in <b>Chrome</b>'),L('Toca el menú <span class="k">⋮</span> arriba a la derecha','Tap the menu <span class="k">⋮</span> at the top right'),L('Elige <b>Instalar app</b> o <b>Agregar a la pantalla de inicio</b>','Choose <b>Install app</b> or <b>Add to Home screen</b>')]);
+  return `<div class="sheet" data-ci="1"><div class="pan" role="dialog" aria-modal="true" aria-label="${esc(name)}"><div class="bd" style="text-align:center">
+    <img src="icon-192.png" alt="" width="68" height="68" style="border-radius:16px;margin-top:4px">
+    <h2 style="margin-top:6px">${L('Lleva tu tour en el celular','Keep your tour on your phone')}</h2>
+    <p class="lab">${L(`Instala <b>${name}</b> y abre tu itinerario con un toque. Después de abrirla una vez, la ves aunque no tengas señal.`,`Install <b>${name}</b> and open your itinerary with one tap. Once opened, you can see it even with no signal.`)}</p>
+    <ul class="perks">
+      <li>✅ ${L('Gratis','Free')}</li><li>🚫 ${L('Sin publicidad','No ads')}</li>
+      <li>📶 ${L('Funciona sin Internet','Works offline')}</li><li>⚡ ${L('Se actualiza en vivo','Live updates')}</li>
+      <li>🔒 ${L('Sin registro','No sign-up')}</li><li>🪶 ${L('Sin tienda de apps','No app store')}</li>
+    </ul>
+    ${how}
+    ${mode==='fav'?'':`<button style="width:100%;margin-top:10px" data-fav="1">⭐ ${L('Prefiero guardarla en favoritos','I prefer to bookmark it')}</button>`}
+    <button class="danger" style="width:100%;margin-top:6px" data-ci="1">${L('Ahora no','Not now')}</button></div></div></div>`;
+}
 function clientHTML(P,lang,o={}){
   const L=(es,en)=>lang==='en'?en:es;
   const btn=`<div class="lgbox"><span class="lgl">${lang==='en'?'Language':'Idioma'}</span><div class="lseg">${['en','es'].map(l=>`<button class="${lang===l?'on':''}" data-l="${l}" aria-pressed="${lang===l}">${l.toUpperCase()}</button>`).join('')}</div></div>`;
@@ -396,21 +428,32 @@ function clientHTML(P,lang,o={}){
   <p class="note" style="margin-top:14px">${L('Los horarios son aproximados e incluyen los traslados.','Times are approximate and include driving.')}</p>
   ${sg.length?`<h3>${L('¿Te gustaría agregar algo?','Would you like to add something?')}</h3><p class="lab" style="margin-bottom:10px">${L('Toca para ver la info y pídeselo a tu guía. Tu guía revisa que alcance el tiempo y te confirma.','Tap to see the details and ask your guide. Your guide will check that it fits your time and confirm.')}</p>
   <div class="sugs">${sg.map(id=>{const g=G[id];return `<button data-op="${esc(id)}">${okImg(g.f)?imgTag(g.f):`<span class="ei">${esc(g.e||'📍')}</span>`}<span>${esc((g.e?g.e+' ':'')+nm(g))}<small>${sent.has(id)?`<b class="sent">✓ ${L('Pedido','Requested')}</b>`:'+≈ '+hm((+g.m||0)+(+P.dr||0))}</small></span></button>`}).join('')}</div>`:''}
-  ${clGuide(lang)}</div>${sheet}`;
+  ${clGuide(lang)}
+  ${!o.pv&&!isSA()?`<p style="text-align:center;margin-top:14px"><button class="go" data-io="1">📲 ${L('Guarda tu tour en el celular','Save your tour on your phone')}</button></p><p class="note" style="text-align:center">${L('Gratis · sin publicidad · funciona sin Internet','Free · no ads · works offline')}</p>`:''}
+  </div>${sheet||(o.inst?instHTML(lang,o.inst):'')}`;
 }
 function client(clave){
   const box=$('#client');box.hidden=false;$('#status').hidden=true;
-  let P=null,lang=null,op=null,err=false,sent=new Set();const K='tc-ped-'+clave;
+  let P=null,lang=null,op=null,err=false,sent=new Set(),inst=null;const K='tc-ped-'+clave;
+  // La ventana de instalar sale sola una vez, 5 s después de abrir la liga (si no está instalada)
+  let seen=false;try{seen=!!localStorage.getItem('tc-inst')}catch(e){}
+  setTimeout(()=>{if(!seen&&!isSA()&&!op&&P&&P.activo&&!P.cerrado){inst='app';try{localStorage.setItem('tc-inst','1')}catch(e){}draw()}},5000);
+  addEventListener('bipready',()=>{if(inst==='app')draw()});
   try{sent=new Set(JSON.parse(localStorage.getItem(K)||'[]'))}catch(e){}
-  const draw=()=>{lang=lang||(P&&P.lang)||'en';window.setAppLang&&setAppLang(lang);box.innerHTML=clientHTML(P,lang,{op,sent,err});hydrate(box);const b=box.querySelector('.sheet [data-cl]');if(b&&draw.f)b.focus();draw.f=0};
+  const draw=()=>{lang=lang||(P&&P.lang)||'en';window.setAppLang&&setAppLang(lang);box.innerHTML=clientHTML(P,lang,{op,sent,err,inst});hydrate(box);const b=box.querySelector('.sheet [data-cl]');if(b&&draw.f)b.focus();draw.f=0};
   box.addEventListener('click',e=>{
     const b=e.target.closest('[data-l]');if(b){lang=b.dataset.l;draw();return}
     const pd=e.target.closest('[data-pd]');if(pd){if(pd.disabled)return;const id=pd.dataset.pd;pd.disabled=true;pd.textContent='…';
       API.pedir(clave,id).then(()=>{sent.add(id);try{localStorage.setItem(K,JSON.stringify([...sent]))}catch(e){}err=false;draw()},()=>{err=true;draw()});return}
     const c=e.target.closest('[data-cl]');if(c&&(c.tagName==='BUTTON'||e.target===c)){op=null;err=false;draw();return}
+    const ci=e.target.closest('[data-ci]');if(ci&&(ci.tagName==='BUTTON'||e.target===ci)){inst=null;draw();return}
+    if(e.target.closest('[data-io]')){inst='app';draw();return}
+    if(e.target.closest('[data-fav]')){inst='fav';draw();return}
+    const cp=e.target.closest('[data-cpl]');if(cp){navigator.clipboard.writeText(location.href.split('#')[0]).then(()=>{cp.textContent='✓ '+(lang==='en'?'Copied':'Copiada')},()=>{});return}
+    if(e.target.closest('[data-inst]')&&window.__bip){const bp=window.__bip;bp.prompt();bp.userChoice.then(r=>{window.__bip=null;if(r.outcome==='accepted')inst=null;draw()}).catch(()=>{});return}
     const o=e.target.closest('[data-op]');if(o){op=o.dataset.op;err=false;draw.f=1;draw()}
   });
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&op){op=null;draw()}else if(e.key==='Enter'&&e.target.matches&&e.target.matches('li[data-op]'))e.target.click()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(op||inst)){op=null;inst=null;draw()}else if(e.key==='Enter'&&e.target.matches&&e.target.matches('li[data-op]'))e.target.click()});
   API.watchPub(clave,d=>{P=d;draw()},()=>{P=null;draw()});
 }
 
