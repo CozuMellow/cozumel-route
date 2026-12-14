@@ -22,7 +22,10 @@ window.setAppLang=function(l){
   try{document.getElementById('mf').href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m))}catch(e){}
   document.title=name;var t=document.querySelector('meta[name=apple-mobile-web-app-title]');if(t)t.content=name;document.documentElement.lang=en?'en':'es';
 };
-setAppLang(/^es/i.test(navigator.language||'')?'es':'en');
+// Idioma: el que eligió el cliente (se comparte con la guía, mismo sitio) o el de su celular
+window.devLang=function(){var a=(navigator.languages&&navigator.languages[0])||navigator.language||'';return /^es\b/i.test(a)?'es':/^en\b/i.test(a)?'en':null};
+window.savedLang=function(){try{var g=localStorage.getItem('cozu-lang');if(g==='es'||g==='en')return g}catch(e){}return null};
+setAppLang((/[?&]t=/.test(location.search)&&savedLang())||devLang()||'en');
 // Chrome avisa cuando la app se puede instalar: lo guardamos para nuestro botón "Instalar"
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;dispatchEvent(new Event('bipready'))});
 addEventListener('appinstalled',function(){window.__bip=null;try{localStorage.setItem('tc-inst','1')}catch(e){}});
@@ -449,7 +452,7 @@ function clientHTML(P,lang,o={}){
 }
 function client(clave){
   const box=$('#client');box.hidden=false;$('#status').hidden=true;
-  let P=null,lang=null,op=null,err=false,sent=new Set(),inst=null;const K='tc-ped-'+clave;
+  let P=null,lang=savedLang()||devLang(),op=null,err=false,sent=new Set(),inst=null;const K='tc-ped-'+clave;
   // La ventana de instalar sale sola una vez, 5 s después de abrir la liga (si no está instalada)
   let seen=false;try{seen=!!localStorage.getItem('tc-inst')}catch(e){}
   const show=()=>{if(!seen&&canInst()&&!op&&!inst&&P&&P.activo&&!P.cerrado){seen=true;inst='app';try{localStorage.setItem('tc-inst','1')}catch(e){}draw()}};
@@ -459,7 +462,8 @@ function client(clave){
   try{sent=new Set(JSON.parse(localStorage.getItem(K)||'[]'))}catch(e){}
   const draw=()=>{lang=lang||(P&&P.lang)||'en';window.setAppLang&&setAppLang(lang);box.innerHTML=clientHTML(P,lang,{op,sent,err,inst});hydrate(box);const b=box.querySelector('.sheet [data-cl]');if(b&&draw.f)b.focus();draw.f=0};
   box.addEventListener('click',e=>{
-    const b=e.target.closest('[data-l]');if(b){lang=b.dataset.l;draw();return}
+    const b=e.target.closest('[data-l]');if(b){lang=b.dataset.l;try{localStorage.setItem('cozu-lang',lang)}catch(e){}draw();return}
+    if(e.target.closest('.gad')){try{localStorage.setItem('cozu-lang',lang)}catch(e){}} // la guía abre en el mismo idioma
     const pd=e.target.closest('[data-pd]');if(pd){if(pd.disabled)return;const id=pd.dataset.pd;pd.disabled=true;pd.textContent='…';
       API.pedir(clave,id).then(()=>{sent.add(id);try{localStorage.setItem(K,JSON.stringify([...sent]))}catch(e){}err=false;draw()},()=>{err=true;draw()});return}
     const c=e.target.closest('[data-cl]');if(c&&(c.tagName==='BUTTON'||e.target===c)){op=null;err=false;draw();return}
