@@ -21,10 +21,12 @@ Link: https://cozumellow.github.io/cozumel-route/ (antes repo `tours-control`).
 ## Reglas del negocio
 - Las actividades, duraciones, 20 min de manejo por tramo y el máximo de 5 h vienen de la herramienta "Arma tu tour" de la guía (repo `likealocal`, `ATS` en index.html). Si cambian allá, actualizar `ATS` aquí.
 - Se cuenta un tramo de manejo hacia cada parada y uno de regreso.
+- La tarjeta del cliente en el panel abre la ficha (Info, Tiempos, Checklist). `tour.ajuste` = minutos (±) que Fernando suma o resta a todo el tour; `tour.mas` solo sube el límite de 5 h, no alarga la duración. El cronómetro usa los minutos planeados de cada parada.
 - Crucero: la hora límite de regreso es 1 h antes de que salga el barco; la hora de encuentro por omisión es 30 min después de que llega.
 - Lista de barcos: `https://raw.githubusercontent.com/CozuMellow/Cozumel-cruceros/main/cruceros.json` (`fechas[AAAA-MM-DD]` = [barco, naviera, llega HHMM, sale HHMM, muelle, estado]; estado `c` = cancelado).
 - El cliente SOLO ve: punto de encuentro, itinerario con horas aproximadas, fichas de los lugares, sugerencias (que puede pedir) y el avance en vivo. Nunca precios, pagos, teléfono ni notas.
 - Dinero: USD y MXN por separado, sin convertir.
+- Estacionamientos: dos precios en MXN (`precios.est1` 20, `precios.est2` 25); en el cierre se suman a `estM` y `estN` cuenta cuántos fueron. Estos montos y el pago por salida se editan en Dinero → Mis pagos y estacionamientos; Precios es solo tequila, entradas y bono. Gasolina y estacionamiento van solo en MXN.
 
 ## Datos (Firestore)
 - `tours/{id}`: todo el tour (solo Fernando). `chk` = hora en que marcó cada paso del checklist; `civ` = salida de Civitatis; `pagado` = cuándo le pagaron la salida (saldo por pagar: solo tours "Yo" terminados; montos `precios.pago` 400 y `precios.civ` 450 MXN). Incluye `run` (cronómetro: segs con s/e/p en ms, cur, pausas, limit, end).
