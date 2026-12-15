@@ -52,8 +52,12 @@ const MAPIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.for
 function vigilaMapas(){if(!MAPIO)return;document.querySelectorAll('.mapc svg').forEach(s=>{if(!s.__io){s.__io=1;MAPIO.observe(s)}})}
 document.addEventListener('visibilitychange',()=>document.querySelectorAll('svg').forEach(s=>{try{document.hidden?s.pauseAnimations():s.unpauseAnimations()}catch(_){}}));
 function render(){
+  if(CLIENTE&&V.expirada){pintaCerrada();return}
   syncHist();pintaReloj();if(!CLIENTE){gpsSync();gpsPinta()}
-  const y=scrollY,key=V.v+clPage;
+  const finCliente=V.v==='cliente'&&cerrada(tour(V.id)||{});
+  app().classList.toggle('cm-farewell',!!finCliente);
+  app().classList.toggle('cm-tour',V.v==='cliente'&&!finCliente&&clPage===1);
+  const y=scrollY,key=V.v+clPage+(finCliente?'fin':'');
   if(key!==lastV){const a=app();a.classList.remove('entra');void a.offsetWidth;a.classList.add('entra');clearTimeout(window.__en);window.__en=setTimeout(()=>a.classList.remove('entra'),200)}
   app().classList.toggle('dia',V.v==='dia');app().classList.toggle('cli',V.v==='cliente');app().classList.toggle('p0',V.v==='cliente'&&clPage===0&&!cerrada(tour(V.id)||{}));app().classList.toggle('p2',V.v==='cliente'&&clPage===2&&!cerrada(tour(V.id)||{}));const html=VIEWS[V.v]()+(sheet?sheetHTML():'');if(html===lastHTML&&key===lastV){tick();return}lastHTML=html;app().innerHTML=html;
   if(V.v==='rep')drawRep(document.querySelector('#cv'));
@@ -195,7 +199,13 @@ const A={
   mbab:()=>{barcoAbre=!barcoAbre},
   mbar:d=>{miBarco=+d.h;barcoAbre=false;if(!V.own)try{localStorage.setItem('tc-barco:'+V.id,d.h)}catch(e){}},
   clp:d=>{clPage=+d.i;if(!V.own)try{localStorage.setItem('tc-pag:'+V.id,d.i)}catch(e){}},
-  lang:()=>{clLang=(clLang||tour(V.id).lang)==='en'?'es':'en'},
+  lang:()=>{
+    clLang=(clLang||tour(V.id).lang)==='en'?'es':'en';
+    if(CLIENTE){
+      try{localStorage.setItem('cozu-lang',clLang)}catch(e){}
+      setAppLang(clLang)
+    }
+  },
   install:()=>{const en=(clLang||(tour(V.id)||{}).lang)==='en';if(window.__bip){window.__bip.prompt();window.__bip.userChoice.finally(()=>{window.__bip=null})}else toast(/iPhone|iPad/i.test(navigator.userAgent)?(en?'Tap Share ⬆️ and then “Add to Home Screen”':'Toca Compartir ⬆️ y luego “Agregar a inicio”'):(en?'Open the ⋮ menu and tap “Install app”':'Abre el menú ⋮ y toca “Instalar app”'));return false},
   resena:()=>{const id=uid(),r={id,date:document.querySelector('#resfecha').value||today(),n:document.querySelector('#resnom').value.trim()};
     if(CAP){r.cap=true;CAPS[id]=CAP;API.saveCap(id,CAP).catch(()=>toast('No se pudo guardar la captura'));CAP=''}
@@ -233,7 +243,7 @@ const A={
   ckt:d=>{ckT=+d.i},
   ttot:d=>{const t=sel(),n=+d.n;if(n<0&&(t.run?restante(t)/60000:planMin(t))<15)return false;t.ajuste=(+t.ajuste||0)+n},
   tmin:d=>{const t=sel(),i=+d.i,s=t.run&&t.run.segs.filter(s=>s.k==='s')[i],v=(s?s.lim:+t.stops[i].m||DUR)+ +d.n;if(v<5)return false;ponMin(t,i,v)},
-  ask:d=>{const t=tour(V.id);if(t.pedidos.includes(d.id))return false;if(CAT[d.id]&&costoAgregar(t,CAT[d.id])>cupoDe(t)){toast('No cabe en el tiempo del tour / It does not fit the tour time');return false}t.pedidos.push(d.id);if(!V.own){try{localStorage.setItem('cm_ped_'+t.clave,JSON.stringify(t.pedidos))}catch(e){}API.pedir(t.clave,d.id).catch(()=>toast('No se pudo enviar / Could not send'))}},
+  ask:d=>{const t=tour(V.id);if(t.pedidos.includes(d.id))return false;if(CAT[d.id]&&costoAgregar(t,CAT[d.id])>cupoDe(t)){toast('No cabe en el tiempo del tour / It does not fit the tour time');return false}t.pedidos.push(d.id);if(!V.own){try{localStorage.setItem('cm_ped_'+t.clave,JSON.stringify(t.pedidos))}catch(e){}API.pedir(t.clave,d.id).catch(()=>toast(V.v==='cliente'&&(clLang||t.lang)==='en'?'Could not send':'No se pudo enviar'))}},
   say:d=>{const x=document.querySelector('#say').value.trim();if(!x)return false;const t=V.v==='cliente'?tour(V.id):sel();document.querySelector('#say').value='';API.sendMsg(t.clave,d.de,x).catch(()=>toast('No se pudo enviar / Could not send'))},
   aviso:d=>{const t=sel();API.sendMsg(t.clave,'f',d.t).catch(()=>toast('No se pudo enviar'));sheet=null;toast('✓ Aviso enviado al chat')},
   enviar:()=>{enviarLiga(sel());return false},
@@ -337,13 +347,34 @@ function panel(){
   API.watchAllChats(l=>{CHATS=l;if(ready){mezcla();repinta()}},()=>{});
   API.watchPedidos(l=>{PEDS=l;if(ready){mezcla();repinta()}},()=>{});
 }
+function pintaCerrada(){
+  const lang=clLang||savedLang()||devLang()||'en';
+  const a=app();
+  a.className='cli cm-farewell cm-expired';
+  a.innerHTML=cmCaducada(lang==='en');
+  document.documentElement.lang=lang
+}
 function cliente(clave){
   CLIENTE=true;S={tours:[],datos:{},day:today()};
   let chat=[],ped=[];try{ped=JSON.parse(localStorage.getItem('cm_ped_'+clave))||[]}catch(e){}
-  const cerradaYa=()=>{app().innerHTML='<div class="card c" style="margin-top:40px"><div style="font-size:34px">🌴</div><div class="big">Liga cerrada<br>Link closed</div><p class="m">Gracias por tu visita.<br>Thanks for your visit.</p></div>'};
+  clLang=savedLang()||devLang();
+  const cerradaYa=()=>{
+    clLang=clLang||S.tours[0]?.lang||'en';
+    S.tours=[];S.datos={};chat=[];sheet=null;quitar=false;clPage=0;
+    V={v:'cliente',id:clave,expirada:true};
+    clearTimeout(fzT);cierraFull();document.querySelectorAll('.capver').forEach(el=>el.remove());
+    lastHTML='';lastV='';pintaCerrada();scrollTo(0,0)
+  };
   API.watchPub(clave,o=>{
     if(!o||!o.t||(o.t.vence&&Date.now()>o.t.vence))return cerradaYa();
+    if(V.expirada){V={v:'cliente',id:clave};app().classList.remove('cm-expired')}
+    if(!clLang)clLang=o.t.lang||'en';
+    if(document.documentElement.lang!==clLang)setAppLang(clLang);
     const t=Object.assign({stops:[]},o.t,{id:clave,chat,pedidos:ped});
+    if(cerrada(t)){
+      if(fmAbierto()){clearTimeout(fzT);cierraFull()}
+      document.querySelectorAll('.capver').forEach(el=>el.remove())
+    }
     S.tours=[t];S.datos={wa:o.wa,mail:o.mail};const L=Object.assign({},CAT,o.lug||{});setCat(Object.values(L).map(c=>Object.assign({},c,{sug:(o.sug||[]).includes(c.id)})));
     if(V.v!=='cliente'){V={v:'cliente',id:clave};try{clPage=[1,2].find(i=>i===+localStorage.getItem('tc-pag:'+clave))||0;const b=localStorage.getItem('tc-barco:'+clave);if(b!=null&&[-1,0,1].includes(+b))miBarco=+b}catch(e){}}
     repinta();precarga(Object.keys(o.lug||{}));
