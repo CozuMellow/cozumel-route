@@ -26,6 +26,7 @@ Link: https://cozumellow.github.io/cozumel-route/ (antes repo `tours-control`).
 - `tour.barco` (-1, 0, 1) = horas de diferencia del reloj del barco; Fernando la marca en el formulario o en la ficha. El cliente ve la hora del barco solo si es distinta. El cliente la ve ("Hora de crucero") junto a la hora local dentro de la tarjeta del camino de paradas y puede corregirla ahí; se guarda solo en su teléfono (`tc-barco:{clave}`).
 - Vista del cliente (Recorrido): "Tour status" se oculta al empezar el tour; el camino de paradas se hace compacto al flotar (`flota()`, clase `chico`); en crucero muestra "All aboard" = 30 min antes de que salga el barco (`abordo()`, usa `dep`).
 - Panel: 6 cuadros; Precios y Bono están dentro de Dinero. La sección del cliente se llama "CLIENTE".
+- Vehículo: `tour.v` = jeep / buggy / otro (taxi para Taxi 31) y `tour.unidad` = cuál tocó (lista `UNIDADES` de Jeep Riders; se elige en una ventanita al tocar el tipo en el formulario).
 - Crucero: la hora límite de regreso es 1 h antes de que salga el barco; la hora de encuentro por omisión es 30 min después de que llega.
 - Lista de barcos: `https://raw.githubusercontent.com/CozuMellow/Cozumel-cruceros/main/cruceros.json` (`fechas[AAAA-MM-DD]` = [barco, naviera, llega HHMM, sale HHMM, muelle, estado]; estado `c` = cancelado).
 - El cliente SOLO ve: punto de encuentro, itinerario con horas aproximadas, fichas de los lugares, sugerencias (que puede pedir) y el avance en vivo. Nunca precios, pagos, teléfono ni notas.
@@ -50,3 +51,10 @@ Se prueba con Playwright contra una copia de `index.html` que carga un `fake.js`
 
 ## Publicar cambios
 - GitHub Pages guarda copias 10 min. Al cambiar `firebase.js` o `config.js`, sube el `?v=` en `index.html` (script de firebase.js) y en el import de `config.js` dentro de `firebase.js`; si cambian los archivos base, sube también `CACHE` en `sw.js`.
+
+## Rutas, mapa y límite de 5 h
+- `mapa.js` (`MAPA={isl,roads,av}`): contorno y carreteras de Cozumel de OpenStreetMap (© colaboradores, ODbL; el mismo de la guía `likealocal`). Atribución visible en cada mapa. Va en `BASE` de `sw.js`.
+- `RT` (en `index.html`): motor de rutas. Vuelta a la isla ≈ 71 km (ciudad 40 km/h, carretera 70 km/h, desvíos 30 km/h). `RT.ruta(t)` da tramos (km, min, trazo); `RT.ordena(t)` acomoda las paradas en sentido del reloj. `legMin(t,i)` = minutos de manejo del tramo i (0 = salida→1.ª parada, n = regreso).
+- `tour.rt=1` usa rutas por distancia; sin `rt` (tours viejos) se siguen usando `tour.drive` minutos fijos por tramo. `tour.rev` = al revés (↺); `tour.man` = movió paradas con ↑↓ (se respeta). Botones ↻/↺ en la hoja Paradas.
+- Posición de cada lugar: `lugar.g=[lat,lon]` (botón "Estoy aquí" o liga de Google Maps en Mis lugares); si no hay, `POS0` por omisión (varios son aproximados). Mis lugares → "🗺️ Mi ruta" muestra la vuelta y los lugares por km.
+- Cliente (Recorrido): mapa de isla completa con avance, barra de circulitos, tarjeta flotante azul al deslizar. "¿Quieres agregar algo?" solo habilita lo que cabe en 5 h (+ `tour.mas`, que solo sube Fernando); el cliente NO puede pedir más tiempo.
