@@ -196,6 +196,7 @@ function vNuevo(){
   ${barcoCampo(d,'d')}${d.p==='cru'&&d.ship&&!isT(d)?barcoChips(d,'dbarco'):''}${encSel(d,'d')}${indCampo(d,'d')}${duraCampo(d,'d')}
   ${d.lang==='en'?d.stops.map((s,i)=>s.id?'':`<label>“${esc(s.n)}” en inglés<input data-sen="${i}" value="${esc(s.en||'')}" placeholder="Write it in English"></label>`).join(''):''}
   <p class="m">Paradas (toca para elegir)</p>${barra(d,'draft')}<div class="sqs">${LUG.map(c=>cuadro(c,d.stops.some(s=>s.id===c.id),`data-a="dstop" data-id="${c.id}"`)).join('')}${d.stops.filter(s=>!s.id).map(s=>cuadro({e:'📌',n:s.n},true,'')).join('')}<button class="sq" data-a="lugnuevo"><span class="ft">＋</span><span class="nm">Nuevo lugar</span></button></div>
+  ${!d.run&&d.estado!=='terminado'?`<p class="m">Regreso desde la última parada</p>${opcionesRegreso(d,'draft')}`:''}
   ${d.editar?(j?comBox(d,'draft'):'')+'<button class="btn" data-a="savenew">GUARDAR CAMBIOS</button>':j?comBox(d,'draft')+'<button class="btn ghost" data-a="savenew">GUARDAR</button><button class="btn" data-a="savenew" data-send="1">🟢 Enviar a JRC</button>':'<button class="btn" data-a="savenew">GUARDAR TOUR</button>'}`}
   return h;
 }
@@ -443,17 +444,17 @@ function vQr(){
 }
 
 /* ---------- ventanitas ---------- */
-function opcionesRegreso(t){
+function opcionesRegreso(t,origen='panel'){
   const seleccion=RT.vueltaCompleta(t);
   const opcion=(vueltaCompleta,titulo)=>{
-    const tramo=RT.ruta({...t,vueltaCompleta}).legs.at(-1);
+    const tramo=RT.ruta({...t,vueltaCompleta}).legs?.at(-1);
     const activa=seleccion===vueltaCompleta;
-    return `<button type="button" data-a="regreso" data-modo="${vueltaCompleta?'vuelta':'directo'}" aria-pressed="${activa}">
-      <strong>${activa?'✓ ':''}${titulo}</strong><span>${f1(tramo.km)} km · ${tramo.min} min</span></button>`;
+    return `<button type="button" data-a="regreso" data-origen="${origen}" data-modo="${vueltaCompleta?'vuelta':'directo'}" aria-pressed="${activa}">
+      <strong>${activa?'✓ ':''}${titulo}</strong>${tramo?`<span>${f1(tramo.km)} km · ${tramo.min} min</span>`:''}</button>`;
   };
   return `<div class="cm-regreso" role="group" aria-label="Recorrido de regreso">
     ${opcion(false,'Regreso directo')}${opcion(true,'Vuelta completa')}
-    <small>${seleccion?'Continúa en el sentido de la ruta '+(t.rev?'↺':'↻')+' hasta el destino final.':'Toma el camino más corto desde la última parada.'}</small>
+    <small>${!t.stops.length?'Elige paradas para comparar distancia y tiempo.':!RT.ruta(t).ok?'Para calcular el regreso, todas las paradas deben tener ubicación.':seleccion?'Continúa en el sentido de la ruta '+(t.rev?'↺':'↻')+' hasta el destino final.':'Toma el camino más corto desde la última parada.'}</small>
   </div>`;
 }
 function sheetHTML(){

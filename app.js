@@ -200,6 +200,12 @@ const A={
   up:d=>{const t=sel(),s=t.stops,i=+d.i;if(i){[s[i-1],s[i]]=[s[i],s[i-1]];t.man=true}},
   dn:d=>{const t=sel(),s=t.stops,i=+d.i;if(i<s.length-1){[s[i+1],s[i]]=[s[i],s[i+1]];t.man=true}},
   regreso:d=>{
+    if(d.origen==='draft'){
+      if(!draft||draft.run||draft.estado==='terminado')return false;
+      draft.rt=1;
+      draft.vueltaCompleta=d.modo==='vuelta';
+      return;
+    }
     const t=sel();
     if(!t||t.run||t.estado==='terminado'||!RT.ruta(t).ok)return false;
     const y=document.querySelector('#app .sheet')?.scrollTop||0;
