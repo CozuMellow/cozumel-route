@@ -1,53 +1,101 @@
+
 rules_version = '2';
+
 // Reglas de seguridad de CozuMellow Tours.
-// Copia todo este archivo en Firebase → Firestore → Reglas y toca Publicar.
-// El ID es el de la cuenta de Google de Fernando.
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // Solo el propietario administra los datos.
     function isOwner() {
-      return request.auth != null && request.auth.uid == 'Ii76lfWlhFeSzEogDKPj1e3271s2';
+      return request.auth != null
+        && request.auth.uid == 'Ii76lfWlhFeSzEogDKPj1e3271s2';
     }
-    // Tours completos: solo Fernando.
+
+    // Comprueba que el enlace del cliente
+    // exista, esté activo y no haya vencido.
+    function tourVigente(clave) {
+      let ruta = /databases/$(database)/documents/publico/$(clave);
+
+      return exists(ruta)
+        && get(ruta).data.activo == true
+        && (
+          get(ruta).data.t.get('vence', 0) == 0
+          || get(ruta).data.t.get('vence', 0) > request.time.toMillis()
+        );
+    }
+
+    // Tours completos: solo el propietario.
     match /tours/{id} {
       allow read, write: if isOwner();
     }
-    // Lo que ve el cliente: cualquiera con la clave puede leer su tour si está activo; nadie puede listarlos.
+
+    // Información pública de cada tour.
     match /publico/{clave} {
-      // ...y solo mientras no haya caducado (t.vence en milisegundos; 0 = sin límite).
-      allow get: if isOwner() || (resource != null && resource.data.activo == true
-        && (resource.data.t.get('vence', 0) == 0 || resource.data.t.get('vence', 0) > request.time.toMillis()));
+      allow get: if isOwner()
+        || (
+          resource != null
+          && resource.data.activo == true
+          && (
+            resource.data.t.get('vence', 0) == 0
+            || resource.data.t.get('vence', 0) > request.time.toMillis()
+          )
+        );
+
       allow list, write: if isOwner();
     }
-    // Fotos de Mis lugares: se ven en las fichas de los clientes.
+
+    // Fotos de los lugares.
     match /fotos/{id} {
       allow get: if true;
       allow list, write: if isOwner();
     }
-    // Paradas que pide el cliente: solo puede crear una, para su propio tour activo.
+
+    // Solicitudes de paradas de los clientes.
     match /pedidos/{pid} {
-      allow create: if request.resource.data.keys().hasOnly(['clave', 'id', 't'])
-        && request.resource.data.clave is string && request.resource.data.clave.size() < 64
-        && request.resource.data.id is string && request.resource.data.id.size() < 40
+      allow create: if
+        request.resource.data.keys().hasOnly(['clave', 'id', 't'])
+        && request.resource.data.clave is string
+        && request.resource.data.clave.size() > 0
+        && request.resource.data.clave.size() < 64
+        && request.resource.data.id is string
+        && request.resource.data.id.size() > 0
+        && request.resource.data.id.size() < 40
         && pid == request.resource.data.clave + '_' + request.resource.data.id
         && request.resource.data.t == request.time
-        && get(/databases/$(database)/documents/publico/$(request.resource.data.clave)).data.activo == true;
+        && tourVigente(request.resource.data.clave);
+
       allow read, update, delete: if isOwner();
     }
-    // Mensajes: el cliente lee y escribe solo en el chat de su tour (si su liga está activa).
+
+    // Chat del tour.
     match /chats/{clave}/msgs/{id} {
-      allow read: if isOwner() || get(/databases/$(database)/documents/publico/$(clave)).data.activo == true;
-      allow create: if isOwner() || (request.resource.data.keys().hasOnly(['de', 'txt', 't'])
-        && request.resource.data.de == 'c'
-        && request.resource.data.txt is string && request.resource.data.txt.size() > 0 && request.resource.data.txt.size() <= 1000
-        && request.resource.data.t == request.time
-        && get(/databases/$(database)/documents/publico/$(clave)).data.activo == true);
+
+      // El propietario siempre puede leer.
+      // El cliente solo mientras el enlace esté vigente.
+      allow read: if isOwner() || tourVigente(clave);
+
+      // El cliente únicamente puede enviar mensajes
+      // de hasta 1000 caracteres.
+      allow create: if isOwner()
+        || (
+          request.resource.data.keys().hasOnly(['de', 'txt', 't'])
+          && request.resource.data.de == 'c'
+          && request.resource.data.txt is string
+          && request.resource.data.txt.size() > 0
+          && request.resource.data.txt.size() <= 1000
+          && request.resource.data.t == request.time
+          && tourVigente(clave)
+        );
+
       allow update, delete: if isOwner();
     }
-    // Fernando ve los mensajes de todos sus tours juntos.
+
+    // El propietario puede leer todos los chats.
     match /{path=**}/msgs/{id} {
       allow read: if isOwner();
     }
-    // Todo lo demás (Mis lugares, ajustes): solo Fernando.
+
+    // Todos los demás documentos son privados.
     match /{document=**} {
       allow read, write: if isOwner();
     }
