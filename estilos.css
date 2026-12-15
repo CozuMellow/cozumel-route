@@ -343,4 +343,3 @@ i.mj{background:repeating-linear-gradient(135deg,#5b4a86 0 5px,#3e3066 5px 10px)
 #gpsav .gb{display:flex;gap:8px;width:100%}#gpsav .gb .btn{margin:0;flex:1.4;padding:12px 8px}#gpsav .gb .btn.ghost{flex:1}
 @keyframes gpsin{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 body.congps{padding-bottom:150px}
-.alb{display:inline-flex;align-items:center;gap:4px;margin:6px 0 2px;padding:6px 12px;border-radius:99px;font-size:14px;font-weight:700;text-decoration:none;color:#ffd84a;border:1px solid rgba(255,216,74,.6);background:rgba(255,216,74,.08)}.alb:active{transform:scale(.95)}

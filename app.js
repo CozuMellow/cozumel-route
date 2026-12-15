@@ -160,7 +160,6 @@ const A={
   pick:d=>{S.day=d.d;S.sel=null},
   sel:d=>{S.sel=d.id},
   ficha_t:()=>{ckT=0;sheet='check'},
-  alarma:()=>false,
   sheet:d=>{sheet=d.s;if(d.s==='chat'){const t=sel();t.leido=t.chat.length}},
   close:()=>{sheet=null},
   new:()=>{V={v:'nuevo'};mode='msg';draft=null},

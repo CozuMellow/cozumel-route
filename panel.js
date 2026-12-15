@@ -131,15 +131,6 @@ function calHTML(){
   <div class="calgrid ${days.length>35?'r6':''}">${[...'DLMMJVS'].map(d=>`<span>${d}</span>`).join('')}${days.map(d=>{const dots=S.tours.filter(t=>t.date===d&&t.estado!=='cancelado').slice(0,3).map(t=>`<i class="${isJ(t)?'j':isT(t)?'tx':''}"></i>`).join(''),out=calOpen&&+d.slice(5,7)!==base.getMonth()+1;return `<button class="${d===S.day?'sel':''} ${d===today()?'hoy':''} ${out?'out':''}" data-a="pick" data-d="${d}" aria-label="${dayName(d,'es')}">${+d.slice(8)}<b>${dots}</b></button>`}).join('')}</div></div>`;
 }
 /* hora en que empieza y en que debe terminar (sin paradas se cuentan 5 h) */
-/* alarma de Android 2 h antes del tour (si el celular no la abre, va a Google Calendar) */
-function alarmaBtn(t){
-  const m=startMin(t);if(m==null||t.run||t.estado==='terminado'||t.estado==='cancelado')return '';
-  const a=((m-120)%1440+1440)%1440,h=Math.floor(a/60),mi=a%60,nom=(t.client||'cliente').split(' ')[0],msg=`Tour ${nom} ${fromMin(m)}`;
-  const d0=t.date.replace(/-/g,''),f=x=>`${pad(Math.floor(x/60))}${pad(x%60)}00`,dia=m-120<0?ymd(new Date(new Date(t.date+'T12:00').getTime()-864e5)).replace(/-/g,''):d0;
-  const cal=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('⏰ '+msg)}&dates=${dia}T${f(a)}/${dia}T${f(Math.min(a+15,1439))}&ctz=America/Cancun`;
-  const url=/Android/i.test(navigator.userAgent)?`intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR=${h};i.android.intent.extra.alarm.MINUTES=${mi};S.android.intent.extra.alarm.MESSAGE=${encodeURIComponent(msg)};B.android.intent.extra.alarm.SKIP_UI=false;S.browser_fallback_url=${encodeURIComponent(cal)};end`:cal;
-  return `<a class="alb" href="${esc(url)}" data-a="alarma" target="_self" rel="noopener" aria-label="Poner alarma">⏰ Alarma ${fromMin(a)}</a>`;
-}
 function horario(t){
   const r=t.run,m=startMin(t);if(!r&&m==null)return '';
   const dur=planMin(t)||300;
@@ -158,7 +149,7 @@ function vDia(){
   const nuevos=t.chat.length?t.chat.filter((m,i)=>m.de==='c'&&i>=(t.leido||0)).length:0;
   const tile=(i,n,s,c,sh)=>`<button class="tile" data-a="${sh==='cliente'?'cliente':'sheet'}" data-s="${sh}"><i>${i}</i><b>${n}</b><span class="${c}">${s}</span></button>`;
   const punto=t.meet.es||t.meet.en,lista=punto&&startMin(t)!=null;
-  h+=`<div class="sec">👤 CLIENTE <small>(lo ve en su liga)</small>${startMin(t)!=null&&!t.run?`<span class="cd" data-cd="${dayTs(t.date,startMin(t))}"></span>`:''}</div><div class="card tarjeta" data-a="ficha_t" role="button" aria-label="Abrir información del tour"><div class="big">${esc(t.client||'Sin nombre')}<span class="ir">☑️ ›</span></div>${horario(t)}${alarmaBtn(t)}<div class="m">👥 ${t.n?paxDet(t):t.a+t.n} · ${isT(t)?'🚕 <b class="y">Taxi 31</b>':'🚙 '+veh(t)}${t.ship?' · 🚢 '+esc(t.ship):''}<br>📍 <span class="dos-l">${esc(punto||'Sin punto de encuentro')}</span></div>${pasos(t,false,true)}</div>
+  h+=`<div class="sec">👤 CLIENTE <small>(lo ve en su liga)</small>${startMin(t)!=null&&!t.run?`<span class="cd" data-cd="${dayTs(t.date,startMin(t))}"></span>`:''}</div><div class="card tarjeta" data-a="ficha_t" role="button" aria-label="Abrir información del tour"><div class="big">${esc(t.client||'Sin nombre')}<span class="ir">☑️ ›</span></div>${horario(t)}<div class="m">👥 ${t.n?paxDet(t):t.a+t.n} · ${isT(t)?'🚕 <b class="y">Taxi 31</b>':'🚙 '+veh(t)}${t.ship?' · 🚢 '+esc(t.ship):''}<br>📍 <span class="dos-l">${esc(punto||'Sin punto de encuentro')}</span></div>${pasos(t,false,true)}</div>
   <div class="five">${tile('🗺️','Paradas',t.stops.length?'✓ '+t.stops.length:'Faltan',t.stops.length?'g':'y','paradas')}${tile('📍','Punto',lista?'✓ Listo':'Falta',lista?'g':'y','encuentro')}${tile('💬','Chat',nuevos?nuevos+' nuevos':'Al día',nuevos?'p':'g','chat')}${tile('🔗','Liga',cerrada(t)?'Cerrada':'Con QR',cerrada(t)?'':'g','liga')}${tile('👁️','Vista','Ver','','cliente')}</div>`+neg;
   h+=isLive(t)?`<button class="btn end" data-a="go" data-v="tour">⏱ VOLVER AL TOUR</button>`:t.estado==='terminado'?`<button class="btn end" data-a="detail" data-id="${t.id}">VER RESUMEN</button>`:`<div class="dos end"><button class="btn ghost" data-a="sheet" data-s="avisar">📣 Avisar</button><button class="btn" data-a="start">▶ EMPEZAR TOUR</button></div>`;
   return h+foot;
