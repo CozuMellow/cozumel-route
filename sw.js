@@ -1,18 +1,26 @@
 // Service worker de CozuMellow Tours: permite instalar la app y abrirla aunque falle la señal.
 // Siempre intenta la red primero; si no hay red, usa la última copia guardada.
-const CACHE = 'tours-v13';
+const CACHE = 'tours-v14';
+const FOTOS = 'tours-fotos'; // las fotos casi no cambian: se guardan aparte y no se borran al actualizar
 const BASE = ['./', './index.html', './firebase.js', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).catch(() => {}).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('tours-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('tours-') && k !== CACHE && k !== FOTOS).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const r = e.request;
   const u = new URL(r.url);
   // Se guardan la app y las librerías de Firebase (para abrir sin señal); los datos, fuentes y cruceros van directo
   if (r.method !== 'GET' || (u.origin !== location.origin && !u.href.startsWith('https://www.gstatic.com/firebasejs/'))) return;
+  // Fotos: primero la copia guardada (abren al instante) y por detrás se busca si cambió
+  if (u.origin === location.origin && u.pathname.includes('/img/')) {
+    const red = caches.open(FOTOS).then(c => fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; }));
+    e.respondWith(caches.open(FOTOS).then(c => c.match(r)).then(m => m || red));
+    e.waitUntil(red.catch(() => {}));
+    return;
+  }
   e.respondWith(fetch(r).then(res => {
     if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); }
     return res;

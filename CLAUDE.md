@@ -27,7 +27,7 @@ Link: https://cozumellow.github.io/cozumel-route/ (antes repo `tours-control`).
 - Dinero: USD y MXN por separado, sin convertir.
 
 ## Datos (Firestore)
-- `tours/{id}`: todo el tour (solo Fernando). Incluye `run` (cronómetro: segs con s/e/p en ms, cur, pausas, limit, end).
+- `tours/{id}`: todo el tour (solo Fernando). `chk` = hora en que marcó cada paso del checklist; `civ` = salida de Civitatis; `pagado` = cuándo le pagaron la salida (saldo por pagar: solo tours "Yo" terminados; montos `precios.pago` 400 y `precios.civ` 450 MXN). Incluye `run` (cronómetro: segs con s/e/p en ms, cur, pausas, limit, end).
 - `ajustes/lugares`: Mis lugares (`items`: id, e icono, n, en, m minutos, d/de descripción, tp/tpe tip, f foto, sug = se ofrece al cliente). Se arranca con los de Arma tu tour (fotos en `img/`).
 - `fotos/{id}`: fotos subidas desde el celular (`d` = data URL JPEG). Lectura pública, escribe Fernando. En `f` se guardan como `fs:id`.
 - `pedidos/{clave}_{lugar}`: paradas que pide el cliente desde su liga; Fernando las acepta o rechaza (rechazadas van a `tour.no`).

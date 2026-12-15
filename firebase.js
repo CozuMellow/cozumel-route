@@ -3,7 +3,7 @@
 // y solo puede leer el documento publico/{clave} de su tour.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initializeFirestore, persistentLocalCache, doc, collection, collectionGroup, setDoc, getDoc, addDoc, deleteDoc, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, doc, collection, collectionGroup, setDoc, getDoc, getDocFromCache, addDoc, deleteDoc, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { firebaseConfig, OWNER_UID } from './config.js?v=19f27de';
 
 const $ = id => document.getElementById(id);
@@ -27,12 +27,14 @@ const api = {
     q => cb(q.docs.map(d => ({ ...d.data(), id: d.id })), q.metadata.fromCache, q.metadata.hasPendingWrites), err),
   saveTour: t => { const { id, ...o } = t; return setDoc(doc(fs, 'tours', id), o); },
   savePub: (k, o) => setDoc(doc(fs, 'publico', k), o),
+  delTour: id => deleteDoc(doc(fs, 'tours', id)),
+  delPub: k => deleteDoc(doc(fs, 'publico', k)),
   watchPub: (k, cb, err) => onSnapshot(doc(fs, 'publico', k), s => cb(s.exists() ? s.data() : null), err),
   // Mis lugares (catálogo con las fichas que ve el cliente)
   watchCat: (cb, err) => onSnapshot(doc(fs, 'ajustes', 'lugares'), s => cb(s.exists() ? s.data().items : null, s.exists() ? s.data().v : 0), err),
   // Fotos subidas desde el celular
   saveFoto: (id, d) => setDoc(doc(fs, 'fotos', id), { d }),
-  getFoto: id => getDoc(doc(fs, 'fotos', id)).then(s => s.exists() ? s.data().d : ''),
+  getFoto: id => getDocFromCache(doc(fs, 'fotos', id)).catch(() => getDoc(doc(fs, 'fotos', id))).then(s => s.exists() ? s.data().d : ''),
   // Paradas que pide el cliente desde su liga
   pedir: (clave, id) => setDoc(doc(fs, 'pedidos', clave + '_' + id), { clave, id, t: serverTimestamp() }),
   watchPedidos: (cb, err) => onSnapshot(collection(fs, 'pedidos'), q => cb(q.docs.map(d => ({ ...d.data(), pid: d.id }))), err),
