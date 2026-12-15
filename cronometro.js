@@ -164,3 +164,51 @@ function marca(k,j){
   return false;
 }
 
+/* ---------- avisos por GPS: con la app abierta, propone marcar "Llegamos" / "Terminado" (nunca marca solo) ---------- */
+const GP={w:null,t:null,dent:0,fuera:0,prop:null,no:{},err:0};
+const gpsOn=()=>{try{return localStorage.getItem('cm_gps')!=='0'}catch(e){return true}};
+const gDist=(a,b)=>{const R=6371e3,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const gStop=id=>{const c=CAT[id];if(c&&gOk(c.g))return c.g;const p=RT.posDe({id});return p?RT.px2gps(p[0],p[1]):null};
+const gFin=t=>finG(t)||encG(t)||(p=>RT.px2gps(p[0],p[1]))(RT.inicio(t));
+/* a qué paso toca estar atento ahora */
+function gObjetivo(t){const r=t.run;if(!r||r.end)return null;const s=r.segs[r.cur],last=r.cur===r.segs.length-1;
+  if(s.k==='s')return{tipo:'done',j:r.cur,n:s.n,id:s.id,g:gStop(s.id)};
+  if(last)return{tipo:'fin',j:r.cur,n:backLabel(t),id:'',g:gFin(t)};
+  const x=r.segs[r.cur+1];return{tipo:'at',j:r.cur,n:x.n,id:x.id,g:gStop(x.id)}}
+function gpsSync(){
+  const t=!CLIENTE&&gpsOn()&&'geolocation' in navigator?S.tours.find(isLive):null;
+  if(!t){if(GP.w!=null){navigator.geolocation.clearWatch(GP.w);GP.w=null}gpsQuita();return}
+  if(GP.prop&&(GP.prop.tid!==t.id||GP.prop.j!==t.run.cur))gpsQuita();
+  if(GP.w==null)GP.w=navigator.geolocation.watchPosition(gpsLee,e=>{if(e.code===1&&!GP.err){GP.err=1;toast('📍 Sin permiso de ubicación: los avisos por GPS no funcionan')}},{enableHighAccuracy:true,maximumAge:10000,timeout:30000});
+}
+function gpsLee(p){
+  const t=S.tours.find(isLive);if(!t||!gpsOn())return;const o=gObjetivo(t);if(!o||!o.g)return;
+  const acc=p.coords.accuracy||999;if(acc>300)return;
+  const d=gDist([p.coords.latitude,p.coords.longitude],o.g),R=Math.max(150,Math.min(350,acc*1.5)),key=t.id+':'+o.j+':'+o.tipo;
+  if(GP.key!==key){GP.key=key;GP.dent=0;GP.fuera=0}
+  if(o.tipo==='done'){const s=t.run.segs[o.j];GP.fuera=d>R+150?GP.fuera+1:0;if(GP.fuera>=2&&Date.now()-s.s>3*6e4)gpsPropone(t,o,key)}
+  else{GP.dent=d<=R?GP.dent+1:0;if(GP.dent>=2)gpsPropone(t,o,key)}
+}
+function gpsPropone(t,o,key){
+  if(GP.no[key]||(GP.prop&&GP.prop.key===key))return;
+  const e=ce(o.id)||(o.tipo==='fin'?'🏁':'📍'),tit=o.tipo==='at'?`📍 Llegaste a ${o.n}`:o.tipo==='done'?`🚙 ¿Ya salieron de ${o.n}?`:`🏁 Llegaste: ${o.n}`,
+    btn=o.tipo==='at'?'✅ Sí, llegamos':o.tipo==='done'?'✅ Terminado':'🏁 Terminar tour';
+  GP.prop={tid:t.id,j:o.j,tipo:o.tipo,key,tit,btn,e};gpsPinta();
+  try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(x){}
+  if('Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(g=>g.showNotification(tit,{body:'Toca para confirmar · '+(t.client||'Tour'),tag:'gps',renotify:true,icon:'icon-192.png',badge:'favicon.png',actions:[{action:'gpsok',title:btn}],data:{gps:{tid:t.id,j:o.j,tipo:o.tipo}}})).catch(()=>{});
+}
+function gpsPinta(){
+  let el=document.getElementById('gpsav');const p=GP.prop;
+  document.body.classList.toggle('congps',!!p&&V.v!=='cliente');if(!p||V.v==='cliente'){if(el)el.remove();return}
+  if(!el){el=document.createElement('div');el.id='gpsav';document.body.appendChild(el)}
+  const h=`<div class="ge">${p.e}</div><div class="gt"><b>${esc(p.tit)}</b><small>Aviso por GPS · confirma tú</small></div><div class="gb"><button class="btn" data-a="gpsok">${p.btn}</button><button class="btn ghost" data-a="gpsno">Ahora no</button></div>`;
+  if(el.dataset.k!==p.key+V.v){el.dataset.k=p.key+V.v;el.innerHTML=h}
+}
+function gpsQuita(){GP.prop=null;gpsPinta();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(g=>g&&g.getNotifications({tag:'gps'})).then(l=>(l||[]).forEach(n=>n.close())).catch(()=>{})}
+/* confirmar (desde el aviso de la app o desde la notificación) */
+function gpsHaz(q){
+  const t=S.tours.find(x=>x.id===q.tid);if(!t||!isLive(t)||t.run.cur!==q.j){gpsQuita();return false}
+  const o=gObjetivo(t);if(!o||o.tipo!==q.tipo){gpsQuita();return false}
+  const v=V;step(t);if(o.tipo!=='fin')V=v;
+  toast(o.tipo==='at'?'📍 Llegaron a '+o.n:o.tipo==='done'?'✅ Terminado: van a la siguiente':'🏁 Tour terminado');
+  gpsQuita();return true}

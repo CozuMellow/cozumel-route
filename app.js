@@ -52,7 +52,7 @@ const MAPIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.for
 function vigilaMapas(){if(!MAPIO)return;document.querySelectorAll('.mapc svg').forEach(s=>{if(!s.__io){s.__io=1;MAPIO.observe(s)}})}
 document.addEventListener('visibilitychange',()=>document.querySelectorAll('svg').forEach(s=>{try{document.hidden?s.pauseAnimations():s.unpauseAnimations()}catch(_){}}));
 function render(){
-  syncHist();pintaReloj();
+  syncHist();pintaReloj();if(!CLIENTE){gpsSync();gpsPinta()}
   const y=scrollY,key=V.v+clPage;
   if(key!==lastV){const a=app();a.classList.remove('entra');void a.offsetWidth;a.classList.add('entra');clearTimeout(window.__en);window.__en=setTimeout(()=>a.classList.remove('entra'),200)}
   app().classList.toggle('dia',V.v==='dia');app().classList.toggle('cli',V.v==='cliente');app().classList.toggle('p0',V.v==='cliente'&&clPage===0&&!cerrada(tour(V.id)||{}));app().classList.toggle('p2',V.v==='cliente'&&clPage===2&&!cerrada(tour(V.id)||{}));const html=VIEWS[V.v]()+(sheet?sheetHTML():'');if(html===lastHTML&&key===lastV){tick();return}lastHTML=html;app().innerHTML=html;
@@ -126,8 +126,8 @@ const A={
   fin:d=>{const o=d.k==='e'?sel():draft;o.fin=d.v},
   pk:d=>{pkAbre(d)},
   indab:d=>{GV['ind'+d.k]=1},
-  rate:d=>{const t=tour(V.id),n=+d.n;if(!t||califDe(t)===n)return false;t.myRate=n;const en=(clLang||t.lang)==='en';API.sendMsg(t.clave,'c',`★${n} ${'⭐'.repeat(n)} ${en?'Rating':'Calificación'}`).catch(()=>toast(en?'Could not send':'No se pudo enviar'))},
-  mejora:()=>{const t=tour(V.id),x=document.querySelector('#mejora'),v=x&&x.value.trim();if(!t||!v)return false;const en=(clLang||t.lang)==='en';API.sendMsg(t.clave,'c',v.slice(0,1000)).then(()=>toast(en?'✓ Sent, thank you!':'✓ Enviado, ¡gracias!')).catch(()=>toast(en?'Could not send':'No se pudo enviar'));x.value=''},
+  rate:d=>{const t=tour(V.id),n=+d.n;if(!t||califDe(t))return false;const x=document.querySelector('#mejora');if(x)V.mej=x.value;V.rsel=V.rsel===n?0:n},
+  rsend:()=>{const t=tour(V.id),n=V.rsel;if(!t||!n||califDe(t)||V.rsending)return false;const x=document.querySelector('#mejora'),v=n<=3&&x?x.value.trim().slice(0,900):'';const en=(clLang||t.lang)==='en';V.rsending=1;API.sendMsg(t.clave,'c',`★${n} ${'⭐'.repeat(n)} ${en?'Rating':'Calificación'}${v?'\n💬 '+v:''}`).then(()=>{t.myRate=n;V.rsending=0;V.mej='';render()}).catch(()=>{V.rsending=0;toast(en?'Could not send':'No se pudo enviar')});return false},
   dura:d=>{const o=d.k==='e'?sel():draft;o.dura=d.v},
   pktab:d=>{PK.tab=d.v},
   pkhot:d=>{const g=hotG(d.n);PK.mode='pin';PK.n=d.n;PK.g=g;PK.txt='';PK.z='isla';PK.msg=g?'✓ Ubicación guardada. Confirma o mueve el pin.':'Pon el pin de este hotel en el mapa (solo esta vez; ya queda guardado).';PK.ok=!!g},
@@ -221,6 +221,9 @@ const A={
     else if(d.v==='done'){if(st==='go')step(t);step(t);toast('✅ Terminado: van a la siguiente')}
     else if(d.v==='go'&&st==='at')deshacer(t)},
   ckundo:()=>{deshacer(sel())},
+  gpsok:()=>{if(!GP.prop||!gpsHaz(GP.prop))return false},
+  gpsno:()=>{if(GP.prop)GP.no[GP.prop.key]=1;gpsQuita();return false},
+  gpstog:()=>{try{localStorage.setItem('cm_gps',gpsOn()?'0':'1')}catch(e){}toast(gpsOn()?'📍 Avisos por GPS activados':'Avisos por GPS apagados')},
   cktime:d=>{const t=sel(),r=t.run,c=t.chk||{},j=+d.j,k=d.k;const ts=k==='conf'||k==='camino'?c[k]:k==='rec'?r.start:k==='s'?r.segs[j].s:k==='e'?r.segs[j].e:r.end;if(!ts)return false;
     reloj={w:'chk',k,j,ts,m:toMin(clock(ts)),t:{conf:'Hora de confirmación',camino:'Hora de salida',rec:'Hora de recogida',s:'Hora de llegada',e:'Hora de salida',end:'Hora de término'}[k]}},
   ckt:d=>{ckT=+d.i},
@@ -345,4 +348,5 @@ function cliente(clave){
 }
 window.__tc=x=>{API=x.api;x.mode==='client'?cliente(x.clave):panel()};
 setInterval(()=>{if(S&&(CLIENTE?S.tours.length:ready))tick();const t=CLIENTE&&S&&S.tours[0];if(t&&t.vence&&Date.now()>t.vence)location.reload()},1000);
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const q=e.data&&e.data.gps;if(q&&!CLIENTE&&ready&&gpsHaz(q)){save();render()}});
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

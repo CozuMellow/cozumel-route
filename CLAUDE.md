@@ -101,3 +101,8 @@ Se prueba con Playwright contra una copia de `index.html` que carga un `fake.js`
 - Mapa a pantalla completa: no se aleja más que la isla completa y el centro se queda sobre la isla (`fzClamp`, `islaBB`); botones ＋ − en degradado morado-rosa y "toda la isla" turquesa.
 - Puntitos animados de la ruta también en los mapas chicos; se pausan fuera de pantalla (`vigilaMapas`, IntersectionObserver) y con la app en segundo plano.
 - Fluidez medida: scroll a 60 fps (16.7 ms por cuadro), sin tareas largas.
+
+## Cambios del 15 dic 2026 (2 am)
+- Estrellas del cliente: tocar solo selecciona (`V.rsel`; tocar la misma la quita); botón "Enviar calificación" (`rsend`) manda UN mensaje `★N …` y, si son 1–3, el comentario en el mismo mensaje tras `\n💬 `. Después queda fija.
+- Ventana de la liga: botón "🔗 Abrir liga" al final.
+- Avisos por GPS (en `cronometro.js`, `GP`, `gpsSync`/`gpsLee`/`gpsPropone`/`gpsHaz`): solo panel y tour en curso; `watchPosition`; geocerca 150–350 m según precisión (ignora > 300 m), 2 lecturas seguidas; "¿Ya salieron?" al alejarse +150 m tras 3 min en la parada. Aviso fijo abajo (`#gpsav`, Sí/Ahora no) + notificación del sistema con botón `gpsok` (sw.js manda `postMessage({gps})` a la app). Nunca marca solo. Interruptor en Mis avisos (`localStorage cm_gps`).

@@ -1,6 +1,6 @@
 // Service worker de CozuMellow Tours: permite instalar la app y abrirla aunque falle la señal.
 // Siempre intenta la red primero; si no hay red, usa la última copia guardada.
-const CACHE = 'tours-v21';
+const CACHE = 'tours-v22';
 const FOTOS = 'tours-fotos'; // las fotos casi no cambian: se guardan aparte y no se borran al actualizar
 const BASE = ['./', './index.html', './firebase.js', './config.js', './mapa.js', './estilos.css', './utiles.js', './datos.js', './rutas.js', './qr.js', './panel.js', './cronometro.js', './cliente.js', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
 self.addEventListener('install', e => {
@@ -34,6 +34,15 @@ self.addEventListener('push', e => {
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
+  const g = e.notification.data && e.notification.data.gps;
+  if (g && e.action === 'gpsok') {
+    e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
+      const w = l.find(c => c.url.startsWith(self.registration.scope) && !c.url.includes('?t='));
+      if (w) { w.postMessage({ gps: g }); return; }
+      return self.clients.openWindow('./');
+    }));
+    return;
+  }
   e.waitUntil(self.clients.matchAll({ type: 'window' }).then(l => {
     const w = l.find(c => c.url.startsWith(self.registration.scope) && !c.url.includes('?t='));
     return w ? w.focus() : self.clients.openWindow('./');

@@ -335,3 +335,11 @@ i.mj{background:repeating-linear-gradient(135deg,#5b4a86 0 5px,#3e3066 5px 10px)
 .rbig{text-align:center;font-size:48px;font-weight:800;color:#7dffb0;line-height:1.1}
 .rbig small{font-size:22px}
 @media(max-height:680px){.reloj .chip{min-height:40px}.rbig{font-size:36px}}
+.rate .rsend{margin-top:10px;width:100%}.rate .rsend:disabled{opacity:.4;filter:grayscale(.6)}.rate .stars.hecho button{cursor:default}.rate .stars.hecho button:active{transform:none}
+.msg.cal .calt{font-size:.92em;font-style:italic;margin-top:4px;white-space:pre-wrap;word-break:break-word}
+.btn.ligab{display:block;text-align:center;text-decoration:none;margin-top:10px}
+#gpsav{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;max-width:520px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px;border-radius:18px;background:linear-gradient(135deg,#1d7a5a,#2a4f9e);border:1px solid rgba(125,255,176,.55);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 18px rgba(125,255,176,.25);animation:gpsin .25s ease-out}
+#gpsav .ge{font-size:30px;line-height:1}#gpsav .gt{flex:1;min-width:140px}#gpsav .gt b{display:block;font-size:17px;line-height:1.2;overflow-wrap:anywhere}#gpsav .gt small{opacity:.8;font-size:12px}
+#gpsav .gb{display:flex;gap:8px;width:100%}#gpsav .gb .btn{margin:0;flex:1.4;padding:12px 8px}#gpsav .gb .btn.ghost{flex:1}
+@keyframes gpsin{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+body.congps{padding-bottom:150px}

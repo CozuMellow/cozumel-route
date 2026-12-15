@@ -410,7 +410,8 @@ function sheetLiga(t){
   return `<div class="card c">${qrTag(t,200)}<p class="link">${esc(ligaDe(t))}</p><div class="m g">● Activa · se cierra al terminar</div></div>
   <button class="btn" data-a="enviar">🟢 Enviar liga + QR</button><button class="btn ghost" data-a="copy">📋 Copiar liga</button>
   ${row('🔳','Mostrar QR en grande','›','data-a="qrbig"')}${row('👁️','Ver lo que ve el cliente','›','data-a="cliente"')}
-  <button class="btn ghost pk" data-a="cerrar">✕ Cerrar liga ahora</button>`;
+  <button class="btn ghost pk" data-a="cerrar">✕ Cerrar liga ahora</button>
+  <a class="btn ligab" href="${esc(ligaDe(t))}" target="_blank" rel="noopener">🔗 Abrir liga</a>`;
 }
 function vQr(){
   const t=tour(V.id);
@@ -564,7 +565,7 @@ async function activaAvisos(){
     toast('✓ En un minuto te llega un aviso de prueba');render();
   }catch(e){toast('No se pudo activar. Revisa la conexión')}
 }
-function vAvisos(){const on=activado();return topBar('Mis avisos')+`<p class="m">Te llegan aunque la app esté cerrada.</p>`+AVISOS.map(([k,i,t,s])=>row(i,`${t}<small>${s}</small>`,PUSH.off.includes(k)?'<b style="opacity:.6">○ No</b>':'<b style="color:#7dffb0">● Sí</b>',`data-a="avtipo" data-k="${k}"`)).join('')+`<button class="btn" data-a="avactivar">${on?'✓ ACTIVADOS · PROBAR':'ACTIVAR AVISOS'}</button>`}
+function vAvisos(){const on=activado();return topBar('Mis avisos')+`<p class="m">Te llegan aunque la app esté cerrada.</p>`+AVISOS.map(([k,i,t,s])=>row(i,`${t}<small>${s}</small>`,PUSH.off.includes(k)?'<b style="opacity:.6">○ No</b>':'<b style="color:#7dffb0">● Sí</b>',`data-a="avtipo" data-k="${k}"`)).join('')+`<button class="btn" data-a="avactivar">${on?'✓ ACTIVADOS · PROBAR':'ACTIVAR AVISOS'}</button><div class="sec">📍 CON LA APP ABIERTA</div>`+row('📍',`Avisos por GPS<small>Al llegar o salir de cada parada te pregunta si la marcas</small>`,gpsOn()?'<b style="color:#7dffb0">● Sí</b>':'<b style="opacity:.6">○ No</b>','data-a="gpstog"')+`<p class="m">Funciona con la app abierta en pantalla y el permiso de ubicación. Usa el pin de cada lugar (corrígelo en Mis lugares).</p>`}
 /* ---------- selector de hora ---------- */
 let reloj=null; // {w:'draft'|'enc', m: minutos desde medianoche}
 const hora12=m=>`${Math.floor(m/60)%12||12}:${pad(m%60)}`,ampm=m=>m<720?'AM':'PM';
