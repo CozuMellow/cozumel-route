@@ -19,9 +19,9 @@ async function cmCrop(src){
   d.className='cm-crop';
   d.setAttribute('aria-label','Encuadrar foto');
   d.innerHTML=`<div class="top">Encuadrar foto<button class="x" aria-label="Cerrar">✕</button></div>
-    <p class="m">Arrastra la foto y ajusta el acercamiento.</p>
+    <p class="m">Al mínimo verás la foto completa. Acerca y arrastra para recortar.</p>
     <canvas width="896" height="560"></canvas>
-    <label>Zoom<input type="range" min="1" max="4" step=".01" value="1"></label>
+    <label>Zoom<input type="range" min="0" max="4" step="any" value="0"></label>
     <div class="two"><button class="btn ghost">↻ Girar</button><button class="btn ghost">Restablecer</button></div>
     <button class="btn">Usar encuadre</button>`;
   document.body.append(d);
@@ -31,8 +31,10 @@ async function cmCrop(src){
   function draw(){
     cancelAnimationFrame(frame);frame=0;
     const w=angle%2?img.height:img.width,h=angle%2?img.width:img.height;
-    const k=Math.max(c.width/w,c.height/h)*Number(zoom.value);
-    const limit=(v,r)=>Math.min(r,Math.max(-r,v));
+    const fit=Math.min(c.width/w,c.height/h),cover=Math.max(c.width/w,c.height/h);
+    // El extremo izquierdo siempre conserva la imagen completa, incluso al girarla.
+    const k=fit*Math.pow(4*cover/fit,Number(zoom.value)/4);
+    const limit=(v,r)=>r<0.001?0:Math.min(r,Math.max(-r,v));
     x=limit(x,(w*k-c.width)/2);y=limit(y,(h*k-c.height)/2);
     ctx.fillStyle='#101630';ctx.fillRect(0,0,c.width,c.height);
     ctx.save();ctx.translate(c.width/2+x,c.height/2+y);
@@ -53,7 +55,7 @@ async function cmCrop(src){
   };
   c.onlostpointercapture=e=>{if(e.pointerId===drag?.id)drag=null};
   zoom.oninput=redraw;
-  function center(){x=y=0;zoom.value=1;draw()}
+  function center(){x=y=0;zoom.value=0;draw()}
   reset.onclick=()=>{angle=0;center()};
   rotate.onclick=()=>{angle=(angle+1)%4;center()};
   exit.onclick=()=>d.close();
@@ -65,5 +67,5 @@ async function cmCrop(src){
     catch{toast('Selecciona la foto desde tu galería para editarla');d.close();return}
     d.close();render();
   };
-  d.showModal();draw();
+  d.showModal();center();
 }
