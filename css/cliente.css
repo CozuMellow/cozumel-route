@@ -1,0 +1,95 @@
+/* Mi Tour: mapa completo, tiempos y paradas del catálogo */
+.cm-tour .cmapa{width:100%;margin:0;background:#11163c;border:1px solid var(--aqua);box-shadow:0 1px 12px #1ff2ff45}
+.cm-tour .cmh{color:#cffbff;font-size:13px}
+.cm-tour .camino{background:linear-gradient(140deg,#3a0d56,#230733);border:1px solid var(--rosa);overflow-wrap:anywhere}
+.cm-tour .camino .cab{align-items:center;flex-wrap:wrap}
+.cm-tour .camino .cab>div:first-child{flex:1 1 125px}
+.cm-tour .camino .cab .reg{flex:0 1 auto;max-width:100%;margin-left:auto;text-align:right}
+.cm-tour .camino .cab .reg small{white-space:normal;letter-spacing:.03em}
+.cm-tour .camino .tot,.cm-tour .camino.conmapa .cnow b{color:var(--aqua);white-space:normal}
+.cm-tour .camino .reg [data-tm=ret]{color:#ffe265}
+.cm-tour .camino .cnow{flex-wrap:wrap}
+.cm-tour .camino .cnow :is(span,b){font-size:14px;white-space:normal}
+.cm-tour .camino.chico{border-color:var(--aqua);background:#230631;box-shadow:0 4px 16px #0b0117aa}
+.cm-tour .camino.chico:before{display:none}
+.cm-tour .camino.chico .cm-spot,.cm-tour .camino.chico .pts{display:none}
+.cm-spot{position:relative;border-radius:14px;overflow:hidden;margin-bottom:10px;background:#2e1151}
+.cm-spot img{width:100%;display:block;height:118px;object-fit:cover}
+.cm-spot div{padding:12px}
+.cm-spot img+div{position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#130323f5);padding-top:34px}
+.cm-spot div b{font-size:21px}
+.cm-tour .cm-spot small{color:#adffff;font-size:13px;letter-spacing:.04em}
+.cm-tour .act:not(.fin){display:grid;grid-template-columns:34% minmax(0,1fr);align-items:stretch;border-color:#c150a8;background:var(--cm-card);border-radius:16px}
+.cm-tour .act .af{aspect-ratio:auto;min-height:104px;align-self:stretch}
+.cm-tour .act .ab{min-width:0;padding:11px;justify-content:center}
+.cm-tour .act .ab b{font-size:17px}
+.cm-tour .act .ad{font-size:13px;-webkit-line-clamp:2}
+.cm-tour .act[data-a] .at{display:none}
+.cm-tour .act .as{bottom:7px;left:5px;right:auto;top:auto;font-size:11px;max-width:calc(100% - 10px);padding:4px 6px;animation:none}
+.cm-tour .act .an{left:6px;top:6px;width:26px;height:26px}
+.cm-tour .act.aqui:not(.fin){border:2px solid var(--aqua);box-shadow:0 0 11px #26fff95c}
+.cm-tour .act.fin{border:1px solid #ffdd5b;min-height:74px;padding:12px;background:#331443}
+.cm-tour .act.fin .ab small{color:#ffe277}
+.cm-tour .act.fin:before{width:42px;height:42px;font-size:22px}
+.cm-tour .sugs{gap:9px}
+.cm-tour .sg{min-width:0;border-radius:15px}
+.cm-tour .sg b{line-height:1.2}
+#app.cm-tour .sg .chip{height:auto;font-size:14px;padding:7px 9px;white-space:normal}
+@media(max-height:490px){.cm-tour .camino{position:relative;top:auto}}
+/* Contacto */
+#app.p2{height:auto;min-height:100dvh}
+.cm-profile{text-align:center;line-height:1.25}
+.cm-cover{height:clamp(95px,27vw,125px);border:1px solid var(--aqua);border-radius:16px;background:url(../playa.jpg) center 60%/cover}
+.cm-avatar{display:grid;place-items:center;margin:-41px auto 6px;position:relative;width:78px;height:78px;border-radius:50%;background:linear-gradient(145deg,#49108c,#a626bf);font:italic bold 48px Georgia,serif;color:white;border:2px solid #baffff;box-shadow:0 0 13px #1afffaad}
+.cm-profile h1{font-size:26px}
+.cm-profile p{color:#f0ddff;font-size:16px}
+.cm-profile h2{font-size:21px;margin:9px auto 2px;border-top:1px solid #be4bb9;padding-top:8px;max-width:85%;overflow-wrap:anywhere}
+#app .cm-contact .btn{border-color:var(--aqua);font-size:16px;padding:8px 4px}
+#app.p2>.chatbox{flex:none;min-height:0;border-color:#c35acb;gap:9px}
+#app.p2 .hilo{flex:none!important;max-height:clamp(155px,33dvh,360px);min-height:0}
+#app.p2 .hilo .msg{font-size:16px}
+#app.p2 .chathead{font-size:17px;color:#fff;text-align:center}
+#app.p2 .chathead small{font-size:13px;color:var(--cm-muted);display:block}
+#app.p2 .chatbox .chips{flex-wrap:nowrap}
+#app.p2 .chatbox .chip.on{background:var(--aqua);color:#18052b;font-weight:800;min-height:44px}
+#app.p2 #say{width:0;flex:1 1 0}
+#app .cm-thanks,#app .cm-ended{padding:18px 14px;border:1px solid var(--aqua);border-radius:19px;background:linear-gradient(130deg,#4e105e,#210833);text-align:center;color:white;overflow-wrap:anywhere}
+.cm-farewell .cm-thanks .big{font-size:24px;color:#fff}
+.cm-farewell .hero.cm-thanks .em{font-size:34px;display:block}
+.cm-farewell .cm-palm{font-size:39px;filter:drop-shadow(0 0 8px #1aedff88);margin-bottom:5px}
+.cm-farewell .cm-summary .stop{padding:8px 0;display:flex;gap:7px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #90468a}
+.cm-farewell .cm-summary .stop .m{font-size:14px}
+.cm-farewell .cm-summary .stop .gr{min-width:105px}
+.cm-farewell .cm-summary .big{color:var(--aqua)}
+#app.cm-farewell .rate{border-color:#19f4ed}
+#app .rate .stars button{min-width:0;flex:0 1 50px}
+#app .rate .stars button:not(.on){color:transparent;-webkit-text-stroke:1.5px #ffdf62}
+.cm-farewell .vence{text-align:center;border-color:#b858bc}
+#app.cm-farewell .trip{padding:0;background:transparent;box-shadow:none;border:0}
+.cm-farewell .trip .tbtn{display:flex;gap:8px;justify-content:center;align-items:center;min-height:48px;margin:0;background:var(--aqua);color:var(--ink);font-size:16px}
+.cm-farewell .tbtn svg{width:23px;height:23px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none}
+.cm-farewell .cafe{min-height:48px}
+.cm-expired .cm-ended{margin:auto 0;display:grid;gap:14px}
+.cm-ended h1{font-size:29px}
+.cm-ended p{font-size:18px}
+.cm-ended .cm-palm{font-size:54px}
+@media(max-width:370px){
+ #app .sheet{padding-left:10px;padding-right:10px}
+ .cm-tour .camino .tot{font-size:29px}
+ .cm-tour .act .ab{padding:9px}
+ #app .cm-contact .btn{font-size:14px}
+}
+
+/* Etiquetas de filtros, lugares y puntos de encuentro con letra ampliada. */
+#app .chip{white-space:normal;min-width:0;height:auto;overflow-wrap:anywhere}
+#app .cuatro{grid-template-columns:repeat(4,minmax(0,1fr))}
+#app .sheet :is(label,fieldset,select,.chips,.two,.g2u,.tri){min-width:0;max-width:100%}
+#app .sheet .chips{gap:6px}
+#app .sheet .chip{padding-inline:9px}
+#app .cm-local:after{background:linear-gradient(90deg,#050f39ed,#092455b0 45%,#00194204 84%),linear-gradient(transparent 35%,#17042c 69%)}
+#app .cm-local{background:#17042c}
+#app .cm-local>span{background:#311046;border:1px solid #823882}
+#app .cm-local b{align-self:flex-start}
+#app .cm-head .cm-brand button{flex-wrap:nowrap}
+
+

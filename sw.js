@@ -1,8 +1,24 @@
 // Service worker de CozuMellow Tours: permite instalar la app y abrirla aunque falle la señal.
 // Siempre intenta la red primero; si no hay red, usa la última copia guardada.
-const CACHE = 'tours-v34';
+const CACHE = 'tours-v35';
 const FOTOS = 'tours-fotos'; // las fotos casi no cambian: se guardan aparte y no se borran al actualizar
-const BASE = ['./experiencia.js','./cuentas.js','./isla.webp','./controles.js','./img/bmc.webp','./playa.jpg','./costa.jpg', './', './index.html', './firebase.js', './config.js', './mapa.js', './estilos.css', './utiles.js', './datos.js', './rutas.js', './qr.js', './panel.js', './cronometro.js', './cliente.js', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
+const BASE = ['./experiencia.js','./cuentas.js','./isla.webp','./controles.js','./img/bmc.webp','./playa.jpg','./costa.jpg', './', './index.html', './firebase.js', './config.js', './mapa.js', './estilos.css',
+  './css/tema.css',
+  './css/recorrido.css',
+  './css/tarjetas-y-selectores.css',
+  './css/inicio.css',
+  './css/mapa-y-ventanas.css',
+  './css/cliente.css',
+  './css/controles.css',
+  './css/movil.css', './utiles.js', './datos.js', './rutas.js', './qr.js', './js/panel/reservas.js',
+  './panel.js',
+  './js/panel/formulario.js',
+  './js/panel/historial.js',
+  './js/panel/ligas.js',
+  './js/panel/ventanas.js',
+  './js/panel/lugares.js',
+  './js/panel/gestion.js',
+  './js/panel/cruceros.js', './cronometro.js', './cliente.js', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(BASE.map(path => c.add(new Request(new URL(path,self.location.href),{cache:'reload'})).catch(error => {if (/\.(js|css|html|webp)$/.test(path)&&!path.includes('/img/')) throw error})))).then(() => self.skipWaiting()));
 });
