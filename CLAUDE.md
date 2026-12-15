@@ -90,3 +90,14 @@ Se prueba con Playwright contra una copia de `index.html` que carga un `fake.js`
 - Son scripts clásicos: comparten variables globales; el orden importa solo para lo que corre al cargar (por eso `app.js` va al final).
 - Al cambiar cualquier pieza: subir su `?v=` en `index.html` y `CACHE` en `sw.js` (todas están en `BASE`).
 - La prueba de que la división no cambió nada: el HTML de 13 pantallas y una captura salieron idénticos antes y después.
+
+## Cambios del 15 dic 2026 (1:30 am)
+- Caducidad de la liga: `tour.dura` ('dia'|'1'|'3'|'7'|'no', por omisión '1'), `venceDe(t)` = fin del día del tour + N días; va en `publico.t.vence`. El cliente ve "Liga cerrada" al vencer (revisa cada segundo y en `watchPub`). Despedida con cuenta regresiva (`.vence`, `data-vence`, se actualiza en `tick`). `firestore.rules` ya trae la regla (`t.vence`); hay que pegarla a mano en la consola de Firebase.
+- Calificación de 5 estrellas en la despedida: se manda como mensaje del chat que empieza con `★N` (`CALRE`, `califDe(t)`; no necesita reglas nuevas). Con 1–3 estrellas aparece "¿Qué puedo mejorar?" (va al chat). En el chat se ve como tarjeta. TripAdvisor se muestra a todos igual.
+- Estrellas en Mis tours ("★★★★☆" o "Sin calificar"), en el reporte (cada renglón + cuadro "Calificaciones de los clientes" con "Promedio total de los tours"; `califStats`) y en Mi historial → Resumen → ⭐ Estrellas (`estrellasHTML`).
+- Buy Me a Coffee justo abajo de TripAdvisor.
+- Ficha del tour: pestañas en orden Checklist, Tiempos, Info (`ckT=0` = Checklist).
+- Cliente: deslizar a los lados cambia de pestaña (no en la orilla, ni sobre el mapa/chips).
+- Mapa a pantalla completa: no se aleja más que la isla completa y el centro se queda sobre la isla (`fzClamp`, `islaBB`); botones ＋ − en degradado morado-rosa y "toda la isla" turquesa.
+- Puntitos animados de la ruta también en los mapas chicos; se pausan fuera de pantalla (`vigilaMapas`, IntersectionObserver) y con la app en segundo plano.
+- Fluidez medida: scroll a 60 fps (16.7 ms por cuadro), sin tareas largas.

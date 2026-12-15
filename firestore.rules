@@ -13,7 +13,9 @@ service cloud.firestore {
     }
     // Lo que ve el cliente: cualquiera con la clave puede leer su tour si está activo; nadie puede listarlos.
     match /publico/{clave} {
-      allow get: if isOwner() || (resource != null && resource.data.activo == true);
+      // ...y solo mientras no haya caducado (t.vence en milisegundos; 0 = sin límite).
+      allow get: if isOwner() || (resource != null && resource.data.activo == true
+        && (resource.data.t.get('vence', 0) == 0 || resource.data.t.get('vence', 0) > request.time.toMillis()));
       allow list, write: if isOwner();
     }
     // Fotos de Mis lugares: se ven en las fichas de los clientes.

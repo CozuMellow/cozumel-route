@@ -84,7 +84,7 @@ const RT=(()=>{
       if(o.full)R.legs.forEach(l=>{g+=`<polyline points="${pl(l.path)}" fill="none" stroke="#ff5fc4" stroke-width="${lw*2.8}" stroke-linecap="round" stroke-linejoin="round" opacity=".55" filter="url(#glw)"/>`});
       R.legs.forEach((l,i)=>{const t=Math.max(0,Math.min(1,prog-i));g+=`<polyline points="${pl(l.path)}" fill="none" stroke="#ff5fc4" stroke-width="${lw}" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>`;
         if(t>0)g+=`<polyline points="${pl(cut(l.path,t))}" fill="none" stroke="#39ff9c" stroke-width="${lw+1.4*k}" stroke-linecap="round" stroke-linejoin="round"/>`;
-        if(o.full){const P=7*k;g+=`<polyline points="${pl(l.path)}" fill="none" stroke="#fff" stroke-width="${lw*.42}" stroke-linecap="round" stroke-dasharray="${1.4*k} ${P-1.4*k}" opacity=".9"><animate attributeName="stroke-dashoffset" from="0" to="${-P}" dur="1.1s" repeatCount="indefinite"/></polyline>`}});
+        if(o.full||o.flow!==false){const P=7*k;g+=`<polyline points="${pl(l.path)}" fill="none" stroke="#fff" stroke-width="${lw*.42}" stroke-linecap="round" stroke-dasharray="${1.4*k} ${P-1.4*k}" opacity=".9"><animate attributeName="stroke-dashoffset" from="0" to="${-P}" dur="1.1s" repeatCount="indefinite"/></polyline>`}});
       if(o.arrows)g+=flechas(R);
       if(o.prog!=null){const i=Math.min(R.legs.length-1,Math.floor(o.prog)),t=Math.min(1,o.prog-i),c=cut(R.legs[i].path,t),q=c[c.length-1];g+=`<circle cx="${q[0]}" cy="${q[1]}" r="${9*k}" fill="#39ff9c" opacity=".25"/><text x="${q[0]}" y="${q[1]+5*k}" font-size="${(o.mk||13)*k}" text-anchor="middle">🚙</text>`}
       {const n=R.pts.length,r=(o.r||10)*(o.full?k:Math.max(.5,Math.min(1,v[2]/332))),ids=R.ids||[],idx=[];
@@ -128,14 +128,22 @@ function mapaFull(mid){
      <div class="fm-card"><button class="fm-ar" data-fzs="-1" aria-label="Anterior">‹</button><div class="fm-cc" id="fmcc"><small>${FZ.hint}</small></div><button class="fm-ar" data-fzs="1" aria-label="Siguiente">›</button></div>`}
   el.innerHTML=`<div class="fm-top"><div class="fm-tt"><b>${tt}</b><small>${sub}</small></div><button class="fm-x" data-z="x" aria-label="Cerrar">✕</button></div>
    <div class="fm-map" id="fmmap">${RT.mapa(Object.assign({},o,{full:true,deco:true,arrows:false,view:FZ.v}))}</div>
-   <div class="fm-ctl"><button data-z="+" aria-label="Acercar">＋</button><button data-z="-" aria-label="Alejar">−</button><button data-z="0" aria-label="Toda la isla">⤢</button></div>
+   <div class="fm-ctl"><button data-z="+" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-z="-" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="isla" data-z="0" aria-label="Toda la isla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
    ${chips?`<div class="fm-bot">${chips}</div>`:''}<div class="fm-osm">© OpenStreetMap</div>`;
   el.style.display='flex';document.documentElement.classList.add('fmopen');fzEv();syncHist()}
 function fzSel(k){FZ.sel=k;const x=FZ.it[k],q=FZ.R.pts[x.p];if(q){const w=FZ.v0[2]/3.2,h=w*FZ.v0[3]/FZ.v0[2];fzSet([q[0]-w/2,q[1]-h/2,w,h],true)}
   const cc=document.getElementById('fmcc');if(cc)cc.innerHTML=`<i class="${x.c}">${x.i}</i><span><b>${x.n}</b><small>${x.d}</small></span>`;
   document.querySelectorAll('#fullmap .fmd').forEach((b,j)=>{b.classList.toggle('on',j===k);b.classList.toggle('ya',j<k)})}
-function fzClamp(v){const v0=FZ.v0,w=Math.max(v0[2]/7,Math.min(v0[2]*1.15,v[2])),h=w*v0[3]/v0[2],cx=v[0]+v[2]/2,cy=v[1]+v[3]/2;
-  const mx=Math.max(v0[0],Math.min(v0[0]+v0[2],cx)),my=Math.max(v0[1],Math.min(v0[1]+v0[3],cy));return[mx-w/2,my-h/2,w,h]}
+/* nunca más lejos que "toda la isla" y la vista no se sale del área de la isla */
+let ISBB=null;const islaBB=()=>ISBB||(ISBB=MAPA.isl.reduce((b,q)=>[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[0]),Math.max(b[3],q[1])],[1e9,1e9,-1e9,-1e9]));
+function fzClamp(v){const v0=FZ.v0,w=Math.max(v0[2]/7,Math.min(v0[2],v[2])),h=w*v0[3]/v0[2],B=islaBB(),cl=(c,a,b)=>a>b?(a+b)/2:Math.max(a,Math.min(b,c));
+  /* el centro de la vista se queda sobre la isla y la vista no se sale del área del mapa */
+  let px=v[0]+v[2]/2,py=v[1]+v[3]/2;const P=MAPA.isl;
+  /* si el centro cae en el mar, se acerca a la orilla más cercana (la isla nunca se pierde) */
+  let dentro=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>py)!==(b[1]>py)&&px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0])dentro=!dentro}
+  if(!dentro&&P.length){let best=null;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1;let t=((px-a[0])*dx+(py-a[1])*dy)/L;t=t<0?0:t>1?1:t;const x=a[0]+t*dx,y=a[1]+t*dy,d=(px-x)**2+(py-y)**2;if(!best||d<best[2])best=[x,y,d]}
+    const m=Math.min(w,h)*.22,dd=Math.sqrt(best[2]);if(dd>m){px=best[0]+(px-best[0])*m/dd;py=best[1]+(py-best[1])*m/dd}}
+  const cx=cl(px,v0[0]+w/2,v0[0]+v0[2]-w/2),cy=cl(py,v0[1]+h/2,v0[1]+v0[3]-h/2);return[cx-w/2,cy-h/2,w,h]}
 function fzSet(v,redo){FZ.v=fzClamp(v);const m=document.getElementById('fmmap');if(!m)return;
   if(redo){m.innerHTML=RT.mapa(Object.assign({},FZ.o,{full:true,deco:true,arrows:false,view:FZ.v}));return}
   const sv=m.querySelector('svg');if(sv)sv.setAttribute('viewBox',FZ.v.join(' '))}

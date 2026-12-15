@@ -169,7 +169,7 @@ function vNuevo(){
   <div class="two"><label>Fecha<input type="date" data-d="date" value="${d.date}"></label><label>Hora${btnHora('draft',d.hora||(startMin(d)!=null?fromMin(startMin(d)):''))}</label></div>
   <div class="two"><label>Adultos<input type="number" min="1" inputmode="numeric" data-d="a" value="${d.a}"></label><label>Infantes<input type="number" min="0" inputmode="numeric" data-d="n" value="${d.n}"></label></div>${isT(d)?'':`<p class="m">¿En qué vehículo?</p><div class="tri">${Object.entries(TIPOS).map(([k,l])=>`<button class="chip veh ${(d.vok||d.editar)&&d.v===k?'on':''}" data-a="dv" data-v="${k}">${l}</button>`).join('')}</div>${d.unidad?`<button class="chip unid" data-a="dv" data-v="${d.v}">${TIPOS[d.v]?TIPOS[d.v].split(' ')[0]:'🚙'} ${esc(d.unidad)} <span class="m">✎ cambiar</span></button>`:''}`}${quienDe(d)==='yo'?`<p class="m">¿De dónde viene?</p><div class="two"><button class="chip ${d.civ?'':'on'}" data-a="civ" data-c="0">Normal · ${money(pagoBase(),'MXN').replace(' MXN','')}</button><button class="chip ${d.civ?'on':''}" data-a="civ" data-c="1">Civitatis · ${money(pagoCiv(),'MXN').replace(' MXN','')}</button></div>`:''}
   <p class="m">Idioma del cliente</p><div class="two"><button class="chip ${d.lang==='en'?'on':''}" data-a="dlang" data-l="en">🇺🇸 English</button><button class="chip ${d.lang==='es'?'on':''}" data-a="dlang" data-l="es">🇲🇽 Español</button></div>
-  ${barcoCampo(d,'d')}${d.p==='cru'&&d.ship&&!isT(d)?barcoChips(d,'dbarco'):''}${encSel(d,'d')}${indCampo(d,'d')}
+  ${barcoCampo(d,'d')}${d.p==='cru'&&d.ship&&!isT(d)?barcoChips(d,'dbarco'):''}${encSel(d,'d')}${indCampo(d,'d')}${duraCampo(d,'d')}
   ${d.lang==='en'?d.stops.map((s,i)=>s.id?'':`<label>“${esc(s.n)}” en inglés<input data-sen="${i}" value="${esc(s.en||'')}" placeholder="Write it in English"></label>`).join(''):''}
   <p class="m">Paradas (toca para elegir)</p>${barra(d,'draft')}<div class="sqs">${LUG.map(c=>cuadro(c,d.stops.some(s=>s.id===c.id),`data-a="dstop" data-id="${c.id}"`)).join('')}${d.stops.filter(s=>!s.id).map(s=>cuadro({e:'📌',n:s.n},true,'')).join('')}<button class="sq" data-a="lugnuevo"><span class="ft">＋</span><span class="nm">Nuevo lugar</span></button></div>
   ${d.editar?(j?comBox(d,'draft'):'')+'<button class="btn" data-a="savenew">GUARDAR CAMBIOS</button>':j?comBox(d,'draft')+'<button class="btn ghost" data-a="savenew">GUARDAR</button><button class="btn" data-a="savenew" data-send="1">🟢 Enviar a JRC</button>':'<button class="btn" data-a="savenew">GUARDAR TOUR</button>'}`}
@@ -241,11 +241,18 @@ function bars(l,a,b){
 const barsHTML=g=>{const m=Math.max(1,...g.map(x=>x[0]));return `<div class="cols">${g.map(([v,l])=>`<div>${v}<i style="height:${v/m*60+3}px"></i>${l}</div>`).join('')}</div>`};
 const short=d=>new Date(dayTs(d,0)).toLocaleDateString('es-MX',{day:'numeric',month:'short'});
 const perNav=()=>per==='sem'?`<div class="chips mid"><button class="chip" data-a="week" data-n="-1">◀</button><span class="m">Dom ${short(range('sem')[0])} – sáb ${short(range('sem')[1])}</span><button class="chip" data-a="week" data-n="1">▶</button></div>`:'';
+/* Resumen → ⭐ Estrellas: promedio, barras y cuántos no calificaron */
+function estrellasHTML(){const l=S.tours.filter(t=>t.estado==='terminado'),c=califStats(l),pc=l.length?Math.round(c.n/l.length*100):0;
+  if(!l.length)return '<div class="card c">Aún no hay tours terminados.</div>';
+  return `<div class="card c"><div class="m">PROMEDIO TOTAL</div><div class="big y" style="font-size:44px">${c.n?c.prom.toFixed(1):'–'} ★</div><div class="m">${c.n} de ${l.length} tours calificados · ${c.sin} sin calificar (${pc} %)</div></div>
+  <div class="card">${[5,4,3,2,1].map(e=>{const n=c.por[e]||0;return `<div class="sbar"><b>${e}★</b><span><i style="width:${c.n?n/c.n*100:0}%"></i></span><em>${n}</em></div>`}).join('')}</div>
+  ${l.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,15).map(t=>row(califDe(t)?'⭐':'·',`${esc(t.client||'Sin nombre')}<small>${short(t.date)}</small>`,califDe(t)?estrellas(califDe(t)):'Sin calificar')).join('')}`}
 function vHist(){
   const h=topBar('Mi historial')+`<div class="chips mid">${[['lista','Mis tours'],['res','📊 Resumen']].map(([k,l])=>`<button class="chip ${hv===k?'on':''}" data-a="hv" data-k="${k}">${l}</button>`).join('')}</div>`;
   if(hv==='lista')return h+listaTours()+(porBorrar?borrarHTML():'');
-  const sub=`<div class="chips mid">${[['tie','⏱ Tiempos'],['din','💵 Dinero']].map(([k,l])=>`<button class="chip ${rt===k?'on':''}" data-a="rt" data-k="${k}">${l}</button>`).join('')}</div>`;
+  const sub=`<div class="chips mid">${[['tie','⏱ Tiempos'],['din','💵 Dinero'],['est','⭐ Estrellas']].map(([k,l])=>`<button class="chip ${rt===k?'on':''}" data-a="rt" data-k="${k}">${l}</button>`).join('')}</div>`;
   if(rt==='tie')return h+sub+tiemposHTML();
+  if(rt==='est')return h+sub+estrellasHTML();
   const[a,b]=range(per),o=stats(a,b,who==='taxi'),tx=who==='taxi';
   const tabs=`<div class="three">${[['yo','🚙 Yo'],['jrc','🤝 JRC'],['taxi','🚕 Taxi']].map(([k,l])=>`<button class="chip ${who===k?'on':''}" data-a="who" data-k="${k}">${l}</button>`).join('')}</div>`;
   if(who==='jrc')return h+sub+tabs+jrcHist();
@@ -302,13 +309,15 @@ function repTexto(){
   return [`🚙 *Reporte CozuMellow*`,repMode==='dia'?dayName(a,'es'):`Semana del ${short(a)} al ${short(b)}`,'',
     `• Salidas: ${o.l.length} (${v.j} Jeep, ${v.b} Buggy${v.o?`, ${v.o} otro`:''})`,`• Pasajeros: ${o.pax}`,`• Saldos cobrados: ${m(o.saldo)}`,`• Estacionamientos: ${nEst(o.l)} pagados, ${m(o.est)}`,`• Gasolina: ${m(o.gas)}`,`• Otros gastos: ${m(o.otro)}`,`• Reseñas 5★: ${resDe(a,b)}`,
     ...(x.n?['','⏱ *Tiempos*',`• En recorrido: ${fmin(x.tot)}`,`• Promedio por tour: ${fmin(x.prom)}`,...(x.drive?[`• Manejo por tramo: ${mins(x.drive.min)}`]:[])]:[]),
-    ...(p.total?['',`💰 *Saldo por pagar: ${money(p.total,'MXN')}*`,...p.g.map(g=>'• '+g)]:[])].join('\n');
+    ...(p.total?['',`💰 *Saldo por pagar: ${money(p.total,'MXN')}*`,...p.g.map(g=>'• '+g)]:[]),
+    ...(()=>{const cs=califStats(o.l),ct=califStats(S.tours.filter(t=>t.estado==='terminado'));return cs.n||ct.n?['','⭐ *Calificaciones de los clientes*',`• ${repMode==='dia'?'Hoy':'Esta semana'}: ${cs.n?cs.prom.toFixed(1)+' ★ ('+cs.n+' de '+o.l.length+' calificaron)':'sin calificaciones'}`,`• Promedio total de los tours: ${ct.n?ct.prom.toFixed(1)+' ★ ('+ct.n+(ct.n===1?' calificación)':' calificaciones)'):'sin calificaciones'}`]:[]})()].join('\n');
 }
 function drawRep(cv){
   const{a,b,o}=repData(),v=repVeh(o.l),tm=tiempos(o.l),p=saldoPend(),x=cv.getContext('2d');
   const tl=[];if(tm.n){tl.push(`Promedio por tour: ${fmin(tm.prom)}`);if(tm.drive)tl.push(`Manejo por tramo: ${mins(tm.drive.min)} (planeado ${mins(tm.drive.plan)})`);tm.stops.slice(0,2).forEach(s=>tl.push(`${s.n}: ${mins(s.min)} (planeado ${mins(s.plan)})`))}
   const sem=repMode!=='dia',top=sem?470:310;
-  const H=top+o.l.length*78+14+4*34+(tl.length?56+tl.length*34:0)+(p.total?56+p.g.length*32:0)+40;cv.width=720;cv.height=H;
+  const cs=califStats(o.l),ct=califStats(S.tours.filter(t=>t.estado==='terminado')),cBox=cs.n||ct.n?520:0;
+  const H=top+o.l.length*78+14+4*34+(tl.length?56+tl.length*34:0)+(p.total?56+p.g.length*32:0)+cBox+40;cv.width=720;cv.height=H;
   const T=(s,px,py,sz=26,col='#fff',w=400,al='left')=>{x.fillStyle=col;x.font=`${w} ${sz}px system-ui,sans-serif`;x.textAlign=al;x.fillText(s,px,py,al==='left'?720-px-30:undefined)};
   x.fillStyle='#120a24';x.fillRect(0,0,720,H);
   T('🚙 Reporte CozuMellow',40,70,40,'#39ff9c',700);T(sem?`Dom ${short(a)} – sáb ${short(b)}`:dayName(a,'es'),40,110,26,'#bcaee0');
@@ -316,11 +325,19 @@ function drawRep(cv){
   T(`🚙 ${v.j} en Jeep · 🏎️ ${v.b} en Buggy${v.o?` · 🚗 ${v.o} otro`:''}`,40,244,26,'#ffd95e',700);
   if(sem){const g=bars(o.l,a,b),m=Math.max(1,...g.map(q=>q[0]));g.forEach(([n,l],i)=>{const w=640/g.length,px=40+i*w,h=n/m*70+4;x.fillStyle='#39ff9c';x.fillRect(px+8,380-h,w-16,h);T(String(n),px+w/2,370-h,22,'#fff',400,'center');T(l,px+w/2,412,22,'#bcaee0',400,'center')})}
   let y=top;
-  o.l.forEach(t=>{const c=t.cierre,q=k=>showT({USD:num(c[k+'U']),MXN:num(c[k+'M'])});T(`${short(t.date)} · ${first(t)} · ${t.a+t.n} pax · ${veh(t)}${t.run&&t.run.end?' · '+fmin(durOf(t)):''}`,40,y,25,'#fff',700);T(`Saldo ${q('saldo')} · Gas ${q('gas')} · Est. ${q('est')}`,40,y+32,22,'#bcaee0');y+=78});
+  o.l.forEach(t=>{const c=t.cierre,q=k=>showT({USD:num(c[k+'U']),MXN:num(c[k+'M'])});const cv2=califDe(t);T(`${short(t.date)} · ${first(t)} · ${t.a+t.n} pax · ${veh(t)}${t.run&&t.run.end?' · '+fmin(durOf(t)):''}`,40,y,25,'#fff',700);x.save();T(cv2?estrellas(cv2):'Sin calificar',680,y+32,cv2?24:20,cv2?'#ffd84a':'#8f84b8',700,'right');x.restore();T(`Saldo ${q('saldo')} · Gas ${q('gas')} · Est. ${q('est')}`,40,y+32,22,'#bcaee0');y+=78});
   y+=14;T('TOTALES',40,y,24,'#39ff9c',700);[['Saldos cobrados',o.saldo],['Gasolina',o.gas],[`Estacionamiento (${nEst(o.l)})`,o.est],['Otros gastos',o.otro]].forEach(([l,c])=>{y+=34;T(`${l}: ${showT(c)}`,40,y,26)});
   if(tl.length){y+=56;T('⏱ TIEMPOS',40,y,24,'#39ff9c',700);tl.forEach(s=>{y+=34;T(s,40,y,26)})}
   if(p.total){y+=56;T(`💰 Saldo por pagar: ${money(p.total,'MXN')}`,40,y,30,'#ffd95e',700);p.g.forEach(s=>{y+=32;T(s,40,y,24,'#bcaee0')})}
+  if(cBox){y+=70;const y0=y;x.fillStyle='rgba(255,216,74,.10)';x.strokeStyle='rgba(255,216,74,.55)';x.lineWidth=2;x.beginPath();x.roundRect(24,y0-40,672,470,22);x.fill();x.stroke();
+    T('⭐ CALIFICACIONES DE LOS CLIENTES',44,y,24,'#ffd84a',700);y+=48;T(sem?'Esta semana':'Hoy',44,y,24,'#bcaee0');y+=56;
+    if(cs.n){T(estrellas(Math.round(cs.prom)),44,y,44,'#ffd84a',700);T(cs.prom.toFixed(1),300,y,48,'#fff',800);T(`${cs.n} de ${o.l.length} clientes calificaron`,400,y-8,22,'#bcaee0')}else T('Sin calificaciones todavía',44,y-8,26,'#8f84b8',700);
+    y+=44;[5,4,3,2,1].forEach((e,i)=>{const yy=y+i*32,n=cs.por[e]||0;T(e+'★',44,yy,22,'#ffd84a',700);x.fillStyle='#2a1d4d';x.fillRect(100,yy-17,380,16);x.fillStyle='#ffd84a';x.fillRect(100,yy-17,cs.n?380*n/cs.n:0,16);T(String(n),500,yy,22,'#fff',700)});
+    y+=5*32+6;x.strokeStyle='rgba(255,255,255,.15)';x.beginPath();x.moveTo(44,y);x.lineTo(676,y);x.stroke();y+=40;T('Promedio total de los tours',44,y,24,'#bcaee0');y+=58;
+    if(ct.n){T(estrellas(Math.round(ct.prom)),44,y,44,'#39ff9c',700);T(ct.prom.toFixed(1),300,y,48,'#39ff9c',800);T(`de ${ct.n} ${ct.n===1?'calificación':'calificaciones'}`,400,y-8,22,'#bcaee0')}else T('Sin calificaciones todavía',44,y-8,26,'#8f84b8',700)}
 }
+/* promedio y conteo de estrellas de una lista de tours */
+function califStats(l){const por={};let s=0,n=0;l.forEach(t=>{const c=califDe(t);if(c){por[c]=(por[c]||0)+1;s+=c;n++}});return{n,prom:n?s/n:0,por,sin:l.length-n}}
 function vRep(){
   return topBar('Reporte','hist')+`<div class="two"><button class="chip ${repMode==='dia'?'on':''}" data-a="rep" data-k="dia">Del día</button><button class="chip ${repMode==='sem'?'on':''}" data-a="rep" data-k="sem">Semanal</button></div>
   <canvas id="cv" aria-label="Vista previa del reporte"></canvas><p class="m">💬 Texto que va con la imagen</p><div class="card reptxt">${esc(repTexto()).replace(/\*(.+?)\*/g,'<b>$1</b>')}</div><p class="m g">✓ Sin propinas ni comisiones</p><button class="btn" data-a="share">🟢 Enviar imagen y texto</button><button class="btn ghost" data-a="copiarrep">📋 Copiar texto</button>`;
@@ -415,9 +432,9 @@ function sheetHTML(){
       +(RR.ok?`<div class="mapc">${RT.mapa({R:RR,arrows:true,deco:true})}</div>`:t.rt&&n?`<p class="m">Algún lugar no tiene ubicación: en Mis lugares dale “Estoy aquí” o pega una liga de Maps para verlo en el mapa.</p>`:'')
       +t.stops.map((s,i)=>row(ce(s.id)||'📌',`${RR.ok?(i+1)+'. ':''}${esc(s.n)}<small>🕒 ${hm(+s.m||0)} · 🚙 ${RR.ok?f1(RR.legs[i].km)+' km · '+RR.legs[i].min:legMin(t,i)} min de manejo</small>`,`${live?'':`<button class="chip" data-a="up" data-i="${i}">↑</button><button class="chip" data-a="dn" data-i="${i}">↓</button><button class="chip" data-a="del" data-i="${i}">✕</button>`}`)).join('')+reg
       +(live?'<p class="m">Puedes agregar paradas; se ponen al final.</p>':t.stops.length>1?'<p class="m">Se acomodan solas según tu vuelta. Si mueves una con ↑↓, se respeta.</p>':'')+`<p class="m">Toca para agregar</p><div class="sqs">${LUG.filter(c=>!t.stops.some(s=>s.id===c.id)).map(c=>cuadro(c,false,`data-a="add" data-id="${c.id}"`)).join('')}</div>`}
-  if(sheet==='encuentro'){title='Encuentro';h=`<label>Hora${btnHora('enc',startMin(t)!=null?fromMin(startMin(t)):'')}</label>${encSel(t,'e')}${indCampo(t,'e')}${barcoCampo(t,'e')}<button class="btn" data-a="close">LISTO</button>`}
+  if(sheet==='encuentro'){title='Encuentro';h=`<label>Hora${btnHora('enc',startMin(t)!=null?fromMin(startMin(t)):'')}</label>${encSel(t,'e')}${indCampo(t,'e')}${duraCampo(t,'e')}${barcoCampo(t,'e')}<button class="btn" data-a="close">LISTO</button>`}
   if(sheet==='chat'){title='Chat con '+esc(t.client);h=thread(t,'f')+`<div class="chips mid"><input id="say" placeholder="Responder…"><button class="chip on" data-a="say" data-de="f">➤</button></div>`}
-  if(sheet==='check'){title=esc(t.client||'Sin nombre');h=`<div class="chips mid tres">${['ℹ️ Info','⏱ Tiempos','☑️ Checklist'].map((l,i)=>`<button class="chip ${ckT===i?'on':''}" data-a="ckt" data-i="${i}">${l}</button>`).join('')}</div>`+[infoTour,tiemposCtl,checkHTML][ckT](t)}
+  if(sheet==='check'){title=esc(t.client||'Sin nombre');h=`<div class="chips mid tres">${['☑️ Checklist','⏱ Tiempos','ℹ️ Info'].map((l,i)=>`<button class="chip ${ckT===i?'on':''}" data-a="ckt" data-i="${i}">${l}</button>`).join('')}</div>`+[checkHTML,tiemposCtl,infoTour][ckT](t)}
   if(sheet==='dinero'){title='Dinero';h=(t&&!isJ(t)?`<button class="btn" data-a="cierre" data-id="${t.id}">💵 Saldo, gastos y propina</button><button class="btn ghost" data-a="venta">🥃 Venta de tequila</button>`:'')+`<div class="two"><button class="btn ghost" data-a="go" data-v="precios">💲 Precios</button><button class="btn ghost" data-a="go" data-v="bono">🥃 Bono ${ventas().length%10}/10</button></div><button class="btn ghost" data-a="sheet" data-s="tarifas">⚙️ Mis pagos y estacionamientos</button>`}
   if(sheet==='tarifas'){title='Pagos y estacionamientos';const f=(i,l,k,v)=>row(i,l,`<input class="sm" type="number" inputmode="decimal" data-pr="${k}" value="${esc(v)}" aria-label="${l} en pesos">`);h=`<p class="m">En pesos.</p>${f('🚙','Pago por salida','pago',pagoBase())}${f('🌐','Salida Civitatis','civ',pagoCiv())}${f('🅿️','Estacionamiento 1','est1',estacs()[0])}${f('🅿️','Estacionamiento 2','est2',estacs()[1])}<button class="btn" data-a="close">LISTO</button>`}
   if(sheet==='liga'){title='Liga de '+esc(first(t));h=sheetLiga(t)}
@@ -453,6 +470,7 @@ function encMeet(o){const E=ENC[o.enc];if(E)o.meet=Object.assign({},o.meet,{es:E
 /* indicaciones extra para el cliente (p. ej. "busca el jeep rojo") */
 function indCampo(o,k){const a=k==='d'?'data-d':'data-e',ab=o.ind||GV['ind'+k];
   return ab?`<label>Indicaciones extra (las lee tu cliente)<textarea rows="2" class="crece" ${a}="ind" placeholder="${o.lang==='en'?'Look for the red jeep':'Busca el jeep rojo'}">${esc(o.ind||'')}</textarea></label>`:`<button class="chip" style="text-align:left" data-a="indab" data-k="${k}">＋ Indicaciones extra</button>`}
+function duraCampo(o,k){return `<p class="m">⏳ La liga del cliente dura</p><div class="encs">${DURA.map(([v,n])=>`<button class="chip ${(o.dura||'1')===v?'on':''}" style="text-align:left" data-a="dura" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div>`}
 function encSel(o,k){
   const chip=(act,v,on,t)=>`<button class="chip ${on?'on':''}" style="text-align:left" data-a="${act}" data-k="${k}" data-v="${v}">${t}</button>`,
    pk=(w,on,t,m='')=>`<button class="chip ${on?'on':''}" style="text-align:left" data-a="pk" data-k="${k}" data-w="${w}" data-m="${m}">${t}</button>`,
@@ -567,7 +585,7 @@ function listaTours(){
   const l=[...S.tours].sort((a,b)=>a.date<b.date?1:-1).filter(t=>(fq==='todos'||quienDe(t)===fq)&&(fe==='todos'||(fe==='term'?t.estado==='terminado':t.estado!=='terminado'&&t.estado!=='cancelado')));
   return `<div class="cuatro">${[['todos','📋','Todos'],...Object.entries(QUIEN).map(([k,v])=>[k,...v])].map(([k,i,n])=>`<button class="chip ${fq===k?'on':''}" data-a="fq" data-k="${k}"><i>${i}</i>${n}</button>`).join('')}</div>
   <div class="chips mid">${[['todos','Cualquiera'],['prox','Próximos'],['term','Terminados']].map(([k,n])=>`<button class="chip ${fe===k?'on':''}" data-a="fe" data-k="${k}">${n}</button>`).join('')}</div>
-  ${l.map(t=>{const q=quienDe(t),m=startMin(t);return `<div class="li tl e-${estK(t)}" data-a="open" data-id="${t.id}"><div class="ic">${QUIEN[q][0]}</div><div class="gr">${esc(t.client||'Sin nombre')}<small>${short(t.date)}${m!=null?' · '+fromMin(m):''}</small><em class="est ${estK(t)}">${ESTI[estK(t)]}</em>${quienDe(t)==='yo'&&t.estado==='terminado'&&!t.pagado?' <em class="est cobrar">💰 Por cobrar</em>':''} <em class="q ${q}">${QUIEN[q][1]}</em>${q==='taxi'?'':` <em class="q v">${veh(t)}</em>`}${t.civ&&q==='yo'?' <em class="q civ">Civitatis</em>':''}</div><button class="chip" data-a="editar" data-id="${t.id}" aria-label="Editar">✏️</button><button class="chip" data-a="borrar" data-id="${t.id}" aria-label="Borrar">🗑️</button></div>`}).join('')||'<p class="m c">No hay tours aquí.</p>'}`;
+  ${l.map(t=>{const q=quienDe(t),m=startMin(t);return `<div class="li tl e-${estK(t)}" data-a="open" data-id="${t.id}"><div class="ic">${QUIEN[q][0]}</div><div class="gr">${esc(t.client||'Sin nombre')}<small>${short(t.date)}${m!=null?' · '+fromMin(m):''}</small><em class="est ${estK(t)}">${ESTI[estK(t)]}</em>${quienDe(t)==='yo'&&t.estado==='terminado'&&!t.pagado?' <em class="est cobrar">💰 Por cobrar</em>':''}${t.estado==='terminado'?(califDe(t)?` <em class="est star">${estrellas(califDe(t))}</em>`:' <em class="est nocal">Sin calificar</em>'):''} <em class="q ${q}">${QUIEN[q][1]}</em>${q==='taxi'?'':` <em class="q v">${veh(t)}</em>`}${t.civ&&q==='yo'?' <em class="q civ">Civitatis</em>':''}</div><button class="chip" data-a="editar" data-id="${t.id}" aria-label="Editar">✏️</button><button class="chip" data-a="borrar" data-id="${t.id}" aria-label="Borrar">🗑️</button></div>`}).join('')||'<p class="m c">No hay tours aquí.</p>'}`;
 }
 function vTodos(){return topBar('Mis tours')+listaTours()+(porBorrar?borrarHTML():'')}
 function borrarHTML(){

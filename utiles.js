@@ -27,7 +27,15 @@ function meetDefault(p){
   if(p.p==='fer')return{es:'A la salida del muelle de los ferris, en el centro',en:'As you leave the downtown ferry pier'};
   return{es:p.place?'En '+p.place:'',en:p.place?'At '+p.place:''};
 }
-function blank(){return{id:uid(),estado:'pendiente',client:'',tel:'',lang:'en',date:today(),a:2,n:0,v:'jeep',p:'cru',ship:'',arr:'',dep:'',pier:'',place:'',limit:'',auto:true,hora:'',drive:20,rt:1,rev:false,stops:[],notes:'',
+/* calificación del cliente: viaja como mensaje del chat que empieza con ★N (no hace falta cambiar reglas) */
+const CALRE=/^★([1-5])\b/;
+function califDe(t){let v=null;(t.chat||[]).forEach(m=>{if(m.de==='c'){const x=CALRE.exec(m.txt||'');if(x)v=+x[1]}});return t.myRate||v}
+const estrellas=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+/* la liga del cliente caduca sola: fin del día del tour + N días (dura: 'dia' | '1' | '3' | '7' | 'no') */
+const DURA=[['dia','Hasta el fin del día del tour'],['1','1 día después del tour'],['3','3 días después'],['7','1 semana después'],['no','Sin límite']];
+function venceDe(t){const d=t.dura||'1';if(d==='no'||!t.date)return 0;return Date.parse(t.date+'T00:00:00-05:00')+864e5*(1+({dia:0,'1':1,'3':3,'7':7}[d]||0))}
+const faltaTxt=(ms,en)=>{const m=Math.max(0,Math.round(ms/6e4)),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return d?`${d} ${en?'d':'d'} ${h} h`:h?`${h} h ${mi} min`:`${mi} min`};
+function blank(){return{id:uid(),estado:'pendiente',dura:'1',client:'',tel:'',lang:'en',date:today(),a:2,n:0,v:'jeep',p:'cru',ship:'',arr:'',dep:'',pier:'',place:'',limit:'',auto:true,hora:'',drive:20,rt:1,rev:false,stops:[],notes:'',
   meet:{es:'',en:'',mapa:''},meetAuto:true,precio:'',moneda:'USD',anticipo:'',metodo:'',pagado:false,propina:'',monedaP:'USD',comision:'',comisionA:'',agencia:'',reserva:'',clave:rnd(),liga:true,sug:true,no:[],run:null,creado:Date.now()}}
 function segsOf(p){const s=[];p.stops.forEach((x,i)=>{s.push({k:'d',n:'Manejo a '+x.n,en:'Driving to '+(CAT[x.id]?CAT[x.id].en:(x.en||x.n)),plan:legMin(p,i),to:x.id||''});s.push({k:'s',id:x.id||'',n:x.n,en:CAT[x.id]?CAT[x.id].en:(x.en||x.n),plan:+x.m||0})});
   if(s.length)s.push({k:'d',n:backLabel(p),en:backLabel(p,1),plan:legMin(p,p.stops.length),last:1});return s}

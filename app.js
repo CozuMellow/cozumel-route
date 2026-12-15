@@ -42,6 +42,15 @@ addEventListener('popstate',()=>{if(sinPop){sinPop=false;return}if(!enCasa())atr
 /* iPhone instalado como app: deslizar desde la orilla izquierda para regresar */
 if(navigator.standalone){let sx=null,sy=0;addEventListener('touchstart',e=>{const q=e.touches[0];sx=q.clientX<22?q.clientX:null;sy=q.clientY},{passive:true});
   addEventListener('touchend',e=>{if(sx==null)return;const q=e.changedTouches[0];if(q.clientX-sx>70&&Math.abs(q.clientY-sy)<60&&!enCasa())atras();sx=null},{passive:true})}
+/* vista del cliente: deslizar a los lados cambia de pestaña (no en la orilla, ni sobre el mapa, ni si va más vertical) */
+{let sw=null;addEventListener('touchstart',e=>{const q=e.touches[0];sw=null;if(e.touches.length>1||V.v!=='cliente'||sheet||fmAbierto())return;const t=tour(V.id);if(!t||cerrada(t))return;
+  if(q.clientX<28||q.clientX>innerWidth-28||e.target.closest('.mapc,.cmapa,input,textarea,.chips,.pts'))return;sw={x:q.clientX,y:q.clientY,t:Date.now()}},{passive:true});
+ addEventListener('touchend',e=>{if(!sw)return;const q=e.changedTouches[0],dx=q.clientX-sw.x,dy=q.clientY-sw.y;const ok=Math.abs(dx)>70&&Math.abs(dy)<Math.abs(dx)*.6&&Date.now()-sw.t<700;sw=null;if(!ok)return;
+  const n=Math.max(0,Math.min(2,clPage+(dx<0?1:-1)));if(n===clPage)return;const a=app();a.classList.remove('sl-l','sl-r');A.clp({i:String(n)});render();void a.offsetWidth;a.classList.add(dx<0?'sl-l':'sl-r');setTimeout(()=>a.classList.remove('sl-l','sl-r'),320)},{passive:true})}
+/* las animaciones de los mapas se pausan cuando no se ven (ahorra batería y mantiene 60 fps) */
+const MAPIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{try{e.isIntersecting?e.target.unpauseAnimations():e.target.pauseAnimations()}catch(_){}})):null;
+function vigilaMapas(){if(!MAPIO)return;document.querySelectorAll('.mapc svg').forEach(s=>{if(!s.__io){s.__io=1;MAPIO.observe(s)}})}
+document.addEventListener('visibilitychange',()=>document.querySelectorAll('svg').forEach(s=>{try{document.hidden?s.pauseAnimations():s.unpauseAnimations()}catch(_){}}));
 function render(){
   syncHist();pintaReloj();
   const y=scrollY,key=V.v+clPage;
@@ -50,6 +59,7 @@ function render(){
   if(V.v==='rep')drawRep(document.querySelector('#cv'));
   document.querySelectorAll('textarea.crece').forEach(crece);
   tick();const hl=document.querySelector('.hilo');if(hl)hl.scrollTop=hl.scrollHeight;scrollTo(0,key===lastV?y:0);lastV=key;
+  vigilaMapas();
 }
 function cuenta(){document.querySelectorAll('[data-cd]').forEach(x=>{const ms=+x.dataset.cd-Date.now(),m=Math.round(ms/60000);x.textContent=ms<0?'⏱ ya es hora':m<60?`⏱ en ${m} min`:m<1440?`⏱ en ${Math.floor(m/60)} h ${pad(m%60)}`:`📅 en ${Math.round(m/1440)} días`})}
 /* el camino se hace compacto cuando queda flotando; el margen evita que brinque el contenido */
@@ -59,6 +69,7 @@ function flota(){const c=document.querySelector('.camino'),s=document.querySelec
   else{c.classList.remove('chico');c.style.marginBottom='0px'}}
 addEventListener('scroll',()=>requestAnimationFrame(flota),{passive:true});
 function tick(){cuenta();flota();
+  document.querySelectorAll('[data-vence]').forEach(e=>{const v=e.querySelector('.vt'),s=faltaTxt(+e.dataset.vence-Date.now(),e.dataset.en==='1');if(v&&v.textContent!==s)v.textContent=s});
   const ahora=clock(Date.now());document.querySelectorAll('[data-tm=hl]').forEach(e=>{if(e.textContent!==ahora)e.textContent=ahora});
   document.querySelectorAll('[data-tm=hb]').forEach(e=>{const h=clock(Date.now()+e.dataset.h*36e5);if(e.textContent!==h)e.textContent=h});
   const q=k=>document.querySelector(`[data-tm=${k}]`);
@@ -77,7 +88,7 @@ function tick(){cuenta();flota();
       else{head=ms<=3e5?L('VAYAN REGRESANDO AL JEEP','HEAD BACK TO THE JEEP'):L('ESTÁN EN · ','YOU’RE AT · ')+nom(s).toUpperCase();val=mmss(ms)}
       falta=RRm?`🚙 ${f1(kmFalta(RRm,pgm))} km ${L('por recorrer','to go')}`:''}
     document.querySelectorAll('[data-tm=retb]').forEach(e=>{const m=ret.match(/\d\d:\d\d/);e.textContent=m?'≈ '+fromMin(toMin(m[0])+e.dataset.h*60):'--:--'});
-    const mp=q('mapa');if(mp&&RRm&&r&&Date.now()-(mp._t||0)>2e4){mp._t=Date.now();mp.innerHTML=RT.mapa({R:RRm,prog:pgm,deco:true})}
+    const mp=q('mapa');if(mp&&RRm&&r&&Date.now()-(mp._t||0)>2e4){mp._t=Date.now();mp.innerHTML=RT.mapa({R:RRm,prog:pgm,deco:true});vigilaMapas()}
     q('head').textContent=head;q('cl').textContent=val;q('cl').style.fontSize=val.length>9?'30px':'';q('ret').textContent=ret;q('foot').textContent=foot;q('falta').textContent=falta;
   }
 }
@@ -115,6 +126,9 @@ const A={
   fin:d=>{const o=d.k==='e'?sel():draft;o.fin=d.v},
   pk:d=>{pkAbre(d)},
   indab:d=>{GV['ind'+d.k]=1},
+  rate:d=>{const t=tour(V.id),n=+d.n;if(!t||califDe(t)===n)return false;t.myRate=n;const en=(clLang||t.lang)==='en';API.sendMsg(t.clave,'c',`★${n} ${'⭐'.repeat(n)} ${en?'Rating':'Calificación'}`).catch(()=>toast(en?'Could not send':'No se pudo enviar'))},
+  mejora:()=>{const t=tour(V.id),x=document.querySelector('#mejora'),v=x&&x.value.trim();if(!t||!v)return false;const en=(clLang||t.lang)==='en';API.sendMsg(t.clave,'c',v.slice(0,1000)).then(()=>toast(en?'✓ Sent, thank you!':'✓ Enviado, ¡gracias!')).catch(()=>toast(en?'Could not send':'No se pudo enviar'));x.value=''},
+  dura:d=>{const o=d.k==='e'?sel():draft;o.dura=d.v},
   pktab:d=>{PK.tab=d.v},
   pkhot:d=>{const g=hotG(d.n);PK.mode='pin';PK.n=d.n;PK.g=g;PK.txt='';PK.z='isla';PK.msg=g?'✓ Ubicación guardada. Confirma o mueve el pin.':'Pon el pin de este hotel en el mapa (solo esta vez; ya queda guardado).';PK.ok=!!g},
   pkotro:()=>{PK.mode='pin';PK.n='';PK.g=null;PK.txt='';PK.msg='';PK.z='isla'},
@@ -262,7 +276,7 @@ const limpio=o=>JSON.parse(JSON.stringify(o));
 const sinLocal=t=>{const o=limpio(t);delete o.chat;delete o.pedidos;return o};
 // Lo que ve el cliente: nunca precios, pagos, teléfono ni notas.
 function pubDe(t){
-  const d=S.datos||{},base={id:t.clave,clave:t.clave,client:first(t),lang:t.lang,date:t.date,estado:t.estado,cerrada:!!t.cerrada,etapa:t.etapa||0,a:t.a,n:t.n,v:t.v,p:t.p,ship:t.ship||'',unidad:t.unidad||'',dep:t.dep||'',drive:+t.drive||0,rt:t.rt?1:0,rev:!!t.rev,man:!!t.man,enc:t.enc||'',encN:t.encN||'',encG:gOk(t.encG)?t.encG:null,fin:t.fin||'',finN:t.finN||'',finG:gOk(t.finG)?t.finG:null,mas:+t.mas||0,ajuste:+t.ajuste||0,barco:+t.barco||0,ind:t.ind||'',hora:t.hora,arr:t.arr,pier:t.pier,place:t.place,meet:t.meet,stops:[],run:null};
+  const d=S.datos||{},base={id:t.clave,clave:t.clave,client:first(t),lang:t.lang,date:t.date,estado:t.estado,cerrada:!!t.cerrada,etapa:t.etapa||0,a:t.a,n:t.n,v:t.v,p:t.p,ship:t.ship||'',unidad:t.unidad||'',dep:t.dep||'',drive:+t.drive||0,rt:t.rt?1:0,rev:!!t.rev,man:!!t.man,enc:t.enc||'',encN:t.encN||'',encG:gOk(t.encG)?t.encG:null,fin:t.fin||'',finN:t.finN||'',finG:gOk(t.finG)?t.finG:null,mas:+t.mas||0,ajuste:+t.ajuste||0,barco:+t.barco||0,ind:t.ind||'',vence:venceDe(t),hora:t.hora,arr:t.arr,pier:t.pier,place:t.place,meet:t.meet,stops:[],run:null};
   const fin=!!(t.run&&t.run.end)&&!t.cerrada;
   if(fin||!cerrada(t))Object.assign(base,{stops:t.stops,run:t.run});
   const sug=cerrada(t)?[]:LUG.filter(c=>c.sug).map(c=>c.id),lug={};
@@ -321,7 +335,7 @@ function cliente(clave){
   let chat=[],ped=[];try{ped=JSON.parse(localStorage.getItem('cm_ped_'+clave))||[]}catch(e){}
   const cerradaYa=()=>{app().innerHTML='<div class="card c" style="margin-top:40px"><div style="font-size:34px">🌴</div><div class="big">Liga cerrada<br>Link closed</div><p class="m">Gracias por tu visita.<br>Thanks for your visit.</p></div>'};
   API.watchPub(clave,o=>{
-    if(!o||!o.t)return cerradaYa();
+    if(!o||!o.t||(o.t.vence&&Date.now()>o.t.vence))return cerradaYa();
     const t=Object.assign({stops:[]},o.t,{id:clave,chat,pedidos:ped});
     S.tours=[t];S.datos={wa:o.wa,mail:o.mail};const L=Object.assign({},CAT,o.lug||{});setCat(Object.values(L).map(c=>Object.assign({},c,{sug:(o.sug||[]).includes(c.id)})));
     if(V.v!=='cliente'){V={v:'cliente',id:clave};try{clPage=[1,2].find(i=>i===+localStorage.getItem('tc-pag:'+clave))||0;const b=localStorage.getItem('tc-barco:'+clave);if(b!=null&&[-1,0,1].includes(+b))miBarco=+b}catch(e){}}
@@ -330,5 +344,5 @@ function cliente(clave){
   API.watchChat(clave,l=>{chat=l;if(S.tours[0]){S.tours[0].chat=l;repinta()}},()=>{});
 }
 window.__tc=x=>{API=x.api;x.mode==='client'?cliente(x.clave):panel()};
-setInterval(()=>{if(S&&(CLIENTE?S.tours.length:ready))tick()},1000);
+setInterval(()=>{if(S&&(CLIENTE?S.tours.length:ready))tick();const t=CLIENTE&&S&&S.tours[0];if(t&&t.vence&&Date.now()>t.vence)location.reload()},1000);
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
