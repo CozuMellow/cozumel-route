@@ -26,17 +26,13 @@ const api = {
   watchTours: (cb, err) => onSnapshot(collection(fs, 'tours'), { includeMetadataChanges: true },
     q => cb(q.docs.map(d => ({ ...d.data(), id: d.id })), q.metadata.fromCache, q.metadata.hasPendingWrites), err),
   saveTour: t => { const { id, ...o } = t; return setDoc(doc(fs, 'tours', id), o); },
-  delTour: id => deleteDoc(doc(fs, 'tours', id)),
   savePub: (k, o) => setDoc(doc(fs, 'publico', k), o),
-  delPub: k => deleteDoc(doc(fs, 'publico', k)),
   watchPub: (k, cb, err) => onSnapshot(doc(fs, 'publico', k), s => cb(s.exists() ? s.data() : null), err),
   // Mis lugares (catálogo con las fichas que ve el cliente)
   watchCat: (cb, err) => onSnapshot(doc(fs, 'ajustes', 'lugares'), s => cb(s.exists() ? s.data().items : null, s.exists() ? s.data().v : 0), err),
-  saveCat: items => setDoc(doc(fs, 'ajustes', 'lugares'), { items, v: 2 }),
   // Fotos subidas desde el celular
   saveFoto: (id, d) => setDoc(doc(fs, 'fotos', id), { d }),
   getFoto: id => getDoc(doc(fs, 'fotos', id)).then(s => s.exists() ? s.data().d : ''),
-  delFoto: id => deleteDoc(doc(fs, 'fotos', id)),
   // Paradas que pide el cliente desde su liga
   pedir: (clave, id) => setDoc(doc(fs, 'pedidos', clave + '_' + id), { clave, id, t: serverTimestamp() }),
   watchPedidos: (cb, err) => onSnapshot(collection(fs, 'pedidos'), q => cb(q.docs.map(d => ({ ...d.data(), pid: d.id }))), err),
@@ -47,7 +43,6 @@ const api = {
   sendMsg: (k, de, txt) => addDoc(collection(fs, 'chats', k, 'msgs'), { de, txt, t: serverTimestamp() }),
   // Datos de contacto de Fernando que ve el cliente (WhatsApp, correo)
   watchPerfil: (cb, err) => onSnapshot(doc(fs, 'ajustes', 'perfil'), s => cb(s.exists() ? s.data() : null), err),
-  savePerfil: o => setDoc(doc(fs, 'ajustes', 'perfil'), o),
   // Precios, Mis datos y reseñas del panel
   watchExtra: (cb, err) => onSnapshot(doc(fs, 'ajustes', 'extra'), s => cb(s.exists() ? s.data() : null), err),
   saveExtra: o => setDoc(doc(fs, 'ajustes', 'extra'), o),

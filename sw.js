@@ -1,6 +1,6 @@
 // Service worker de CozuMellow Tours: permite instalar la app y abrirla aunque falle la señal.
 // Siempre intenta la red primero; si no hay red, usa la última copia guardada.
-const CACHE = 'tours-v12';
+const CACHE = 'tours-v13';
 const BASE = ['./', './index.html', './firebase.js', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).catch(() => {}).then(() => self.skipWaiting()));

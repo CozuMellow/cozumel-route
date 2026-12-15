@@ -39,7 +39,6 @@ addEventListener('appinstalled',function(){window.__bip=null;try{localStorage.se
 body{background:#1b1033;color:#f6f1ff;font:15px system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 #app{max-width:430px;margin:auto;min-height:100vh;min-height:100dvh;padding:8px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px}
 #app>*{flex:none}
-.tag{background:var(--y);color:#241800;text-align:center;font-size:12px;font-weight:700;padding:3px}
 button,input,select,textarea{font:inherit;color:inherit}
 button,a.btn{cursor:pointer}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:18px}
@@ -153,8 +152,7 @@ canvas{width:100%;border-radius:14px;border:2px solid var(--g)}
 .chathead{font-size:18px;font-weight:800}.chathead small{display:block;font-size:14px;font-weight:400;color:#d5cbf2}.chatbox .chips{margin-top:0}
 .fuera{display:flex;align-items:center;gap:8px;font-size:14px;color:#bcaee0;margin-top:4px!important}.fuera:before,.fuera:after{content:'';flex:1;border-top:1px solid #6a48b0}
 .p2 .two .btn{font-size:15px;padding-left:4px;padding-right:4px}
-.p0 .msgbtn{background:var(--v);border-color:var(--v);color:#fff}
-@media(max-height:760px){.p0 .hero .sub{font-size:15px}.p0 .msgbtn{font-size:16px}.p0 .card .m{font-size:15px;line-height:1.3}.chathead small{display:none}}
+@media(max-height:760px){.p0 .hero .sub{font-size:15px}.p0 .card .m{font-size:15px;line-height:1.3}.chathead small{display:none}}
 .hilo .hola{align-self:flex-start;max-width:88%;text-align:left;background:#3a2468;border-radius:16px 16px 16px 4px;padding:10px 13px;font-size:17px;line-height:1.45}.hola b{display:block;font-size:14px;color:var(--g)}
 .pasos.solo .pp{font-size:11px;line-height:1.2;padding-left:1px;padding-right:1px}.pasos.solo .pp.ya{font-weight:700}
 .p0 .ahora{font-size:13px}.p0 .ahora b{display:inline;font-size:18px;margin-left:6px}.p0 .pasos{margin-top:4px}
@@ -190,7 +188,6 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-2;pointer-events:none
  radial-gradient(45% 35% at 70% 95%,rgba(57,255,156,.16),transparent 70%),
  radial-gradient(35% 30% at 5% 85%,rgba(79,216,255,.16),transparent 70%)}
 body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;background-image:linear-gradient(rgba(167,128,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(167,128,255,.07) 1px,transparent 1px);background-size:28px 28px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);mask-image:linear-gradient(180deg,#000,transparent 70%)}
-@keyframes aurora{0%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(-4%,3%,0) rotate(6deg)}100%{transform:translate3d(3%,-2%,0) rotate(-4deg)}}
 .card,.tile,.cal,.li,.chip,.acc,.trip{background:var(--glass);border-color:var(--line);box-shadow:var(--glow)}
 .li{border:1px solid var(--line)}
 .card,.cal{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 45%),var(--glass)}
@@ -204,7 +201,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:brillo 4.5s ease-in-out infinite}
 .btn.ghost{background:rgba(20,11,40,.5);border:1.5px solid transparent;background-image:linear-gradient(rgba(27,16,51,.85),rgba(27,16,51,.85)),linear-gradient(135deg,#8b3dff,#ff5fc4);background-origin:border-box;background-clip:padding-box,border-box;box-shadow:none}
 .btn.ghost::after{display:none}
-@keyframes brillo{0%,70%{left:-60%}100%{left:130%}}
+@keyframes brillo{0%,70%{transform:translateX(0) skewX(-20deg)}100%{transform:translateX(475%) skewX(-20deg)}}
 .sec{display:flex;align-items:center;gap:7px}.sec::before{content:"";width:7px;height:7px;border-radius:7px;background:currentColor;box-shadow:0 0 10px currentColor;animation:late 2.4s ease-in-out infinite;flex:none}
 .sec.mio{border-top:0;background:linear-gradient(90deg,rgba(255,216,77,.5),transparent) top/100% 1px no-repeat}
 .sec .cd{margin-left:auto;font-weight:700;letter-spacing:0;font-size:11.5px;color:#f6f1ff;background:rgba(57,255,156,.14);border:1px solid rgba(57,255,156,.4);border-radius:20px;padding:2px 8px;white-space:nowrap}
@@ -222,9 +219,9 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 input,select,textarea{background:rgba(12,6,26,.7);border-color:var(--line);transition:border-color .2s,box-shadow .2s}
 input:focus,select:focus,textarea:focus{outline:0;border-color:#a77bff;box-shadow:0 0 0 3px rgba(139,61,255,.3)}
 .ic{box-shadow:0 6px 14px -6px rgba(255,95,196,.8),inset 0 1px 0 rgba(255,255,255,.3)}
-.sheet{background:rgba(27,16,51,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-color:var(--line);box-shadow:0 -20px 50px -20px rgba(139,61,255,.6)}
+.sheet{background:rgba(27,16,51,.98);border-color:var(--line);box-shadow:0 -20px 50px -20px rgba(139,61,255,.6)}
 .sheet::before{content:"";display:block;width:40px;height:4px;border-radius:4px;background:rgba(255,255,255,.25);margin:-4px auto 2px;flex:none}
-.modal{background:rgba(42,26,77,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 30px 60px -20px rgba(0,0,0,.8)}
+.modal{background:rgba(42,26,77,.98);box-shadow:0 30px 60px -20px rgba(0,0,0,.8)}
 .hero{box-shadow:0 14px 34px -14px rgba(192,54,157,.9),inset 0 1px 0 rgba(255,255,255,.3)}
 .guide{border:1px solid transparent;background:linear-gradient(160deg,#3b1a6e,#5a1c63) padding-box,linear-gradient(135deg,#ff5fc4,#8b3dff,#39ff9c) border-box;box-shadow:0 12px 30px -14px rgba(255,95,196,.7)}
 .guide a{background:linear-gradient(135deg,#ff5fc4,#ff8ad8);box-shadow:0 8px 20px -8px rgba(255,95,196,.9)}
@@ -268,6 +265,17 @@ i.mj{background:repeating-linear-gradient(135deg,#5b4a86 0 5px,#3e3066 5px 10px)
 .dia .calgrid.r6 button{min-height:25px!important;height:25px}.dia .calgrid.r6 span{font-size:11px}
 @media(max-height:700px){.dia .calgrid button{min-height:24px!important;height:24px}.dia .calgrid.r6 button{min-height:20px!important;height:20px}.dia .calhead button{min-height:30px!important;height:30px}.dia .calgrid span{font-size:10.5px;line-height:1.1}.dia .cal{padding:4px 8px}.dia .calhead{margin-bottom:2px}}
 @media(max-height:700px){.dia .four{min-height:78px}.dia .five{min-height:50px}.dia .card{padding:5px 10px}.dia .big{font-size:17px}.dia .pasos{margin-top:2px}.dia .pp{font-size:9px;padding-top:2px}.dia .pp i{font-size:13px}.dia .sec{font-size:11px;margin:2px 2px 2px}.dia .sec.mio{padding-top:2px}.dia .chips .chip{min-height:30px;padding:2px 10px}.dia .btn.end,.dia .btn{padding-top:6px;padding-bottom:6px}.dia .foot button{min-height:24px}.dia .tile{padding:3px 2px}.dia .four .tile i,.dia .five .tile i{font-size:16px}.dia #app>*,#app.dia>*{margin-top:0}}
+.hbtn{display:block;width:100%;text-align:left;font-size:19px;margin-top:4px}
+.relojbg{position:fixed;inset:0;z-index:99;background:rgba(5,2,14,.75)}
+.sheet.reloj{max-height:96dvh;gap:8px}
+.reloj .chip{min-height:48px;padding:4px;font-size:19px}
+.reloj .chip.on{background:linear-gradient(90deg,#8b3dff,#d33ddb);border-color:#7dffb0}
+.reloj .m{margin:0}
+.g4,.g2{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.g2{grid-template-columns:1fr 1fr}
+.rbig{text-align:center;font-size:48px;font-weight:800;color:#7dffb0;line-height:1.1}
+.rbig small{font-size:22px}
+@media(max-height:680px){.reloj .chip{min-height:40px}.rbig{font-size:36px}}
 </style></head>
 <body><div id="status" class="card c" hidden style="margin-top:40px"></div><div id="app"></div><div id="toast" role="status"></div>
 <script>
@@ -294,16 +302,13 @@ const TIPS={ct:["Trae algo de efectivo en pesos para las tiendas.","Bring some c
 const SEED=ATS.map(x=>({id:x[0],e:x[1],n:x[2],en:x[3],m:x[4],d:(ATD[x[0]]||[])[0]||'',de:(ATD[x[0]]||[])[1]||'',tp:(TIPS[x[0]]||[])[0]||'',tpe:(TIPS[x[0]]||[])[1]||'',f:'img/'+x[0]+'.webp',sug:x[0]!=='co'}));
 let LUG=[],CAT={},PERFIL={wa:'',mail:'cozumellowtours@gmail.com'};
 function setCat(l){l.forEach(x=>{if(x.id==='pm'&&/^Ven con hambre/.test(x.tp||'')){x.tp=TIPS.pm[0];x.tpe=TIPS.pm[1]}});LUG=l;CAT=Object.fromEntries(l.map(x=>[x.id,x]))}
-const SEEDV=2;
 const SEED_NEW=[{id:'ce',e:'🌊',n:'Recorrido por la costa este',en:'East coast drive',m:30,d:'Manejas por el lado salvaje de Cozumel: olas del Caribe rompiendo en la roca, playas casi vacías y mucho mar abierto. Paradas para fotos y para sentir el viento.',de:"A drive along Cozumel's wild side: Caribbean waves crashing on the rocks, almost empty beaches and open sea. Stops for photos and to feel the breeze.",tp:'Trae lentes de sol y cuida tus cosas con el viento. Aquí el mar es bravo: mejor para ver que para nadar.',tpe:"Bring sunglasses and hold on to your things in the wind. The sea is rough here: great to look at, not to swim in.",f:'',sug:true}];
 SEED.push(...SEED_NEW);
 setCat(SEED);
 const ce=id=>CAT[id]?CAT[id].e+' ':'';
-const cname=id=>CAT[id]?CAT[id].e+' '+CAT[id].n:'Otras paradas';
 const okImg=u=>/^(https:\/\/\S+$|img\/[\w-]+\.(webp|jpe?g|png)$|fs:[\w-]+$)/.test(u||'');
 const MAXT=300;
 const CRU_URL='https://raw.githubusercontent.com/CozuMellow/Cozumel-cruceros/main/cruceros.json';
-const ESTADOS=['pendiente','confirmado','terminado','cancelado'];
 
 /* ---------- tiempo ---------- */
 const pad=n=>String(n).padStart(2,'0');
@@ -321,10 +326,6 @@ const dayName=(date,lang)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(date||''))return '';c
 const money=(v,c)=>(c==='MXN'?'$':'US$')+Number(v||0).toLocaleString('en-US',{maximumFractionDigits:2})+(c==='MXN'?' MXN':'');
 
 /* ---------- plan del tour ---------- */
-const actMin=p=>p.stops.reduce((x,s)=>x+(+s.m||0),0);
-const legs=p=>p.stops.length?p.stops.length+1:0; // ida a cada parada + regreso
-const planMin=p=>actMin(p)+legs(p)*(+p.drive||0);
-function limitMin(p){if(p.p==='cru'&&p.auto){const d=toMin(p.dep);return d==null?null:d-60}return toMin(p.limit)}
 function backLabel(p,en){if(en)return p.p==='cru'?'Back to the cruise pier':p.p==='fer'?'Back to the ferry pier':'Back'+(p.place?' to '+p.place:'');return p.p==='cru'?'Regreso al muelle de cruceros':p.p==='fer'?'Regreso al muelle de ferris':'Regreso'+(p.place?' a '+p.place:'')}
 function meetDefault(p){
   if(p.p==='cru')return{es:'A la salida del muelle de cruceros'+(p.pier?' '+p.pier:''),en:'As you walk out of the cruise pier'+(p.pier?' ('+p.pier+')':'')};
@@ -2736,7 +2737,6 @@ const two=()=>({USD:0,MXN:0});
 const showM=o=>{const a=CUR.filter(c=>o[c]).map(c=>money(o[c],c));return a.join('<br>')||'—'};
 const showT=o=>CUR.filter(c=>o[c]).map(c=>money(o[c],c)).join(' + ')||'0';
 
-function mkTour(o){const t=Object.assign(blank(),{chat:[],pedidos:[],ventas:[],cierre:{},warn:0},o);t.stops=(o.ids||[]).map(id=>({id,n:CAT[id].n,m:DUR}));delete t.ids;t.meet=Object.assign(meetDefault(t),{mapa:''});return t}
 const isSale=v=>Object.values(v.b||{}).some(x=>x>0);
 let S;
 const isJ=t=>t.quien==='jrc';
@@ -2825,7 +2825,7 @@ function vNuevo(){
   if(mode==='msg')h+=`<textarea id="msg" rows="6" placeholder="Pega aquí el mensaje de WhatsApp (Arma tu tour, tu jefa o una agencia)"></textarea><button class="btn ghost" data-a="read">✨ Leer mensaje</button>`;
   if(draft){const d=draft,j=isJ(d);h+=`<p class="m">¿Quién hace este tour?</p><div class="three">${[['yo','🚙 Yo'],['jrc','🤝 JRC'],['taxi','🚕 Taxi 31']].map(([k,l])=>`<button class="chip ${(d.quien||'yo')===k?'on':''}" data-a="quien" data-q="${k}">${l}</button>`).join('')}</div>${mode==='msg'?'<p class="m">Revisa lo que entendió:</p>':''}
   <label>Cliente<input data-d="client" value="${esc(d.client)}"></label>
-  <div class="two"><label>Fecha<input type="date" data-d="date" value="${d.date}"></label><label>Hora<input type="time" data-d="hora" value="${d.hora||(startMin(d)!=null?fromMin(startMin(d)):'')}"></label></div>
+  <div class="two"><label>Fecha<input type="date" data-d="date" value="${d.date}"></label><label>Hora${btnHora('draft',d.hora||(startMin(d)!=null?fromMin(startMin(d)):''))}</label></div>
   <div class="two"><label>Personas<input type="number" min="1" data-d="a" value="${d.a+d.n}"></label><label>Vehículo<select data-d="v">${isT(d)?'<option value="taxi">Taxi 31</option>':`<option value="jeep">Jeep</option><option value="buggy" ${d.v==='buggy'?'selected':''}>Buggy</option>`}</select></label></div>
   <p class="m">Idioma del cliente</p><div class="two"><button class="chip ${d.lang==='en'?'on':''}" data-a="dlang" data-l="en">🇺🇸 English</button><button class="chip ${d.lang==='es'?'on':''}" data-a="dlang" data-l="es">🇲🇽 Español</button></div>
   ${barcoCampo(d,'d')}<label>${d.lang==='en'?'Meeting point (lo lee tu cliente)':'Punto de encuentro (lo lee tu cliente)'}<textarea rows="3" class="crece" data-d="meet" placeholder="${d.lang==='en'?'Write it in English':''}">${esc(d.meet[d.lang]||'')}</textarea></label>${d.lang==='en'&&d.meet.revisar?`<p class="m y">Revisa el inglés. El mensaje decía: “${esc(d.meet.es)}”</p>`:''}
@@ -3068,7 +3068,7 @@ const thread=(t,me,en)=>t.chat.map(m=>`<div class="msg ${m.de===me?'me':''}">${e
 function sheetHTML(){
   const t=sel();let h='',title='';
   if(sheet==='paradas'){title='Paradas';h=barra(t,'sel')+t.stops.map((s,i)=>row(ce(s.id)||'📌',`${esc(s.n)}<small>🕒 ${hm(+s.m||0)} · 🚙 ${+t.drive||0} min de manejo</small>`,`${isLive(t)?'':`<button class="chip" data-a="up" data-i="${i}">↑</button><button class="chip" data-a="del" data-i="${i}">✕</button>`}`)).join('')+(isLive(t)?'<p class="m">Puedes agregar paradas; se ponen al final.</p>':'')+`<p class="m">Toca para agregar</p><div class="sqs">${LUG.filter(c=>!t.stops.some(s=>s.id===c.id)).map(c=>cuadro(c,false,`data-a="add" data-id="${c.id}"`)).join('')}</div>`}
-  if(sheet==='encuentro'){title='Encuentro';h=`<label>Hora<input type="time" data-e="hora" value="${startMin(t)!=null?fromMin(startMin(t)):''}"></label><label>Lugar ${t.lang==='en'?'(en inglés, lo lee tu cliente)':''}<textarea rows="3" class="crece" data-e="meet">${esc(t.meet[t.lang]||t.meet.es)}</textarea></label>${barcoCampo(t,'e')}<button class="btn" data-a="close">LISTO</button>`}
+  if(sheet==='encuentro'){title='Encuentro';h=`<label>Hora${btnHora('enc',startMin(t)!=null?fromMin(startMin(t)):'')}</label><label>Lugar ${t.lang==='en'?'(en inglés, lo lee tu cliente)':''}<textarea rows="3" class="crece" data-e="meet">${esc(t.meet[t.lang]||t.meet.es)}</textarea></label>${barcoCampo(t,'e')}<button class="btn" data-a="close">LISTO</button>`}
   if(sheet==='chat'){title='Chat con '+esc(t.client);h=thread(t,'f')+`<div class="chips mid"><input id="say" placeholder="Responder…"><button class="chip on" data-a="say" data-de="f">➤</button></div>`}
   if(sheet==='dinero'){title='Dinero';h=`<button class="btn" data-a="cierre" data-id="${t.id}">💵 Saldo, gastos y propina</button><button class="btn ghost" data-a="venta">🥃 Venta de tequila</button>`}
   if(sheet==='liga'){title='Liga de '+esc(first(t));h=sheetLiga(t)}
@@ -3123,6 +3123,17 @@ async function activaAvisos(){
   }catch(e){toast('No se pudo activar. Revisa la conexión')}
 }
 function vAvisos(){const on=activado();return topBar('Mis avisos')+`<p class="m">Te llegan aunque la app esté cerrada.</p>`+AVISOS.map(([k,i,t,s])=>row(i,`${t}<small>${s}</small>`,PUSH.off.includes(k)?'<b style="opacity:.6">○ No</b>':'<b style="color:#7dffb0">● Sí</b>',`data-a="avtipo" data-k="${k}"`)).join('')+`<button class="btn" data-a="avactivar">${on?'✓ ACTIVADOS · PROBAR':'ACTIVAR AVISOS'}</button>`}
+/* ---------- selector de hora ---------- */
+let reloj=null; // {w:'draft'|'enc', m: minutos desde medianoche}
+const hora12=m=>`${Math.floor(m/60)%12||12}:${pad(m%60)}`,ampm=m=>m<720?'AM':'PM';
+const btnHora=(w,v)=>`<button type="button" class="chip hbtn" data-a="hora" data-w="${w}" data-v="${v}">${toMin(v)==null?'Escoger hora':hora12(toMin(v))+' '+ampm(toMin(v))} 🕒</button>`;
+function relojHTML(){
+  const m=reloj.m,h=Math.floor(m/60),b=(txt,a,n,on)=>`<button type="button" class="chip${on?' on':''}" data-a="${a}" data-n="${n}">${txt}</button>`;
+  return `<div class="relojbg"><div class="sheet reloj"><div class="top"><span>Hora de encuentro</span><button class="x" data-a="hno" aria-label="Cerrar">✕</button></div>
+  <div class="rbig">${hora12(m)} <small>${ampm(m)}</small></div><p class="m">Hora</p><div class="g4">${[7,8,9,10,11,12,13,14,15,16,17,18].map(x=>b(`${x%12||12} ${x<12?'am':'pm'}`,'hh',x,x===h)).join('')}</div>
+  <p class="m">Minutos</p><div class="g4">${[0,15,30,45].map(x=>b(':'+pad(x),'hm',x,x===m%60)).join('')}</div>
+  <div class="g2">${b('−5 min','hmas',-5)}${b('+5 min','hmas',5)}</div><button class="btn" data-a="hok">LISTO</button></div></div>`;
+}
 function vDatos(){const d=S.datos||{};return topBar('Mis datos')+`<label>Mi WhatsApp<input type="tel" data-me="wa" value="${esc(d.wa||PERFIL.wa||'')}"></label><label>Mi correo<input type="email" data-me="mail" value="${esc(d.mail??PERFIL.mail)}"></label><p class="m">Lo que escribas aquí lo ve tu cliente en su liga.</p><button class="btn" data-a="go" data-v="dia">LISTO</button>`}
 function vTodos(){return topBar('Mis tours')+[...S.tours].sort((a,b)=>a.date<b.date?1:-1).map(t=>row(t.estado==='cancelado'?'✕':isJ(t)?'🤝':t.estado==='terminado'?'✅':ico(t),`${esc(t.client)}<small>${dayName(t.date,'es')} · ${isJ(t)?'JRC':(isT(t)?'Taxi 31 · ':'')+t.estado}</small>`,'›',`data-a="open" data-id="${t.id}"`)).join('')}
 const BONO_RES=100;
@@ -3165,7 +3176,13 @@ function vBarcos(){
 const VIEWS={avisos:vAvisos,lugar:vLugar,resenas:vResenas,barcos:vBarcos,lugares:vLugares,datos:vDatos,todos:vTodos,dia:vDia,tour:vTour,nuevo:vNuevo,cierre:vCierre,venta:vVenta,bono:vBono,precios:vPrecios,hist:vHist,detalle:vDetalle,rep:vRep,cliente:vCliente,qr:vQr};
 let lastV='',lastHTML='';
 function crece(x){x.style.height='auto';x.style.height=x.scrollHeight+2+'px'}
+function pintaReloj(){
+  let e=document.querySelector('#rj');const h=reloj?relojHTML():'';
+  if(!e){if(!h)return;e=document.body.appendChild(document.createElement('div'));e.id='rj'}
+  if(e._h!==h){e._h=h;e.innerHTML=h}
+}
 function render(){
+  pintaReloj();
   const y=scrollY,key=V.v+clPage;
   if(key!==lastV){const a=app();a.classList.remove('entra');void a.offsetWidth;a.classList.add('entra');clearTimeout(window.__en);window.__en=setTimeout(()=>a.classList.remove('entra'),800)}
   app().classList.toggle('dia',V.v==='dia');app().classList.toggle('cli',V.v==='cliente');app().classList.toggle('p0',V.v==='cliente'&&clPage===0&&!cerrada(tour(V.id)||{}));app().classList.toggle('p2',V.v==='cliente'&&clPage===2&&!cerrada(tour(V.id)||{}));const html=VIEWS[V.v]()+(sheet?sheetHTML():'');if(html===lastHTML&&key===lastV){tick();return}lastHTML=html;app().innerHTML=html;
@@ -3195,6 +3212,12 @@ let armed=0;
 const A={
   avtipo:d=>{guardaPush({off:PUSH.off.includes(d.k)?PUSH.off.filter(x=>x!==d.k):[...PUSH.off,d.k]})},
   avactivar:()=>{activaAvisos();return false},
+  hora:d=>{reloj={w:d.w,m:toMin(d.v)??540}},
+  hh:d=>{reloj.m=+d.n*60+reloj.m%60},
+  hm:d=>{reloj.m=reloj.m-reloj.m%60+ +d.n},
+  hmas:d=>{reloj.m=(reloj.m+ +d.n+1440)%1440},
+  hno:()=>{reloj=null},
+  hok:()=>{const v=fromMin(reloj.m);if(reloj.w==='draft')draft.hora=v;else sel().hora=v;reloj=null},
   quien:d=>{draft.quien=d.q;if(d.q==='taxi')draft.v='taxi';else if(draft.v==='taxi')draft.v='jeep'},
   jcur:d=>{jd(d.w==='draft'?draft:sel()).cur=d.c},
   jst:d=>{const j=jd(sel());j[d.k]=!j[d.k]},
@@ -3355,4 +3378,4 @@ window.__tc=x=>{API=x.api;x.mode==='client'?cliente(x.clave):panel()};
 setInterval(()=>{if(S&&(CLIENTE?S.tours.length:ready))tick()},1000);
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
-<script type="module" src="firebase.js?v=avisos1"></script></body></html>
+<script type="module" src="firebase.js?v=limpio1"></script></body></html>

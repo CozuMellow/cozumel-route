@@ -15,7 +15,7 @@ Link: https://cozumellow.github.io/cozumel-route/ (antes repo `tours-control`).
 
 ## Versión
 - Versión visible: **1.0** (pie del panel). No cambiarla hasta que Fernando lo diga; los `?v=` y `CACHE` internos sí se suben.
-- `index.html` es el diseño nuevo (antes `prueba.html`). El panel anterior quedó en `v0.html` por si hay que regresar.
+- `index.html` es la app. Las versiones viejas (`v0.html`, `prueba.html`, `maqueta.html`) se borraron en la limpieza del 14 dic 2026; siguen en el historial de git (commit b34eb07).
 - Precios, Mis datos y reseñas: `ajustes/extra`; capturas de reseñas: `resenas/{id}`; Mis lugares: `ajustes/lugares` (`watchLug`/`saveLug`).
 
 ## Reglas del negocio
