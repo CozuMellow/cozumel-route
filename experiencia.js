@@ -1,0 +1,262 @@
+/* Herramientas del recorrido. Solo se publica la selección explícita de pubDe. */
+const operador=t=>t.operador||((isT(t)||t.agencia&&!t.civ&&!isJ(t)&&!/jeep riders/i.test(t.agencia))?'propio':'jeep');
+const jeep=t=>operador(t)==='jeep';
+const empresa=t=>jeep(t)?'Jeep Riders Cozumel':'CozuMellow';
+const gracias=(t,en)=>en?'Thank you for choosing '+empresa(t)+'!':'¡Gracias por elegir '+empresa(t)+'!';
+const btnCM=(a,title,attrs='',cls='chip')=>`<button type="button" class="${cls}" data-a="${a}" ${attrs}>${title}</button>`;
+const fld=(name,title,v='',type='text',extra='')=>`<label>${title}<input name="${name}" type="${type}" value="${esc(v??'')}" ${type==='number'?'min="0" step="0.01" inputmode="decimal"':''} ${extra}></label>`;
+const selCM=(name,title,items,value)=>`<label>${title}<select name="${name}">${items.map(([id,n])=>`<option value="${esc(id)}" ${value===id?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
+const areaCM=(name,title,v)=>`<label>${title}<textarea rows="4" name="${name}">${esc(v||'')}</textarea></label>`;
+function modalCM(title,body,submit,label='Guardar'){
+ const d=document.createElement('dialog');d.className='cm-box';
+ d.innerHTML=`<form><div class="top"><span>${esc(title)}</span><button type="button" aria-label="Cerrar" class="x">×</button></div>${body}<p role="alert" class="y"></p>${submit?`<button class="btn">${label}</button>`:''}</form>`;
+ document.body.append(d);d.querySelector('.x').onclick=()=>d.close();d.onclose=()=>d.remove();
+ d.querySelector('form').onsubmit=e=>{
+   e.preventDefault();if(!submit)return;
+   const err=submit(Object.fromEntries(new FormData(e.target)));
+   if(typeof err==='string'){d.querySelector('[role=alert]').textContent=err;return}
+   d.close();if(!CLIENTE)save();render()
+ };
+ d.showModal();return d
+}
+function ordenCM(t){
+ const a=lugOrden();return t.rev?a.filter(RT.posDe).reverse().concat(a.filter(x=>!RT.posDe(x))):a
+}
+const opcionesCM=t=>ordenCM(t).filter(c=>!t.stops.some(x=>x.id===c.id));
+const cabeCM=(t,c)=>!!c&&costoAgregar(t,c)<=cupoDe(t);
+function sugeridas(t){
+ if(!t.stops.length||cerrada(t)||(t.run?.segs&&t.run.cur===t.run.segs.length-1))return [];
+ const ids=new Set(t.sugeridas||[]);
+ return ids.size?opcionesCM(t).filter(c=>ids.has(c.id)&&cabeCM(t,c)):[]
+}
+function opcionesExtra(t){
+ const n=sugeridas(t).length;
+ return `<details class="card" id="opciones" ${V.extras?'open':''}><summary>✨ Sugerir paradas · ${n||'Desactivado'}</summary>
+ <p class="m">${t.stops.length?'Disponibles '+hm(cupoDe(t))+'. Cada opción incluye traslado y se calcula por separado.':'Elige primero las paradas del tour.'}</p>
+ ${t.stops.length?`<div class="sqs">${opcionesCM(t).map(c=>{
+ const m=costoAgregar(t,c),r=cupoDe(t)-m,on=(t.sugeridas||[]).includes(c.id);
+ return cuadro({...c,n:(r<0?'🔴 ':r<15?'🟡 ':'🟢 ')+c.n+' · '+(m>=0?'+':'')+m+' min'},on&&r>=0,`data-a="sugerir" data-id="${esc(c.id)}" ${r<0?'disabled':''}`)
+ }).join('')}</div><small>🟡 Menos de 15 min libres · 🔴 Excede el tiempo</small>`:''}</details>`
+}
+function ajustesTour(t){
+ return `<div class="card"><label>Empresa operadora<select data-d="operador"><option value="jeep" ${jeep(t)?'selected':''}>Jeep Riders Cozumel</option><option value="propio" ${!jeep(t)?'selected':''}>Particular / otra · CozuMellow</option></select></label>
+ <div class="chips wrap">${btnCM('civCM','Reserva Civitatis','',t.civ?'chip on':'chip')}${btnCM('fotoCM','📸 CozuMellow Memories','',t.fotos?'chip on':'chip')}</div>
+ <label>Saldo por cobrar · 0 si está pagado<input type="number" min="0" inputmode="decimal" data-d="pendiente" value="${esc(t.pendiente||'')}" placeholder="0"></label>
+ <div class="chips wrap">${['USD','MXN'].map(m=>btnCM('divCM',m,'data-m="'+m+'"',(t.divisa||'USD')===m?'chip on':'chip')).join('')}${btnCM('porCM',t.porPersona?'Por persona':'Total del grupo')}</div></div>`
+}
+const adeudo=t=>Math.max(0,Math.round(num(t.pendiente)*(t.porPersona?(+t.a + +t.n):1)*100)/100);
+const divCM=t=>t.divisa==='MXN'?'MXN':'USD';
+const restoCM=t=>Math.max(0,adeudo(t)-num(t.cierre?.[divCM(t)==='MXN'?'saldoM':'saldoU']));
+function avisoSaldo(t,en){
+ const saldo=CLIENTE?t.saldoCliente:restoCM(t);
+ return saldo?`<div class="cm-debt">${en?'Please pay your guide before boarding':'Paga a tu guía antes de subir al vehículo'} · <b>${money(saldo,divCM(t))}</b></div>`:''
+}
+function solicitud(t,en){
+ const E=(a,b)=>en?b:a;
+ return `<p>${E('¿Cómo fue tu experiencia con','How was your experience with')} ${empresa(t)}?</p><p>${E('Tu opinión sincera me ayuda mucho. Si puedes, menciona a tu guía, Fernando.','Your honest feedback helps me. Please mention your guide, Fernando, if you can.')}</p>${cmResena(en)}`
+}
+let recordada='',popupCM='';
+function relojCM(){
+ if(!S||!V)return;
+ if(CLIENTE){
+   const t=tour(V.id);if(!t||cerrada(t)||!t.pideReview||popupCM===t.pideReview||document.querySelector('dialog[open]'))return;
+   try{if(localStorage.getItem('review:'+V.id)==String(t.pideReview)){popupCM=t.pideReview;return}}catch{}
+   const en=clLang==='en';popupCM=t.pideReview;
+   const d=modalCM(en?'Share your experience':'Comparte tu experiencia',solicitud(t,en),null);
+   const later=document.createElement('button');later.className='btn ghost';later.textContent=en?'Maybe later':'Más tarde';later.onclick=()=>d.close();d.append(later);
+   try{localStorage.setItem('review:'+V.id,String(popupCM))}catch{}
+   return
+ }
+ if(!ready)return;
+ const t=S.tours.find(isLive);if(!t||t.pideReview||t.cerrada)return;
+ const s=curSeg(t);if(!s||s.k!=='s'||t.run.cur!==t.run.segs.length-2||s.pausedAt)return;
+ const m=left(s)/60000;
+ if(m<=20&&recordada!==t.id){recordada=t.id;toast('⭐ Última parada · recuerda pedir la reseña')}
+ if(m<=15&&t.autoReview){t.pideReview=Date.now();save();repinta()}
+}
+function reviewTools(t){
+ return `<div class="card"><b>⭐ ${t.pideReview?'Reseña solicitada':'Solicitar reseña'}</b><div class="chips wrap">
+ ${t.pideReview?'':btnCM('requestCM','Avisar al cliente')}${btnCM('showQR','Mostrar QR')}${btnCM('copyReview','Compartir enlace')}
+ ${btnCM('autoReview','Automática · 15 min','',t.autoReview?'chip on':'chip')}${btnCM('markReview',t.pideReview?'Desmarcar':'Marcar solicitada')}</div>${cmResena(false)}</div>`
+}
+function enlaceReview(en){return 'https://www.tripadvisor.'+(en?'com':'com.mx')+TRIP}
+async function comparteCM(url){
+ try{if(navigator.share)await navigator.share({url});else{await copiar(url);toast('✓ Enlace copiado')}}catch(e){if(e.name!=='AbortError')prompt('Enlace',url)}
+}
+const tempCM={},draftChat={};
+function plantillaBase(){
+ return [
+ ['👋','Bienvenida','¡Hola, {nombre}! Soy Fernando, tu guía local. ¡Gracias por elegir {empresa}! 🌴','Hi {nombre}! I’m Fernando, your local guide. Thank you for choosing {empresa}! 🌴'],
+ ['📍','Encuentro','Nos vemos a las {hora} en {lugar}.','See you at {lugar} at {hora}.'],
+ ['🚙','En camino','¡Voy en camino, {nombre}! Mi vehículo es {vehiculo}.','I’m on my way, {nombre}! Look for {vehiculo}.'],
+ ['📌','Llegué','Ya estoy en {lugar}.','I’m here at {lugar}.'],
+ ['⏳','Retraso','Voy con un poco de retraso. Gracias por tu paciencia.','I’m running a little late. Thanks for your patience.'],
+ ['☀️','Recordatorio','¡Nos vemos mañana a las {hora}!','See you tomorrow at {hora}!'],
+ ['🙏','Despedida','¡Gracias por elegir {empresa}, {nombre}! Espero que te lleves un pedacito de Cozumel en tu corazón.','Thanks for choosing {empresa}, {nombre}! Take a little piece of Cozumel home in your heart.'],
+ ['⭐','Reseña','Tu opinión sobre {empresa} me ayuda mucho. Si puedes, menciona a Fernando. {resena}','Your honest review of {empresa} helps me. Please mention Fernando if you can. {resena}'],
+ ['☕','Café','Si quieres invitarme un café, aquí tienes el enlace. ¡Gracias! {cafe}','If you’d like to buy me a coffee, here’s the link. Thank you! {cafe}'],
+ ['📲','Instalar','Abre {liga} y guarda tu tour en tu celular antes de salir.','Open {liga} and save your tour on your phone before we leave.'],
+ ['📸','Recuerdos','¡Tus fotos y videos están listos! Descárgalos gratis en {liga}. Si quieres invitarme un café, encontrarás el botón ahí.','Your photos and videos are ready! Download them for free at {liga}. You can also buy me a coffee there if you wish.']
+ ].map(([icon,n,es,en])=>({icon,n,es,en}))
+}
+const plantillas=()=>S.datos?.respuestas||plantillaBase();
+function personaliza(t,p,lang){
+ const en=lang==='en',o={nombre:first(t),empresa:empresa(t),hora:startMin(t)!=null?fromMin(startMin(t)):'—',lugar:t.meet?.[lang]||t.place||t.pier||'—',barco:t.ship||'—',vehiculo:veh(t),resena:enlaceReview(en),cafe:CAFE,liga:ligaDe(t)};
+ return p[lang].replace(/\{(\w+)\}/g,(m,k)=>o[k]??m)
+}
+function listaPlantillas(){
+ return `<details class="card"><summary>💬 Respuestas rápidas</summary>${plantillas().map((p,i)=>`<div class="chips wrap">${btnCM('editarRapida',esc(p.icon+' '+p.n),'data-i="'+i+'"')}${btnCM('moverRapida','↑','data-i="'+i+'"')}${btnCM('delRapida','Eliminar','data-i="'+i+'"')}</div>`).join('')}${btnCM('editarRapida','＋ Nueva respuesta')}</details>`
+}
+function rapidList(){const cfg=S.datos??={};return cfg.respuestas??=plantillaBase()}
+function chatCM(t,admin,en=false){
+ const lang=tempCM[t.id]||t.lang||'en',key=(admin?'f':'c')+t.id;
+ const quick=admin?`<div class="cm-quick">${btnCM('chatLang',lang.toUpperCase(),'','chip on')}${plantillas().map((p,i)=>btnCM('rapid',esc(p.icon+' '+p.n),'data-i="'+i+'"')).join('')}${btnCM('editarRapida','＋')}</div>`:'';
+ const hi=admin?'':`<div class="msg hola">${en?'Hi':'¡Hola'}, ${esc(first(t))}! 👋 ${gracias(t,en)} ${en?'How can I help?':'¿Cómo te puedo ayudar?'}</div>`;
+ return `<div class="chatbox cm-talk"><div class="hilo">${hi}${thread(t,admin?'f':'c',en)}</div>${quick}
+ <div class="cm-write"><textarea id="say" rows="1" data-chatkey="${esc(key)}" maxlength="1000" placeholder="${en?'Type a message…':'Escribe un mensaje…'}">${esc(draftChat[key]||'')}</textarea>${btnCM('say','➤',`aria-label="${en?'Send':'Enviar'}" data-de="${admin?'f':'c'}"`,'chip on')}</div></div>`
+}
+function growCM(el){if(!el)return;el.style.height='auto';el.style.height=Math.min(156,el.scrollHeight+3)+'px'}
+document.addEventListener('input',e=>{if(e.target.id==='say'){draftChat[e.target.dataset.chatkey]=e.target.value;growCM(e.target)}});
+function chatSize(){
+ const vv=window.visualViewport,h=vv?.height||innerHeight;
+ document.documentElement.style.setProperty('--cm-height',h+'px');
+ document.documentElement.style.setProperty('--cm-y',(vv?.offsetTop||0)+'px');
+ document.documentElement.classList.toggle('typingCM',document.activeElement?.id==='say'&&innerHeight-h>90)
+}
+if(window.visualViewport){visualViewport.addEventListener('resize',chatSize);visualViewport.addEventListener('scroll',chatSize);chatSize()}
+function afterCM(){
+ const x=document.querySelector('#say');if(x)growCM(x);
+ if(window.visualViewport)chatSize()
+}
+const galleryKey=t=>t.clave+'_mem';
+const endOfDay=d=>d?Date.parse(d+'T00:00:00-05:00')+86400000:0;
+const closedCM=t=>{const v=t.vence??venceDe(t);return !!(t.cerrada||t.estado==='cancelado'||(v&&Date.now()>=v))};
+const driveOK=s=>/^https:\/\/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/[\w-]+(?:[?#][^\s]*)?$/.test(s||'');
+let memories=null,stopMemory;
+function watchMemory(key){
+ if(typeof stopMemory==='function')stopMemory();stopMemory=API.watchPub(key+'_mem',o=>{memories=o?.t||null;if(V.expirada)pintaCerrada();else if(S.tours.length)repinta()},()=>{memories=null;stopMemory=null;if(V.expirada)pintaCerrada();else if(S.tours.length)repinta()})
+}
+function publicGallery(t){
+ const g=t.galeria||(t.fotos?{hasta:addDays(t.date||today(),29)}:null);if(!g)return;
+ const datos={vence:endOfDay(g.hasta),url:g.url};
+ const visible=t.fotos&&g.publica&&driveOK(g.url)&&datos.vence>Date.now()&&t.estado==='terminado';
+ const pending=t.fotos&&t.estado==='terminado'&&datos.vence>Date.now();
+ if(!visible)datos.url='';
+ const key=galleryKey(t),value=pending?JSON.stringify(datos):'off';
+ if(lastPub[key]===value)return;
+ lastPub[key]=value;
+ (pending?API.savePub(key,{activo:true,t:datos}):API.delPub(key)).catch(()=>{delete lastPub[key];toast('No se pudo actualizar la galería')})
+}
+function galleryCM(t,en){
+ const g=CLIENTE?memories:t?.galeria?.publica&&t.fotos?{url:t.galeria.url,vence:endOfDay(t.galeria.hasta)}:null;
+ const L=(a,b)=>en?b:a;
+ if(!g||!driveOK(g.url)||Date.now()>=g.vence)return t?.fotos&&!closedCM(t)?`<div class="card">📸 CozuMellow Memories · ${L('Preparando tus recuerdos gratuitos','Preparing your free photos and videos')}</div>`:'';
+ return `<details class="card cm-mem"><summary>📸 ${L('Ver mis fotos y videos','View my photos & videos')}</summary><h3>CozuMellow Memories</h3>
+ <p>${L('Un regalo de Fernando. Tus fotos y videos son gratis. Si quieres agradecer este detalle, puedes invitarme un café.','A gift from Fernando. Your photos and videos are free. If you’d like to say thanks, you can buy me a coffee.')}</p>
+ ${cmCafe(en)}<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(g.url)}">${L('Abrir mis recuerdos','Open my memories')} ↗</a><small>${L('Disponible hasta','Available through')} ${new Date(g.vence-1).toLocaleDateString(en?'en-US':'es-MX',{timeZone:'America/Cancun'})}</small></details>`
+}
+function guiaFinal(en){
+ return `<div class="card cm-final"><h3>🌴 ${en?'Take a little piece of Cozumel with you':'Llévate un pedacito de Cozumel'}</h3><p>${en?'Explore our history, wildlife, plants, reefs and landmarks from anywhere. Share this free guide with friends and family planning a visit.':'Descubre nuestra historia, fauna, flora, arrecifes y lugares icónicos desde donde estés. Comparte esta guía gratuita con familiares y amigos que planean visitarnos.'}</p>
+ <small>${en?'100% free · No ads · No sign-up':'100% gratis · Sin anuncios · Sin registro'}</small>
+ <a class="btn" href="${GUIA}" target="_blank" rel="noopener">${en?'Explore Cozumel':'Explorar Cozumel'}</a>${btnCM('guiaShare',en?'Share guide':'Compartir guía','','btn ghost')}</div>`
+}
+const finVista=t=>t.estado==='terminado'||t.run?.end||closedCM(t);
+function memoriaPanel(t){
+ const g=t.galeria||{};
+ return `<details class="card" ${t.fotos?'open':''}><summary>📸 CozuMellow Memories</summary>
+ <p>${g.publica?'Publicación programada al terminar · hasta '+esc(g.hasta):'Sin publicar'}</p>
+ ${btnCM('galleryAdmin','Configurar carpeta','data-id="'+t.id+'"')}
+ ${driveOK(g.url)?`<a href="${esc(g.url)}" target="_blank" rel="noopener">Probar carpeta ↗</a>`:''}
+ ${t.fotos?['Carpeta creada','Fotos subidas','Cliente avisado','Acceso retirado en Drive'].map((l,i)=>marcaCM(t,'foto'+i,l)).join(''):''}
+ ${t.estado==='terminado'&&g.publica?btnCM('photoMsg','WhatsApp · Fotos listas','data-id="'+t.id+'"'):''}</details>`
+}
+function marks(t){return t.tareas||{}}
+function marcaCM(t,k,l){
+ const ok=marks(t)[k];return btnCM('marca',(ok?'✓ ':'○ ')+l+(ok?' · '+cuando(ok):''),`data-id="${t.id}" data-k="${k}"`,'li ck2 '+(ok?'ok':''))
+}
+const cobrado=t=>num(t.cierre?.saldoM)+num(t.cierre?.saldoU);
+const efectivo=t=>showT({MXN:num(t.cierre?.saldoM),USD:num(t.cierre?.saldoU)});
+function recoger(t){
+ return restoCM(t)?btnCM('cobrar','💵 Cobrar antes de subir · '+money(restoCM(t),divCM(t)),'data-id="'+t.id+'"','btn cm-cash'):adeudo(t)?'<p class="g">✓ Saldo cobrado</p>':''
+}
+function entregar(t){
+ if(!cobrado(t))return '';
+ return btnCM('entregar',marks(t).efectivo?'✓ Entregado a '+esc(t.recibe)+' · '+cuando(marks(t).efectivo)+' · '+efectivo(t):'💵 Entregar '+efectivo(t),'data-id="'+t.id+'"','btn ghost')
+}
+function finalTareas(t){
+ return marcaCM(t,'destino','Cliente en destino')+marcaCM(t,'devolver','Vehículo entregado')+marcaCM(t,'neveraFin','Nevera entregada')+entregar(t)+btnCM('cierre',t.reporte?'✓ Reporte completado · '+cuando(t.reporte):'📋 Completar reporte','data-id="'+t.id+'"','btn ghost')+memoriaPanel(t)
+}
+function postCM(t){
+ if(t.estado!=='terminado')return '';
+ return `<details class="card"><summary>${t.reporte?'✓ Reporte completado':'📋 Reporte pendiente'} · Entregas y liga</summary>${finalTareas(t)}${vigencia(t)}${btnCM('finLiga',t.cerrada?'Reactivar liga':'🔒 Cerrar liga del cliente','data-id="'+t.id+'"','btn ghost')}</details>`
+}
+function vigencia(t){
+ const v=venceDe(t);
+ return `<div class="card"><b>${closedCM(t)?'Liga cerrada':v?'Vigente hasta '+new Date(v-1).toLocaleString('es-MX',{timeZone:'America/Cancun'}):'Sin límite'}</b>${btnCM('plazo','Cambiar vigencia','data-id="'+t.id+'"')}</div>`
+}
+function registrarEntrega(t){
+ if(!t.run){t.estado='confirmado';t.etapa=Math.max(2,t.etapa||0);(t.chk??={}).conf??=Date.now()}
+ t.enviada=Date.now();save();render()
+}
+function abrirChatCM(t){
+ if(!CLIENTE||!t||closedCM(t))return;
+ for(const key of ['abierta',...(instalada()?['instalada']:[])]){
+  try{if(localStorage.getItem('tc-event:'+key+t.id))continue}catch{}
+  API.pedir(t.clave,'_cm_'+key).then(()=>{try{localStorage.setItem('tc-event:'+key+t.id,'1')}catch{}}).catch(()=>{})
+ }
+}
+function alertasCM(){
+ const out=[];
+ for(const t of S.tours){
+  if(t.estado==='cancelado')continue;
+  const arr=[],v=venceDe(t),g=t.galeria;
+  if(!t.cerrada&&v>Date.now()&&v-Date.now()<864e5)arr.push('Liga próxima a vencer');
+  if(restoCM(t))arr.push('Falta cobrar');
+  if(t.estado==='terminado'){
+   if(!t.reporte)arr.push('Reporte pendiente');
+   if(cobrado(t)&&!marks(t).efectivo)arr.push('Entregar efectivo');
+   if(t.tareas?.vehiculo&&!marks(t).devolver)arr.push('Entregar vehículo');
+   if(t.fotos&&!g?.publica)arr.push('Fotos pendientes');
+   if(g?.publica&&endOfDay(g.hasta)<Date.now()+2*864e5&&!marks(t).foto3)arr.push('Revisar acceso en Drive');
+   if(t.pideReview&&!S.resenas?.some(r=>r.tour===t.id))arr.push('Verificar reseña')
+  }
+  if(arr.length)out.push(btnCM('open',esc(first(t))+' · '+arr.join(' · '),'data-id="'+t.id+'"','li ck2'))
+ }
+ return out.join('')
+}
+Object.assign(A,{
+ sugerir:d=>{const target=sheet==='paradas'?sel():draft;if(!target)return false;V.extras=true;const ids=new Set(target.sugeridas||[]);if(ids.has(d.id))ids.delete(d.id);else if(cabeCM(target,CAT[d.id]))ids.add(d.id);target.sugeridas=[...ids]},
+ civCM:()=>{draft.civ=!draft.civ;if(draft.civ)draft.operador='jeep'},
+ fotoCM:()=>{draft.fotos=!draft.fotos},divCM:d=>draft.divisa=d.m,porCM:()=>{draft.porPersona=!draft.porPersona},
+ chatLang:()=>{const t=sel();tempCM[t.id]=(tempCM[t.id]||t.lang)==='en'?'es':'en'},
+ rapid:d=>{const t=sel(),x=document.querySelector('#say'),s=personaliza(t,plantillas()[+d.i],tempCM[t.id]||t.lang||'en');
+ if(x.value.length+s.length+Number(!!x.value)>1000){toast('El mensaje excede 1000 caracteres');return false}
+ x.value+=(x.value?'\n':'')+s;draftChat[x.dataset.chatkey]=x.value;growCM(x);x.focus();return false},
+ editarRapida:d=>{const i=d.i==null?plantillas().length:+d.i,p=plantillas()[i]||{};
+ modalCM('Respuesta rápida',fld('icon','Icono',p.icon||'💬')+fld('n','Nombre',p.n)+areaCM('es','Español',p.es)+areaCM('en','Inglés',p.en)+'<small>{nombre} · {empresa} · {hora} · {lugar} · {barco} · {vehiculo} · {resena} · {cafe} · {liga}</small>',v=>{
+ if(!v.n.trim()||!v.es.trim()||!v.en.trim())return 'Completa el nombre y ambos idiomas';rapidList()[i]=v});return false},
+ moverRapida:d=>{const l=rapidList(),i=+d.i;if(i)[l[i-1],l[i]]=[l[i],l[i-1]]},
+ delRapida:d=>{if(confirm('¿Eliminar respuesta?'))rapidList().splice(+d.i,1)},
+ guiaShare:()=>{comparteCM(GUIA);return false},
+ requestCM:()=>{const t=sel();if(!t.pideReview&&confirm('¿Mostrar la solicitud en la liga del grupo?'))t.pideReview=Date.now()},
+ showQR:()=>{modalCM('TripAdvisor',`<img style="width:100%" alt="QR" src="${qrImg(enlaceReview(sel().lang==='en'))}">`+cmResena(false));return false},
+ copyReview:()=>{comparteCM(enlaceReview(sel().lang==='en'));return false},
+ markReview:()=>{const t=sel();t.pideReview=t.pideReview?0:Date.now();t.soloMarca=!!t.pideReview},
+ autoReview:()=>{const t=sel();t.autoReview=!t.autoReview},
+ galleryAdmin:d=>{const t=tour(d.id),g=t.galeria||{};
+ modalCM('CozuMellow Memories',selCM('estado','Visibilidad',[['off','Desactivada'],['wait','En preparación'],['on','Publicar al terminar']],g.publica?'on':t.fotos?'wait':'off')+
+ fld('url','Carpeta individual de Google Drive',g.url,'url')+fld('hasta','Disponible hasta',g.hasta||addDays(today(),29),'date')+
+ '<p>Solo lectura. Quien tenga la liga podrá abrir la carpeta. Al vencer, retira también el permiso en Drive.</p>',v=>{
+ if(v.url&&!driveOK(v.url.trim()))return 'Usa una liga de carpeta de drive.google.com';
+ if(v.estado==='on'&&(!v.url||!(endOfDay(v.hasta)>Date.now())))return 'Revisa la carpeta y la fecha';
+ t.fotos=v.estado!=='off';t.galeria={url:v.url.trim(),hasta:v.hasta,publica:v.estado==='on'}
+ });return false},
+ photoMsg:d=>{const t=tour(d.id);if(endOfDay(t.galeria.hasta)>Date.now())open('https://wa.me/?text='+encodeURIComponent(personaliza(t,plantillaBase().at(-1),t.lang||'en')),'_blank','noopener');return false},
+ plazo:d=>{const t=tour(d.id);modalCM('Vigencia',selCM('dur','Desde el día del tour',[...DURA,['fecha','Fecha personalizada']],t.hasta?'fecha':t.dura||'1')+fld('hasta','Fecha personalizada (hora de Cozumel)',t.hasta||today(),'date'),v=>{
+ if(v.dur==='fecha'&&!v.hasta)return 'Selecciona una fecha';t.hasta=v.dur==='fecha'?v.hasta:'';t.dura=v.dur==='fecha'?'1':v.dur});return false},
+ finLiga:d=>{const t=tour(d.id);if(confirm(t.cerrada?'¿Reactivar la liga?':'¿Cerrar el acceso al tour y al chat?')){t.cerrada=!t.cerrada;(t.chk??={}).liga=t.cerrada?Date.now():0}},
+ marca:d=>{const t=tour(d.id),m=t.tareas??={};m[d.k]=m[d.k]?0:Date.now()},
+ cobrar:d=>{const t=tour(d.id);if(confirm('¿Recibiste '+money(restoCM(t),divCM(t))+'?')){t.cierre[divCM(t)==='MXN'?'saldoM':'saldoU']=adeudo(t);(t.tareas??={}).efectivo=0;t.cobro=Date.now()}},
+ entregar:d=>{const t=tour(d.id);modalCM('Entregar '+efectivo(t),fld('nombre','Recibe · Aremi, Kevin u otra persona',t.recibe||'Aremi')+selCM('estado','Estado',[['si','Entregado'],['no','Pendiente']],'si'),v=>{if(!v.nombre.trim())return 'Indica quién recibe';t.recibe=v.nombre;(t.tareas??={}).efectivo=v.estado==='si'?Date.now():0});return false},
+ entregada:()=>{registrarEntrega(sel());return false}
+});

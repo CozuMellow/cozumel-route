@@ -67,15 +67,6 @@ const RT=(()=>{
   const pl=p=>p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
   const pathLen=p=>{let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L};
   function cut(p,frac){const L=pathLen(p)*frac;let a=0,out=[p[0]];for(let i=1;i<p.length;i++){const d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(a+d>=L){const t=d?(L-a)/d:0;out.push([p[i-1][0]+(p[i][0]-p[i-1][0])*t,p[i-1][1]+(p[i][1]-p[i-1][1])*t]);return out}out.push(p[i]);a+=d}return out}
-  /* decoración isleña: rosa de los vientos, olas, gaviotas y un velero */
-  function deco(full){
-    const wave=(x,y,s=1,o=.5)=>`<path d="M${x} ${y} q${3*s} ${-3*s} ${6*s} 0 t${6*s} 0 t${6*s} 0" fill="none" stroke="#7fb4ff" stroke-width="1" stroke-linecap="round" opacity="${o}"/>`;
-    const gull=(x,y,s=1)=>`<path d="M${x} ${y} q${3*s} ${-4*s} ${6*s} 0 q${3*s} ${-4*s} ${6*s} 0" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".85"/>`;
-    let g='';[[210,300],[240,262],[278,226],[190,338],[300,170],[262,120],[318,88],[150,60],[96,72],[40,110],[200,92],[248,60],[292,40]].forEach(([x,y],i)=>g+=wave(x,y,1+(i%3)*.15,.35+(i%2)*.2));
-    g+=gull(34,58,1.2)+gull(58,72,.9)+gull(280,282,.8);
-    g+=`<g transform="translate(286 232)" opacity=".9"><path d="M0 0 L0 -13 L9 -2 Z" fill="#fff"/><path d="M-1 -1 L-1 -10 L-7 -2 Z" fill="#ffd84d"/><path d="M-8 1 L10 1 L7 5 L-5 5 Z" fill="#ff5fc4"/></g>`;
-    if(!full)g+=`<g transform="translate(272 322)"><circle r="21" fill="#0f1a44" opacity=".55" stroke="#7fb4ff" stroke-width=".8"/><circle r="15" fill="none" stroke="#7fb4ff" stroke-width=".5" stroke-dasharray="1.5 2"/><path d="M0 -19 L4 0 L0 -3 L-4 0Z" fill="#ff5fc4"/><path d="M0 19 L3.2 0 L0 3 L-3.2 0Z" fill="#fff" opacity=".85"/><path d="M-19 0 L0 -3.2 L-3 0 L0 3.2Z" fill="#fff" opacity=".6"/><path d="M19 0 L0 -3.2 L3 0 L0 3.2Z" fill="#fff" opacity=".6"/><text y="-23.5" font-size="8" font-weight="800" text-anchor="middle" fill="#ffd84d">N</text><text y="30" font-size="6.5" text-anchor="middle" fill="#bcd4ff">S</text><text x="26" y="2.4" font-size="6.5" text-anchor="middle" fill="#bcd4ff">E</text><text x="-26" y="2.4" font-size="6.5" text-anchor="middle" fill="#bcd4ff">W</text></g>`;
-    g+=`<text x="288" y="212" font-size="8" font-style="italic" fill="#9fc3ff" opacity=".55" letter-spacing="2" text-anchor="middle" transform="rotate(-8 288 212)">CARIBBEAN SEA</text>`;return g}
   /* flechitas que marcan hacia dónde va el recorrido */
   function flechas(R){let o='';R.legs.forEach(l=>{const a=l.path;let acc=0,next=14;for(let i=1;i<a.length;i++){const dx=a[i][0]-a[i-1][0],dy=a[i][1]-a[i-1][1],d=Math.hypot(dx,dy);while(acc+d>=next){const k=(next-acc)/d;o+=`<path d="M-2.6,-2.4 L2.8,0 L-2.6,2.4 L-1.2,0Z" transform="translate(${(a[i-1][0]+dx*k).toFixed(1)},${(a[i-1][1]+dy*k).toFixed(1)}) rotate(${(Math.atan2(dy,dx)*180/Math.PI).toFixed(0)})" fill="#fff" stroke="#190a33" stroke-width=".5"/>`;next+=22}acc+=d}});return o}
   /* el mapa: o = {R:ruta, prog:0..legs (null = sin avance), view, deco, arrows, extra:[svg], lw, r, mk} */
@@ -102,19 +93,15 @@ const RT=(()=>{
   function mapa(o){
     const mid=o.full?'full':'m'+(++MREGN%40);
     if(!o.full)MREG[mid]=o;
-    const R=o.R,v=o.view||[4,34,332,344],isl=MAPA.isl.map(q=>q.join(',')).join(' ');
+    const R=o.R,v=o.view||[4,34,332,344];
     const k=o.full?Math.max(.18,Math.min(1,v[2]/332)):1;
-    let g=(o.full?`<defs><filter id="glw" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${2*k}"/></filter></defs>`:`<rect x="${v[0]-50}" y="${v[1]-50}" width="${v[2]+100}" height="${v[3]+100}" fill="#16214f"/>`)+`${o.deco?deco(o.full):''}<defs>
-    <linearGradient id="land${mid}" x2=".7" y2="1"><stop stop-color="#57ac78"/><stop offset=".48" stop-color="#216951"/><stop offset="1" stop-color="#0d493f"/></linearGradient>
-    <radialGradient id="hill${mid}" cx=".33" cy=".26"><stop stop-color="#bcdf79" stop-opacity=".52"/><stop offset="1" stop-color="#032f32" stop-opacity="0"/></radialGradient>
-    <pattern id="forest${mid}" width="57" height="63" patternUnits="userSpaceOnUse" patternTransform="rotate(26)">
-    ${[[12,15,12],[42,42,14],[29,26,10],[9,45,8],[45,13,9],[21,53,7],[38,56,5],[27,9,5],[9,33,6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#hill${mid})"/>`).join('')}</pattern></defs>
-    <polygon points="${isl}" fill="none" stroke="#10e3dc" stroke-width="12" opacity=".16" stroke-linejoin="round"/>
-    <polygon points="${isl}" fill="none" stroke="#5dffe6" stroke-width="7" opacity=".46" stroke-linejoin="round"/>
-    <polygon points="${isl}" fill="#f3dcae" stroke="#f3dcae" stroke-width="5" stroke-linejoin="round" opacity=".85"/><polygon points="${isl}" fill="url(#land${mid})"/><polygon points="${isl}" fill="url(#forest${mid})"/>`;
-    g+=`<path d="${MAPA.av}" fill="none" stroke="#6e8f7d" stroke-width=".7"/>`+MAPA.roads.map(r=>`<polyline points="${r}" fill="none" stroke="#b79468" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`).join('');
+    let g=`<defs><filter id="glw${mid}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${2*k}"/></filter></defs>
+      <rect x="-500" y="-500" width="1400" height="1500" fill="#04214f"/>
+      <image href="isla.webp" x="-70" y="-20" width="400" height="450" preserveAspectRatio="none"/>
+      ${o.deco?'<text x="203" y="126" text-anchor="middle" font-size="14" font-weight="800" fill="white" stroke="#093629" stroke-width="2.3" paint-order="stroke">Cozumel</text>':''}`;
+    g+=`<path d="${MAPA.av}" fill="none" stroke="#6e8f7d" stroke-width=".7"/>`+MAPA.roads.map(r=>`<polyline points="${r}" fill="none" stroke="#ede1a9" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`).join('');
     if(R&&R.ok){const prog=o.prog==null?0:o.prog,lw=(o.lw||2.2)*k;
-      if(o.full)R.legs.forEach(l=>{g+=`<polyline points="${pl(l.path)}" fill="none" stroke="#ff5fc4" stroke-width="${lw*2.8}" stroke-linecap="round" stroke-linejoin="round" opacity=".55" filter="url(#glw)"/>`});
+      if(o.full)R.legs.forEach(l=>{g+=`<polyline points="${pl(l.path)}" fill="none" stroke="#ff5fc4" stroke-width="${lw*2.8}" stroke-linecap="round" stroke-linejoin="round" opacity=".55" filter="url(#glw${mid})"/>`});
       R.legs.forEach((l,i)=>{const t=Math.max(0,Math.min(1,prog-i));g+=`<polyline points="${pl(l.path)}" fill="none" stroke="#ff5fc4" stroke-width="${lw}" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>`;
         if(o.prog!=null)g+=`<polyline class="cm-leg" pathLength="1" stroke-dasharray="1 1" style="stroke-dashoffset:${1-t}" points="${pl(l.path)}" fill="none" stroke="#39ff9c" stroke-width="${lw+1.4*k}" stroke-linecap="butt" stroke-linejoin="round"/>`;
         if(o.full||o.flow!==false){const P=7*k;g+=`<polyline points="${pl(l.path)}" fill="none" stroke="#fff" stroke-width="${lw*.42}" stroke-linecap="round" stroke-dasharray="${1.4*k} ${P-1.4*k}" opacity=".9" class="cm-flow" style="--shift:${-P}px"/>`}});

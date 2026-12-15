@@ -9,6 +9,8 @@ const restante=t=>Math.max(0,Math.max(0,left(curSeg(t)))+t.run.segs.slice(t.run.
 /* duración planeada de todo el tour: paradas, manejo y lo que ajustes a mano */
 const planMin=t=>t.stops.length?segsOf(t).reduce((x,s)=>x+s.plan,0)+(+t.ajuste||0):0;
 function start(t){
+  if(restoCM(t)&&!confirm('Falta cobrar '+money(restoCM(t),divCM(t))+'. ¿Iniciar y cobrar después?'))return;
+  t.tarifa??=feeCM(t);
   if(!t.stops.length){toast('Primero agrega paradas');return}
   const other=S.tours.find(x=>x.id!==t.id&&isLive(x));if(other){toast('Termina primero el tour de '+other.client);return}
   const segs=segsOf(t).map(s=>Object.assign(s,{lim:s.k==='s'?s.plan||DUR:s.plan}));
@@ -16,8 +18,10 @@ function start(t){
 }
 function step(t){
   const r=t.run,s=curSeg(t),now=Date.now();
+  if(visitaAviso(t))return;
   if(s.pausedAt){s.p=(s.p||0)+now-s.pausedAt;delete s.pausedAt}
   s.e=now;
+  if(r.cur===r.segs.length-1&&restoCM(t)&&!confirm('Saldo pendiente. ¿Terminar de todos modos?')){delete s.e;return}
   if(r.cur<r.segs.length-1){r.cur++;r.segs[r.cur].s=now}else{r.end=now;t.estado='terminado';V={v:'cierre',id:t.id}}
 }
 /* cambia los minutos de una parada en el plan y en el cronómetro (tu cliente lo ve al momento) */
@@ -60,14 +64,14 @@ function infoTour(t){
 function vTour(){
   const t=sel();if(!t||!isLive(t)){V={v:'dia'};return vDia()}
   const s=curSeg(t),stop=s.k==='s',next=t.run.segs.slice(t.run.cur+1).find(x=>x.k==='s');
-  const peds=t.pedidos.map(id=>`<div class="li"><div class="ic">✋</div><div class="gr">Pide una parada<small>${esc(CAT[id].n)}</small></div><button class="x g" data-a="ped" data-id="${id}" data-ok="1">✓</button><button class="x p" data-a="ped" data-id="${id}" data-ok="0">✕</button></div>`).join('');
+  const peds=pedidosCM(t);
   return `<div class="top"><button class="x" data-a="go" data-v="dia">‹</button><span class="gr">En tour · ${esc(t.client.split(' ')[0])}</span><button class="x" data-a="sheet" data-s="mas">⋯</button></div>
   <div class="card c"><div class="m">${stop?'SALIMOS EN':'EN CAMINO · LLEGAMOS EN'}</div><div class="timer" data-tm="left"></div><div class="bar"><i data-tm="bar"></i></div>
   ${stop?`<div class="chips mid">${[5,10,15].map(n=>`<button class="chip" data-a="plus" data-n="${n}">+${n}</button>`).join('')}</div>
   <div class="chips mid"><input id="mins" type="number" inputmode="numeric" min="1" placeholder="Minutos: ${s.lim}" aria-label="Minutos de la parada"><button class="chip on" data-a="setmin">Cambiar</button></div>`:''}</div>
   <div class="card"><div class="m g">AHORA</div><div class="big">${stop?ce(s.id):'🚙 '}${esc(s.n)}</div></div>
   ${next?`<div class="card"><div class="m">SIGUE</div><div class="big">${ce(next.id)}${esc(next.n)}</div></div>`:''}${peds}
-  ${stop&&(s.id==='tq'||s.id==='th')?`<button class="btn ghost" data-a="venta">🥃 Anotar venta de tequila</button>`:''}
+  ${recoger(t)}${stop&&tequilaCM(s.id)?visitaBtn(t,s.id):''}${reviewTools(t)}
   <button class="btn ghost end pk" data-a="sheet" data-s="avisar">📣 Avisar al cliente</button>
   <button class="btn" data-a="step">${stop?'🚗 SALIMOS':s.last?'🏁 TERMINAR TOUR':'📍 LLEGAMOS'}</button>
   <button class="btn ghost" data-a="pause">${s.pausedAt?'▶ Seguir':'⏸ Pausa'}</button>`;
@@ -84,23 +88,27 @@ const cuando=ms=>{if(!ms)return '';const d=ymd(new Date(ms));return (d===today()
 function checkList(t){
   const r=t.run,c=t.chk||{},e=etapa(t),fin=e===5,l=[];
   l.push({k:'info',i:'📥',n:'Información recibida',ok:1,s:'Datos del tour guardados'});
-  l.push({k:'conf',i:'✅',n:'Confirmado con el cliente',ok:e>=2,s:e>=2?cuando(c.conf):'Toca cuando te confirme'});
+  l.push({k:'conf',i:'✅',n:'Liga entregada · confirmado',ok:e>=2,s:e>=2?cuando(c.conf):'Toca cuando te confirme'});
   l.push({k:'camino',i:'🚙',n:'Voy en camino',ok:e>=3,s:e>=3?cuando(c.camino):'Toca cuando salgas'});
   l.push({k:'recogido',i:'🤝',n:'Cliente recogido',ok:e>=4,s:r?cuando(r.start):fin?'':'Arranca el cronómetro'});
   if(r)r.segs.forEach((x,k)=>{if(x.k!=='s')return;const aqui=!r.end&&r.cur===k,va=!r.end&&r.cur===k-1;
     l.push({k:'parada',j:k,i:ce(x.id)||'📌',n:esc(x.n),ok:!!x.e,s:x.e?cuando(x.e):aqui?'Están aquí · toca al salir':va?'En camino · toca al llegar':'Se marca con el cronómetro'})});
   else t.stops.forEach(x=>l.push({k:'parada',i:ce(x.id)||'📌',n:esc(x.n),ok:fin,s:fin?'':'Se marca con el cronómetro'}));
   l.push({k:'fin',i:'🏁',n:'Tour terminado',ok:fin,s:r&&r.end?cuando(r.end):'Después anotas el cierre'});
+  for(const k of ['vehiculo','nevera','localizado','destino','devolver','neveraFin'])l.push({k,ok:!!marks(t)[k]});
+  if(adeudo(t))l.push({k:'cobro',ok:!restoCM(t)});
+  if(cobrado(t))l.push({k:'entrega',ok:!!marks(t).efectivo});
+  l.push({k:'reporte',ok:!!t.reporte});
   l.push({k:'liga',i:'🔒',n:'Cerrar la liga del cliente',ok:!!t.cerrada,s:t.cerrada?cuando(c.liga):'Último paso'});
   return l;
 }
 function checkHTML(t){
   const l=checkList(t),r=t.run,c=t.chk||{},e=etapa(t),hb=(k,j,ms,lab)=>`<button class="hch" data-a="cktime" data-k="${k}" data-j="${j??''}">${lab} <b>${clock(ms)}</b> ✎</button>`;
-  const yn=(k,on,ms)=>`<div class="li ck2 ${on?'ok':''}"><span class="gr">${k==='conf'?'✅ Confirmado con el cliente':'🚙 Voy en camino'}${on&&ms?`<small>${hb(k,'',ms,'Hora')}</small>`:''}</span><span class="yn"><button class="chip ${on?'on':''}" data-a="ckyn" data-k="${k}" data-v="1">Sí</button><button class="chip ${on?'':'on no'}" data-a="ckyn" data-k="${k}" data-v="0">No</button></span></div>`;
+  const yn=(k,on,ms)=>`<div class="li ck2 ${on?'ok':''}"><span class="gr">${k==='conf'?'✅ Liga entregada · confirmado':'🚙 Voy en camino'}${on&&ms?`<small>${hb(k,'',ms,'Hora')}</small>`:''}</span><span class="yn"><button class="chip ${on?'on':''}" data-a="ckyn" data-k="${k}" data-v="1">Sí</button><button class="chip ${on?'':'on no'}" data-a="ckyn" data-k="${k}" data-v="0">No</button></span></div>`;
   const listos=l.filter(x=>x.ok).length;
-  let h=`<div class="cm-check">${isT(t)?'🚕 Taxi':(t.v==='buggy'?'🏎️ ':t.v==='otro'?'🚗 ':'🚙 ')+esc(veh(t))} · ${listos} de ${l.length} listos<progress aria-label="Avance" value="${listos}" max="${l.length}"></progress></div>`;
+  let h=pedidosCM(t)+`<div class="cm-check">${isT(t)?'🚕 Taxi':(t.v==='buggy'?'🏎️ ':t.v==='otro'?'🚗 ':'🚙 ')+esc(veh(t))} · ${listos} de ${l.length} listos<progress aria-label="Avance" value="${listos}" max="${l.length}"></progress></div>`;
   h+=`<div class="li ck2 ok"><span class="gr">📥 Información recibida<small>Datos del tour guardados</small></span></div>`;
-  h+=yn('conf',e>=2,c.conf)+yn('camino',e>=3,c.camino);
+  h+=yn('conf',e>=2,c.conf)+marcaCM(t,'vehiculo','Vehículo recogido')+marcaCM(t,'nevera','Nevera recogida')+yn('camino',e>=3,c.camino)+marcaCM(t,'localizado','Cliente localizado')+recoger(t);
   h+=r?`<div class="li ck2 ok"><span class="gr">🤝 Cliente recogido<small>${hb('rec','',r.start,'Hora')}</small></span></div>`
       :`<button class="li ck2 sig" data-a="ck" data-k="recogido"><span class="gr">🤝 Cliente recogido<small>Toca para arrancar el cronómetro</small></span><span class="go">▶</span></button>`;
   if(r){r.segs.forEach((x,j)=>{if(x.k!=='s')return;const nom=`${ce(x.id)||'📌'} ${esc(x.n)}`,fin=!!r.end;
@@ -114,8 +122,12 @@ function checkHTML(t){
     else h+=`<div class="li ck2 fut"><span class="gr">🏁 Tour terminado<small>Al final del recorrido</small></span></div>`;
     h+=`<button class="btn ghost" data-a="ckundo">↩ Deshacer último paso</button>`}
   else{t.stops.forEach(x=>h+=`<div class="li ck2 fut"><span class="gr">${ce(x.id)||'📌'} ${esc(x.n)}<small>Se marca con el cronómetro</small></span></div>`);h+=`<div class="li ck2 fut"><span class="gr">🏁 Tour terminado</span></div>`}
-  h+=`<button class="li ck2 ${t.cerrada?'ok':''}" data-a="ck" data-k="liga"><span class="gr">🔒 Cerrar la liga del cliente<small>${t.cerrada?cuando(c.liga)+' · toca para reabrir':e<5?'Último paso':'Toca para cerrarla'}</small></span></button>`;
-  return h+(isLive(t)?'<button class="btn ghost" data-a="go" data-v="tour">⏱ Ver cronómetro</button>':'');
+  h+=t.stops.filter(x=>tequilaCM(x.id)).map(x=>visitaBtn(t,x.id)).join('');
+  if(!closedCM(t))h+=reviewTools(t);
+  if(isLive(t))h+='<button class="btn ghost" data-a="go" data-v="tour">⏱ Ver cronómetro</button>';
+  if(e===5)h+=finalTareas(t)+vigencia(t);
+  if(e===5)h+=`<button class="li ck2 ${t.cerrada?'ok':''}" data-a="ck" data-k="liga"><span class="gr">🔒 Cerrar la liga del cliente<small>${t.cerrada?cuando(c.liga)+' · toca para reabrir':e<5?'Último paso':'Toca para cerrarla'}</small></span></button>`;
+  return h;
 }
 /* deshacer el último paso del cronómetro (el cliente lo ve al momento) */
 function deshacer(t){const r=t.run;if(!r)return toast('No hay nada que deshacer');
@@ -214,3 +226,5 @@ function gpsHaz(q){
   const v=V;step(t);if(o.tipo!=='fin')V=v;
   toast(o.tipo==='at'?'📍 Llegaron a '+o.n:o.tipo==='done'?'✅ Terminado: van a la siguiente':'🏁 Tour terminado');
   gpsQuita();return true}
+
+function pedidosCM(t){if(cerrada(t))return "";return opcionesCM(t).filter(x=>(t.pedidos||[]).includes(x.id)).map(x=>x.id).map(id=>`<div class="li"><div class="ic">✋</div><div class="gr">Pide una parada<small>${esc(CAT[id].n)}</small></div><button class="x g" data-a="ped" data-id="${id}" data-ok="1">✓</button><button class="x p" data-a="ped" data-id="${id}" data-ok="0">✕</button></div>`).join('');}
