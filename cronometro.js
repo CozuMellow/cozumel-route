@@ -1,0 +1,166 @@
+/* Ruta CozuMellow · Cronómetro del tour, hora del barco, estado y checklist */
+/* ---------- cronómetro ---------- */
+const curSeg=t=>t.run.segs[t.run.cur];
+function elapsed(s,now=Date.now()){return (s.e||s.pausedAt||now)-s.s-(s.p||0)}
+function left(s){return s.lim*60000-elapsed(s)}
+const mmss=ms=>fmt(Math.abs(ms));
+/* lo que falta de todo el tour: lo que queda del tramo actual más los que siguen */
+const restante=t=>Math.max(0,Math.max(0,left(curSeg(t)))+t.run.segs.slice(t.run.cur+1).reduce((x,s)=>x+s.lim*60000,0)+(+t.ajuste||0)*60000);
+/* duración planeada de todo el tour: paradas, manejo y lo que ajustes a mano */
+const planMin=t=>t.stops.length?segsOf(t).reduce((x,s)=>x+s.plan,0)+(+t.ajuste||0):0;
+function start(t){
+  if(!t.stops.length){toast('Primero agrega paradas');return}
+  const other=S.tours.find(x=>x.id!==t.id&&isLive(x));if(other){toast('Termina primero el tour de '+other.client);return}
+  const segs=segsOf(t).map(s=>Object.assign(s,{lim:s.k==='s'?s.plan||DUR:s.plan}));
+  segs[0].s=Date.now();t.run={segs,cur:0,start:Date.now()};t.estado='confirmado';V={v:'tour'};
+}
+function step(t){
+  const r=t.run,s=curSeg(t),now=Date.now();
+  if(s.pausedAt){s.p=(s.p||0)+now-s.pausedAt;delete s.pausedAt}
+  s.e=now;
+  if(r.cur<r.segs.length-1){r.cur++;r.segs[r.cur].s=now}else{r.end=now;t.estado='terminado';V={v:'cierre',id:t.id}}
+}
+/* cambia los minutos de una parada en el plan y en el cronómetro (tu cliente lo ve al momento) */
+function ponMin(t,i,v){const x=t.stops[i];if(!x)return;v=Math.max(1,Math.min(600,v));x.m=v;
+  const s=t.run&&t.run.segs.filter(s=>s.k==='s')[i];if(s&&!s.e)s.lim=v}
+const paradaDe=t=>t.run.segs.slice(0,t.run.cur).filter(s=>s.k==='s').length;
+function tiemposCtl(t){
+  if(!t.stops.length)return '<p class="m">Agrega paradas para poder cambiar sus tiempos.</p>';
+  const r=t.run,ss=r?r.segs.filter(s=>s.k==='s'):[],fin=r&&r.end||etapa(t)===5;
+  return `${horario(t)}<p class="m">Lo que cambies aquí lo ve tu cliente al momento.</p>${fin?'':`<div class="tm total"><div class="gr">⏱️ Todo el tour<small>${+t.ajuste?`Ajuste ${t.ajuste>0?'+':''}${t.ajuste} min`:'Paradas y manejo'}</small></div><button class="x" data-a="ttot" data-n="-15" aria-label="Quitar 15 minutos a todo el tour">−15</button><b>${hm(r?restante(t)/60000:planMin(t))}<small>${r?'faltan':'total'}</small></b><button class="x" data-a="ttot" data-n="15" aria-label="Agregar 15 minutos a todo el tour">+15</button></div>`}${t.stops.map((x,i)=>{const s=ss[i],hecho=fin||s&&s.e,aqui=!hecho&&r&&curSeg(t)===s,va=!hecho&&r&&!aqui&&paradaDe(t)===i,min=s?s.lim:+x.m||DUR;
+    return `<div class="tm ${aqui||va?'aqui':''} ${hecho?'ya':''}"><div class="gr">${ce(x.id)||'📌'} ${esc(x.n)}<small>${hecho?'✓ Lista':aqui?'Están aquí · quedan <b data-tm="left2"></b>':va?'En camino':hm(min)}</small></div>${hecho?'':`<button class="x" data-a="tmin" data-i="${i}" data-n="-5" aria-label="Quitar 5 minutos">−5</button><b>${min}<small>min</small></b><button class="x" data-a="tmin" data-i="${i}" data-n="5" aria-label="Agregar 5 minutos">+5</button>`}</div>`}).join('')}`;
+}
+const paxDet=t=>`${t.a} ${t.a===1?'adulto':'adultos'}, ${t.n} ${t.n===1?'infante':'infantes'}`;
+/* hora del barco: Fernando la marca (±1 h) si el barco trae otra distinta a la de Cozumel */
+const barcoH=t=>t&&t.p==='cru'?+t.barco||0:0;
+/* el cliente puede corregirla en su teléfono (no cambia nada en tu panel) */
+let miBarco=null,barcoAbre=false;
+const barcoCli=t=>t.p!=='cru'?0:miBarco!=null?miBarco:barcoH(t);
+const barcoChips=(t,a)=>`<p class="m">🚢 Hora del barco (pregúntale a tu cliente)</p><div class="chips mid tres">${[[-1,'1 h menos'],[0,'Igual'],[1,'1 h más']].map(([h,l])=>`<button class="chip ${(+t.barco||0)===h?'on':''}" data-a="${a}" data-h="${h}">${l}</button>`).join('')}</div>`;
+/* cápsula con hora local y, en crucero, la del barco (el cliente la toca para cambiarla) */
+function relojes(t,L,cli){
+  const hb=cli?barcoCli(t):barcoH(t),cru=t&&t.p==='cru';
+  const barco=cru&&(cli||hb)?`<${cli?'button data-a="mbab"':'div'} class="rl rb"><small>🚢 ${L('Hora de crucero','Cruise ship time')}${cli?' ✎':''}</small>${hb?`<b data-tm="hb" data-h="${hb}">${clock(Date.now()+hb*36e5)}</b>`:`<b class="igual">${L('Misma hora','Same time')}</b>`}</${cli?'button':'div'}>`:'';
+  const ops=cli&&barcoAbre?`<div class="chips mid tres">${[[-1,L('1 h menos','1 h behind')],[0,L('Igual','Same')],[1,L('1 h más','1 h ahead')]].map(([v,l])=>`<button class="chip ${hb===v?'on':''}" data-a="mbar" data-h="${v}">${l}</button>`).join('')}</div>`:'';
+  return `<div class="relojes"><div class="rl"><small>🕒 ${L('Hora local','Local time')}</small><b data-tm="hl">${clock(Date.now())}</b></div>${barco}</div>${ops}`;
+}
+function infoTour(t){
+  const d=String(t.tel||'').replace(/\D/g,''),wa=d.length===10?(t.lang==='en'?'1':'52')+d:d,f=(i,l,v)=>v?row(i,`<small>${l}</small>${v}`):'';
+  return `<div class="info">${d?`<div class="li"><div class="ic">📞</div><div class="gr"><small>Teléfono</small>${esc(t.tel)}</div></div><div class="two"><a class="btn ghost coni" href="tel:${String(t.tel).replace(/[^\d+]/g,'')}">📞 Llamar</a><a class="btn ghost coni" target="_blank" rel="noopener" href="https://wa.me/${wa}">${ICW}WhatsApp</a></div>`:f('📞','Teléfono','Sin número')}
+  ${f('📅','Fecha',dayName(t.date,'es'))}${horario(t)}
+  ${f('👥','Pasajeros',`${t.a+t.n}${t.n?` (${paxDet(t)})`:''}`)}
+  ${f(isT(t)?'🚕':'🚙','Vehículo y salida',`${isT(t)?'Taxi 31':veh(t)+' · '+QUIEN[quienDe(t)][1]}${t.civ?' · Civitatis':''}`)}
+  ${f('🚢','Crucero',t.ship?esc(t.ship)+(t.arr?` · llega ${t.arr}`:'')+(t.dep?` · sale ${t.dep}`:''):'')}${t.p==='cru'?barcoChips(t,'tbarco'):''}
+  ${f('📍','Punto de encuentro',esc(t.meet.es||t.meet.en||'Falta'))}
+  ${f('🗺️','Paradas',t.stops.map(x=>esc(x.n)).join(', ')||'Sin paradas')}
+  ${f('🗣️','Idioma del cliente',t.lang==='en'?'Inglés':'Español')}
+  ${f('📝','Notas',esc(t.notes||''))}</div>${isLive(t)?'':`<button class="btn ghost" data-a="editar" data-id="${t.id}">✏️ Editar tour</button>`}`;
+}
+function vTour(){
+  const t=sel();if(!t||!isLive(t)){V={v:'dia'};return vDia()}
+  const s=curSeg(t),stop=s.k==='s',next=t.run.segs.slice(t.run.cur+1).find(x=>x.k==='s');
+  const peds=t.pedidos.map(id=>`<div class="li"><div class="ic">✋</div><div class="gr">Pide una parada<small>${esc(CAT[id].n)}</small></div><button class="x g" data-a="ped" data-id="${id}" data-ok="1">✓</button><button class="x p" data-a="ped" data-id="${id}" data-ok="0">✕</button></div>`).join('');
+  return `<div class="top"><button class="x" data-a="go" data-v="dia">‹</button><span class="gr">En tour · ${esc(t.client.split(' ')[0])}</span><button class="x" data-a="sheet" data-s="mas">⋯</button></div>
+  <div class="card c"><div class="m">${stop?'SALIMOS EN':'EN CAMINO · LLEGAMOS EN'}</div><div class="timer" data-tm="left"></div><div class="bar"><i data-tm="bar"></i></div>
+  ${stop?`<div class="chips mid">${[5,10,15].map(n=>`<button class="chip" data-a="plus" data-n="${n}">+${n}</button>`).join('')}</div>
+  <div class="chips mid"><input id="mins" type="number" inputmode="numeric" min="1" placeholder="Minutos: ${s.lim}" aria-label="Minutos de la parada"><button class="chip on" data-a="setmin">Cambiar</button></div>`:''}</div>
+  <div class="card"><div class="m g">AHORA</div><div class="big">${stop?ce(s.id):'🚙 '}${esc(s.n)}</div></div>
+  ${next?`<div class="card"><div class="m">SIGUE</div><div class="big">${ce(next.id)}${esc(next.n)}</div></div>`:''}${peds}
+  ${stop&&(s.id==='tq'||s.id==='th')?`<button class="btn ghost" data-a="venta">🥃 Anotar venta de tequila</button>`:''}
+  <button class="btn ghost end pk" data-a="sheet" data-s="avisar">📣 Avisar al cliente</button>
+  <button class="btn" data-a="step">${stop?'🚗 SALIMOS':s.last?'🏁 TERMINAR TOUR':'📍 LLEGAMOS'}</button>
+  <button class="btn ghost" data-a="pause">${s.pausedAt?'▶ Seguir':'⏸ Pausa'}</button>`;
+}
+
+
+/* ---------- estado del tour ---------- */
+const ETAPAS=[['📥','Recibido','Received'],['✅','Confirmado','Confirmed'],['🚙','Voy en camino','On my way'],['🌴','Tour iniciado','Tour started'],['🏁','Terminado','Finished']];
+const etapa=t=>(t.run&&t.run.end)||t.estado==='terminado'?5:t.run?4:Math.min(3,t.etapa||(t.estado==='confirmado'?2:1));
+const pasos=(t,en,own)=>(own?'':`<div class="ahora">${en?'Tour status':'Estado del tour'}<b>${ETAPAS[etapa(t)-1][en?2:1]}</b></div>`)+`<div class="pasos ${own?'':'solo'}" ${''}>${ETAPAS.map(([i,es,e],k)=>{const n=k+1,a=etapa(t);return `<div class="pp ${n<a?'ok':n===a?'ya':''}"><i>${i}</i>${en?e:es}</div>`}).join('')}</div>`;
+
+/* ---------- checklist del tour ---------- */
+const cuando=ms=>{if(!ms)return '';const d=ymd(new Date(ms));return (d===today()?'Hoy':short(d))+' · '+clock(ms)};
+function checkList(t){
+  const r=t.run,c=t.chk||{},e=etapa(t),fin=e===5,l=[];
+  l.push({k:'info',i:'📥',n:'Información recibida',ok:1,s:'Datos del tour guardados'});
+  l.push({k:'conf',i:'✅',n:'Confirmado con el cliente',ok:e>=2,s:e>=2?cuando(c.conf):'Toca cuando te confirme'});
+  l.push({k:'camino',i:'🚙',n:'Voy en camino',ok:e>=3,s:e>=3?cuando(c.camino):'Toca cuando salgas'});
+  l.push({k:'recogido',i:'🤝',n:'Cliente recogido',ok:e>=4,s:r?cuando(r.start):fin?'':'Arranca el cronómetro'});
+  if(r)r.segs.forEach((x,k)=>{if(x.k!=='s')return;const aqui=!r.end&&r.cur===k,va=!r.end&&r.cur===k-1;
+    l.push({k:'parada',j:k,i:ce(x.id)||'📌',n:esc(x.n),ok:!!x.e,s:x.e?cuando(x.e):aqui?'Están aquí · toca al salir':va?'En camino · toca al llegar':'Se marca con el cronómetro'})});
+  else t.stops.forEach(x=>l.push({k:'parada',i:ce(x.id)||'📌',n:esc(x.n),ok:fin,s:fin?'':'Se marca con el cronómetro'}));
+  l.push({k:'fin',i:'🏁',n:'Tour terminado',ok:fin,s:r&&r.end?cuando(r.end):'Después anotas el cierre'});
+  l.push({k:'liga',i:'🔒',n:'Cerrar la liga del cliente',ok:!!t.cerrada,s:t.cerrada?cuando(c.liga):'Último paso'});
+  return l;
+}
+function checkHTML(t){
+  const l=checkList(t),r=t.run,c=t.chk||{},e=etapa(t),hb=(k,j,ms,lab)=>`<button class="hch" data-a="cktime" data-k="${k}" data-j="${j??''}">${lab} <b>${clock(ms)}</b> ✎</button>`;
+  const yn=(k,on,ms)=>`<div class="li ck2 ${on?'ok':''}"><span class="gr">${k==='conf'?'✅ Confirmado con el cliente':'🚙 Voy en camino'}${on&&ms?`<small>${hb(k,'',ms,'Hora')}</small>`:''}</span><span class="yn"><button class="chip ${on?'on':''}" data-a="ckyn" data-k="${k}" data-v="1">Sí</button><button class="chip ${on?'':'on no'}" data-a="ckyn" data-k="${k}" data-v="0">No</button></span></div>`;
+  let h=`<div class="m">${isT(t)?'🚕 Taxi':(t.v==='buggy'?'🏎️ ':t.v==='otro'?'🚗 ':'🚙 ')+esc(veh(t))} · ${l.filter(x=>x.ok).length} de ${l.length} listos</div>`;
+  h+=`<div class="li ck2 ok"><span class="gr">📥 Información recibida<small>Datos del tour guardados</small></span></div>`;
+  h+=yn('conf',e>=2,c.conf)+yn('camino',e>=3,c.camino);
+  h+=r?`<div class="li ck2 ok"><span class="gr">🤝 Cliente recogido<small>${hb('rec','',r.start,'Hora')}</small></span></div>`
+      :`<button class="li ck2 sig" data-a="ck" data-k="recogido"><span class="gr">🤝 Cliente recogido<small>Toca para arrancar el cronómetro</small></span><span class="go">▶</span></button>`;
+  if(r){r.segs.forEach((x,j)=>{if(x.k!=='s')return;const nom=`${ce(x.id)||'📌'} ${esc(x.n)}`,fin=!!r.end;
+      if(x.e)h+=`<div class="li ck2 ok"><span class="gr">${nom}<small>${hb('s',j,x.s,'Llegaron')} · ${hb('e',j,x.e,'Salieron')}</small></span></div>`;
+      else if(!fin&&(r.cur===j||r.cur===j-1)){const st=r.cur===j?'at':'go';
+        h+=`<div class="li ck2 cur"><span class="gr">${nom}<small>${st==='at'?hb('s',j,x.s,'Llegaron'):'Van en camino'}</small></span></div><div class="tri">${[['go','🚙','En camino'],['at','📍','Llegamos'],['done','✅','Terminado']].map(([v,i,n])=>`<button class="chip ${st===v?'on':''}" data-a="cks" data-j="${j}" data-v="${v}"><i>${i}</i>${n}</button>`).join('')}</div>`}
+      else h+=`<div class="li ck2 fut"><span class="gr">${nom}<small>Se marca en su turno</small></span></div>`});
+    const last=r.segs.length-1,back=r.segs[last];
+    if(r.end)h+=`<div class="li ck2 ok"><span class="gr">🏁 Tour terminado<small>${hb('end','',r.end,'Llegaron')}</small></span></div>`;
+    else if(r.cur===last)h+=`<div class="li ck2 cur"><span class="gr">🏁 ${esc(backLabel(t))}<small>Van de regreso</small></span></div><button class="btn" data-a="ck" data-k="fin">🏁 LLEGAMOS · TERMINAR TOUR</button>`;
+    else h+=`<div class="li ck2 fut"><span class="gr">🏁 Tour terminado<small>Al final del recorrido</small></span></div>`;
+    h+=`<button class="btn ghost" data-a="ckundo">↩ Deshacer último paso</button>`}
+  else{t.stops.forEach(x=>h+=`<div class="li ck2 fut"><span class="gr">${ce(x.id)||'📌'} ${esc(x.n)}<small>Se marca con el cronómetro</small></span></div>`);h+=`<div class="li ck2 fut"><span class="gr">🏁 Tour terminado</span></div>`}
+  h+=`<button class="li ck2 ${t.cerrada?'ok':''}" data-a="ck" data-k="liga"><span class="gr">🔒 Cerrar la liga del cliente<small>${t.cerrada?cuando(c.liga)+' · toca para reabrir':e<5?'Último paso':'Toca para cerrarla'}</small></span></button>`;
+  return h+(isLive(t)?'<button class="btn ghost" data-a="go" data-v="tour">⏱ Ver cronómetro</button>':'');
+}
+/* deshacer el último paso del cronómetro (el cliente lo ve al momento) */
+function deshacer(t){const r=t.run;if(!r)return toast('No hay nada que deshacer');
+  if(r.end){delete r.end;const s=r.segs[r.cur];delete s.e;t.estado='confirmado';toast('↩ Tour reabierto');return}
+  if(r.cur>0){const s=r.segs[r.cur];s.s=0;delete s.e;delete s.pausedAt;s.p=0;r.cur--;const p=r.segs[r.cur];delete p.e;toast('↩ Listo, se deshizo');return}
+  if(armed!=='undo'+t.id){armed='undo'+t.id;setTimeout(()=>armed=0,4000);return toast('Toca otra vez para quitar "Cliente recogido"')}
+  armed=0;delete t.run;t.etapa=3;t.estado='confirmado';toast('↩ Cronómetro quitado')}
+/* cambiar una hora del checklist con el selector de hora */
+function ckHoraOk(m){const t=sel(),r=t.run,c=t.chk||(t.chk={}),k=reloj.k,j=reloj.j,ts0=reloj.ts,dm=((m-toMin(clock(ts0)))%1440+2160)%1440-720,T=ts0+dm*6e4; /* cerca de medianoche no da la vuelta de día */
+  const mal=()=>{toast('Esa hora no cuadra con las paradas de antes y después');return false};
+  if(k==='conf'||k==='camino'){c[k]=T;return}
+  if(!r)return;
+  if(k==='rec'){if(r.segs[0].e&&T>r.segs[0].e)return mal();r.start=T;r.segs[0].s=T;return}
+  if(k==='s'){const p=r.segs[j-1];if((p&&p.s&&T<p.s)||(r.segs[j].e&&T>r.segs[j].e))return mal();r.segs[j].s=T;if(p)p.e=T;return}
+  if(k==='e'){const n=r.segs[j+1];if(T<r.segs[j].s||(n&&n.e&&T>n.e))return mal();r.segs[j].e=T;if(n&&n.s)n.s=T;return}
+  if(k==='end'){const b2=r.segs[r.segs.length-1];if(T<b2.s)return mal();r.end=T;b2.e=T}}
+function marca(k,j){
+  const t=sel(),e=etapa(t),c=t.chk||(t.chk={}),r=t.run,aviso=m=>{toast(m);return false};
+  if(k==='conf'||k==='camino'){
+    if(e>=4)return aviso('El tour ya empezó');
+    const n=k==='conf'?2:3,pon=e<n;
+    t.etapa=pon?n:n-1;t.estado=t.etapa>1?'confirmado':'pendiente';
+    if(pon){c[k]=Date.now();if(n===3&&!c.conf)c.conf=c[k];toast('✓ '+ETAPAS[n-1][1]+': tu cliente ya lo ve')}else{delete c[k];if(k==='conf')delete c.camino}
+    return;
+  }
+  if(k==='recogido'){
+    if(e>=4)return false;
+    if(t.date!==today()&&armed!=='rec'+t.id){armed='rec'+t.id;setTimeout(()=>armed=0,4000);return aviso('Este tour no es de hoy. Toca otra vez para arrancar')}
+    armed=0;const v=V;start(t);if(!t.run)return false;V=v;toast('⏱ Cronómetro en marcha');return;
+  }
+  if(k==='parada'){
+    if(!r||r.end)return r?false:aviso('Primero marca "Cliente recogido"');
+    if(r.cur===j){step(t);return}
+    if(r.cur===j-1){step(t);toast('📍 Llegaron. Toca otra vez al salir');return}
+    return r.cur>j?false:aviso('Primero marca la parada anterior');
+  }
+  if(k==='fin'){
+    if(e===5)return false;
+    if(!r)return aviso('Primero marca "Cliente recogido"');
+    if(r.cur!==r.segs.length-1)return aviso('Faltan paradas por marcar');
+    step(t);sheet=null;return;
+  }
+  if(k==='liga'){
+    if(t.cerrada){delete t.cerrada;delete c.liga;return}
+    if(e<5)return aviso('Primero termina el tour');
+    t.cerrada=true;c.liga=Date.now();return;
+  }
+  return false;
+}
+

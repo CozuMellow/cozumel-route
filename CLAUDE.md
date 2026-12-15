@@ -15,7 +15,7 @@ Link: https://cozumellow.github.io/cozumel-route/ (antes repo `tours-control`).
 
 ## Versión
 - Versión visible: **1.0** (pie del panel). No cambiarla hasta que Fernando lo diga; los `?v=` y `CACHE` internos sí se suben.
-- `index.html` es la app. Las versiones viejas (`v0.html`, `prueba.html`, `maqueta.html`) se borraron en la limpieza del 14 dic 2026; siguen en el historial de git (commit b34eb07).
+- `index.html` solo carga las piezas (ver "Estructura de archivos"). Las versiones viejas (`v0.html`, `prueba.html`, `maqueta.html`) se borraron en la limpieza del 14 dic 2026; siguen en el historial de git (commit b34eb07).
 - Precios, Mis datos y reseñas: `ajustes/extra`; capturas de reseñas: `resenas/{id}`; Mis lugares: `ajustes/lugares` (`watchLug`/`saveLug`).
 
 ## Reglas del negocio
@@ -84,3 +84,9 @@ Se prueba con Playwright contra una copia de `index.html` que carga un `fake.js`
 - Mapa a pantalla completa: fila de circulitos + una tarjeta con flechas ‹ › (`fzSel`).
 - WhatsApp: `qrCard(t)` = imagen 16:9 con el QR para que no se recorte.
 - Letra grande: chips y encabezados con salto de línea, `html,body{overflow-x:clip}`; probado con texto al 130 % y 200 %.
+
+## Estructura de archivos (15 dic 2026)
+`index.html` (≈50 líneas) carga, en este orden: `estilos.css`, `mapa.js`, `utiles.js` (esc, horas, plan del tour), `datos.js` (ATS, PAMPAM, PAM4, TIPS, SEED; `POS0` está en `rutas.js`), `rutas.js` (ENC, RT, leeGPS, legMin, mapa a pantalla completa), `qr.js` (librería QR), `panel.js` (mensajes, día, formulario, JRC, cierre, dinero, historial, liga/QR, ventanitas, Mis lugares, avisos, reloj, barcos), `cronometro.js` (cronómetro, hora del barco, estado, checklist), `cliente.js` (vista del cliente, despedida), `app.js` (VIEWS, render, atrás, tick, acciones `A`, eventos, Firebase, arranque) y al final `firebase.js` (módulo).
+- Son scripts clásicos: comparten variables globales; el orden importa solo para lo que corre al cargar (por eso `app.js` va al final).
+- Al cambiar cualquier pieza: subir su `?v=` en `index.html` y `CACHE` en `sw.js` (todas están en `BASE`).
+- La prueba de que la división no cambió nada: el HTML de 13 pantallas y una captura salieron idénticos antes y después.
