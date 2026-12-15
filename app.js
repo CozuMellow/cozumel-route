@@ -224,7 +224,7 @@ const A={
   lang:()=>{
     clLang=(clLang||tour(V.id).lang)==='en'?'es':'en';
     if(CLIENTE){
-      try{localStorage.setItem('cozu-lang',clLang)}catch(e){}
+      try{localStorage.setItem('tc-lang:'+V.id,clLang)}catch(e){}
       setAppLang(clLang)
     }
   },
@@ -265,8 +265,8 @@ const A={
   ckt:d=>{ckT=+d.i},
   ttot:d=>{const t=sel(),n=+d.n;if(n<0&&(t.run?restante(t)/60000:planMin(t))<15)return false;t.ajuste=(+t.ajuste||0)+n},
   tmin:d=>{const t=sel(),i=+d.i,s=t.run&&t.run.segs.filter(s=>s.k==='s')[i],v=(s?s.lim:+t.stops[i].m||DUR)+ +d.n;if(v<5)return false;ponMin(t,i,v)},
-  ask:d=>{const t=tour(V.id);if(t.pedidos.includes(d.id))return false;if(CAT[d.id]&&costoAgregar(t,CAT[d.id])>cupoDe(t)){toast('No cabe en el tiempo del tour / It does not fit the tour time');return false}t.pedidos.push(d.id);if(!V.own){try{localStorage.setItem('cm_ped_'+t.clave,JSON.stringify(t.pedidos))}catch(e){}API.pedir(t.clave,d.id).catch(()=>toast(V.v==='cliente'&&(clLang||t.lang)==='en'?'Could not send':'No se pudo enviar'))}},
-  say:d=>{const x=document.querySelector('#say').value.trim();if(!x)return false;const t=V.v==='cliente'?tour(V.id):sel();document.querySelector('#say').value='';API.sendMsg(t.clave,d.de,x).catch(()=>toast('No se pudo enviar / Could not send'))},
+  ask:d=>{const t=tour(V.id);if(t.pedidos.includes(d.id))return false;if(CAT[d.id]&&costoAgregar(t,CAT[d.id])>cupoDe(t)){toast((clLang||t.lang)==='en'?'There isn’t enough time for this stop.':'No hay tiempo suficiente para esta parada.');return false}t.pedidos.push(d.id);if(!V.own){try{localStorage.setItem('cm_ped_'+t.clave,JSON.stringify(t.pedidos))}catch(e){}API.pedir(t.clave,d.id).catch(()=>toast(V.v==='cliente'&&(clLang||t.lang)==='en'?'Could not send':'No se pudo enviar'))}},
+  say:d=>{const x=document.querySelector('#say').value.trim();if(!x)return false;const t=V.v==='cliente'?tour(V.id):sel();document.querySelector('#say').value='';API.sendMsg(t.clave,d.de,x).catch(()=>toast(V.v==='cliente'&&(clLang||t.lang)==='en'?'Could not send':'No se pudo enviar'))},
   aviso:d=>{const t=sel();API.sendMsg(t.clave,'f',d.t).catch(()=>toast('No se pudo enviar'));sheet=null;toast('✓ Aviso enviado al chat')},
   enviar:()=>{enviarLiga(sel());return false},
   qrbig:()=>{V={v:'qr',id:sel().id};sheet=null},
@@ -370,7 +370,7 @@ function panel(){
   API.watchPedidos(l=>{PEDS=l;if(ready){mezcla();repinta()}},()=>{});
 }
 function pintaCerrada(){
-  const lang=clLang||savedLang()||devLang()||'en';
+  const lang=clLang||tourLang(V.id);
   const a=app();
   a.className='cli cm-farewell cm-expired';
   a.innerHTML=cmCaducada(lang==='en');
@@ -379,9 +379,8 @@ function pintaCerrada(){
 function cliente(clave){
   CLIENTE=true;S={tours:[],datos:{},day:today()};
   let chat=[],ped=[];try{ped=JSON.parse(localStorage.getItem('cm_ped_'+clave))||[]}catch(e){}
-  clLang=savedLang()||devLang();
+  clLang=tourLang(clave);
   const cerradaYa=()=>{
-    clLang=clLang||S.tours[0]?.lang||'en';
     S.tours=[];S.datos={};chat=[];sheet=null;quitar=false;clPage=0;
     V={v:'cliente',id:clave,expirada:true};
     clearTimeout(fzT);cierraFull();document.querySelectorAll('.capver').forEach(el=>el.remove());
@@ -390,7 +389,6 @@ function cliente(clave){
   API.watchPub(clave,o=>{
     if(!o||!o.t||(o.t.vence&&Date.now()>o.t.vence))return cerradaYa();
     if(V.expirada){V={v:'cliente',id:clave};app().classList.remove('cm-expired')}
-    if(!clLang)clLang=o.t.lang||'en';
     if(document.documentElement.lang!==clLang)setAppLang(clLang);
     const t=Object.assign({stops:[]},o.t,{id:clave,chat,pedidos:ped});
     if(cerrada(t)){

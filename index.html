@@ -22,10 +22,19 @@ window.setAppLang=function(l){
   try{document.getElementById('mf').href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m))}catch(e){}
   document.title=name;var t=document.querySelector('meta[name=apple-mobile-web-app-title]');if(t)t.content=name;document.documentElement.lang=en?'en':'es';
 };
-// Idioma: el que eligió el cliente (se comparte con la guía, mismo sitio) o el de su celular
-window.devLang=function(){var a=(navigator.languages&&navigator.languages[0])||navigator.language||'';return /^es\b/i.test(a)?'es':/^en\b/i.test(a)?'en':null};
-window.savedLang=function(){try{var g=localStorage.getItem('cozu-lang');if(g==='es'||g==='en')return g}catch(e){}return null};
-setAppLang((/[?&]t=/.test(location.search)&&savedLang())||devLang()||'en');
+// Cada liga recuerda únicamente la elección manual de ese tour.
+window.devLang=function(){
+  var a=(navigator.languages&&navigator.languages[0])||navigator.language||'';
+  return /^es(?:[-_]|$)/i.test(a)?'es':'en';
+};
+window.tourLang=function(clave){
+  if(clave)try{
+    var l=localStorage.getItem('tc-lang:'+clave);
+    if(l==='en'||l==='es')return l;
+  }catch(e){}
+  return devLang();
+};
+setAppLang(tourLang(new URLSearchParams(location.search).get('t')));
 // Chrome avisa cuando la app se puede instalar: lo guardamos para nuestro botón "Instalar"
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;dispatchEvent(new Event('bipready'))});
 addEventListener('appinstalled',function(){window.__bip=null;try{localStorage.setItem('tc-inst','1')}catch(e){}});
@@ -38,11 +47,11 @@ addEventListener('appinstalled',function(){window.__bip=null;try{localStorage.se
 <script src="mapa.js?v=1"></script>
 <script src="utiles.js?v=30"></script>
 <script src="datos.js?v=2"></script>
-<script src="rutas.js?v=30"></script>
+<script src="rutas.js?v=31"></script>
 <script src="qr.js?v=2"></script>
 <script src="panel.js?v=30"></script>
 <script src="cronometro.js?v=29"></script>
 <script src="cliente.js?v=29"></script>
 <script src="controles.js?v=29"></script>
-<script src="app.js?v=30"></script>
+<script src="app.js?v=31"></script>
 <script type="module" src="firebase.js?v=lista1"></script></body></html>
