@@ -75,31 +75,60 @@ const RT=(()=>{
   /* flechitas que marcan hacia dónde va el recorrido */
   function flechas(R){let o='';R.legs.forEach(l=>{const a=l.path;let acc=0,next=14;for(let i=1;i<a.length;i++){const dx=a[i][0]-a[i-1][0],dy=a[i][1]-a[i-1][1],d=Math.hypot(dx,dy);while(acc+d>=next){const k=(next-acc)/d;o+=`<path d="M-2.6,-2.4 L2.8,0 L-2.6,2.4 L-1.2,0Z" transform="translate(${(a[i-1][0]+dx*k).toFixed(1)},${(a[i-1][1]+dy*k).toFixed(1)}) rotate(${(Math.atan2(dy,dx)*180/Math.PI).toFixed(0)})" fill="#fff" stroke="#190a33" stroke-width=".5"/>`;next+=22}acc+=d}});return o}
   /* el mapa: o = {R:ruta, prog:0..legs (null = sin avance), view, deco, arrows, extra:[svg], lw, r, mk} */
+  function advance(box,R,pg){
+    if(!box||pg==null||!R.legs.length)return;
+    const svg=box.querySelector('svg[data-mid]');
+    if(!svg)return;
+    const entry=MREG[svg.dataset.mid];
+    if(entry)entry.prog=pg;
+    svg.querySelectorAll('.cm-leg').forEach((el,i)=>{
+      const offset=String(1-Math.min(1,Math.max(0,pg-i)));
+      if(el.style.strokeDashoffset!==offset)el.style.strokeDashoffset=offset;
+    });
+    svg.querySelectorAll('[data-stop]').forEach(el=>{
+      const fill=+el.dataset.stop<=pg?'#39ff9c':'#ff5fc4';
+      if(el.getAttribute('fill')!==fill)el.setAttribute('fill',fill);
+    });
+    const car=svg.querySelector('.cm-car'),i=Math.min(R.legs.length-1,Math.max(0,Math.floor(pg)));
+    if(car){
+      const q=cut(R.legs[i].path,Math.max(0,Math.min(1,pg-i))).at(-1);
+      car.style.transform='translate('+q[0]+'px,'+q[1]+'px)';
+    }
+  }
   function mapa(o){
+    const mid=o.full?'full':'m'+(++MREGN%40);
+    if(!o.full)MREG[mid]=o;
     const R=o.R,v=o.view||[4,34,332,344],isl=MAPA.isl.map(q=>q.join(',')).join(' ');
     const k=o.full?Math.max(.18,Math.min(1,v[2]/332)):1;
-    let g=(o.full?`<defs><filter id="glw" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${2*k}"/></filter></defs>`:`<rect x="${v[0]-50}" y="${v[1]-50}" width="${v[2]+100}" height="${v[3]+100}" fill="#16214f"/>`)+`${o.deco?deco(o.full):''}<polygon points="${isl}" fill="#f3dcae" stroke="#f3dcae" stroke-width="5" stroke-linejoin="round" opacity=".85"/><polygon points="${isl}" fill="#2c5a4b"/>`;
+    let g=(o.full?`<defs><filter id="glw" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${2*k}"/></filter></defs>`:`<rect x="${v[0]-50}" y="${v[1]-50}" width="${v[2]+100}" height="${v[3]+100}" fill="#16214f"/>`)+`${o.deco?deco(o.full):''}<defs>
+    <linearGradient id="land${mid}" x2=".7" y2="1"><stop stop-color="#57ac78"/><stop offset=".48" stop-color="#216951"/><stop offset="1" stop-color="#0d493f"/></linearGradient>
+    <radialGradient id="hill${mid}" cx=".33" cy=".26"><stop stop-color="#bcdf79" stop-opacity=".52"/><stop offset="1" stop-color="#032f32" stop-opacity="0"/></radialGradient>
+    <pattern id="forest${mid}" width="57" height="63" patternUnits="userSpaceOnUse" patternTransform="rotate(26)">
+    ${[[12,15,12],[42,42,14],[29,26,10],[9,45,8],[45,13,9],[21,53,7],[38,56,5],[27,9,5],[9,33,6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#hill${mid})"/>`).join('')}</pattern></defs>
+    <polygon points="${isl}" fill="none" stroke="#10e3dc" stroke-width="12" opacity=".16" stroke-linejoin="round"/>
+    <polygon points="${isl}" fill="none" stroke="#5dffe6" stroke-width="7" opacity=".46" stroke-linejoin="round"/>
+    <polygon points="${isl}" fill="#f3dcae" stroke="#f3dcae" stroke-width="5" stroke-linejoin="round" opacity=".85"/><polygon points="${isl}" fill="url(#land${mid})"/><polygon points="${isl}" fill="url(#forest${mid})"/>`;
     g+=`<path d="${MAPA.av}" fill="none" stroke="#6e8f7d" stroke-width=".7"/>`+MAPA.roads.map(r=>`<polyline points="${r}" fill="none" stroke="#b79468" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`).join('');
     if(R&&R.ok){const prog=o.prog==null?0:o.prog,lw=(o.lw||2.2)*k;
       if(o.full)R.legs.forEach(l=>{g+=`<polyline points="${pl(l.path)}" fill="none" stroke="#ff5fc4" stroke-width="${lw*2.8}" stroke-linecap="round" stroke-linejoin="round" opacity=".55" filter="url(#glw)"/>`});
       R.legs.forEach((l,i)=>{const t=Math.max(0,Math.min(1,prog-i));g+=`<polyline points="${pl(l.path)}" fill="none" stroke="#ff5fc4" stroke-width="${lw}" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>`;
-        if(t>0)g+=`<polyline points="${pl(cut(l.path,t))}" fill="none" stroke="#39ff9c" stroke-width="${lw+1.4*k}" stroke-linecap="round" stroke-linejoin="round"/>`;
-        if(o.full||o.flow!==false){const P=7*k;g+=`<polyline points="${pl(l.path)}" fill="none" stroke="#fff" stroke-width="${lw*.42}" stroke-linecap="round" stroke-dasharray="${1.4*k} ${P-1.4*k}" opacity=".9"><animate attributeName="stroke-dashoffset" from="0" to="${-P}" dur="1.1s" repeatCount="indefinite"/></polyline>`}});
+        if(o.prog!=null)g+=`<polyline class="cm-leg" pathLength="1" stroke-dasharray="1 1" style="stroke-dashoffset:${1-t}" points="${pl(l.path)}" fill="none" stroke="#39ff9c" stroke-width="${lw+1.4*k}" stroke-linecap="butt" stroke-linejoin="round"/>`;
+        if(o.full||o.flow!==false){const P=7*k;g+=`<polyline points="${pl(l.path)}" fill="none" stroke="#fff" stroke-width="${lw*.42}" stroke-linecap="round" stroke-dasharray="${1.4*k} ${P-1.4*k}" opacity=".9" class="cm-flow" style="--shift:${-P}px"/>`}});
       if(o.arrows)g+=flechas(R);
-      if(o.prog!=null){const i=Math.min(R.legs.length-1,Math.floor(o.prog)),t=Math.min(1,o.prog-i),c=cut(R.legs[i].path,t),q=c[c.length-1];g+=`<circle cx="${q[0]}" cy="${q[1]}" r="${9*k}" fill="#39ff9c" opacity=".25"/><text x="${q[0]}" y="${q[1]+5*k}" font-size="${(o.mk||13)*k}" text-anchor="middle">🚙</text>`}
+      if(o.prog!=null){const i=Math.min(R.legs.length-1,Math.floor(o.prog)),t=Math.min(1,o.prog-i),c=cut(R.legs[i].path,t),q=c[c.length-1];g+=`<g class="cm-car" style="transform:translate(${q[0]}px,${q[1]}px)"><circle r="${9*k}" fill="#39ff9c" opacity=".25"/><text y="${5*k}" font-size="${(o.mk||13)*k}" text-anchor="middle">🚙</text></g>`}
       {const n=R.pts.length,r=(o.r||10)*(o.full?k:Math.max(.5,Math.min(1,v[2]/332))),ids=R.ids||[],idx=[];
        for(let i=0;i<n;i++)if(!(i===n-1&&R.pts[i]===R.pts[0]))idx.push(i);
        const D=idx.map(i=>R.pts[i].slice());
        for(let it=0;it<60;it++){let mv=0;for(let a=0;a<D.length;a++)for(let b2=a+1;b2<D.length;b2++){let dx=D[b2][0]-D[a][0],dy=D[b2][1]-D[a][1],d=Math.hypot(dx,dy);const m=r*2.15;if(d<m){if(d<.01){dx=Math.cos(a*2.4);dy=Math.sin(a*2.4);d=1}const k=(m-d)/2/d;D[a][0]-=dx*k;D[a][1]-=dy*k;D[b2][0]+=dx*k;D[b2][1]+=dy*k;mv=1}}if(!mv)break}
        idx.forEach((i,j)=>{const p=R.pts[i],q=D[j],moved=Math.hypot(p[0]-q[0],p[1]-q[1])>1.2,done=o.prog!=null&&i<=o.prog,last=i===n-1,em=i===0?'⚓':last?'🏁':(CAT[ids[i-1]]&&CAT[ids[i-1]].e)||'';
         if(moved)g+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#fff" stroke-width=".8" opacity=".8"/><circle cx="${p[0]}" cy="${p[1]}" r="1.3" fill="#fff"/>`;
-        g+=`<circle cx="${q[0]}" cy="${q[1]}" r="${r}" fill="${i===0?'#ffd84d':done?'#39ff9c':'#ff5fc4'}" stroke="#fff" stroke-width="1.4"/>`+(em?`<text x="${q[0]}" y="${q[1]+r*.36}" font-size="${r*1.15}" text-anchor="middle">${em}</text>`:`<text x="${q[0]}" y="${q[1]+r*.36}" font-size="${r*1.1}" font-weight="800" text-anchor="middle" fill="#190a33">${i}</text>`)
+        g+=`<circle cx="${q[0]}" cy="${q[1]}" r="${r}" ${i?'data-stop="'+i+'"':''} fill="${i===0?'#ffd84d':done?'#39ff9c':'#ff5fc4'}" stroke="#fff" stroke-width="1.4"/>`+(em?`<text x="${q[0]}" y="${q[1]+r*.36}" font-size="${r*1.15}" text-anchor="middle">${esc(em)}</text>`:`<text x="${q[0]}" y="${q[1]+r*.36}" font-size="${r*1.1}" font-weight="800" text-anchor="middle" fill="#190a33">${i}</text>`)
         +(i>0&&!last?`<circle cx="${q[0]-r*.78}" cy="${q[1]-r*.78}" r="${r*.42}" fill="#190a33" stroke="#fff" stroke-width=".6"/><text x="${q[0]-r*.78}" y="${q[1]-r*.78+r*.15}" font-size="${r*.5}" font-weight="800" text-anchor="middle" fill="#fff">${i}</text>`:'')})}}
     (o.extra||[]).forEach(e=>g+=e);
-    let mid='';if(!o.full){mid='m'+(++MREGN%40);MREG[mid]=o}
+
     return `<svg viewBox="${v.join(' ')}" data-mid="${mid}" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;${o.full?'height:100%':'border-radius:14px;background:#16214f'}" role="img" aria-label="Map of Cozumel">${g}${o.full?'':`<text x="${v[0]+v[2]-3}" y="${v[1]+v[3]-3}" font-size="5.5" text-anchor="end" fill="#9fb4d6" opacity=".8">© OpenStreetMap</text>`}</svg>`}
   function vuelta(){let t=0;for(let k=0;k<LOOPKM;k+=.5){const s=k+.25;let i=1;while(i<LOOPS.length-1&&LOOPS[i]*F<s)i++;const q=LOOP[i];t+=.5/(enCiudad(q[0],q[1])?40:70)*60}return{km:LOOPKM,min:Math.round(t)}}
-  return{vuelta,gps2px,px2gps,enRuta,tramo,posDe,inicio,ordena,ruta,mapa,LOOP,LOOPKM,F,enCiudad,POS0,KMPX,TOWN}
+  return{vuelta,gps2px,px2gps,enRuta,tramo,posDe,inicio,ordena,ruta,mapa,advance,LOOP,LOOPKM,F,enCiudad,POS0,KMPX,TOWN}
 })();
 /* coordenadas de una liga larga de Google Maps o escritas a mano ("20.42, -86.97") */
 function leeGPS(t){t=decodeURIComponent(String(t||'').trim());const ok=(a,o)=>Math.abs(a)<=90&&Math.abs(o)<=180&&a>19&&a<22&&o>-88&&o<-85?[+(+a).toFixed(5),+(+o).toFixed(5)]:null;
@@ -127,10 +156,10 @@ function mapaFull(mid){
     chips=`<div class="fm-dots" style="--n:${it.length}"><em></em>${it.map((x,k)=>`<button class="fmd ${x.c}" data-fz="${k}" aria-label="${x.n}"><i>${x.i}</i></button>`).join('')}</div>
      <div class="fm-card"><button class="fm-ar" data-fzs="-1" aria-label="Anterior">‹</button><div class="fm-cc" id="fmcc"><small>${FZ.hint}</small></div><button class="fm-ar" data-fzs="1" aria-label="Siguiente">›</button></div>`}
   el.innerHTML=`<div class="fm-top"><div class="fm-tt"><b>${tt}</b><small>${sub}</small></div><button class="fm-x" data-z="x" aria-label="Cerrar">✕</button></div>
-   <div class="fm-stage"><div class="fm-map" id="fmmap">${RT.mapa(Object.assign({},o,{full:true,deco:true,arrows:false,view:FZ.v}))}</div>
+   <div class="fm-stage"><div class="fm-map" id="fmmap">${RT.mapa(Object.assign({},o,{full:true,deco:true,arrows:true,view:FZ.v}))}</div>
    <svg class="fm-rose" viewBox="-34 -34 68 68" role="img" aria-label="${L('Brújula, norte arriba','Compass, north up')}"><circle r="33" fill="#111c49" opacity=".94"/><circle r="21" fill="#0f1a44" opacity=".55" stroke="#7fb4ff" stroke-width=".8"/><circle r="15" fill="none" stroke="#7fb4ff" stroke-width=".5" stroke-dasharray="1.5 2"/><path d="M0 -19 L4 0 L0 -3 L-4 0Z" fill="#ff5fc4"/><path d="M0 19 L3.2 0 L0 3 L-3.2 0Z" fill="#fff" opacity=".85"/><path d="M-19 0 L0 -3.2 L-3 0 L0 3.2Z" fill="#fff" opacity=".6"/><path d="M19 0 L0 -3.2 L3 0 L0 3.2Z" fill="#fff" opacity=".6"/><text y="-23.5" font-size="8" font-weight="800" text-anchor="middle" fill="#ffd84d">N</text><text y="30" font-size="6.5" text-anchor="middle" fill="#bcd4ff">S</text><text x="26" y="2.4" font-size="6.5" text-anchor="middle" fill="#bcd4ff">E</text><text x="-26" y="2.4" font-size="6.5" text-anchor="middle" fill="#bcd4ff">W</text></svg><div class="fm-ctl"><button data-z="+" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-z="-" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="isla" data-z="0" aria-label="Toda la isla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
    </div>${chips?`<div class="fm-bot">${chips}</div>`:''}<div class="fm-osm">© OpenStreetMap</div>`;
-  el.style.display='flex';document.documentElement.classList.add('fmopen');fzEv();syncHist()}
+  el.style.display='flex';document.documentElement.classList.add('fmopen');fzEv();cmSync(el);syncHist()}
 function fzSel(k){FZ.sel=k;const x=FZ.it[k],q=FZ.R.pts[x.p];if(q){const w=FZ.v0[2]/3.2,h=w*FZ.v0[3]/FZ.v0[2];fzSet([q[0]-w/2,q[1]-h/2,w,h],true)}
   const cc=document.getElementById('fmcc');if(cc)cc.innerHTML=`<i class="${x.c}">${x.i}</i><span><b>${x.n}</b><small>${x.d}</small></span>`;
   document.querySelectorAll('#fullmap .fmd').forEach((b,j)=>{b.classList.toggle('on',j===k);b.classList.toggle('ya',j<k)})}
@@ -145,7 +174,7 @@ function fzClamp(v){const v0=FZ.v0,w=Math.max(v0[2]/7,Math.min(v0[2],v[2])),h=w*
     const m=Math.min(w,h)*.22,dd=Math.sqrt(best[2]);if(dd>m){px=best[0]+(px-best[0])*m/dd;py=best[1]+(py-best[1])*m/dd}}
   const cx=cl(px,v0[0]+w/2,v0[0]+v0[2]-w/2),cy=cl(py,v0[1]+h/2,v0[1]+v0[3]-h/2);return[cx-w/2,cy-h/2,w,h]}
 function fzSet(v,redo){FZ.v=fzClamp(v);const m=document.getElementById('fmmap');if(!m)return;
-  if(redo){m.innerHTML=RT.mapa(Object.assign({},FZ.o,{full:true,deco:true,arrows:false,view:FZ.v}));return}
+  if(redo){m.innerHTML=RT.mapa(Object.assign({},FZ.o,{full:true,deco:true,arrows:true,view:FZ.v}));cmSync(m);return}
   const sv=m.querySelector('svg');if(sv)sv.setAttribute('viewBox',FZ.v.join(' '))}
 let fzT=0;const fzLater=()=>{clearTimeout(fzT);fzT=setTimeout(()=>fzSet(FZ.v,true),180)};
 function fzZoom(f,cx,cy){const v=FZ.v;if(cx==null){cx=v[0]+v[2]/2;cy=v[1]+v[3]/2}const w=v[2]/f,h=v[3]/f;fzSet([cx-(cx-v[0])/f,cy-(cy-v[1])/f,w,h]);fzLater()}

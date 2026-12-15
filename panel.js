@@ -116,7 +116,7 @@ const dayTours=()=>S.tours.filter(t=>t.date===S.day&&t.estado!=='cancelado').sor
 const sel=()=>{const l=dayTours();let t=l.find(t=>t.id===S.sel);if(!t){t=l.find(isLive)||l[0];S.sel=t&&t.id}return t};
 
 /* ---------- vistas ---------- */
-let V={v:'dia'},sheet=null,draft=null,mode='msg',per='sem',rt='din',repMode='sem',clPage=0,clLang=null,sale=null,wk=0,ckT=0,who='yo',hv='lista',fq='todos',fe='todos',porBorrar=null,calOpen=false,calM=0,played=false,quitar=false;
+let V={v:'dia'},sheet=null,draft=null,mode='msg',per='sem',rt='din',repMode='sem',clPage=0,clLang=null,sale=null,wk=0,ckT=0,who='yo',hv='lista',fq='todos',fe='todos',porBorrar=null,calOpen=false,calM=0,quitar=false;
 const app=()=>document.querySelector('#app');
 const topBar=(t,back='dia')=>`<div class="top"><span>${t}</span><button class="x" data-a="go" data-v="${back}" aria-label="Cerrar">✕</button></div>`;
 const row=(i,t,v='',attr='')=>`<div class="li" ${attr}><div class="ic">${i}</div><div class="gr">${t}</div><div class="val">${v}</div></div>`;
@@ -164,11 +164,11 @@ const cmIcon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${cmPaths[
 function vDia(){
   const l=dayTours(),t=sel();
   let h=`<div class="cm-brand">${cmLogo}<button data-a="go" data-v="avisos">${cmIcon('bell')} Avisos</button></div>`+relojes(t,(es,e)=>es,0)+calHTML()+`
-  <div class="chips wrap">${l.map(x=>`<button class="chip ${t&&x.id===t.id?'on':''}" data-a="sel" data-id="${x.id}">${ico(x)} ${startMin(x)!=null?fromMin(startMin(x))+' ':''}${esc((x.client||'Sin nombre').split(' ')[0])}${x.estado==='terminado'?' ✓':''}</button>`).join('')}<button class="chip" data-a="new">＋</button><button class="chip" data-a="barcosv">🚢 Barcos</button></div>`;
+  <div class="chips wrap">${l.map(x=>`<button class="chip ${t&&x.id===t.id?'on':''}" data-a="sel" data-id="${x.id}">${ico(x)} ${startMin(x)!=null?fromMin(startMin(x))+' ':''}${esc((x.client||'Sin nombre').split(' ')[0])}${x.estado==='terminado'?' ✓':''}</button>`).join('')}${t&&!isJ(t)?'<button class="chip" data-a="new">＋ Nuevo tour</button>':''}<button class="chip" data-a="barcosv">🚢 Barcos</button></div>`;
   const mk=(i,n,v,s='',c='')=>`<button class="tile" data-a="go" data-v="${v}"><i>${cmIcon(i)}</i><b>${n}</b><span class="${c}">${s}</span></button>`;
   const neg=`<div class="sec mio">🔒 COZUMELLOW</div><div class="four seis">${mk('calendar','Mis tours','todos')}${mk('pin','Lugares','lugares')}${mk('id','Mis datos','datos')}${(()=>{const c=t&&!isJ(t),ok=c&&Object.values(t.cierre).some(Boolean);return `<button class="tile" data-a="sheet" data-s="dinero"><i>${cmIcon('wallet')}</i><b>Dinero</b><span class="${c?ok?'g':'y':'g'}">${c?ok?'✓ Anotado':'Falta':'🥃 '+ventas().length%10+'/10'}</span></button>`})()}${mk('star','Reseñas','resenas',(S.resenas||[]).length+' de 5★','g')}${mk('chart','Historial','hist')}</div>`;
   const foot=`<div class="foot">${t&&t.estado!=='terminado'&&!isLive(t)?'<button data-a="cancel">✕ Cancelar tour</button>':'<span></span>'}<button data-a="logout">Cerrar sesión</button></div><div class="foot mid"><span class="ver">Ruta CozuMellow · v1.0</span></div>`;
-  if(!t)return h+`<div class="card c">No hay tours este día.<br>Toca ＋ para agregar uno.</div>`+neg+`<button class="btn end" data-a="new">＋ NUEVO TOUR</button>`+foot;
+  if(!t)return h+`<div class="card c">No hay tours este día.<button class="btn cm-add" data-a="new">＋ Agregar tour</button></div>`+neg+foot;
   if(isJ(t))return h+jrcDay(t)+neg+`<button class="btn end" data-a="new">＋ NUEVO TOUR</button>`+foot;
   const nuevos=t.chat.length?t.chat.filter((m,i)=>m.de==='c'&&i>=(t.leido||0)).length:0;
   const tile=(i,n,s,c,sh)=>`<button class="tile ${sh==='chat'&&nuevos?'cm-unread':''}" data-a="${sh==='cliente'?'cliente':'sheet'}" data-s="${sh}"><i>${cmIcon(i)}</i><b>${n}</b><span class="${c}">${s}</span></button>`;
@@ -447,7 +447,7 @@ function sheetHTML(){
   if(sheet==='barcos')return barcosHTML();
   if(sheet==='bdia')return bdiaHTML();
   if(sheet==='lugar'&&PK)return `<div class="shade" data-a="close"></div><div class="sheet">${lugarHTML()}</div>`;
-  if(sheet==='unidad'&&draft){const v=draft.v,l=UNIDADES[v]||[];return `<div class="shade" data-a="close"></div><div class="sheet"><div class="top"><span>${TIPOS[v]||'Vehículo'} · ¿cuál te tocó?</span><button class="x" data-a="close">✕</button></div>
+  if(sheet==='unidad'&&draft){const v=draft.v,l=UNIDADES[v]||[];return `<div class="shade" data-a="close"></div><div class="sheet"><div class="top"><span>${TIPOS[v]||'Vehículo'} · ¿cuál te tocó?</span><button class="x" data-a="close" aria-label="Cerrar">✕</button></div>
    <div class="g2u">${l.map(n=>`<button class="chip ${draft.unidad===n?'on':''}" data-a="dun" data-n="${esc(n)}">${esc(n.replace(/ (Jeep|Buggy)$/,''))}</button>`).join('')}</div>
    <label>${v==='otro'?'Otro vehículo':'Otro nombre'}<input data-d="unidad" placeholder="Escribe el nombre" value="${l.includes(draft.unidad)?'':esc(draft.unidad||'')}"></label>
    <div class="two"><button class="btn ghost" data-a="dun" data-n="">Sin asignar</button><button class="btn" data-a="close">LISTO</button></div></div>`}
@@ -456,7 +456,7 @@ function sheetHTML(){
     const reg=n?`<div class="li"><div class="ic">🏁</div><div class="gr">${esc(backLabel(t))}<small>🚙 ${RR.ok?f1(RR.legs[n].km)+' km · ':''}${legMin(t,n)} min${sm!=null?' · ≈ '+fromMin(sm+planMin(t)):''}</small></div><div class="val"></div></div>`:'';
     h=barra(t,'sel')+(live?'':`<div class="chips mid"><button class="chip ${t.rt&&!t.rev?'on':''}" data-a="rev" data-r="0">↻ Ruta normal</button><button class="chip ${t.rt&&t.rev?'on':''}" data-a="rev" data-r="1">↺ Al revés</button></div>`)
       +(RR.ok?`<div class="mapc">${RT.mapa({R:RR,arrows:true,deco:true})}</div>`:t.rt&&n?`<p class="m">Algún lugar no tiene ubicación: en Mis lugares dale “Estoy aquí” o pega una liga de Maps para verlo en el mapa.</p>`:'')
-      +t.stops.map((s,i)=>row(ce(s.id)||'📌',`${RR.ok?(i+1)+'. ':''}${esc(s.n)}<small>🕒 ${hm(+s.m||0)} · 🚙 ${RR.ok?f1(RR.legs[i].km)+' km · '+RR.legs[i].min:legMin(t,i)} min de manejo</small>`,`${live?'':`<button class="chip" data-a="up" data-i="${i}">↑</button><button class="chip" data-a="dn" data-i="${i}">↓</button><button class="chip" data-a="del" data-i="${i}">✕</button>`}`)).join('')+reg
+      +t.stops.map((s,i)=>row(ce(s.id)||'📌',`${RR.ok?(i+1)+'. ':''}${esc(s.n)}<small>🕒 ${hm(+s.m||0)} · 🚙 ${RR.ok?f1(RR.legs[i].km)+' km · '+RR.legs[i].min:legMin(t,i)} min de manejo</small>`,`${live?'':`${cmStopControls(i,n)}`}`)).join('')+reg
       +(live?'<p class="m">Puedes agregar paradas; se ponen al final.</p>':t.stops.length>1?'<p class="m">Se acomodan solas según tu vuelta. Si mueves una con ↑↓, se respeta.</p>':'')+`<p class="m">Toca para agregar</p><div class="sqs">${LUG.filter(c=>!t.stops.some(s=>s.id===c.id)).map(c=>cuadro(c,false,`data-a="add" data-id="${c.id}"`)).join('')}</div>`}
   if(sheet==='encuentro'){title='Encuentro';h=`<label>Hora${btnHora('enc',startMin(t)!=null?fromMin(startMin(t)):'')}</label>${encSel(t,'e')}${indCampo(t,'e')}${duraCampo(t,'e')}${barcoCampo(t,'e')}<button class="btn" data-a="close">LISTO</button>`}
   if(sheet==='chat'){title='Chat con '+esc(t.client);h=thread(t,'f')+`<div class="chips mid"><input id="say" placeholder="Responder…"><button class="chip on" data-a="say" data-de="f">➤</button></div>`}
@@ -466,14 +466,14 @@ function sheetHTML(){
   if(sheet==='liga'){title='Liga de '+esc(first(t));h=sheetLiga(t)}
   if(sheet==='avisar'){title='Avisar al cliente';h=[['Ya voy llegando 🚙','I’m almost there 🚙'],['Los espero en el jeep','I’m waiting at the jeep'],['Salimos en 5 minutos ⏱️','We leave in 5 minutes ⏱️']].map(([es,en])=>`<button class="btn ghost" data-a="aviso" data-t="${t.lang==='en'?en:es}">${es}</button>`).join('')}
   if(sheet==='mas'){title='Más';h=`<button class="btn ghost" data-a="sheet" data-s="paradas">🗺️ Paradas</button><button class="btn ghost" data-a="venta">🥃 Venta de tequila</button><button class="btn ghost" data-a="cliente">👁️ Ver como cliente</button><button class="btn ghost" data-a="sheet" data-s="chat">💬 Chat</button>`}
-  return `<div class="shade" data-a="close"></div><div class="sheet"><div class="top"><span>${title}</span><button class="x" data-a="close">✕</button></div>${h}</div>`;
+  return `<div class="shade" data-a="close"></div><div class="sheet"><div class="top"><span>${title}</span><button class="x" data-a="close" aria-label="Cerrar">✕</button></div>${h}</div>`;
 }
 
 let LD=null;
 /* los lugares en el orden de la vuelta a la isla (sentido del reloj); los que no tienen ubicación van al final */
 function lugOrden(){const k=c=>{const p=RT.posDe({id:c.id});return p?RT.enRuta(p).s:1e9};return LUG.map((c,i)=>[c,i]).sort((a,b)=>k(a[0])-k(b[0])||a[1]-b[1]).map(a=>a[0])}
 function vLugares(){
-  return topBar('Mis lugares')+`<button class="btn ghost" data-a="go" data-v="miruta">🗺️ Mi ruta · la vuelta a la isla</button><p class="m">Toca un lugar para editarlo. ✓ = se lo sugieres al cliente.</p><div class="sqs">${lugOrden().map(c=>cuadro(Object.assign({},c,{n:(c.sug?'✓ ':'')+c.n}),false,`data-a="lugedit" data-id="${c.id}"`)).join('')}<button class="sq" data-a="lugnuevo"><span class="ft">＋</span><span class="nm">Nuevo lugar</span></button></div>`;
+  return topBar('Mis lugares')+`<button class="btn ghost cm-route" data-a="go" data-v="miruta">🗺️ Mi ruta · la vuelta a la isla</button><p class="m">Toca un lugar para editarlo. ✓ = se lo sugieres al cliente.</p><div class="sqs">${lugOrden().map(c=>cuadro(Object.assign({},c,{n:(c.sug?'✓ ':'')+c.n}),false,`data-a="lugedit" data-id="${c.id}"`)).join('')}<button class="sq" data-a="lugnuevo"><span class="ft">＋</span><span class="nm">Nuevo lugar</span></button></div>`;
 }
 function ubicacionLugar(d){
   const p=d.g&&d.g.length===2?RT.gps2px(d.g[0],d.g[1]):RT.POS0[d.id],e=p?RT.enRuta(p):null;
@@ -483,13 +483,13 @@ function ubicacionLugar(d){
   ${d.verLiga?`<label>Liga de Google Maps o coordenadas<input data-lg="liga" value="${esc(d.liga||'')}" placeholder="https://www.google.com/maps/…@20.42,-86.97"></label><p class="m" id="ligahint">${d.liga&&!leeGPS(d.liga)?'⚠️ No pude leer esa liga. ':''}Las ligas cortas (maps.app.goo.gl) no se pueden leer. En Google Maps deja presionado el lugar: arriba salen las coordenadas; tócalas para copiarlas y pégalas aquí.</p>`:''}
   ${p?`<div class="mapc pinmap" data-pl="1">${RT.mapa({view:(d.z||'aqui')==='aqui'?[p[0]-62,p[1]-48,124,96]:PKV[d.z]||undefined,extra:[pin]})}</div><div class="card"><div class="m">${d.g?'UBICACIÓN GUARDADA':'UBICACIÓN POR OMISIÓN'}</div>${d.g?`<div class="big g" style="font-size:17px">${d.g[0]}, ${d.g[1]}</div>`:''}<div class="m">≈ ${f1(e.s)} km del centro${e.d>.5?` · desvío ${f1(e.d)} km`:''}</div></div>`:'<p class="m">Sin ubicación: no saldrá en el mapa ni se calculará su manejo.</p>'}`}
 function vMiRuta(){
-  const L=RT.LOOP,v=RT.vuelta(),poly=`<polyline points="${L.concat([L[0]]).map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="none" stroke="#ff5fc4" stroke-width="2.4" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>`;
+  const L=RT.LOOP,v=RT.vuelta(),poly=`<polyline points="${L.concat([L[0]]).map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="none" stroke="#ff5fc4" stroke-width="2.6"/><polyline class="cm-flow" points="${L.concat([L[0]]).map(q=>q.join(',')).join(' ')}" fill="none" stroke="white" stroke-width="1.1" stroke-dasharray="1.4 5.6" stroke-linecap="round"/>`;
   const con=LUG.map(c=>{const p=RT.posDe({id:c.id});return p?{c,p,e:RT.enRuta(p)}:null}).filter(Boolean).sort((a,b)=>a.e.s-b.e.s);
   const pins=con.map(({c,p})=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#2a1a4d" stroke="#ff5fc4" stroke-width="1.4"/><text x="${p[0]}" y="${p[1]+3.4}" font-size="8.5" text-anchor="middle">${esc(c.e||'📍')}</text>`).join('');
   return `<div class="top"><span>🗺️ Mi ruta</span><button class="x" data-a="go" data-v="lugares" aria-label="Cerrar">✕</button></div>
   <div class="card c"><p class="m">LA VUELTA A LA ISLA</p><div class="big g">${v.km} km · ≈ ${hm(v.min)}</div><p class="m">sin paradas, en sentido del reloj ↻</p></div>
   <div class="mapc">${RT.mapa({deco:true,extra:[poly,pins]})}</div>
-  <p class="m">Tus lugares en orden · km desde el centro</p>${con.map(({c,e})=>row(esc(c.e||'📍'),esc(c.n),`<span class="g">km ${f1(e.s)}${e.d>.5?` <em>+${f1(e.d)}</em>`:''}</span>`)).join('')}<div class="gap"></div>`}
+  <p class="m">Tus lugares en orden · km desde el centro</p>${con.map(({c,e})=>`<button class="li cm-place" data-a="lugedit" data-id="${esc(c.id)}"><span class="ic">${esc(c.e||"📍")}</span><span class="gr">${esc(c.n)}</span><span class="g">km ${f1(e.s)}${e.d>.5?` <em>+${f1(e.d)}</em>`:''}</span> ›</button>`).join('')}<div class="gap"></div>`}
 /* punto de encuentro y dónde los dejas (formulario k='d' y ficha k='e') */
 const GV={};
 function encMeet(o){const E=ENC[o.enc];if(E)o.meet=Object.assign({},o.meet,{es:E.es,en:E.en,mapa:''});else if(o.enc==='ho')o.meet=Object.assign({},o.meet,o.encK==='dir'?{es:'Pasamos por ti en'+(o.encN?': '+o.encN:' tu dirección'),en:'We pick you up at'+(o.encN?': '+o.encN:' your address'),mapa:''}:{es:'Pasamos por ti a tu hotel'+(o.encN?': '+o.encN:''),en:'We pick you up at your hotel'+(o.encN?': '+o.encN:''),mapa:''});o.meetAuto=false}
@@ -514,7 +514,7 @@ function pkMapa(){
   return RT.mapa({view:PKV[PK.z]||undefined,lw:0,r:0,extra:[pin]})}
 function lugarHTML(){
   const w=PK.w,tit=w==='enc'?'¿Dónde los recoges?':'¿Dónde los dejas?',chip=(a,v,on,t,x='')=>`<button class="chip ${on?'on':''}" data-a="${a}" data-v="${v}" ${x}>${t}</button>`;
-  let h=`<div class="top"><span>${w==='enc'?'🏨':'📍'} ${tit}</span><button class="x" data-a="close">✕</button></div>`;
+  let h=`<div class="top"><span>${w==='enc'?'🏨':'📍'} ${tit}</span><button class="x" data-a="close" aria-label="Cerrar">✕</button></div>`;
   if(PK.mode==='lista'){
     const q=(PK.q||'').toLowerCase(),nom=PK.tab==='m'?(S.hot||[]).filter(x=>!Object.values(HOT0).flat().some(y=>y.toLowerCase()===x.n.toLowerCase())).map(x=>x.n):HOT0[PK.tab]||[];
     h+=`<div class="two" style="grid-template-columns:repeat(4,1fr)">${[['n','Norte'],['c','Centro'],['s','Sur'],['m','Mis lugares']].map(([k,t])=>chip('pktab',k,PK.tab===k,t,'style="padding:9px 4px;font-size:13px"')).join('')}</div>
@@ -552,7 +552,7 @@ function vLugar(){
   const d=LD,f=d.nueva||fotoDe(d.f),c=(k,l,ph='')=>`<label>${l}<input data-lg="${k}" value="${esc(d[k]??'')}" placeholder="${ph}"></label>`,area=(k,l)=>`<label>${l}<textarea rows="3" data-lg="${k}">${esc(d[k]||'')}</textarea></label>`;
   return `<div class="top"><span>${d.esNuevo?'Nuevo lugar':'Editar lugar'}</span><button class="x" data-a="go" data-v="${d.volver}" aria-label="Cerrar">✕</button></div>
   <label class="fotobox" ${f?`style="background-image:url('${f}')"`:''}><span>${f?'📷 Cambiar foto':'📷 Agregar foto'}</span><input type="file" accept="image/*" id="lugfoto" hidden></label>
-  ${f?'<button class="btn ghost" data-a="sinfoto">Quitar foto</button>':''}
+  ${f?'<div class="two"><button class="btn ghost" data-a="crop">Encuadrar</button><button class="btn ghost" data-a="sinfoto">Quitar foto</button></div>':''}
   <div class="two">${c('e','Ícono (emoji)','📍')}<label>Minutos<input type="number" inputmode="numeric" min="5" data-lg="m" value="${esc(d.m)}"></label></div>
   ${c('n','Nombre en español')}${c('en','Nombre en inglés','Lo lee tu cliente')}
   ${area('d','Descripción en español')}${area('de','Descripción en inglés')}${c('tp','Consejo en español')}${c('tpe','Consejo en inglés')}
@@ -561,11 +561,7 @@ function vLugar(){
   <button class="btn" data-a="lugsave">GUARDAR LUGAR</button>${d.esNuevo?'':'<button class="btn ghost pk" data-a="lugdel">🗑️ Quitar lugar</button>'}<div class="gap"></div>`;
 }
 function guardaLugares(){API.saveLug(limpio(LUG)).catch(()=>toast('No se pudo guardar el lugar'))}
-// La foto se achica antes de guardarla
-function achica(file,ok){const u=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{const k=Math.min(1,900/im.width,900/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.72))};
-  im.onerror=()=>toast('No pude abrir esa imagen');im.src=u}
-document.addEventListener('change',e=>{if(e.target.id!=='lugfoto'||!e.target.files[0])return;achica(e.target.files[0],x=>{if(LD){LD.nueva=x;render()}})});
+
 // Ficha que ve el cliente al tocar una parada
 function verFicha(id,en){const c=CAT[id];if(!c)return;const m=document.createElement('div');m.className='capver';
   const pinta=()=>{const f=fotoDe(c.f),d=en?(c.de||c.d):(c.d||c.de),tip=en?(c.tpe||c.tp):(c.tp||c.tpe);
@@ -651,7 +647,7 @@ function barcosHTML(){
   l.forEach(x=>{const m=muelleDe(x[4])||x[4]||'Muelle por confirmar';(g[m]=g[m]||[]).push(x)});
   const ms=Object.keys(g).sort((a,b)=>(ORDEN_M.indexOf(a)+1||9)-(ORDEN_M.indexOf(b)+1||9));
   const lista=BARCOS==='cargando'?'<div class="card c">Cargando…</div>':BARCOS==='error'?'<div class="card c">No se pudo cargar la lista. Escríbelo con "Otro".</div>':ms.length?ms.map(m=>`<p class="m bmu">📍 ${esc(m)} <small>${g[m].length}</small></p>${g[m].map(x=>`<button class="li bbar ${o.ship===x[0]&&!o.shipOtro?'on':''}" data-a="bpon" data-v="${esc(x[0])}"><div class="gr">${esc(x[0])}<small>${esc(x[1]||'')}</small></div><span class="bh">${hhmm(x[2])||'--'}<i>→</i>${hhmm(x[3])||'--'}</span></button>`).join('')}`).join(''):'<div class="card c">No hay barcos en la lista para este día.</div>';
-  return `<div class="shade" data-a="bcierra"></div><div class="sheet"><div class="top"><span>Barcos · ${esc(short(o.date))}</span><button class="x" data-a="bcierra">✕</button></div><p class="m c">Llega → sale</p>${lista}
+  return `<div class="shade" data-a="bcierra"></div><div class="sheet"><div class="top"><span>Barcos · ${esc(short(o.date))}</span><button class="x" data-a="bcierra" aria-label="Cerrar">✕</button></div><p class="m c">Llega → sale</p>${lista}
    <div class="two"><button class="btn ghost" data-a="bpon" data-v="_no">🏨 Sin barco</button><button class="btn ghost" data-a="bpon" data-v="_otro">✏️ Otro</button></div></div>`;
 }
 function ponBarco(o,v){
@@ -663,7 +659,7 @@ function ponBarco(o,v){
 let BDAY=null,BMETA={};
 const BMU={'Puerta Maya':['🛳️','PUERTA MAYA'],'International Pier (SSA)':['⚓','MUELLE INTERNACIONAL (SSA)'],'Punta Langosta':['🗼','PUNTA LANGOSTA'],'':['📍','MUELLE POR CONFIRMAR']};
 function bdiaHTML(){
-  const d=BDAY||S.day,top=`<div class="shade" data-a="close"></div><div class="sheet bsh"><div class="top"><span>🚢 Barcos del día</span><button class="x" data-a="close">✕</button></div><div class="bnav"><button class="chip" data-a="bdn" data-n="-1" aria-label="Día anterior">◀</button><b>${esc(dayName(d,'es'))}</b><button class="chip" data-a="bdn" data-n="1" aria-label="Día siguiente">▶</button></div>`;
+  const d=BDAY||S.day,top=`<div class="shade" data-a="close"></div><div class="sheet bsh"><div class="top"><span>🚢 Barcos del día</span><button class="x" data-a="close" aria-label="Cerrar">✕</button></div><div class="bnav"><button class="chip" data-a="bdn" data-n="-1" aria-label="Día anterior">◀</button><b>${esc(dayName(d,'es'))}</b><button class="chip" data-a="bdn" data-n="1" aria-label="Día siguiente">▶</button></div>`;
   if(BARCOS==='cargando'||!BARCOS)return top+'<div class="card c">Cargando…</div></div>';
   if(BARCOS==='error')return top+'<div class="card c">No se pudo cargar la lista. Revisa tu señal.</div><button class="btn ghost" data-a="breintenta">↻ Intentar otra vez</button></div>';
   const l=(BARCOS[d]||[]).slice().sort((a,b)=>String(a[2]).localeCompare(String(b[2])));

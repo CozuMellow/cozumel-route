@@ -42,6 +42,7 @@ function relojes(t,L,cli){
   const hb=cli?barcoCli(t):barcoH(t),cru=t&&t.p==='cru';
   const barco=cru&&(cli||hb)?`<${cli?'button data-a="mbab"':'div'} class="rl rb"><small>🚢 ${L('Hora de crucero','Cruise ship time')}${cli?' ✎':''}</small>${hb?`<b data-tm="hb" data-h="${hb}">${clock(Date.now()+hb*36e5)}</b>`:`<b class="igual">${L('Misma hora','Same time')}</b>`}</${cli?'button':'div'}>`:'';
   const ops=cli&&barcoAbre?`<div class="chips mid tres">${[[-1,L('1 h menos','1 h behind')],[0,L('Igual','Same')],[1,L('1 h más','1 h ahead')]].map(([v,l])=>`<button class="chip ${hb===v?'on':''}" data-a="mbar" data-h="${v}">${l}</button>`).join('')}</div>`:'';
+  if(!cli)return barco?`<div class="relojes">${barco}</div>`:"";
   return `<div class="relojes"><div class="rl"><small>🕒 ${L('Hora local','Local time')}</small><b data-tm="hl">${clock(Date.now())}</b></div>${barco}</div>${ops}`;
 }
 function infoTour(t){
@@ -76,7 +77,7 @@ function vTour(){
 /* ---------- estado del tour ---------- */
 const ETAPAS=[['📥','Recibido','Received'],['✅','Confirmado','Confirmed'],['🚙','Voy en camino','On my way'],['🌴','Tour iniciado','Tour started'],['🏁','Terminado','Finished']];
 const etapa=t=>(t.run&&t.run.end)||t.estado==='terminado'?5:t.run?4:Math.min(3,t.etapa||(t.estado==='confirmado'?2:1));
-const pasos=(t,en,own)=>(own?'':`<div class="ahora">${en?'Tour status':'Estado del tour'}<b>${ETAPAS[etapa(t)-1][en?2:1]}</b></div>`)+`<div class="pasos ${own?'':'solo'}" ${''}>${ETAPAS.map(([i,es,e],k)=>{const n=k+1,a=etapa(t);return `<div class="pp ${n<a?'ok':n===a?'ya':''}"><i>${i}</i>${en?e:es}</div>`}).join('')}</div>`;
+const pasos=(t,en,own)=>(own?'':`<div class="ahora">${en?'Tour status':'Estado del tour'}<b>${ETAPAS[etapa(t)-1][en?2:1]}</b></div>`)+`<div class="pasos ${own?'':'solo'}" style="--avance:${(etapa(t)-1)*25}%">${ETAPAS.map(([i,es,e],k)=>{const n=k+1,a=etapa(t);return `<div class="pp ${n<a?'ok':n===a?'ya':''}"><i>${i}</i>${en?e:es}</div>`}).join('')}</div>`;
 
 /* ---------- checklist del tour ---------- */
 const cuando=ms=>{if(!ms)return '';const d=ymd(new Date(ms));return (d===today()?'Hoy':short(d))+' · '+clock(ms)};
@@ -96,7 +97,8 @@ function checkList(t){
 function checkHTML(t){
   const l=checkList(t),r=t.run,c=t.chk||{},e=etapa(t),hb=(k,j,ms,lab)=>`<button class="hch" data-a="cktime" data-k="${k}" data-j="${j??''}">${lab} <b>${clock(ms)}</b> ✎</button>`;
   const yn=(k,on,ms)=>`<div class="li ck2 ${on?'ok':''}"><span class="gr">${k==='conf'?'✅ Confirmado con el cliente':'🚙 Voy en camino'}${on&&ms?`<small>${hb(k,'',ms,'Hora')}</small>`:''}</span><span class="yn"><button class="chip ${on?'on':''}" data-a="ckyn" data-k="${k}" data-v="1">Sí</button><button class="chip ${on?'':'on no'}" data-a="ckyn" data-k="${k}" data-v="0">No</button></span></div>`;
-  let h=`<div class="m">${isT(t)?'🚕 Taxi':(t.v==='buggy'?'🏎️ ':t.v==='otro'?'🚗 ':'🚙 ')+esc(veh(t))} · ${l.filter(x=>x.ok).length} de ${l.length} listos</div>`;
+  const listos=l.filter(x=>x.ok).length;
+  let h=`<div class="cm-check">${isT(t)?'🚕 Taxi':(t.v==='buggy'?'🏎️ ':t.v==='otro'?'🚗 ':'🚙 ')+esc(veh(t))} · ${listos} de ${l.length} listos<progress aria-label="Avance" value="${listos}" max="${l.length}"></progress></div>`;
   h+=`<div class="li ck2 ok"><span class="gr">📥 Información recibida<small>Datos del tour guardados</small></span></div>`;
   h+=yn('conf',e>=2,c.conf)+yn('camino',e>=3,c.camino);
   h+=r?`<div class="li ck2 ok"><span class="gr">🤝 Cliente recogido<small>${hb('rec','',r.start,'Hora')}</small></span></div>`

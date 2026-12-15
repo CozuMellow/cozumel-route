@@ -44,13 +44,27 @@ if(navigator.standalone){let sx=null,sy=0;addEventListener('touchstart',e=>{cons
   addEventListener('touchend',e=>{if(sx==null)return;const q=e.changedTouches[0];if(q.clientX-sx>70&&Math.abs(q.clientY-sy)<60&&!enCasa())atras();sx=null},{passive:true})}
 /* vista del cliente: deslizar a los lados cambia de pestaña (no en la orilla, ni sobre el mapa, ni si va más vertical) */
 {let sw=null;addEventListener('touchstart',e=>{const q=e.touches[0];sw=null;if(e.touches.length>1||V.v!=='cliente'||sheet||fmAbierto())return;const t=tour(V.id);if(!t||cerrada(t))return;
-  if(q.clientX<28||q.clientX>innerWidth-28||e.target.closest('.mapc,.cmapa,input,textarea,.chips,.pts'))return;sw={x:q.clientX,y:q.clientY,t:Date.now()}},{passive:true});
+  if(q.clientX<28||q.clientX>innerWidth-28||e.target.closest('input,textarea,.chips,.pts'))return;sw={x:q.clientX,y:q.clientY,t:Date.now()}},{passive:true});
  addEventListener('touchend',e=>{if(!sw)return;const q=e.changedTouches[0],dx=q.clientX-sw.x,dy=q.clientY-sw.y;const ok=Math.abs(dx)>70&&Math.abs(dy)<Math.abs(dx)*.6&&Date.now()-sw.t<700;sw=null;if(!ok)return;
   const n=Math.max(0,Math.min(2,clPage+(dx<0?1:-1)));if(n===clPage)return;const a=app();a.classList.remove('sl-l','sl-r');A.clp({i:String(n)});render();void a.offsetWidth;a.classList.add(dx<0?'sl-l':'sl-r');setTimeout(()=>a.classList.remove('sl-l','sl-r'),320)},{passive:true})}
-/* las animaciones de los mapas se pausan cuando no se ven (ahorra batería y mantiene 60 fps) */
-const MAPIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{try{e.isIntersecting?e.target.unpauseAnimations():e.target.pauseAnimations()}catch(_){}})):null;
-function vigilaMapas(){if(!MAPIO)return;document.querySelectorAll('.mapc svg').forEach(s=>{if(!s.__io){s.__io=1;MAPIO.observe(s)}})}
-document.addEventListener('visibilitychange',()=>document.querySelectorAll('svg').forEach(s=>{try{document.hidden?s.pauseAnimations():s.unpauseAnimations()}catch(_){}}));
+function cmSync(box){
+  const now=document.timeline?.currentTime;
+  if(now==null)return;
+  box.querySelectorAll('.cm-flow').forEach(line=>{
+    for(const anim of line.getAnimations())if(anim.animationName==='cmFlow'&&anim.playState==='running')anim.startTime=now-now%1100;
+  });
+}
+const MAPIO='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+  for(const e of entries){
+    e.target.classList.toggle('cm-paused',!e.isIntersecting);
+    if(e.isIntersecting)cmSync(e.target);
+  }
+}):null;
+function vigilaMapas(){
+  MAPIO?.disconnect();
+  document.querySelectorAll('.mapc svg').forEach(svg=>MAPIO?MAPIO.observe(svg):cmSync(svg));
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){cmSync(document);if(S&&(ready||CLIENTE))tick()}});
 function render(){
   if(CLIENTE&&V.expirada){pintaCerrada();return}
   syncHist();pintaReloj();if(!CLIENTE){gpsSync();gpsPinta()}
@@ -59,7 +73,7 @@ function render(){
   app().classList.toggle('cm-tour',V.v==='cliente'&&!finCliente&&clPage===1);
   const y=scrollY,key=V.v+clPage+(finCliente?'fin':'');
   if(key!==lastV){const a=app();a.classList.remove('entra');void a.offsetWidth;a.classList.add('entra');clearTimeout(window.__en);window.__en=setTimeout(()=>a.classList.remove('entra'),200)}
-  app().classList.toggle('dia',V.v==='dia');app().classList.toggle('cli',V.v==='cliente');app().classList.toggle('p0',V.v==='cliente'&&clPage===0&&!cerrada(tour(V.id)||{}));app().classList.toggle('p2',V.v==='cliente'&&clPage===2&&!cerrada(tour(V.id)||{}));const html=VIEWS[V.v]()+(sheet?sheetHTML():'');if(html===lastHTML&&key===lastV){tick();return}lastHTML=html;app().innerHTML=html;
+  app().classList.toggle('dia',V.v==='dia');app().classList.toggle('cli',V.v==='cliente');app().classList.toggle('p0',V.v==='cliente'&&clPage===0&&!cerrada(tour(V.id)||{}));app().classList.toggle('p2',V.v==='cliente'&&clPage===2&&!cerrada(tour(V.id)||{}));MREGN=0;const html=VIEWS[V.v]()+(sheet?sheetHTML():'');if(html===lastHTML&&key===lastV){tick();return}lastHTML=html;app().innerHTML=html;
   if(V.v==='rep')drawRep(document.querySelector('#cv'));
   document.querySelectorAll('textarea.crece').forEach(crece);
   tick();const hl=document.querySelector('.hilo');if(hl)hl.scrollTop=hl.scrollHeight;scrollTo(0,key===lastV?y:0);lastV=key;
@@ -72,7 +86,7 @@ function flota(){const c=document.querySelector('.camino'),s=document.querySelec
   if(on){const h1=c.offsetHeight;c.classList.add('notr','chico');const h2=c.offsetHeight;c.classList.remove('chico');void c.offsetHeight;c.classList.remove('notr');c.classList.add('chico');c.style.marginBottom=Math.max(0,h1-h2)+'px'}
   else{c.classList.remove('chico');c.style.marginBottom='0px'}}
 addEventListener('scroll',()=>requestAnimationFrame(flota),{passive:true});
-function tick(){cuenta();flota();
+function tick(){if(document.hidden)return;cuenta();flota();
   document.querySelectorAll('[data-vence]').forEach(e=>{const v=e.querySelector('.vt'),s=faltaTxt(+e.dataset.vence-Date.now(),e.dataset.en==='1');if(v&&v.textContent!==s)v.textContent=s});
   const ahora=clock(Date.now());document.querySelectorAll('[data-tm=hl]').forEach(e=>{if(e.textContent!==ahora)e.textContent=ahora});
   document.querySelectorAll('[data-tm=hb]').forEach(e=>{const h=clock(Date.now()+e.dataset.h*36e5);if(e.textContent!==h)e.textContent=h});
@@ -81,7 +95,7 @@ function tick(){cuenta();flota();
   if(V.v==='tour'&&q('left')){const t=sel(),s=curSeg(t),ms=left(s);q('left').textContent=(ms<0?'+':'')+mmss(ms);q('left').style.color=ms<0?'var(--p)':ms<=3e5?'var(--y)':'';q('bar').style.width=Math.min(100,elapsed(s)/(s.lim*600))+'%'}
   if(V.v==='cliente'&&q('cl')){
     const t=tour(V.id),en=(clLang||t.lang)==='en',L=(es,e)=>en?e:es,r=t.run,nom=x=>en&&CAT[x.id]&&CAT[x.id].en?CAT[x.id].en:x.n;
-    const plan=planMin(t),m=startMin(t),RRm=RT.ruta(t).ok?RT.ruta(t):null,pgm=RRm&&r?progDe(t,RRm):null;
+    const plan=planMin(t),m=startMin(t),route=RT.ruta(t),RRm=route.ok?route:null,pgm=RRm&&r?progDe(t,RRm):null;
     let head,val,ret='--:--',foot='',falta='';
     if(!r){const ms=m==null?0:tsCoz(t.date,m)-Date.now();head=L('TU TOUR EMPIEZA EN','YOUR TOUR STARTS IN');val=ms>0?fmin(ms):L('¡Hoy!','Today!');if(m!=null&&plan)ret='≈ '+fromMin(m+plan);foot=plan?'⏱️ ≈ '+hm(plan):L('Tu guía está armando las paradas','Your guide is planning your stops');falta=plan?(RRm?`🚙 ${f1(RRm.km)} km`:hm(plan)):''}
     else if(r.end){head=L('TOUR TERMINADO','TOUR COMPLETE');val='🌴';ret=clock(r.end);foot=L('¡Gracias por acompañarme!','Thanks for joining me!')}
@@ -92,7 +106,7 @@ function tick(){cuenta();flota();
       else{head=ms<=3e5?L('VAYAN REGRESANDO AL JEEP','HEAD BACK TO THE JEEP'):L('ESTÁN EN · ','YOU’RE AT · ')+nom(s).toUpperCase();val=mmss(ms)}
       falta=RRm?`🚙 ${f1(kmFalta(RRm,pgm))} km ${L('por recorrer','to go')}`:''}
     document.querySelectorAll('[data-tm=retb]').forEach(e=>{const m=ret.match(/\d\d:\d\d/);e.textContent=m?'≈ '+fromMin(toMin(m[0])+e.dataset.h*60):'--:--'});
-    const mp=q('mapa');if(mp&&RRm&&r&&Date.now()-(mp._t||0)>2e4){mp._t=Date.now();mp.innerHTML=RT.mapa({R:RRm,prog:pgm,deco:true});vigilaMapas()}
+    const mp=q('mapa');if(mp&&RRm&&r){RT.advance(mp,RRm,pgm);if(FZ&&FZ.o.live){FZ.o.prog=pgm;RT.advance(document.getElementById("fmmap"),RRm,pgm)}}
     q('head').textContent=head;q('cl').textContent=val;q('cl').style.fontSize=val.length>9?'30px':'';q('ret').textContent=ret;q('foot').textContent=foot;q('falta').textContent=falta;
   }
 }
@@ -123,7 +137,7 @@ const A={
   noborrar:()=>{porBorrar=null},
   siborrar:()=>{const t=tour(porBorrar);porBorrar=null;if(!t)return;S.tours=S.tours.filter(x=>x!==t);if(S.sel===t.id)S.sel=null;delete lastT[t.id];
     const no=()=>toast('No se pudo borrar. Revisa la conexión');API.delTour(t.id).catch(no);if(t.clave){delete lastPub[t.clave];API.delPub(t.clave).catch(no);t.pedidos.forEach(p=>API.delPedido(t.clave+'_'+p).catch(()=>{}))}toast('Tour borrado')},
-  lugedit:d=>{LD=Object.assign({},CAT[d.id],{volver:'lugares'});V={v:'lugar'}},
+  lugedit:d=>{LD=Object.assign({},CAT[d.id],{volver:V.v==='miruta'?'miruta':'lugares'});V={v:'lugar'}},
   lugnuevo:()=>{LD={id:'u'+uid(),e:'📍',n:'',en:'',m:60,d:'',de:'',tp:'',tpe:'',f:'',sug:false,esNuevo:true,volver:V.v};V={v:'lugar'};sheet=null},
   lugsug:()=>{LD.sug=!LD.sug},
   enc:d=>{const o=d.k==='e'?sel():draft;o.enc=o.enc===d.v?'':d.v;if(o.enc)encMeet(o);if(!isLive(o))RT.ordena(o)},
@@ -146,6 +160,7 @@ const A={
   lugz:d=>{LD.z=d.v},
   lugaqui:()=>{if(!navigator.geolocation){toast('Este teléfono no da la ubicación');return false}
     navigator.geolocation.getCurrentPosition(q=>{const g=[+q.coords.latitude.toFixed(5),+q.coords.longitude.toFixed(5)];if(g[0]>19&&g[0]<22&&g[1]>-88&&g[1]<-85){LD.g=g;toast('✓ Ubicación guardada')}else toast('Estás fuera de Cozumel: usa la liga de Maps');render()},()=>toast('No pude ver tu ubicación. Activa el GPS y el permiso del navegador'),{enableHighAccuracy:true,timeout:15000});return false},
+  crop:()=>{cmCrop(LD.nueva||fotoDe(LD.f));return false},
   sinfoto:()=>{LD.nueva='';LD.f=''},
   lugsave:()=>{if(!LD.n.trim()){toast('Escribe el nombre en español');return false}
     if(LD.liga&&LD.liga.trim()&&!leeGPS(LD.liga)){toast('No pude leer la liga de Maps: usa las coordenadas');return false}
@@ -181,7 +196,7 @@ const A={
   setmin:()=>{const n=Math.round(num(document.querySelector('#mins').value));if(n<1||n>600){toast('Escribe los minutos (1 a 600)');return false}ponMin(sel(),paradaDe(sel()),n)},
   ped:d=>{const t=sel();API.delPedido(t.clave+'_'+d.id).catch(()=>{});t.pedidos=t.pedidos.filter(x=>x!==d.id);if(d.ok==='1')addStop(t,d.id)},
   add:d=>addStop(sel(),d.id),
-  del:d=>{const t=sel();t.stops.splice(+d.i,1);RT.ordena(t)},
+  del:d=>{const t=sel();if(!confirm("¿Quitar "+t.stops[+d.i].n+" de este tour?"))return false;t.stops.splice(+d.i,1);RT.ordena(t)},
   up:d=>{const t=sel(),s=t.stops,i=+d.i;if(i){[s[i-1],s[i]]=[s[i],s[i-1]];t.man=true}},
   dn:d=>{const t=sel(),s=t.stops,i=+d.i;if(i<s.length-1){[s[i+1],s[i]]=[s[i],s[i+1]];t.man=true}},
   rev:d=>{const t=sel();if(isLive(t)){toast('Termina el tour antes de cambiar el sentido');return false}t.rt=1;t.rev=d.r==='1';t.man=false;RT.ordena(t)},
@@ -195,7 +210,7 @@ const A={
   week:d=>{wk+=+d.n},
   rep:d=>{repMode=d.k},
   share:()=>{share();return false},
-  cliente:()=>{quitar=false;const t=sel();V={v:'cliente',id:t.id,own:1};sheet=null;clPage=0;miBarco=null;barcoAbre=false;clLang=null;played=false},
+  cliente:()=>{quitar=false;const t=sel();V={v:'cliente',id:t.id,own:1};sheet=null;clPage=0;miBarco=null;barcoAbre=false;clLang=null},
   mbab:()=>{barcoAbre=!barcoAbre},
   mbar:d=>{miBarco=+d.h;barcoAbre=false;if(!V.own)try{localStorage.setItem('tc-barco:'+V.id,d.h)}catch(e){}},
   clp:d=>{clPage=+d.i;if(!V.own)try{localStorage.setItem('tc-pag:'+V.id,d.i)}catch(e){}},

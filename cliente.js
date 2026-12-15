@@ -88,7 +88,7 @@ function camino(t,en){
   const spotlight=live?`<div class="cm-spot">${photo?`<img src="${esc(photo)}" alt="">`:''}<div><small>${L('Estás aquí','You are here')} · ${r.segs.slice(0,r.cur+1).filter(z=>z.k==='s').length} ${L('de','of')} ${n}</small><b>${esc(en&&place&&place.en?place.en:live.n)}</b></div></div>`:'';
   const cnow=`<div class="cnow"><span data-tm="foot"></span><b data-tm="falta"></b></div>`;
   /* el mapa va arriba; la tarjeta queda justo abajo y se pega arriba al deslizar (sin aparecer de golpe) */
-  return `${RR.ok?`<div class="cmapa"><div class="mapc" data-tm="mapa">${RT.mapa({R:RR,prog:pg,deco:true,arrows:false})}</div><div class="cmh">⤢ ${L('Toca el mapa para verlo en grande','Tap the map to see it full screen')}</div></div>`:''}<i class="centi"></i>
+  return `${RR.ok?`<div class="cmapa"><div class="mapc" data-tm="mapa">${RT.mapa({R:RR,prog:pg,live:!!t.run,deco:true,arrows:true})}</div><div class="cmh">⤢ ${L('Toca el mapa para verlo en grande','Tap the map to see it full screen')}</div></div>`:''}<i class="centi"></i>
    <div class="camino ${muchas?'muchas':''} ${RR.ok?'conmapa':''}" data-tm="box">${spotlight}<div class="cab"><div><small data-tm="head"></small><b class="tot" data-tm="cl"></b></div><div class="reg"><small>${L('REGRESO · HORA LOCAL','RETURN · LOCAL TIME')}</small><b data-tm="ret"></b>${barcoCli(t)?`<span class="retb">🚢 <b data-tm="retb" data-h="${barcoCli(t)}"></b> ${L('crucero','cruise ship')}</span>`:''}<div class="fx fxc"><div><span class="hlr">🕒 ${L('Ahora','Now')} <b data-tm="hl">${clock(Date.now())}</b></span>${barcoCli(t)?`<span class="hlr">🚢 <b data-tm="hb" data-h="${barcoCli(t)}">${clock(Date.now()+barcoCli(t)*36e5)}</b></span>`:''}</div></div></div></div>
    ${cnow}${ptsH}<div class="fx fxa"><div>${abordo(t,L)}${relojes(t,L,1)}</div></div></div>`;
 }
@@ -125,7 +125,7 @@ function vCliente(){
   let h=cmCabecera(en);
   if(clPage===1){
     const r=t.run,s=r&&!r.end?curSeg(t):null,done=r?r.segs.filter(x=>x.k==='s'&&x.e).length:0;
-    if(!t.run)h+=`<div class="card">${pasos(t,en)}</div>`;
+    h+=`<div class="card cm-status">${pasos(t,en)}</div>`;
     h+=camino(t,en);
     let at=t.run?toMin(clock(t.run.start)):startMin(t);
     h+=`<div class="sec">🗺️ ${L('TU ITINERARIO','YOUR ITINERARY')}</div>`+t.stops.map((x,i)=>{const here=s&&s.k==='s'&&i===done,c=CAT[x.id]||{},f=fotoDe(c.f),d=en?(c.de||c.d):(c.d||c.de),tip=en?(c.tpe||c.tp):(c.tp||c.tpe),m=+x.m||+c.m||0;
@@ -147,9 +147,6 @@ function vCliente(){
    <div class="chips mid"><input id="say" placeholder="${L('Escribe tu mensaje…','Type your message…')}"><button class="chip on" data-a="say" data-de="c">${L('Enviar','Send')} ➤</button></div></div>
    ${cmGuia(en)}`;
 }
-let animAt=0;
-const glitter=()=>`<div class="glit" aria-hidden="true">${Array.from({length:16},(_,i)=>`<i style="left:${(i*43+5)%96}%;--d:${5+i%3*3}px;animation-delay:-${(i*56)%90/10}s"></i>`).join('')}</div>`;
 const vistos=t=>{try{return +localStorage.getItem('cm_visto_'+t.id)||0}catch(e){return 0}};
-function hello(text){let i=0;return `<div class="big hi">${text.split(' ').map(w=>`<span class="w">${[...w].map(c=>`<span class="l" style="animation-delay:calc(${(.7+.06*i++).toFixed(2)}s - var(--el,0s))">${esc(c)}</span>`).join('')}</span>`).join(' ')}<span class="k k1">✨</span><span class="k k2">✨</span></div>`}
 const thread=(t,me,en)=>t.chat.map(m=>{const c=CALRE.exec(m.txt||'');const nt=c?(m.txt.split('\n').slice(1).join('\n').replace(/^💬\s*/,'').trim()):'';return c?`<div class="msg cal ${m.de===me?'me':''}">${'⭐'.repeat(+c[1])}<br>${en?'Rated':'Calificó'} ${c[1]}/5${nt?`<div class="calt">“${esc(nt)}”</div>`:''}<small>${clock(m.t)}</small></div>`:`<div class="msg ${m.de===me?'me':''}">${esc(m.txt)}<small>${clock(m.t)}</small></div>`}).join('');
 
