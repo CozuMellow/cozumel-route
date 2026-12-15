@@ -343,3 +343,19 @@ i.mj{background:repeating-linear-gradient(135deg,#5b4a86 0 5px,#3e3066 5px 10px)
 #gpsav .gb{display:flex;gap:8px;width:100%}#gpsav .gb .btn{margin:0;flex:1.4;padding:12px 8px}#gpsav .gb .btn.ghost{flex:1}
 @keyframes gpsin{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 body.congps{padding-bottom:150px}
+.bsh .bnav{display:flex;align-items:center;justify-content:space-between;gap:8px}.bsh .bnav b{font-size:15px;text-align:center}
+.bsh .bres{display:flex;gap:6px;flex-wrap:wrap}.bsh .bres em{font-style:normal;font-size:12px;padding:4px 9px;border-radius:99px;background:rgba(139,61,255,.2);border:1px solid var(--line)}.bsh .bres em.ok{color:var(--g);border-color:rgba(57,255,156,.4)}.bsh .bres em.wa{color:var(--y);border-color:rgba(255,216,77,.45)}
+.bsh .bpu{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--g);margin:6px 2px 0;display:flex;justify-content:space-between;gap:8px}.bsh .bpu small{color:#bcaee0;font-weight:600;letter-spacing:0;white-space:nowrap}
+.bsh .bsh1{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:10px 11px}.bsh .bsh1.can{opacity:.55}
+.bsh .bsh1 .n{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.bsh .bsh1 .n b{font-size:15px;overflow-wrap:anywhere}.bsh .bsh1 .n i{font-style:normal;font-size:11px;color:#bcaee0}.bsh .tag{color:var(--p);font-weight:800}
+.bsh .btl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:8px;position:relative}
+.bsh .btl:before{content:'';position:absolute;left:10%;right:10%;top:11px;height:2px;background:linear-gradient(90deg,#4da3ff,#39ff9c 45%,#ffd84d 70%,#ff5fc4)}
+.bsh .btl div{text-align:center;position:relative;font-size:10.5px;color:#bcaee0;line-height:1.25;min-width:0}
+.bsh .btl div i{display:block;width:24px;height:24px;margin:0 auto 3px;border-radius:50%;background:#2a1a4d;border:1px solid var(--line);font-style:normal;font-size:13px;line-height:23px}
+.bsh .btl div b{display:block;color:#fff;font-size:13px;white-space:nowrap}.bsh .btl div.kb b{color:var(--y)}.bsh .btl div.ap b:before{content:'≈';opacity:.6}
+.bsh .bwarn{margin:6px 0 0;font-size:12px;color:var(--y);text-align:center}.bsh .bnot{font-size:11px;color:#9c8fc6;text-align:center;margin:2px 0 0}
+/* cuadros de COZUMELLOW: nunca se aplastan; si no cabe, la página desliza */
+.dia .four.seis{flex:0 0 auto!important;max-height:none!important;min-height:0!important;grid-auto-rows:auto}
+.dia .four.seis .tile{justify-content:center;min-height:74px;padding:7px 4px;overflow:visible}
+.dia .four.seis .tile span:empty:before{content:'\00a0'}
+.dia .tarjeta .dos-l{-webkit-line-clamp:1;line-clamp:1}

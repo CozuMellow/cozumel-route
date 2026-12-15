@@ -140,7 +140,7 @@ function horario(t){
 function vDia(){
   const l=dayTours(),t=sel();
   let h=relojes(t,(es,e)=>es,0)+calHTML()+`
-  <div class="chips wrap">${l.map(x=>`<button class="chip ${t&&x.id===t.id?'on':''}" data-a="sel" data-id="${x.id}">${ico(x)} ${startMin(x)!=null?fromMin(startMin(x))+' ':''}${esc((x.client||'Sin nombre').split(' ')[0])}${x.estado==='terminado'?' ✓':''}</button>`).join('')}<button class="chip" data-a="new">＋</button><button class="chip" data-a="go" data-v="barcos">🚢 Barcos</button></div>`;
+  <div class="chips wrap">${l.map(x=>`<button class="chip ${t&&x.id===t.id?'on':''}" data-a="sel" data-id="${x.id}">${ico(x)} ${startMin(x)!=null?fromMin(startMin(x))+' ':''}${esc((x.client||'Sin nombre').split(' ')[0])}${x.estado==='terminado'?' ✓':''}</button>`).join('')}<button class="chip" data-a="new">＋</button><button class="chip" data-a="barcosv">🚢 Barcos</button></div>`;
   const mk=(i,n,v,s='',c='')=>`<button class="tile" data-a="go" data-v="${v}"><i>${i}</i><b>${n}</b><span class="${c}">${s}</span></button>`;
   const neg=`<div class="sec mio">🔒 COZUMELLOW <button data-a="go" data-v="avisos" style="float:right;font-size:13px;padding:2px 10px;margin:-3px 0;border-radius:99px;border:1px solid var(--y);background:transparent;color:var(--y)">🔔 Avisos</button></div><div class="four seis">${mk('📅','Mis tours','todos')}${mk('📌','Lugares','lugares')}${mk('📇','Mis datos','datos')}${(()=>{const c=t&&!isJ(t),ok=c&&Object.values(t.cierre).some(Boolean);return `<button class="tile" data-a="sheet" data-s="dinero"><i>💵</i><b>Dinero</b><span class="${c?ok?'g':'y':'g'}">${c?ok?'✓ Anotado':'Falta':'🥃 '+ventas().length%10+'/10'}</span></button>`})()}${mk('⭐','Reseñas','resenas',(S.resenas||[]).length+' de 5★','g')}${mk('📊','Historial','hist')}</div>`;
   const foot=`<div class="foot">${t&&t.estado!=='terminado'&&!isLive(t)?'<button data-a="cancel">✕ Cancelar tour</button>':'<span></span>'}<button data-a="logout">Cerrar sesión</button></div><div class="foot mid"><span class="ver">Ruta CozuMellow · v1.0</span></div>`;
@@ -421,6 +421,7 @@ function vQr(){
 /* ---------- ventanitas ---------- */
 function sheetHTML(){
   if(sheet==='barcos')return barcosHTML();
+  if(sheet==='bdia')return bdiaHTML();
   if(sheet==='lugar'&&PK)return `<div class="shade" data-a="close"></div><div class="sheet">${lugarHTML()}</div>`;
   if(sheet==='unidad'&&draft){const v=draft.v,l=UNIDADES[v]||[];return `<div class="shade" data-a="close"></div><div class="sheet"><div class="top"><span>${TIPOS[v]||'Vehículo'} · ¿cuál te tocó?</span><button class="x" data-a="close">✕</button></div>
    <div class="g2u">${l.map(n=>`<button class="chip ${draft.unidad===n?'on':''}" data-a="dun" data-n="${esc(n)}">${esc(n.replace(/ (Jeep|Buggy)$/,''))}</button>`).join('')}</div>
@@ -608,7 +609,7 @@ function vResenas(){
   ${[...l].reverse().map(r=>row('⭐',`${esc(r.n||'Sin nombre')}<small>${dayName(r.date,'es')}</small>`,`${r.cap?`<button class="chip" data-a="vercap" data-id="${r.id}" aria-label="Ver captura">🖼️</button>`:''}<button class="chip" data-a="quitares" data-id="${r.id}">✕</button>`)).join('')}`;
 }
 let BARCOS=null;
-function cargaBarcos(){BARCOS='cargando';fetch(CRU_URL).then(r=>r.json()).then(j=>{BARCOS=j.fechas||{};if(V.v==='barcos'||V.v==='nuevo'||sheet==='encuentro')render()}).catch(()=>{BARCOS='error';if(V.v==='nuevo'||sheet==='encuentro')render();if(V.v==='barcos')app().innerHTML=topBar('Barcos')+'<div class="card c">No se pudo cargar la lista. Revisa tu señal y vuelve a entrar.</div>'})}
+function cargaBarcos(){BARCOS='cargando';fetch(CRU_URL).then(r=>r.json()).then(j=>{BARCOS=j.fechas||{};BMETA={oh:j.oficial_hasta||''};if(V.v==='barcos'||V.v==='nuevo'||sheet==='encuentro'||sheet==='bdia')render()}).catch(()=>{BARCOS='error';if(V.v==='nuevo'||sheet==='encuentro'||sheet==='bdia')render();if(V.v==='barcos')app().innerHTML=topBar('Barcos')+'<div class="card c">No se pudo cargar la lista. Revisa tu señal y vuelve a entrar.</div>'})}
 const delDia=date=>(BARCOS&&typeof BARCOS==='object'?BARCOS[date]||[]:[]).filter(x=>x[5]!=='c').sort((a,b)=>String(a[2]).localeCompare(String(b[2])));
 function barcoCampo(o,k){
   if(!BARCOS)cargaBarcos();
@@ -633,6 +634,26 @@ function ponBarco(o,v){
   const x=delDia(o.date).find(b=>b[0]===v);
   o.shipOtro=v==='_otro';o.ship=v&&v[0]!=='_'?v:'';o.arr=x?hhmm(x[2]):'';o.dep=x?hhmm(x[3]):'';o.pier=x&&x[4]?x[4]:'';
   o.p=v==='_no'?'hot':'cru';
+}
+/* ventana "Barcos del día": por muelle, con línea de tiempo (llega, atraca ≈, bajan ≈, a bordo, sale) */
+let BDAY=null,BMETA={};
+const BMU={'Puerta Maya':['🛳️','PUERTA MAYA'],'International Pier (SSA)':['⚓','MUELLE INTERNACIONAL (SSA)'],'Punta Langosta':['🗼','PUNTA LANGOSTA'],'':['📍','MUELLE POR CONFIRMAR']};
+function bdiaHTML(){
+  const d=BDAY||S.day,top=`<div class="shade" data-a="close"></div><div class="sheet bsh"><div class="top"><span>🚢 Barcos del día</span><button class="x" data-a="close">✕</button></div><div class="bnav"><button class="chip" data-a="bdn" data-n="-1" aria-label="Día anterior">◀</button><b>${esc(dayName(d,'es'))}</b><button class="chip" data-a="bdn" data-n="1" aria-label="Día siguiente">▶</button></div>`;
+  if(BARCOS==='cargando'||!BARCOS)return top+'<div class="card c">Cargando…</div></div>';
+  if(BARCOS==='error')return top+'<div class="card c">No se pudo cargar la lista. Revisa tu señal.</div><button class="btn ghost" data-a="breintenta">↻ Intentar otra vez</button></div>';
+  const l=(BARCOS[d]||[]).slice().sort((a,b)=>String(a[2]).localeCompare(String(b[2])));
+  if(!l.length)return top+'<div class="card c">No hay barcos en la lista para este día.</div></div>';
+  const mi=x=>/^\d{4}$/.test(x||'')?+x.slice(0,2)*60+ +x.slice(2):null,F=m=>fromMin(((m%1440)+1440)%1440),g={};
+  l.forEach(x=>{const k=muelleDe(x[4]);(g[k]=g[k]||[]).push(x)});
+  const ks=Object.keys(g).sort((a,b)=>(a===''?9:ORDEN_M.indexOf(a)+1||8)-(b===''?9:ORDEN_M.indexOf(b)+1||8));
+  const act=l.filter(x=>x[5]!=='c'),ar=act.map(x=>mi(x[2])).filter(x=>x!=null),sa=act.map(x=>mi(x[3])).filter(x=>x!=null);
+  const of=BMETA.oh?(d<=BMETA.oh?'<em class="ok">✓ Oficial (APIQROO)</em>':'<em class="wa">⚠️ Horario estimado</em>'):'';
+  let h=top+`<div class="bres"><em>${act.length} ${act.length===1?'barco':'barcos'}</em>${ks.map(k=>{const n=g[k].filter(x=>x[5]!=='c').length;return n?`<em>${BMU[k]?BMU[k][0]:'📍'} ${n}</em>`:''}).join('')}${ar.length&&sa.length?`<em>Primero ${F(Math.min(...ar))} · último sale ${F(Math.max(...sa))}</em>`:''}${of}</div>`;
+  ks.forEach(k=>{const m=BMU[k]||['📍',k.toUpperCase()];h+=`<div class="bpu">${m[0]} ${esc(m[1])}<small>${g[k].length} ${g[k].length===1?'barco':'barcos'}</small></div>`;
+    g[k].forEach(x=>{const c=x[5]==='c',a=mi(x[2]),s=mi(x[3]),ok=a!=null&&s!=null&&s>a,T=(i,n,v,cl='')=>`<div class="${cl}"><i>${i}</i>${n}<b>${v}</b></div>`;
+      h+=`<div class="bsh1 ${c?'can':''}"><div class="n"><b>${esc(x[0])}</b><i>${c?'<span class="tag">✖ CANCELADO</span>':esc(x[1]||'')}</i></div>${c?'':`<div class="btl">${T('🛳️','Llega',a!=null?F(a):'--:--')}${T('⚓','Atraca',ok?F(a+15):'--:--',ok?'ap':'')}${T('🚶','Bajan',ok?F(a+30):'--:--',ok?'ap':'')}${T('⏰','A bordo',s!=null?F(s-60):'--:--','kb')}${T('🌅','Sale',s!=null?F(s):'--:--')}</div>${a!=null&&s!=null&&s<=a?'<p class="bwarn">⚠️ Horario por confirmar</p>':''}`}</div>`})});
+  return h+`<p class="bnot">≈ calculado: atraca 15 min y bajan 30 min después de llegar · a bordo 1 h antes de salir${BMETA.oh?` · oficial hasta ${esc(short(BMETA.oh))}`:''}</p></div>`;
 }
 function vBarcos(){
   if(BARCOS==='error')BARCOS=null;

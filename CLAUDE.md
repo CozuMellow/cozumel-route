@@ -106,3 +106,7 @@ Se prueba con Playwright contra una copia de `index.html` que carga un `fake.js`
 - Estrellas del cliente: tocar solo selecciona (`V.rsel`; tocar la misma la quita); botón "Enviar calificación" (`rsend`) manda UN mensaje `★N …` y, si son 1–3, el comentario en el mismo mensaje tras `\n💬 `. Después queda fija.
 - Ventana de la liga: botón "🔗 Abrir liga" al final.
 - Avisos por GPS (en `cronometro.js`, `GP`, `gpsSync`/`gpsLee`/`gpsPropone`/`gpsHaz`): solo panel y tour en curso; `watchPosition`; geocerca 150–350 m según precisión (ignora > 300 m), 2 lecturas seguidas; "¿Ya salieron?" al alejarse +150 m tras 3 min en la parada. Aviso fijo abajo (`#gpsav`, Sí/Ahora no) + notificación del sistema con botón `gpsok` (sw.js manda `postMessage({gps})` a la app). Nunca marca solo. Interruptor en Mis avisos (`localStorage cm_gps`).
+
+## Cambios del 15 dic 2026 (2:30 am)
+- Botón 🚢 Barcos del panel abre la ventana `sheet='bdia'` (`bdiaHTML`, `BDAY`, `bdn`): resumen del día, por muelle (sin muelle → "Muelle por confirmar"), tarjeta por barco con Llega → Atraca ≈ (+15) → Bajan ≈ (+30) → A bordo (salida − 1 h) → Sale; "n/a" → "--:--"; si sale antes de llegar, "Horario por confirmar"; `BMETA.oh` = `oficial_hasta` del json ("✓ Oficial (APIQROO)" o "⚠️ Horario estimado"). Like a Local usa el mismo json y la misma regla de 1 h. `vBarcos` queda sin uso.
+- Panel: los 6 cuadros de COZUMELLOW (`.four.seis`) ya no se aplastan (alto según su contenido; si no cabe, la página desliza); punto de encuentro en la tarjeta a 1 línea.
