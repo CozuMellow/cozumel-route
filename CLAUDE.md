@@ -66,3 +66,4 @@ Se prueba con Playwright contra una copia de `index.html` que carga un `fake.js`
 - "Cómo llegar" del cliente (`encUrl`): `maps/dir/?api=1&destination=lat,lon` al punto de encuentro del tour.
 - Mapas: marcadores con el emoji de cada lugar (`R.ids`, `CAT[id].e`), separados para no encimarse; tocar cualquier `.mapc` abre pantalla completa (`mapaFull`, − ＋ ✕).
 - Mis lugares se ordena por km de la vuelta (`lugOrden()`). Texto no seleccionable (`user-select:none`, salvo inputs); `leeGPS` avisa de ligas cortas; vehículo sin iluminar hasta elegir; `flota()` usa margen temporal para evitar saltos de scroll.
+- Mis lugares → formulario de lugar: mapa con pin tocable (`.pinmap[data-pl]`, vistas Zoom/Isla/Norte/Centro/Sur con `LD.z`); tocar guarda `LD.g` y limpia la liga; se quitó "Estoy aquí" de ahí (el handler `lugaqui` queda sin uso).

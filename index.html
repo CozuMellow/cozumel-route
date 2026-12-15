@@ -3445,9 +3445,10 @@ function vLugares(){
 function ubicacionLugar(d){
   const p=d.g&&d.g.length===2?RT.gps2px(d.g[0],d.g[1]):RT.POS0[d.id],e=p?RT.enRuta(p):null;
   const pin=p?`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#ff5fc4" stroke="#fff" stroke-width="1.6"/><text x="${p[0]}" y="${p[1]+2.6}" font-size="7" text-anchor="middle" fill="#190a33" font-weight="800">★</text>`:'';
-  return `<p class="m">Ubicación en el mapa</p><div class="two"><button class="chip on" data-a="lugaqui">📍 Estoy aquí</button><button class="chip ${d.verLiga?'on':''}" data-a="luglink">🔗 Liga de Maps</button></div>
+  return `<p class="m">Ubicación en el mapa</p><p class="m">Toca el mapa para poner el pin donde está el lugar (toca otra vez para moverlo).</p><div class="two" style="grid-template-columns:repeat(5,1fr)">${[['aqui','Zoom'],['isla','Isla'],['n','Norte'],['c','Centro'],['s','Sur']].map(([k,t])=>`<button class="chip ${(d.z||'aqui')===k?'on':''}" style="padding:8px 2px;font-size:12.5px" data-a="lugz" data-v="${k}">${t}</button>`).join('')}</div>
+  <div class="two" style="grid-template-columns:1fr"><button class="chip ${d.verLiga?'on':''}" data-a="luglink">🔗 Liga o coordenadas de Maps</button></div>
   ${d.verLiga?`<label>Liga de Google Maps o coordenadas<input data-lg="liga" value="${esc(d.liga||'')}" placeholder="https://www.google.com/maps/…@20.42,-86.97"></label><p class="m" id="ligahint">${d.liga&&!leeGPS(d.liga)?'⚠️ No pude leer esa liga. ':''}Las ligas cortas (maps.app.goo.gl) no se pueden leer. En Google Maps deja presionado el lugar: arriba salen las coordenadas; tócalas para copiarlas y pégalas aquí.</p>`:''}
-  ${p?`<div class="mapc">${RT.mapa({view:[p[0]-62,p[1]-48,124,96],extra:[pin]})}</div><div class="card"><div class="m">${d.g?'UBICACIÓN GUARDADA':'UBICACIÓN POR OMISIÓN'}</div>${d.g?`<div class="big g" style="font-size:17px">${d.g[0]}, ${d.g[1]}</div>`:''}<div class="m">≈ ${f1(e.s)} km del centro${e.d>.5?` · desvío ${f1(e.d)} km`:''}</div></div>`:'<p class="m">Sin ubicación: no saldrá en el mapa ni se calculará su manejo.</p>'}`}
+  ${p?`<div class="mapc pinmap" data-pl="1">${RT.mapa({view:(d.z||'aqui')==='aqui'?[p[0]-62,p[1]-48,124,96]:PKV[d.z]||undefined,extra:[pin]})}</div><div class="card"><div class="m">${d.g?'UBICACIÓN GUARDADA':'UBICACIÓN POR OMISIÓN'}</div>${d.g?`<div class="big g" style="font-size:17px">${d.g[0]}, ${d.g[1]}</div>`:''}<div class="m">≈ ${f1(e.s)} km del centro${e.d>.5?` · desvío ${f1(e.d)} km`:''}</div></div>`:'<p class="m">Sin ubicación: no saldrá en el mapa ni se calculará su manejo.</p>'}`}
 function vMiRuta(){
   const L=RT.LOOP,v=RT.vuelta(),poly=`<polyline points="${L.concat([L[0]]).map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="none" stroke="#ff5fc4" stroke-width="2.4" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>`;
   const con=LUG.map(c=>{const p=RT.posDe({id:c.id});return p?{c,p,e:RT.enRuta(p)}:null}).filter(Boolean).sort((a,b)=>a.e.s-b.e.s);
@@ -3725,12 +3726,13 @@ const A={
   pkusar:()=>pkUsar(),
 
   luglink:()=>{LD.verLiga=!LD.verLiga},
+  lugz:d=>{LD.z=d.v},
   lugaqui:()=>{if(!navigator.geolocation){toast('Este teléfono no da la ubicación');return false}
     navigator.geolocation.getCurrentPosition(q=>{const g=[+q.coords.latitude.toFixed(5),+q.coords.longitude.toFixed(5)];if(g[0]>19&&g[0]<22&&g[1]>-88&&g[1]<-85){LD.g=g;toast('✓ Ubicación guardada')}else toast('Estás fuera de Cozumel: usa la liga de Maps');render()},()=>toast('No pude ver tu ubicación. Activa el GPS y el permiso del navegador'),{enableHighAccuracy:true,timeout:15000});return false},
   sinfoto:()=>{LD.nueva='';LD.f=''},
   lugsave:()=>{if(!LD.n.trim()){toast('Escribe el nombre en español');return false}
     if(LD.liga&&LD.liga.trim()&&!leeGPS(LD.liga)){toast('No pude leer la liga de Maps: usa las coordenadas');return false}
-    const{volver,esNuevo,nueva,liga,verLiga,...o}=LD;o.m=num(o.m)||60;o.e=o.e.trim()||'📍';
+    const{volver,esNuevo,nueva,liga,verLiga,z,...o}=LD;o.m=num(o.m)||60;o.e=o.e.trim()||'📍';
     if(nueva){const id='p_'+uid();FOTOS[id]=nueva;o.f='fs:'+id;API.saveFoto(id,nueva).catch(()=>toast('No se pudo guardar la foto'))}
     const i=LUG.findIndex(c=>c.id===o.id);setCat(i<0?[...LUG,o]:LUG.map(c=>c.id===o.id?o:c));guardaLugares();
     if(volver==='nuevo'&&draft&&esNuevo)draft.stops.push({id:o.id,n:o.n,m:DUR});V={v:volver};LD=null;toast('✓ Lugar guardado')},
@@ -3821,7 +3823,8 @@ function addStop(t,id){if(t.stops.some(s=>s.id===id))return;const s={id,n:CAT[id
 let fullW=100;
 function mapaFull(svg){let el=document.getElementById('fullmap');if(!el){el=document.createElement('div');el.id='fullmap';el.className='fullmap';document.body.appendChild(el)}fullW=100;
   el.innerHTML=`<div class="fb"><span>🗺️ Cozumel</span><button data-z="-">−</button><button data-z="+">＋</button><button data-z="x">✕</button></div><div class="fv">${svg}</div>`;el.style.display='flex'}
-document.addEventListener('click',e=>{const zb=e.target.closest('#fullmap [data-z]');if(zb){const el=document.getElementById('fullmap'),z=zb.dataset.z;if(z==='x'){el.style.display='none';el.innerHTML='';return}fullW=Math.max(100,Math.min(400,fullW+(z==='+'?60:-60)));const sv=el.querySelector('svg');if(sv)sv.style.width=fullW+'%';return}
+document.addEventListener('click',e=>{const pl=e.target.closest('.pinmap[data-pl]');if(pl&&LD){const sv=pl.querySelector('svg');if(sv&&sv.getScreenCTM){const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse()),g=RT.px2gps(q.x,q.y);if(g[0]>20.25&&g[0]<20.62&&g[1]>-87.05&&g[1]<-86.7){LD.g=g;LD.liga='';render()}}return}
+  const zb=e.target.closest('#fullmap [data-z]');if(zb){const el=document.getElementById('fullmap'),z=zb.dataset.z;if(z==='x'){el.style.display='none';el.innerHTML='';return}fullW=Math.max(100,Math.min(400,fullW+(z==='+'?60:-60)));const sv=el.querySelector('svg');if(sv)sv.style.width=fullW+'%';return}
   const mc=e.target.closest('.mapc');if(mc&&!mc.classList.contains('pinmap')&&!e.target.closest('[data-a]')){const sv=mc.querySelector('svg');if(sv){mapaFull(sv.outerHTML);return}}
   const pm=e.target.closest('.pinmap');if(pm&&PK){const sv=pm.querySelector('svg');if(sv&&sv.getScreenCTM){const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse()),g=RT.px2gps(q.x,q.y);if(g[0]>20.25&&g[0]<20.62&&g[1]>-87.05&&g[1]<-86.7){PK.g=g;PK.msg='✓ Pin puesto';PK.ok=true;render()}}return}
   const b=e.target.closest('[data-a]');if(!b)return;if(A[b.dataset.a](b.dataset)===false)return;save();render()});
