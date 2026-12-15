@@ -75,7 +75,7 @@ html:has(.cm-adminchat){overflow:hidden}
  #app.p2>.cm-talk{height:62dvh}
 }
 #app .mapc:not(.pinmap){position:relative}
-#app .mapc:not(.pinmap)::after{position:absolute;top:8px;left:9px;content:"N";color:white;pointer-events:none;font-weight:800;text-align:center;line-height:20px;width:42px;height:42px;border:1px solid #abf8ff88;border-radius:50%;background:linear-gradient(72deg,transparent 50%,#ffffff 51%) 13px 19px/8px 16px no-repeat,linear-gradient(-72deg,transparent 50%,#ff58ac 51%) 21px 19px/8px 16px no-repeat,#071736b0}
+#app .mapc:not(.pinmap)::after{position:absolute;top:8px;left:9px;content:"N";color:white;pointer-events:none;font-weight:800;text-align:center;line-height:20px;width:42px;height:42px;border:1px solid #abf8ff88;border-radius:50%;background:conic-gradient(from 154deg at 50% 0,#ff58ac 0 26deg,#fff 26deg 52deg,transparent 52deg) center 18px/18px 17px no-repeat,#071736b0}
 
 /* Configuración y respuestas rápidas */
 #app.dia .four.seis{grid-template-columns:repeat(3,minmax(0,1fr))}

@@ -10,6 +10,55 @@ const finG=t=>t.fin==='ot'?(gOk(t.finG)?t.finG:null):(ENC[t.fin]?ENC[t.fin].g:nu
 const finNom=(t,en)=>t.fin==='ot'?(t.finN||(en?'another place':'otro lugar')):(ENC[t.fin]?ENC[t.fin].n:'');
 /* "Cómo llegar" del cliente: directo al punto de encuentro de su tour */
 const encUrl=t=>{const g=encG(t);if(g)return `https://www.google.com/maps/dir/?api=1&destination=${g[0]},${g[1]}`;if(t.enc==='ho'&&t.encN)return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(t.encN+' Cozumel')}`;return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((t.pier||t.place||'Muelle')+' Cozumel')}`};
+/* Mi ruta. Las coordenadas de los lugares y de la carretera permanecen fijas.
+   Solo desplazamos las etiquetas. La separación depende de la escala del mapa. */
+function posicionesRuta(lugares,ancho){
+  const z=ancho/332, escala=z*(1+.23*(1-z)), margen=13*escala, paso=26*escala;
+  const puntos=lugares.map(({p})=>p.slice());
+  const limitar=q=>{
+    q[0]=Math.min(336-margen,Math.max(4+margen,q[0]));
+    q[1]=Math.min(378-margen,Math.max(34+margen,q[1]));
+  };
+  puntos.forEach(limitar);
+  for(let vuelta=0;vuelta<36;vuelta++){
+    let cambio=false;
+    for(let i=0;i<puntos.length;i++)for(let j=0;j<i;j++){
+      const a=puntos[i],b=puntos[j];
+      let x=a[0]-b[0],y=a[1]-b[1];
+      if(Math.abs(x)>=paso||Math.abs(y)>=paso)continue;
+      const d=Math.hypot(x,y);
+      if(d>=paso-.01*escala)continue;
+      if(d<.0001){x=Math.cos(i*2.4+j);y=Math.sin(i*2.4+j)}
+      else{x/=d;y/=d}
+      const m=(paso-d)*.5;
+      a[0]+=x*m;a[1]+=y*m;b[0]-=x*m;b[1]-=y*m;
+      limitar(a);limitar(b);cambio=true
+    }
+    if(!cambio)break
+  }
+  return {puntos,escala}
+}
+function pinesRuta(lugares,ancho,capa){
+  const {puntos,escala}=posicionesRuta(lugares,ancho);
+  const lineas=[],marcas=[];
+  lugares.forEach(({c,p},i)=>{
+    const [x,y]=puntos[i];
+    const guia=`M0 0L${(x-p[0])/escala} ${(y-p[1])/escala}`;
+    const origen=`translate(${p[0]} ${p[1]}) scale(${escala})`;
+    const destino=`translate(${x} ${y}) scale(${escala})`;
+    if(capa){
+      const linea=capa.children[i];
+      linea.setAttribute('transform',origen);
+      linea.children[0].setAttribute('d',guia);
+      linea.children[1].setAttribute('d',guia);
+      capa.children[lugares.length+i].setAttribute('transform',destino);
+      return
+    }
+    lineas.push(`<g transform="${origen}"><path d="${guia}" stroke="#111637" stroke-width="2.5"/><path d="${guia}" stroke="#fff" stroke-width="1.2"/><circle r="1.9" fill="white" stroke="#331448" stroke-width=".7"/></g>`);
+    marcas.push(`<g transform="${destino}"><title>${esc(c.n)}</title><circle r="11.3" fill="#24153d" stroke="#ff65be" stroke-width="1.5"/><text y="5.4" text-anchor="middle" font-size="15">${esc(c.e||'📍')}</text></g>`)
+  });
+  return lineas.join('')+marcas.join('')
+}
 const MREG={};let MREGN=0;
 const RT=(()=>{
   if(typeof MAPA==='undefined')window.MAPA={isl:[],roads:['0,0 1,1'],av:''};
@@ -116,6 +165,7 @@ const RT=(()=>{
         g+=`<circle cx="${q[0]}" cy="${q[1]}" r="${r}" ${i?'data-stop="'+i+'"':''} fill="${i===0?'#ffd84d':done?'#39ff9c':'#ff5fc4'}" stroke="#fff" stroke-width="1.4"/>`+(em?`<text x="${q[0]}" y="${q[1]+r*.36}" font-size="${r*1.15}" text-anchor="middle">${esc(em)}</text>`:`<text x="${q[0]}" y="${q[1]+r*.36}" font-size="${r*1.1}" font-weight="800" text-anchor="middle" fill="#190a33">${i}</text>`)
         +(i>0&&!last?`<circle cx="${q[0]-r*.78}" cy="${q[1]-r*.78}" r="${r*.42}" fill="#190a33" stroke="#fff" stroke-width=".6"/><text x="${q[0]-r*.78}" y="${q[1]-r*.78+r*.15}" font-size="${r*.5}" font-weight="800" text-anchor="middle" fill="#fff">${i}</text>`:'')})}}
     (o.extra||[]).forEach(e=>g+=e);
+    if(o.lugares)g+=`<g class="cm-pines">${pinesRuta(o.lugares,v[2])}</g>`;
 
     return `<svg viewBox="${v.join(' ')}" data-mid="${mid}" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;${o.full?'height:100%':'border-radius:14px;background:#16214f'}" role="img" aria-label="${V.v==='cliente'&&(clLang||tour(V.id)?.lang)==='en'?'Map of Cozumel':'Mapa de Cozumel'}">${g}${o.full?'':`<text x="${v[0]+v[2]-3}" y="${v[1]+v[3]-3}" font-size="5.5" text-anchor="end" fill="#9fb4d6" opacity=".8">© OpenStreetMap</text>`}</svg>`}
   function vuelta(){let t=0;for(let k=0;k<LOOPKM;k+=.5){const s=k+.25;let i=1;while(i<LOOPS.length-1&&LOOPS[i]*F<s)i++;const q=LOOP[i];t+=.5/(enCiudad(q[0],q[1])?40:70)*60}return{km:LOOPKM,min:Math.round(t)}}
@@ -164,10 +214,16 @@ function fzClamp(v){const v0=FZ.v0,w=Math.max(v0[2]/7,Math.min(v0[2],v[2])),h=w*
   if(!dentro&&P.length){let best=null;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1;let t=((px-a[0])*dx+(py-a[1])*dy)/L;t=t<0?0:t>1?1:t;const x=a[0]+t*dx,y=a[1]+t*dy,d=(px-x)**2+(py-y)**2;if(!best||d<best[2])best=[x,y,d]}
     const m=Math.min(w,h)*.22,dd=Math.sqrt(best[2]);if(dd>m){px=best[0]+(px-best[0])*m/dd;py=best[1]+(py-best[1])*m/dd}}
   const cx=cl(px,v0[0]+w/2,v0[0]+v0[2]-w/2),cy=cl(py,v0[1]+h/2,v0[1]+v0[3]-h/2);return[cx-w/2,cy-h/2,w,h]}
-function fzSet(v,redo){FZ.v=fzClamp(v);const m=document.getElementById('fmmap');if(!m)return;
+function fzSet(v,redo){const ancho=FZ.v[2];FZ.v=fzClamp(v);const m=document.getElementById('fmmap');if(!m)return;
+  if(FZ.o.lugares){
+    const svg=m.querySelector('svg');if(!svg)return;
+    svg.setAttribute('viewBox',FZ.v.join(' '));
+    if(ancho!==FZ.v[2])pinesRuta(FZ.o.lugares,FZ.v[2],svg.querySelector('.cm-pines'));
+    return
+  }
   if(redo){m.innerHTML=RT.mapa(Object.assign({},FZ.o,{full:true,deco:true,arrows:true,view:FZ.v}));cmSync(m);return}
   const sv=m.querySelector('svg');if(sv)sv.setAttribute('viewBox',FZ.v.join(' '))}
-let fzT=0;const fzLater=()=>{clearTimeout(fzT);fzT=setTimeout(()=>fzSet(FZ.v,true),180)};
+let fzT=0;const fzLater=()=>{clearTimeout(fzT);fzT=setTimeout(()=>{if(FZ)fzSet(FZ.v,true)},180)};
 function fzZoom(f,cx,cy){const v=FZ.v;if(cx==null){cx=v[0]+v[2]/2;cy=v[1]+v[3]/2}const w=v[2]/f,h=v[3]/f;fzSet([cx-(cx-v[0])/f,cy-(cy-v[1])/f,w,h]);fzLater()}
 function fzUnit(){const m=document.getElementById('fmmap'),r=m.getBoundingClientRect(),v=FZ.v,u=Math.max(v[2]/r.width,v[3]/r.height);return{r,u,ox:(r.width-v[2]/u)/2,oy:(r.height-v[3]/u)/2}}
 function fzPt(x,y){const{r,u,ox,oy}=fzUnit(),v=FZ.v;return[v[0]+(x-r.left-ox)*u,v[1]+(y-r.top-oy)*u]}
