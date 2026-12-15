@@ -57,20 +57,43 @@ function camino(t,en){
    <div class="camino ${muchas?'muchas':''} ${RR.ok?'conmapa':''}" data-tm="box"><div class="cab"><div><small data-tm="head"></small><b class="tot" data-tm="cl"></b></div><div class="reg"><small>${L('REGRESO','BACK AT')}</small><b data-tm="ret"></b>${barcoCli(t)?`<span class="retb">🚢 <b data-tm="retb" data-h="${barcoCli(t)}"></b> ${L('crucero','cruise ship')}</span>`:''}<div class="fx fxc"><div><span class="hlr">🕒 ${L('Ahora','Now')} <b data-tm="hl">${clock(Date.now())}</b></span>${barcoCli(t)?`<span class="hlr">🚢 <b data-tm="hb" data-h="${barcoCli(t)}">${clock(Date.now()+barcoCli(t)*36e5)}</b></span>`:''}</div></div></div></div>
    ${cnow}${ptsH}<div class="fx fxa"><div>${abordo(t,L)}${relojes(t,L,1)}</div></div></div>`;
 }
+// Bienvenida del cliente. Comparte datos y acciones con las otras pestañas.
+function bienvenidaCM(t,en,L,hora,name){
+  const icon=cmIcon;
+  const step=etapa(t), keys=['mail','check','car','play','flag'], idx=en?2:1;
+  const meet=t.meet[en?'en':'es']||t.meet.es||t.meet.en||'';
+  const unread=t.chat.filter(m=>m.de==='f').length>vistos(t);
+  const nav=[L('Bienvenida','Welcome'),L('Recorrido','My tour'),L('Contacto','Contact')];
+  const saved=yaInstalada();
+  return `<div class="cm-welcome" lang="${en?'en':'es'}">
+    ${V.own?`<button class="chip back" data-a="go" data-v="dia">‹ Volver a mi panel</button>`:''}
+    <div class="cm-brand">${cmLogo}
+    <button data-a="lang" aria-label="${L('Cambiar a inglés','Switch to Spanish')}"><b class="${en?'sel':''}">EN</b><b class="${en?'':'sel'}">ES</b></button></div>
+    <nav>${nav.map((n,i)=>`<button data-a="clp" data-i="${i}" ${i?'':'aria-current="page"'}>${icon(['home','route','chat'][i])}${n}</button>`).join('')}</nav>
+    <header class="cm-sky"><h1>${L('¡Hola','Hi')}${name?', '+name:''}!</h1><p>${L('Soy Fernando, tu guía local en Cozumel.','I’m Fernando, your local guide in Cozumel.')}</p></header>
+    <section><div class="cm-state">${L('Estado del tour','Tour status')}<b>${ETAPAS[step-1][idx]}</b></div>
+    <ol>${ETAPAS.map((s,i)=>`<li class="${i<step?'passed':''}" ${i+1===step?'aria-current="step"':''}><i>${icon(keys[i])}</i>${s[idx]}</li>`).join('')}</ol></section>
+    <section class="cm-info"><b>${L('TU TOUR','YOUR TOUR')} · ${dayName(t.date,en?'en':'es')}</b>
+    <div>${icon('pin')}<strong>${hora}</strong>${meet?`<span>${esc(meet)}</span>`:''}</div>
+    ${t.ind?`<p>💡 ${esc(t.ind)}</p>`:''}
+    <div>${icon('people')}<span>${[t.a+t.n+' '+L('personas','people'),esc(veh(t)),esc(t.ship)].filter(Boolean).join(' · ')}</span></div></section>
+    <div class="cm-tools">
+    <a href="${encUrl(t)}" target="_blank" rel="noopener">${icon('map')}${L('Punto de encuentro','Meeting point')}<small>Google Maps</small></a>
+    <button data-a="clp" data-i="1">${icon('route')}${L('Itinerario','Itinerary')}<small>${L('Paradas y horarios','Stops & times')}</small></button>
+    <button data-a="clp" data-i="2">${icon('chat')}${unread?`<em aria-label="${L('Mensaje nuevo','New message')}"></em>`:''}${L('Contáctame','Contact me')}<small>${L('Chat con Fernando','Chat with Fernando')}</small></button></div>
+    <button class="cm-save" ${saved?'disabled':'data-a="install"'}>${icon(saved?'check':'phone')}${saved?L('Ya tienes la app instalada','App installed'):L('Guarda tu tour en tu celular','Save your tour on your phone')}${saved?'':'<b>›</b>'}</button>
+    <a class="cm-sky cm-local" target="_blank" rel="noopener" href="${GUIA}"><strong>${L('Vive la isla como local','Live the island like a local')}</strong><p>${L('Playas, comida, ferri y clima','Beaches, food, ferry & weather')}</p><b>${L('Abrir mi guía gratis','Open my free guide')} ›</b></a>
+  </div>`;
+}
 function vCliente(){
   const t=tour(V.id);if(!t){V={v:'dia'};return vDia()}
   const en=(clLang||t.lang)==='en',L=(es,e)=>en?e:es,name=esc((t.client||'').split(' ')[0]);
   const hora=startMin(t)!=null?fromMin(startMin(t)):'--:--';
   if(cerrada(t)){const head=(V.own?`<button class="chip back" data-a="go" data-v="dia">‹ Volver a mi panel</button>`:'')+`<div class="top"><span>🚙 COZUMELLOW</span><button class="chip" data-a="lang">${en?'<b class="g">EN</b> | ES':'EN | <b class="g">ES</b>'}</button></div>`;return vFin(t,en,head)+(quitar?quitarHTML(en):'')}
+  if(clPage===0)return bienvenidaCM(t,en,L,hora,name);
   let h=(V.own?`<button class="chip back" data-a="go" data-v="dia">‹ Volver a mi panel</button>`:'')+`<div class="top"><span>🚙 COZUMELLOW</span><button class="chip" data-a="lang">${en?'<b class="g">EN</b> | ES':'EN | <b class="g">ES</b>'}</button></div>
   <div class="chips mid">${[L('Bienvenida','Welcome'),L('Recorrido','My tour'),L('Contacto','Contact')].map((l,i)=>`<button class="chip ${clPage===i?'on':''}" data-a="clp" data-i="${i}">${l}</button>`).join('')}</div>`;
   const guia=`<a class="guide" href="${GUIA}" target="_blank" rel="noopener"><div class="kick">${L('ANTES DE LLEGAR A COZUMEL','BEFORE YOU GET TO COZUMEL')}</div><div class="big">${L('Vive la isla como local','Live the island like a local')} 🌴</div><div>${L('Playas, comida, ferri y clima: mis secretos de la isla en tu bolsillo.','Beaches, food, ferry and weather: my island secrets in your pocket.')}</div><p>${L('Sin anuncios, sin registros y contigo aun sin señal ✨','No ads, no sign-up, and with you even offline ✨')}</p><span class="gbtn">${L('Abrir mi guía gratis','Open my free guide')}</span></a>`;
-  if(clPage===0&&!played){played=true;animAt=Date.now()}const el=(Date.now()-animAt)/1000,anim=el<5;
-  if(clPage===0)return h+`<div class="hero ${anim?'anim':''}" style="--el:${el.toFixed(2)}s">${glitter()}<div class="em"><span class="sun">🌅</span><span class="car">🚙</span><span class="palm">🌴</span></div>${hello(L('¡Hola','Hi')+', '+(t.client||'').split(' ')[0]+'!')}<div class="sub">${L('Soy Fernando, tu guía local en Cozumel.','I’m Fernando, your local guide in Cozumel.')}</div></div>
-   <div class="card">${pasos(t,en)}</div>
-   <div class="card"><div class="m">${L('TU TOUR','YOUR TOUR')} · ${dayName(t.date,en?'en':'es')}</div><div class="big">📍 ${hora}</div>${t.meet[en?'en':'es']||t.meet.es?`<div class="m">${esc(t.meet[en?'en':'es']||t.meet.es)}</div>`:''}${t.ind?`<div class="m ind">💡 ${esc(t.ind)}</div>`:''}<div class="m">${[`${t.a+t.n} ${L('personas','people')}`,veh(t),t.ship&&`🚢 ${L('Barco','Ship')}: ${esc(t.ship)}`].filter(Boolean).join(' · ')}</div></div>
-   <div class="acc"><a target="_blank" rel="noopener" href="${encUrl(t)}"><i>🗺️</i>${L('Punto de encuentro','Meeting point')}<small>${L('Abrir en Google Maps','Open in Google Maps')}</small></a><button data-a="clp" data-i="1"><i>🚙</i>${L('Itinerario','Itinerary')}<small>${L('Paradas y horarios','Stops & times')}</small></button><button data-a="clp" data-i="2"><i>💬${t.chat.filter(m=>m.de==='f').length>vistos(t)?'<b></b>':''}</i>${L('Contáctame','Contact me')}<small>${L('Chat con Fernando','Chat with Fernando')}</small></button></div>
-   ${yaInstalada()?row('✅',`${L('Ya tienes la app instalada','You already have the app')}<small>${L('Si la cierras, búscala en tu pantalla de inicio.','If you close it, look for it on your home screen.')}</small>`,'',''):row('📲',`${L('Guarda tu tour en tu celular','Save your tour on your phone')}<small>${L('Tenlo a un toque el día del paseo. Al terminar, puedes borrarlo.','One tap away on tour day. You can delete it afterwards.')}</small>`,'›','data-a="install"')}${guia}`;
   if(clPage===1){
     const r=t.run,s=r&&!r.end?curSeg(t):null,done=r?r.segs.filter(x=>x.k==='s'&&x.e).length:0;
     if(!t.run)h+=`<div class="card">${pasos(t,en)}</div>`;

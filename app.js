@@ -155,6 +155,7 @@ const A={
   cancel:()=>{const t=sel();if(armed!==t.id){armed=t.id;toast('Toca otra vez para cancelar el tour de '+t.client);setTimeout(()=>armed=0,4000);return false}armed=0;t.estado='cancelado';S.sel=null;toast('Tour cancelado')},
   logout:()=>{API.signOut();return false},
   go:d=>{V={v:d.v};sheet=null;draft=null;porBorrar=null},
+  calexpand:()=>{calOpen=!calOpen;calM=0},
   caltoggle:()=>{calM=0;S.day=today();S.sel=null},
   calnav:d=>{if(calOpen)calM+=+d.n;else{S.day=addDays(S.day,7*d.n);S.sel=null}},
   pick:d=>{S.day=d.d;S.sel=null},
