@@ -72,3 +72,15 @@ Se prueba con Playwright contra una copia de `index.html` que carga un `fake.js`
 - `PAMPAM` (10 lugares nuevos: mz Mezcalito's, cl Coco Loco, cr Chen Río, sm San Martín, mi El Mirador, mo Mojito Factory, ch Chula's, tg Tortugas, mb Money Bar, bf Bee Friendly) y `PAMTX` (textos largos para sg, pm, ps, tq = Rancho Alejandra, rb = Rancho Buenavista). Se aplican una sola vez (`migra()` en `panel()`, marca `ajustes/extra.mig=3`); solo reemplaza una descripción si la nueva es más larga. Textos completos en el doc del proyecto `claude/fichas-pampam.md`.
 - Posiciones por omisión de esos lugares en `POS0` (estimadas del mapa de PamPam; Fernando las corrige con el pin). Zacil cerró: no se agrega.
 - Mapa a pantalla completa (`mapaFull(mid)`, `MREG`, `FZ`): encabezado con resumen, zoom con dos dedos/rueda/doble toque, botones ＋ − ⤢, ruta con brillo y flujo animado (`RT.mapa({full:true})`), tarjetas de paradas que acercan el mapa. Bilingüe en la vista del cliente.
+
+## Cambios del 15 dic 2026 (madrugada)
+- Migración `mig=4` (`PAM4`, `PAMTX4`, `ICO4`): El Cedral (`ced`), textos largos de Cenote Jade y de "Comida frente al mar" (= El Mirador Restaurant), Chula's en costa oeste, iconos 🏖️ en playas (ce, mz, cl, cr, sm), 🦇 Cenote Jade, 🔦 Cuevas (solo si seguían con el icono original). Cenote Jade en POS0 con su Plus Code exacto.
+- Punto de encuentro: sin cuadro de texto; botones 7-Eleven, Faro/Starbucks, Palmeras, 🏨 Hotel (lista, `encK='hot'`) y 📍 Otra dirección (pin directo, `encK='dir'`). `tour.ind` = indicaciones extra (las ve el cliente).
+- Checklist (opción B): `checkHTML` con Sí/No para Confirmado y Voy en camino, 3 botones en la parada actual (`cks`), horas editables con el selector (`cktime` → `ckHoraOk`), `deshacer(t)`.
+- Reloj: `fmtHora` pone los dos puntos al escribir.
+- Mis tours: colores por estado (`estK`, `ESTI`) y etiqueta "Por cobrar".
+- Atrás del celular: `syncHist()` deja una entrada en el historial fuera de la pantalla principal; `popstate` → `atras()`. iPhone instalado: deslizar desde la orilla izquierda.
+- Cliente: botones de Welcome con línea chica (Punto de encuentro / Itinerario / Contáctame); tarjeta flotante con hora local bajo REGRESO, círculos más grandes y transición suave en ambos sentidos (margen animado).
+- Mapa a pantalla completa: fila de circulitos + una tarjeta con flechas ‹ › (`fzSel`).
+- WhatsApp: `qrCard(t)` = imagen 16:9 con el QR para que no se recorte.
+- Letra grande: chips y encabezados con salto de línea, `html,body{overflow-x:clip}`; probado con texto al 130 % y 200 %.
