@@ -35,7 +35,7 @@ function vFin(t,en,head){
 /* ---------- vista del cliente ---------- */
 /* crucero: hora de estar a bordo (30 min antes de que salga) en hora local y del barco */
 function abordo(t,L){
-  const d=t.p==='cru'&&toMin(t.dep||'');if(d==null||d===false)return '';const hb=barcoCli(t),ab=d-30;
+  const d=t.p==='cru'&&toMin(t.dep||'');if(d==null||d===false)return '';const hb=barcoCli(t),ab=d-60;
   return `<div class="abordo"><span>🚢 <small>${L('A bordo','All aboard')}</small><b>≈ ${fromMin(ab)}</b>${hb?`<em>${fromMin(ab+hb*60)} ${L('crucero','ship')}</em>`:''}</span><span class="sale">${L('Sale','Departs')} ${fromMin(d)}</span></div>`;
 }
 /* cuánto del recorrido llevan (0..tramos): los tramos de manejo ya hechos más lo que va del actual */
