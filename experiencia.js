@@ -105,7 +105,9 @@ function personaliza(t,p,lang){
  return p[lang].replace(/\{(\w+)\}/g,(m,k)=>o[k]??m)
 }
 function listaPlantillas(){
- return `<details class="card"><summary>💬 Respuestas rápidas</summary>${plantillas().map((p,i)=>`<div class="chips wrap">${btnCM('editarRapida',esc(p.icon+' '+p.n),'data-i="'+i+'"')}${btnCM('moverRapida','↑','data-i="'+i+'"')}${btnCM('delRapida','Eliminar','data-i="'+i+'"')}</div>`).join('')}${btnCM('editarRapida','＋ Nueva respuesta')}</details>`
+ return topBar('Respuestas rápidas','datos')+`<section class="cm-settings">
+ ${btnCM('editarRapida','＋ Nueva respuesta','','btn')}
+ <div class="card">${plantillas().map((p,i)=>`<button class="cm-pref" data-a="editarRapida" data-i="${i}"><i>${esc(p.icon)}</i><span>${esc(p.n)}<small>${esc(p.es)}</small></span>›</button>`).join('')}</div></section>`
 }
 function rapidList(){const cfg=S.datos??={};return cfg.respuestas??=plantillaBase()}
 function chatCM(t,admin,en=false){
@@ -233,10 +235,14 @@ Object.assign(A,{
  if(x.value.length+s.length+Number(!!x.value)>1000){toast('El mensaje excede 1000 caracteres');return false}
  x.value+=(x.value?'\n':'')+s;draftChat[x.dataset.chatkey]=x.value;growCM(x);x.focus();return false},
  editarRapida:d=>{const i=d.i==null?plantillas().length:+d.i,p=plantillas()[i]||{};
- modalCM('Respuesta rápida',fld('icon','Icono',p.icon||'💬')+fld('n','Nombre',p.n)+areaCM('es','Español',p.es)+areaCM('en','Inglés',p.en)+'<small>{nombre} · {empresa} · {hora} · {lugar} · {barco} · {vehiculo} · {resena} · {cafe} · {liga}</small>',v=>{
- if(!v.n.trim()||!v.es.trim()||!v.en.trim())return 'Completa el nombre y ambos idiomas';rapidList()[i]=v});return false},
- moverRapida:d=>{const l=rapidList(),i=+d.i;if(i)[l[i-1],l[i]]=[l[i],l[i-1]]},
- delRapida:d=>{if(confirm('¿Eliminar respuesta?'))rapidList().splice(+d.i,1)},
+ const orden=selCM('orden','Posición en el chat',Array.from({length:plantillas().length+Number(d.i==null)},(_,j)=>[String(j),String(j+1)]),String(i));
+ const dialog=modalCM('Respuesta rápida',orden+fld('icon','Icono',p.icon||'💬')+fld('n','Nombre',p.n)+areaCM('es','Español',p.es)+areaCM('en','Inglés',p.en)+'<small>{nombre} · {empresa} · {hora} · {lugar} · {barco} · {vehiculo} · {resena} · {cafe} · {liga}</small>',v=>{
+ if(!v.n.trim()||!v.es.trim()||!v.en.trim())return 'Completa el nombre y ambos idiomas';const {orden,...msg}=v,l=rapidList();l.splice(i,1);l.splice(+orden,0,msg)});
+ if(d.i!=null){
+  const del=document.createElement('button');del.type='button';del.className='btn ghost p';del.textContent='Eliminar respuesta';
+  del.onclick=()=>{if(confirm('¿Eliminar esta respuesta?')){rapidList().splice(i,1);dialog.close();save();render()}};dialog.append(del)
+ }
+ return false},
  guiaShare:()=>{comparteCM(GUIA);return false},
  requestCM:()=>{const t=sel();if(!t.pideReview&&confirm('¿Mostrar la solicitud en la liga del grupo?'))t.pideReview=Date.now()},
  showQR:()=>{modalCM('TripAdvisor',`<img style="width:100%" alt="QR" src="${qrImg(enlaceReview(sel().lang==='en'))}">`+cmResena(false));return false},

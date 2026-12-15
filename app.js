@@ -1,5 +1,5 @@
 /* Ruta CozuMellow · Arranque: pantallas, navegación (atrás), acciones, eventos y conexión con Firebase */
-const VIEWS={miruta:vMiRuta,avisos:vAvisos,lugar:vLugar,resenas:vResenas,barcos:vBarcos,lugares:vLugares,datos:vDatos,todos:vTodos,dia:vDia,tour:vTour,nuevo:vNuevo,cierre:vCierre,precios:vPrecios,hist:vHist,detalle:vDetalle,rep:vRep,cliente:vCliente,qr:vQr};
+const VIEWS={rapidas:()=>listaPlantillas(),miruta:vMiRuta,avisos:vAvisos,lugar:vLugar,resenas:vResenas,barcos:vBarcos,lugares:vLugares,datos:vDatos,todos:vTodos,dia:vDia,tour:vTour,nuevo:vNuevo,cierre:vCierre,precios:vPrecios,hist:vHist,detalle:vDetalle,rep:vRep,cliente:vCliente,qr:vQr};
 let lastV='',lastHTML='';
 function crece(x){x.style.height='auto';x.style.height=x.scrollHeight+2+'px'}
 /* escribir la hora con el teclado: 930, 9:30, 1430… (1 a 6 = pm, 7 a 11 = am, 13+ = 24 h) */
@@ -22,7 +22,7 @@ function pintaReloj(){
   if(e._h!==h){e._h=h;e.innerHTML=h}
 }
 /* ---- regresar con el gesto o botón "atrás" del celular, sin minimizar la app ---- */
-const PADRE={lugar:'lugares',miruta:'lugares'};
+const PADRE={rapidas:'datos',avisos:'datos',lugar:'lugares',miruta:'lugares'};
 const fmAbierto=()=>{const f=document.getElementById('fullmap');return !!(f&&f.style.display==='flex')};
 function enCasa(){if(fmAbierto()||reloj||sheet||porBorrar||quitar)return false;if(V.v==='cliente')return CLIENTE?clPage===0:false;return V.v==='dia'}
 function cierraFull(){const f=document.getElementById('fullmap');if(f){f.style.display='none';f.innerHTML=''}FZ=null;document.documentElement.classList.remove('fmopen')}
@@ -64,7 +64,7 @@ function vigilaMapas(){
   MAPIO?.disconnect();
   document.querySelectorAll('.mapc svg').forEach(svg=>MAPIO?MAPIO.observe(svg):cmSync(svg));
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){cmSync(document);if(S&&(ready||CLIENTE))tick()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(S&&document.querySelector('#say'))registrarLectura();cmSync(document);if(S&&(ready||CLIENTE))tick()}});
 function render(){
   if(CLIENTE&&V.expirada){pintaCerrada();return}
   syncHist();pintaReloj();if(!CLIENTE){gpsSync();gpsPinta()}
@@ -72,6 +72,7 @@ function render(){
   app().classList.toggle('cm-farewell',!!finCliente);
   app().classList.toggle('cm-tour',V.v==='cliente'&&!finCliente&&clPage===1);
   if(V.v==='nuevo')V.extras=document.querySelector('#opciones')?.open??V.extras;
+  registrarLectura();
   const y=scrollY,key=V.v+clPage+(finCliente?'fin':'');
   if(key!==lastV){const a=app();a.classList.remove('entra');void a.offsetWidth;a.classList.add('entra');clearTimeout(window.__en);window.__en=setTimeout(()=>a.classList.remove('entra'),200)}
   app().classList.toggle('dia',V.v==='dia');app().classList.toggle('cli',V.v==='cliente');app().classList.toggle('p0',V.v==='cliente'&&clPage===0&&!cerrada(tour(V.id)||{}));app().classList.toggle('p2',V.v==='cliente'&&clPage===2&&!cerrada(tour(V.id)||{}));MREGN=0;const html=VIEWS[V.v]()+(sheet?sheetHTML():'');if(html===lastHTML&&key===lastV){tick();return}lastHTML=html;app().innerHTML=html;
@@ -179,7 +180,7 @@ const A={
   pick:d=>{S.day=d.d;S.sel=null},
   sel:d=>{S.sel=d.id},
   ficha_t:()=>{ckT=0;sheet='check'},
-  sheet:d=>{sheet=d.s;if(d.s==='chat'){const t=sel();t.leido=t.chat.length}},
+  sheet:d=>{sheet=d.s},
   close:()=>{sheet=null},
   new:()=>{V={v:'nuevo'};mode='msg';draft=null},
   mode:d=>{mode=d.m;draft=d.m==='man'?Object.assign(blank(),{date:S.day,stops:[]}):null},
@@ -267,7 +268,8 @@ const A={
   ckundo:()=>{deshacer(sel())},
   gpsok:()=>{if(!GP.prop||!gpsHaz(GP.prop))return false},
   gpsno:()=>{if(GP.prop)GP.no[GP.prop.key]=1;gpsQuita();return false},
-  gpstog:()=>{try{localStorage.setItem('cm_gps',gpsOn()?'0':'1')}catch(e){}toast(gpsOn()?'📍 Avisos por GPS activados':'Avisos por GPS apagados')},
+  gpsPermiso:()=>{permisoGPS();return false},
+  gpstog:()=>{if(!gpsOn()){permisoGPS();return false}try{localStorage.setItem('cm_gps',gpsOn()?'0':'1')}catch(e){}toast(gpsOn()?'📍 Avisos por GPS activados':'Avisos por GPS apagados')},
   cktime:d=>{const t=sel(),r=t.run,c=t.chk||{},j=+d.j,k=d.k;const ts=k==='conf'||k==='camino'?c[k]:k==='rec'?r.start:k==='s'?r.segs[j].s:k==='e'?r.segs[j].e:r.end;if(!ts)return false;
     reloj={w:'chk',k,j,ts,m:toMin(clock(ts)),t:{conf:'Hora de confirmación',camino:'Hora de salida',rec:'Hora de recogida',s:'Hora de llegada',e:'Hora de salida',end:'Hora de término'}[k]}},
   ckt:d=>{ckT=+d.i},

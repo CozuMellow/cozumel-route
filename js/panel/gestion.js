@@ -17,7 +17,7 @@ async function activaAvisos(){
     toast('✓ En un minuto te llega un aviso de prueba');render();
   }catch(e){toast('No se pudo activar. Revisa la conexión')}
 }
-function vAvisos(){const on=activado();return topBar('Mis avisos')+alertasCM()+`<p class="m">Te llegan aunque la app esté cerrada.</p>`+AVISOS.map(([k,i,t,s])=>row(i,`${t}<small>${s}</small>`,PUSH.off.includes(k)?'<b style="opacity:.6">○ No</b>':'<b style="color:#7dffb0">● Sí</b>',`data-a="avtipo" data-k="${k}"`)).join('')+`<button class="btn" data-a="avactivar">${on?'✓ ACTIVADOS · PROBAR':'ACTIVAR AVISOS'}</button><div class="sec">📍 CON LA APP ABIERTA</div>`+row('📍',`Avisos por GPS<small>Al llegar o salir de cada parada te pregunta si la marcas</small>`,gpsOn()?'<b style="color:#7dffb0">● Sí</b>':'<b style="opacity:.6">○ No</b>','data-a="gpstog"')+`<p class="m">Funciona con la app abierta en pantalla y el permiso de ubicación. Usa el pin de cada lugar (corrígelo en Mis lugares).</p>`}
+function vAvisos(){const on=activado();return topBar('Notificaciones','datos')+`<p class="m">Te llegan aunque la app esté cerrada.</p>`+AVISOS.map(([k,i,t,s])=>row(i,`${t}<small>${s}</small>`,PUSH.off.includes(k)?'<b style="opacity:.6">○ No</b>':'<b style="color:#7dffb0">● Sí</b>',`data-a="avtipo" data-k="${k}"`)).join('')+`<button class="btn" data-a="avactivar">${on?'✓ ACTIVADOS · PROBAR':'ACTIVAR AVISOS'}</button>`}
 /* ---------- selector de hora ---------- */
 let reloj=null; // {w:'draft'|'enc', m: minutos desde medianoche}
 const hora12=m=>`${Math.floor(m/60)%12||12}:${pad(m%60)}`,ampm=m=>m<720?'AM':'PM';
@@ -29,7 +29,26 @@ function relojHTML(){
   <p class="m">Minutos</p><div class="g4">${[0,15,30,45].map(x=>b(':'+pad(x),'hm',x,x===m%60)).join('')}</div>
   <div class="g2">${b('−5 min','hmas',-5)}${b('+5 min','hmas',5)}</div><button class="btn" data-a="hok">LISTO</button></div></div>`;
 }
-function vDatos(){const d=S.datos||{};return topBar('Mis datos')+listaPlantillas()+`<label>Mi WhatsApp<input type="tel" data-me="wa" value="${esc(d.wa||PERFIL.wa||'')}"></label><label>Mi correo<input type="email" data-me="mail" value="${esc(d.mail??PERFIL.mail)}"></label><p class="m">Lo que escribas aquí lo ve tu cliente en su liga.</p><button class="btn" data-a="go" data-v="dia">LISTO</button>`}
+function vDatos(){
+ const d=S.datos||{};
+ const item=(icon,title,hint,target)=>`<button class="cm-pref" data-a="go" data-v="${target}">${cmIcon(icon)}<span>${title}<small>${hint}</small></span>›</button>`;
+ return topBar('Configuración')+`<section class="cm-settings">
+ <div class="card">
+ ${item('chat','Respuestas rápidas',plantillas().length+' mensajes · Editar y ordenar','rapidas')}
+ ${item('bell','Notificaciones',activado()?'Activas · Elegir avisos':'Activar y elegir avisos','avisos')}
+ <button class="cm-pref" data-a="gpstog" role="switch" aria-checked="${gpsOn()}">${cmIcon('pin')}<span>Ubicación y GPS<small>Avisos de llegada y salida con la app abierta</small></span><i></i></button>
+ <button class="chip" data-a="gpsPermiso">Permitir o comprobar ubicación</button>
+ </div>
+ <details class="card"><summary>Datos de contacto</summary><p class="m">Visibles en la liga del cliente</p><label>Mi WhatsApp<input type="tel" data-me="wa" value="${esc(d.wa||PERFIL.wa||'')}"></label><label>Mi correo<input type="email" data-me="mail" value="${esc(d.mail??PERFIL.mail)}"></label></details>
+ ${alertasCM()}</section>`
+}
+function permisoGPS(){
+ if(!navigator.geolocation){toast('Ubicación no disponible');return}
+ navigator.geolocation.getCurrentPosition(()=>{
+  try{localStorage.setItem('cm_gps','1')}catch{}
+  toast('Ubicación disponible · Avisos GPS activos');render()
+ },e=>toast(e.code===1?'Permite la ubicación en los ajustes del navegador':'Revisa el GPS de tu teléfono'),{timeout:12000,maximumAge:30000})
+}
 const QUIEN={yo:['🚙','Yo'],jrc:['🤝','Jeep Riders'],taxi:['🚕','Taxi']};
 const quienDe=t=>isJ(t)?'jrc':isT(t)?'taxi':'yo';
 const ESTADO={pendiente:'Pendiente',confirmado:'Confirmado',terminado:'Terminado',cancelado:'Cancelado'};

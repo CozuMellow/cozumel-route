@@ -98,7 +98,7 @@ function bienvenidaCM(t,en,L,hora,name){
   const saved=yaInstalada();
   return `<div class="cm-welcome" lang="${en?'en':'es'}">
     ${cmCabecera(en)}
-    <header class="cm-sky"><h1>${L('¡Hola','Hi')}${name?', '+name:''}!</h1><p>${gracias(t,en)} ${L('Soy Fernando, tu guía local en Cozumel.','I’m Fernando, your local guide in Cozumel.')}</p></header>
+    <header class="cm-sky"><h1>${L('¡Hola','Hi')}${name?', '+name:''}!</h1><p>${gracias(t,en)} ${L('Soy Fernando, tu guía local.','I’m Fernando, your local guide.')}</p></header>
     ${avisoSaldo(t,en)}<section><div class="cm-state">${L('Estado del tour','Tour status')}<b>${ETAPAS[step-1][idx]}</b></div>
     <ol>${ETAPAS.map((s,i)=>`<li class="${i<step?'passed':''}" ${i+1===step?'aria-current="step"':''}><i>${icon(keys[i])}</i>${s[idx]}</li>`).join('')}</ol></section>
     <section class="cm-info"><b>${L('TU TOUR','YOUR TOUR')} · ${dayName(t.date,en?'en':'es')}</b>
@@ -134,13 +134,37 @@ function vCliente(){
       h+=`<div class="sec">✨ ${L('¿QUIERES AGREGAR ALGO?','WANT TO ADD SOMETHING?')}</div><div class="cupo">⏱️ ${L('Tu tour dura','Your tour is')} <b>≈ ${hm(planMin(t))}</b> ${L('de','of')} <b>${hm(lim)}</b> · ${cupo?L('caben','room for')+' <b>'+hm(cupo)+'</b>':L('ya no cabe nada más','nothing else fits')}</div><div class="sugs">`+sugeridas(t).map(f).map(({c,co,ok})=>{const fo=fotoDe(c.f),ya=(t.pedidos||[]).includes(c.id);return `<div class="sg ${ok||ya?'':'no'}"><span class="af" data-a="ficha" data-id="${c.id}" ${fo?`style="background-image:url('${fo}')"`:''}>${fo?'':esc(c.e||'📍')}</span><b>${esc(en?c.en:c.n)}</b>${ya?`<span class="m g">✓ ${L('Enviado','Sent')}</span>`:ok?`<button class="chip on" data-a="ask" data-id="${c.id}">＋ ${L('Pedir','Ask')}</button><span class="cost">+${hm(co)}</span>`:`<button class="chip" disabled>✕ ${L('No disponible','Not available')}</button><span class="why">${L('Suma ','Adds ')}${hm(co)}</span>`}</div>`}).join('')+`</div>`}
     return h;
   }
-  if(!V.own)try{localStorage.setItem('cm_visto_'+t.id,t.chat.filter(m=>m.de==='f').length)}catch(e){}
+
   return h+`<div class="cm-chat-title">${L('Chat con Fernando','Chat with Fernando')} · ${empresa(t)}</div>
     ${chatCM(t,false,en)}
     <section class="cm-others"><small>${L('Otras formas de contactarme','Other ways to reach me')}</small>
     <div class="two cm-contact"><a class="btn ghost coni" target="_blank" rel="noopener" href="${waHref(L('¡Hola Fernando!','Hi Fernando!'))}">${ICW}WhatsApp ↗</a><a class="btn ghost coni" href="mailto:${esc((S.datos||{}).mail||PERFIL.mail)}">${ICM}${L('Correo','Email')} ↗</a></div>
     ${cmGuia(en)}</section>`;
 }
-const vistos=t=>{try{return +localStorage.getItem('cm_visto_'+t.id)||0}catch(e){return 0}};
+// La vista del guía y cada dispositivo del visitante mantienen lecturas independientes.
+const lecturasCM=new Map();
+const llaveLectura=t=>(V.own?'cm_preview_':'cm_visto_')+t.id;
+function lecturaCM(k){
+ let n=lecturasCM.get(k)||0;
+ try{n=Math.max(n,Number(localStorage.getItem(k))||0)}catch{}
+ return n
+}
+function leerCM(k,n){
+ if(n<=lecturaCM(k))return;
+ lecturasCM.set(k,n);try{localStorage.setItem(k,String(n))}catch{}
+}
+const vistos=t=>lecturaCM(llaveLectura(t));
+const leidoPanel=t=>Math.max(t.leido||0,lecturaCM('cm_panel_'+t.id));
+function registrarLectura(){
+ if(document.hidden)return;
+ if(V.v==='cliente'&&clPage===2&&!sheet){
+  const t=tour(V.id);
+  if(t&&!cerrada(t))leerCM(llaveLectura(t),t.chat.filter(m=>m.de==='f').length)
+ }else if(!CLIENTE&&sheet==='chat'){
+  const t=sel();if(!t||!t.chat.length)return;
+  leerCM('cm_panel_'+t.id,t.chat.length);
+  if((t.leido||0)<t.chat.length){t.leido=t.chat.length;if(ready)save()}
+ }
+}
 const thread=(t,me,en)=>t.chat.map((m,i)=>{const c=CALRE.exec(m.txt||'');const nt=c?(m.txt.split('\n').slice(1).join('\n').replace(/^💬\s*/,'').trim()):'';return (i&&new Date(t.chat[i-1].t).toDateString()===new Date(m.t).toDateString()?'':'<small class="cm-date">'+new Date(m.t).toLocaleDateString(en?'en-US':'es-MX',{month:'short',day:'numeric'})+'</small>')+(c?`<div class="msg cal ${m.de===me?'me':''}">${'⭐'.repeat(+c[1])}<br>${en?'Rated':'Calificó'} ${c[1]}/5${nt?`<div class="calt">“${esc(nt)}”</div>`:''}<small>${clock(m.t)}</small></div>`:`<div class="msg ${m.de===me?'me':''}">${esc(m.txt)}<small>${clock(m.t)}</small></div>`)}).join('');
 
