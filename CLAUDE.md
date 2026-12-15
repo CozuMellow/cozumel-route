@@ -23,7 +23,7 @@ Link: https://cozumellow.github.io/cozumel-route/ (antes repo `tours-control`).
 - Se cuenta un tramo de manejo hacia cada parada y uno de regreso.
 - La tarjeta del cliente en el panel abre la ficha (Info, Tiempos, Checklist). `tour.ajuste` = minutos (±) que Fernando suma o resta a todo el tour; `tour.mas` solo sube el límite de 5 h, no alarga la duración. El cronómetro usa los minutos planeados de cada parada.
 - Las horas se muestran en hora de Cozumel (`America/Cancun`, `clock()`/`tsCoz()`), aunque el teléfono del cliente traiga la del barco. El panel y la vista del cliente muestran la hora local.
-- `tour.barco` (-1, 0, 1) = horas de diferencia del reloj del barco; Fernando la marca en el formulario o en la ficha. El cliente ve la hora del barco solo si es distinta. El cliente puede corregirla desde su recorrido; se guarda solo en su teléfono (`tc-barco:{clave}`).
+- `tour.barco` (-1, 0, 1) = horas de diferencia del reloj del barco; Fernando la marca en el formulario o en la ficha. El cliente ve la hora del barco solo si es distinta. El cliente la ve ("Hora de crucero") junto a la hora local dentro de la tarjeta del camino de paradas y puede corregirla ahí; se guarda solo en su teléfono (`tc-barco:{clave}`).
 - Crucero: la hora límite de regreso es 1 h antes de que salga el barco; la hora de encuentro por omisión es 30 min después de que llega.
 - Lista de barcos: `https://raw.githubusercontent.com/CozuMellow/Cozumel-cruceros/main/cruceros.json` (`fechas[AAAA-MM-DD]` = [barco, naviera, llega HHMM, sale HHMM, muelle, estado]; estado `c` = cancelado).
 - El cliente SOLO ve: punto de encuentro, itinerario con horas aproximadas, fichas de los lugares, sugerencias (que puede pedir) y el avance en vivo. Nunca precios, pagos, teléfono ni notas.

@@ -244,8 +244,12 @@ a.guide,a.trip{display:block;color:inherit;text-decoration:none;transition:trans
 .bi{width:30px;height:30px;border-radius:50%;flex:none}.bi.wa{background:#25d366}.bi.ml{background:#8b3dff}.coni{display:flex;align-items:center;justify-content:center;gap:10px}.li .ic:has(.bi){background:none;box-shadow:none}.li .ic .bi{width:100%;height:100%}
 .tm{display:flex;align-items:center;gap:8px;padding:8px 10px;margin:6px 0;border:1px solid var(--line);border-radius:16px}.tm .gr{flex:1;min-width:0;font-weight:700;text-align:left}.tm small{display:block;font-weight:500;font-size:13px;opacity:.75}.tm>b{min-width:40px;text-align:center;font-size:20px;line-height:1}.tm .x{width:48px;height:48px;flex:none;font-weight:800;border:1px solid var(--line);border-radius:14px;background:rgba(139,61,255,.22)}.tm.aqui{border-color:var(--g)}.tm.aqui small{color:var(--g);opacity:1}.tm.ya{opacity:.55}
 .tm.total{border-color:var(--y)}.tm.total>b{min-width:64px;font-size:17px}.chips.tres{flex-wrap:nowrap;gap:6px}.chips.tres .chip{padding-left:10px;padding-right:10px;white-space:nowrap}.info .li{margin:6px 0}.info .gr{text-align:left;overflow-wrap:anywhere}.info .gr small{display:block;font-size:12px;opacity:.7}.info .val{display:none}
-.hlocal{display:flex;align-items:center;gap:5px;font-size:15px;white-space:nowrap}.hlocal b{color:var(--y);font-size:17px;font-variant-numeric:tabular-nums}.hlocal small{font-size:11px;font-weight:600;opacity:.7}.hlocal.panel{justify-content:center}.top .hlocal{flex-direction:column;gap:0;line-height:1.15}.top>span:first-child:has(+.hlocal){white-space:nowrap;font-size:16px}.top .hlocal b{font-size:16px}
-.hlocal .hb{display:flex;align-items:center;gap:5px}.hlocal .hb b{color:var(--c,#6ee7ff)}
+.relojes{display:flex;width:fit-content;max-width:100%;margin:0 auto;background:#24174a;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.relojes .rl{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 18px;line-height:1.15;background:none;border:0;color:inherit;font:inherit;min-width:0}
+.relojes small{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#b9aee0;white-space:nowrap}
+.relojes b{font-size:20px;font-weight:800;color:var(--y);font-variant-numeric:tabular-nums}
+.relojes .rb{border-left:1px solid var(--line);cursor:pointer}.relojes .rb b{color:#6ee7ff}.relojes b.igual{font-size:14px;padding:3px 0}
+.camino .relojes{display:flex;width:100%;margin-top:8px;background:#1b1033;border-radius:14px}.camino .relojes .rl{flex:1;padding:4px 6px}.camino .relojes b{font-size:18px}.camino .relojes small{font-size:10px;letter-spacing:.4px;text-align:center}.camino .chips.tres{margin-top:8px}
 .entra{animation:entra .16s ease-out both}
 @keyframes entra{from{opacity:.35}}
 @media(prefers-reduced-motion:reduce){body::before,.btn::after,.sec::before,.pp.ya i,.entra{animation:none}}
@@ -2797,7 +2801,7 @@ function horario(t){
 }
 function vDia(){
   const l=dayTours(),t=sel();
-  let h=`<div class="hlocal panel">🕒 <b data-tm="hl">${clock(Date.now())}</b><small>${barcoH(t)?'Cozumel ·':'hora local de Cozumel'}</small>${horaBarco(barcoH(t),'su barco')}</div>`+calHTML()+`
+  let h=relojes(t,(es,e)=>es,0)+calHTML()+`
   <div class="chips wrap">${l.map(x=>`<button class="chip ${t&&x.id===t.id?'on':''}" data-a="sel" data-id="${x.id}">${ico(x)} ${startMin(x)!=null?fromMin(startMin(x))+' ':''}${esc((x.client||'Sin nombre').split(' ')[0])}${x.estado==='terminado'?' ✓':''}</button>`).join('')}<button class="chip" data-a="new">＋</button><button class="chip" data-a="go" data-v="barcos">🚢 Barcos</button></div>`;
   const mk=(i,n,v,s='',c='')=>`<button class="tile" data-a="go" data-v="${v}"><i>${i}</i><b>${n}</b><span class="${c}">${s}</span></button>`;
   const neg=`<div class="sec mio">🔒 COZUMELLOW <button data-a="go" data-v="avisos" style="float:right;font-size:13px;padding:2px 10px;margin:-3px 0;border-radius:99px;border:1px solid var(--y);background:transparent;color:var(--y)">🔔 Avisos</button></div><div class="four">${mk('📅','Mis tours','todos')}${mk('📌','Lugares','lugares')}${mk('📇','Mis datos','datos')}${t&&!isJ(t)?`<button class="tile" data-a="sheet" data-s="dinero"><i>💵</i><b>Dinero</b><span class="${Object.values(t.cierre).some(Boolean)?'g':'y'}">${Object.values(t.cierre).some(Boolean)?'✓ Anotado':'Falta'}</span></button>`:''}${mk('💲','Precios','precios')}${mk('🥃','Bono','bono',ventas().length%10+'/10','g')}${mk('⭐','Reseñas','resenas',(S.resenas||[]).length+' de 5★','g')}${mk('📊','Historial','hist')}</div>`;
@@ -2850,8 +2854,14 @@ const barcoH=t=>t&&t.p==='cru'?+t.barco||0:0;
 /* el cliente puede corregirla en su teléfono (no cambia nada en tu panel) */
 let miBarco=null,barcoAbre=false;
 const barcoCli=t=>t.p!=='cru'?0:miBarco!=null?miBarco:barcoH(t);
-const horaBarco=(h,txt)=>h?`<span class="hb">🚢 <b data-tm="hb" data-h="${h}">${clock(Date.now()+h*36e5)}</b><small>${txt}</small></span>`:'';
 const barcoChips=(t,a)=>`<p class="m">🚢 Hora del barco (pregúntale a tu cliente)</p><div class="chips mid tres">${[[-1,'1 h menos'],[0,'Igual'],[1,'1 h más']].map(([h,l])=>`<button class="chip ${(+t.barco||0)===h?'on':''}" data-a="${a}" data-h="${h}">${l}</button>`).join('')}</div>`;
+/* cápsula con hora local y, en crucero, la del barco (el cliente la toca para cambiarla) */
+function relojes(t,L,cli){
+  const hb=cli?barcoCli(t):barcoH(t),cru=t&&t.p==='cru';
+  const barco=cru&&(cli||hb)?`<${cli?'button data-a="mbab"':'div'} class="rl rb"><small>🚢 ${L('Hora de crucero','Cruise ship time')}${cli?' ✎':''}</small>${hb?`<b data-tm="hb" data-h="${hb}">${clock(Date.now()+hb*36e5)}</b>`:`<b class="igual">${L('Misma hora','Same time')}</b>`}</${cli?'button':'div'}>`:'';
+  const ops=cli&&barcoAbre?`<div class="chips mid tres">${[[-1,L('1 h menos','1 h behind')],[0,L('Igual','Same')],[1,L('1 h más','1 h ahead')]].map(([v,l])=>`<button class="chip ${hb===v?'on':''}" data-a="mbar" data-h="${v}">${l}</button>`).join('')}</div>`:'';
+  return `<div class="relojes"><div class="rl"><small>🕒 ${L('Hora local','Local time')}</small><b data-tm="hl">${clock(Date.now())}</b></div>${barco}</div>${ops}`;
+}
 function infoTour(t){
   const d=String(t.tel||'').replace(/\D/g,''),wa=d.length===10?(t.lang==='en'?'1':'52')+d:d,f=(i,l,v)=>v?row(i,`<small>${l}</small>${v}`):'';
   return `<div class="info">${d?`<div class="li"><div class="ic">📞</div><div class="gr"><small>Teléfono</small>${esc(t.tel)}</div></div><div class="two"><a class="btn ghost coni" href="tel:${String(t.tel).replace(/[^\d+]/g,'')}">📞 Llamar</a><a class="btn ghost coni" target="_blank" rel="noopener" href="https://wa.me/${wa}">${ICW}WhatsApp</a></div>`:f('📞','Teléfono','Sin número')}
@@ -3207,17 +3217,16 @@ function camino(t,en){
   const punto=(ico,nombre,st)=>`<div class="pt ${st}"><i>${st==='pok'?'✓':ico}</i><span>${esc(nombre)}</span></div>`;
   const pts=t.stops.map((x,i)=>{const c=CAT[x.id]||{};return punto(c.e||'📌',en&&c.en?c.en:x.n,i<pd?'pok':i===pd?'pon':'')}).join('')+punto('🏁',L('Regreso','Back'),fin?'pok':cur&&pd>=n?'pon':'');
   const lleno=n?Math.max(0,Math.min(pd,n))/n*100:0;
-  return `<div class="camino ${muchas?'muchas':''}" data-tm="box"><div class="cab"><div><small data-tm="head"></small><b class="tot" data-tm="cl"></b></div><div class="reg"><small>${L('REGRESO','BACK AT')}</small><b data-tm="ret"></b>${barcoCli(t)?`<span class="retb">🚢 <b data-tm="retb" data-h="${barcoCli(t)}"></b> ${L('en tu barco','ship time')}</span>`:''}</div></div>
+  return `<div class="camino ${muchas?'muchas':''}" data-tm="box"><div class="cab"><div><small data-tm="head"></small><b class="tot" data-tm="cl"></b></div><div class="reg"><small>${L('REGRESO','BACK AT')}</small><b data-tm="ret"></b>${barcoCli(t)?`<span class="retb">🚢 <b data-tm="retb" data-h="${barcoCli(t)}"></b> ${L('crucero','cruise ship')}</span>`:''}</div></div>
    ${n?`<div class="pts" style="--n:${n+1}"><em><u style="width:${lleno}%"></u></em>${pts}</div>`:''}
-   <div class="cnow"><span data-tm="foot"></span><b data-tm="falta"></b></div></div>`;
+   <div class="cnow"><span data-tm="foot"></span><b data-tm="falta"></b></div>${relojes(t,L,1)}</div>`;
 }
 function vCliente(){
   const t=tour(V.id);if(!t){V={v:'dia'};return vDia()}
   const en=(clLang||t.lang)==='en',L=(es,e)=>en?e:es,name=esc((t.client||'').split(' ')[0]);
   const hora=startMin(t)!=null?fromMin(startMin(t)):'--:--';
   if(cerrada(t)){const head=(V.own?`<button class="chip back" data-a="go" data-v="dia">‹ Volver a mi panel</button>`:'')+`<div class="top"><span>🚙 COZUMELLOW</span><button class="chip" data-a="lang">${en?'<b class="g">EN</b> | ES':'EN | <b class="g">ES</b>'}</button></div>`;return vFin(t,en,head)+(quitar?quitarHTML(en):'')}
-  let h=(V.own?`<button class="chip back" data-a="go" data-v="dia">‹ Volver a mi panel</button>`:'')+`<div class="top"><span>🚙 COZUMELLOW</span><span class="hlocal"><b>🕒 <span data-tm="hl">${clock(Date.now())}</span></b><small>${L('hora local','local time')}</small></span><button class="chip" data-a="lang">${en?'<b class="g">EN</b> | ES':'EN | <b class="g">ES</b>'}</button></div>
-  ${barcoCli(t)?`<div class="hlocal panel">${horaBarco(barcoCli(t),L('hora de tu barco','your ship’s time'))}</div>`:''}
+  let h=(V.own?`<button class="chip back" data-a="go" data-v="dia">‹ Volver a mi panel</button>`:'')+`<div class="top"><span>🚙 COZUMELLOW</span><button class="chip" data-a="lang">${en?'<b class="g">EN</b> | ES':'EN | <b class="g">ES</b>'}</button></div>
   <div class="chips mid">${[L('Bienvenida','Welcome'),L('Recorrido','My tour'),L('Contacto','Contact')].map((l,i)=>`<button class="chip ${clPage===i?'on':''}" data-a="clp" data-i="${i}">${l}</button>`).join('')}</div>`;
   const guia=`<a class="guide" href="${GUIA}" target="_blank" rel="noopener"><div class="kick">${L('ANTES DE LLEGAR A COZUMEL','BEFORE YOU GET TO COZUMEL')}</div><div class="big">${L('Vive la isla como local','Live the island like a local')} 🌴</div><div>${L('Playas, comida, ferri y clima: mis secretos de la isla en tu bolsillo.','Beaches, food, ferry and weather: my island secrets in your pocket.')}</div><p>${L('Sin anuncios, sin registros y contigo aun sin señal ✨','No ads, no sign-up, and with you even offline ✨')}</p><span class="gbtn">${L('Abrir mi guía gratis','Open my free guide')}</span></a>`;
   if(clPage===0&&!played){played=true;animAt=Date.now()}const el=(Date.now()-animAt)/1000,anim=el<5;
@@ -3230,7 +3239,6 @@ function vCliente(){
     const r=t.run,s=r&&!r.end?curSeg(t):null,done=r?r.segs.filter(x=>x.k==='s'&&x.e).length:0;
     h+=`<div class="card">${pasos(t,en)}</div>`;
     h+=camino(t,en);
-    if(t.p==='cru'&&!(t.run&&t.run.end)){const hb=barcoCli(t);h+=`<button class="chip back" data-a="mbab">🚢 ${hb?L(`Tu barco: 1 h ${hb>0?'más':'menos'} · cambiar`,`Ship time: ${hb>0?'+':'−'}1 h · change`):L('¿Tu barco tiene otra hora?','Is your ship on a different time?')}</button>${barcoAbre?`<div class="chips mid tres">${[[-1,L('1 h menos','1 h behind')],[0,L('Igual','Same')],[1,L('1 h más','1 h ahead')]].map(([v,l])=>`<button class="chip ${hb===v?'on':''}" data-a="mbar" data-h="${v}">${l}</button>`).join('')}</div>`:''}`}
     let at=t.run?toMin(clock(t.run.start)):startMin(t);
     h+=`<div class="sec">🗺️ ${L('TU ITINERARIO','YOUR ITINERARY')}</div>`+t.stops.map((x,i)=>{const here=s&&s.k==='s'&&i===done,c=CAT[x.id]||{},f=fotoDe(c.f),d=en?(c.de||c.d):(c.d||c.de),tip=en?(c.tpe||c.tp):(c.tp||c.tpe),m=+x.m||+c.m||0;
       if(at!=null)at+=+t.drive||0;const hh=at!=null?fromMin(at):'';if(at!=null)at+=m;
