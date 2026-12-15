@@ -443,6 +443,19 @@ function vQr(){
 }
 
 /* ---------- ventanitas ---------- */
+function opcionesRegreso(t){
+  const seleccion=RT.vueltaCompleta(t);
+  const opcion=(vueltaCompleta,titulo)=>{
+    const tramo=RT.ruta({...t,vueltaCompleta}).legs.at(-1);
+    const activa=seleccion===vueltaCompleta;
+    return `<button type="button" data-a="regreso" data-modo="${vueltaCompleta?'vuelta':'directo'}" aria-pressed="${activa}">
+      <strong>${activa?'✓ ':''}${titulo}</strong><span>${f1(tramo.km)} km · ${tramo.min} min</span></button>`;
+  };
+  return `<div class="cm-regreso" role="group" aria-label="Recorrido de regreso">
+    ${opcion(false,'Regreso directo')}${opcion(true,'Vuelta completa')}
+    <small>${seleccion?'Continúa en el sentido de la ruta '+(t.rev?'↺':'↻')+' hasta el destino final.':'Toma el camino más corto desde la última parada.'}</small>
+  </div>`;
+}
 function sheetHTML(){
   if(sheet==='barcos')return barcosHTML();
   if(sheet==='bdia')return bdiaHTML();
@@ -456,7 +469,7 @@ function sheetHTML(){
     const reg=n?`<div class="li"><div class="ic">🏁</div><div class="gr">${esc(backLabel(t))}<small>🚙 ${RR.ok?f1(RR.legs[n].km)+' km · ':''}${legMin(t,n)} min${sm!=null?' · ≈ '+fromMin(sm+planMin(t)):''}</small></div><div class="val"></div></div>`:'';
     h=barra(t,'sel')+(live?'':`<div class="chips mid"><button class="chip ${t.rt&&!t.rev?'on':''}" data-a="rev" data-r="0">↻ Ruta normal</button><button class="chip ${t.rt&&t.rev?'on':''}" data-a="rev" data-r="1">↺ Al revés</button></div>`)
       +(RR.ok?`<div class="mapc">${RT.mapa({R:RR,arrows:true,deco:true})}</div>`:t.rt&&n?`<p class="m">Algún lugar no tiene ubicación: en Mis lugares dale “Estoy aquí” o pega una liga de Maps para verlo en el mapa.</p>`:'')
-      +t.stops.map((s,i)=>row(ce(s.id)||'📌',`${RR.ok?(i+1)+'. ':''}${esc(s.n)}<small>🕒 ${hm(+s.m||0)} · 🚙 ${RR.ok?f1(RR.legs[i].km)+' km · '+RR.legs[i].min:legMin(t,i)} min de manejo</small>`,`${live?'':`${cmStopControls(i,n)}`}`)).join('')+reg
+      +t.stops.map((s,i)=>row(ce(s.id)||'📌',`${RR.ok?(i+1)+'. ':''}${esc(s.n)}<small>🕒 ${hm(+s.m||0)} · 🚙 ${RR.ok?f1(RR.legs[i].km)+' km · '+RR.legs[i].min:legMin(t,i)} min de manejo</small>`,`${live?'':`${cmStopControls(i,n)}`}`)).join('')+reg+(RR.ok&&!live&&!t.run&&t.estado!=='terminado'?opcionesRegreso(t):'')
       +(live?'<p class="m">Puedes agregar paradas; se ponen al final.</p>':t.stops.length>1?'<p class="m">Se acomodan solas según tu vuelta. Si mueves una con ↑↓, se respeta.</p>':'')+`<p class="m">Toca para agregar</p><div class="sqs">${LUG.filter(c=>!t.stops.some(s=>s.id===c.id)).map(c=>cuadro(c,false,`data-a="add" data-id="${c.id}"`)).join('')}</div>`}
   if(sheet==='encuentro'){title='Encuentro';h=`<label>Hora${btnHora('enc',startMin(t)!=null?fromMin(startMin(t)):'')}</label>${encSel(t,'e')}${indCampo(t,'e')}${duraCampo(t,'e')}${barcoCampo(t,'e')}<button class="btn" data-a="close">LISTO</button>`}
   if(sheet==='chat'){title='Chat con '+esc(t.client);h=thread(t,'f')+`<div class="chips mid"><input id="say" placeholder="Responder…"><button class="chip on" data-a="say" data-de="f">➤</button></div>`}

@@ -696,3 +696,10 @@ body.congps{padding-bottom:150px}
 .cm-leg{transition:stroke-dashoffset 1s linear}
 .cm-car{transition:transform 1s linear}
 @media(prefers-reduced-motion:reduce){.cm-flow{animation:none}.cm-leg,.cm-car{transition:none}}
+
+/* Último tramo del tour */
+.cm-regreso{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 16px}
+.cm-regreso button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;min-height:76px;padding:10px 4px;border-radius:16px;background:#2b123f;border:1px solid #885796;color:#eee4ff;font:inherit;font-size:14px}
+.cm-regreso button[aria-pressed=true]{border-color:var(--aqua);background:linear-gradient(135deg,#143f58,#311849);color:#77fff2;box-shadow:inset 0 0 12px #3bfff521}
+.cm-regreso span{font-size:13px;color:white;font-variant-numeric:tabular-nums}
+.cm-regreso small{grid-column:1/-1;color:#deceec;text-align:center;line-height:1.4}

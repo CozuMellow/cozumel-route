@@ -199,6 +199,13 @@ const A={
   del:d=>{const t=sel();if(!confirm("¿Quitar "+t.stops[+d.i].n+" de este tour?"))return false;t.stops.splice(+d.i,1);RT.ordena(t)},
   up:d=>{const t=sel(),s=t.stops,i=+d.i;if(i){[s[i-1],s[i]]=[s[i],s[i-1]];t.man=true}},
   dn:d=>{const t=sel(),s=t.stops,i=+d.i;if(i<s.length-1){[s[i+1],s[i]]=[s[i],s[i+1]];t.man=true}},
+  regreso:d=>{
+    const t=sel();
+    if(!t||t.run||t.estado==='terminado'||!RT.ruta(t).ok)return false;
+    const y=document.querySelector('#app .sheet')?.scrollTop||0;
+    t.vueltaCompleta=d.modo==='vuelta';
+    requestAnimationFrame(()=>{const el=document.querySelector('#app .sheet');if(el&&sheet==='paradas')el.scrollTop=y});
+  },
   rev:d=>{const t=sel();if(isLive(t)){toast('Termina el tour antes de cambiar el sentido');return false}t.rt=1;t.rev=d.r==='1';t.man=false;RT.ordena(t)},
   cierre:d=>{V={v:'cierre',id:d.id};sheet=null},
   detail:d=>{V={v:'detalle',id:d.id}},
@@ -308,7 +315,7 @@ const limpio=o=>JSON.parse(JSON.stringify(o));
 const sinLocal=t=>{const o=limpio(t);delete o.chat;delete o.pedidos;return o};
 // Lo que ve el cliente: nunca precios, pagos, teléfono ni notas.
 function pubDe(t){
-  const d=S.datos||{},base={id:t.clave,clave:t.clave,client:first(t),lang:t.lang,date:t.date,estado:t.estado,cerrada:!!t.cerrada,etapa:t.etapa||0,a:t.a,n:t.n,v:t.v,p:t.p,ship:t.ship||'',unidad:t.unidad||'',dep:t.dep||'',drive:+t.drive||0,rt:t.rt?1:0,rev:!!t.rev,man:!!t.man,enc:t.enc||'',encN:t.encN||'',encG:gOk(t.encG)?t.encG:null,fin:t.fin||'',finN:t.finN||'',finG:gOk(t.finG)?t.finG:null,mas:+t.mas||0,ajuste:+t.ajuste||0,barco:+t.barco||0,ind:t.ind||'',vence:venceDe(t),hora:t.hora,arr:t.arr,pier:t.pier,place:t.place,meet:t.meet,stops:[],run:null};
+  const d=S.datos||{},base={id:t.clave,clave:t.clave,client:first(t),lang:t.lang,date:t.date,estado:t.estado,cerrada:!!t.cerrada,etapa:t.etapa||0,a:t.a,n:t.n,v:t.v,p:t.p,ship:t.ship||'',unidad:t.unidad||'',dep:t.dep||'',drive:+t.drive||0,rt:t.rt?1:0,rev:!!t.rev,man:!!t.man,vueltaCompleta:RT.vueltaCompleta(t),enc:t.enc||'',encN:t.encN||'',encG:gOk(t.encG)?t.encG:null,fin:t.fin||'',finN:t.finN||'',finG:gOk(t.finG)?t.finG:null,mas:+t.mas||0,ajuste:+t.ajuste||0,barco:+t.barco||0,ind:t.ind||'',vence:venceDe(t),hora:t.hora,arr:t.arr,pier:t.pier,place:t.place,meet:t.meet,stops:[],run:null};
   const fin=!!(t.run&&t.run.end)&&!t.cerrada;
   if(fin||!cerrada(t))Object.assign(base,{stops:t.stops,run:t.run});
   const sug=cerrada(t)?[]:LUG.filter(c=>c.sug).map(c=>c.id),lug={};
@@ -392,7 +399,13 @@ function cliente(clave){
     }
     S.tours=[t];S.datos={wa:o.wa,mail:o.mail};const L=Object.assign({},CAT,o.lug||{});setCat(Object.values(L).map(c=>Object.assign({},c,{sug:(o.sug||[]).includes(c.id)})));
     if(V.v!=='cliente'){V={v:'cliente',id:clave};try{clPage=[1,2].find(i=>i===+localStorage.getItem('tc-pag:'+clave))||0;const b=localStorage.getItem('tc-barco:'+clave);if(b!=null&&[-1,0,1].includes(+b))miBarco=+b}catch(e){}}
-    repinta();precarga(Object.keys(o.lug||{}));
+    const renovarMapa=fmAbierto()&&FZ?.R&&!cerrada(t)&&FZ.R!==RT.ruta(t);
+    repinta();
+    if(renovarMapa){
+      const mapa=document.querySelector('[data-tm="mapa"] svg[data-mid]');
+      if(mapa)mapaFull(mapa.dataset.mid);else cierraFull();
+    }
+    precarga(Object.keys(o.lug||{}));
   },cerradaYa);
   API.watchChat(clave,l=>{chat=l;if(S.tours[0]){S.tours[0].chat=l;repinta()}},()=>{});
 }

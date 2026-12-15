@@ -37,7 +37,9 @@ const RT=(()=>{
   function trazo(a,b,sent){const A=enRuta(a),B=enRuta(b);let dir=B.s>=A.s?1:-1,pts=[a,[A.x,A.y]];
     if(sent)dir=sent;else if(Math.abs(B.s-A.s)>LOOPKM/2)dir=-dir;
     let i=A.i,guard=0;const n=LOOP.length;
-    if(dir>0){while(i!==B.i&&guard++<400){pts.push(LOOP[i]);i=i+1>=n?1:i+1}}else{i=A.i-1;while(i!==B.i-1&&guard++<400){pts.push(LOOP[i]);i=i-1<0?n-2:i-1}}
+    // Si ambos caen en el mismo segmento, el sentido puede requerir cruzar el inicio.
+    const rodeo=A.i===B.i&&dir*(B.s-A.s)<0&&Math.abs(B.s-A.s)<LOOPKM;
+    if(dir>0){while((i!==B.i||rodeo&&!guard)&&guard++<n){pts.push(LOOP[i]);i=i+1>=n?1:i+1}}else{i=A.i-1;while((i!==B.i-1||rodeo&&!guard)&&guard++<n){pts.push(LOOP[i]);i=i-1<0?n-2:i-1}}
     pts.push([B.x,B.y],b);return pts}
   const posDe=x=>{const c=CAT[x.id];return c&&c.g&&c.g.length===2?gps2px(c.g[0],c.g[1]):(POS0[x.id]||null)};
   const inicio=t=>{const g=encG(t);if(g)return gps2px(g[0],g[1]);const p=t.pier||'';if(t.p==='cru')return /langosta/i.test(p)?PIERS.pl:/\bssa\b|internacional|international/i.test(p)?PIERS.ssa:PIERS.pm;return PIERS.fe};
@@ -47,16 +49,18 @@ const RT=(()=>{
   /* acomoda las paradas según la vuelta (↻ normal, ↺ al revés); si las moviste a mano (t.man) se respeta */
   function ordena(t){if(!t.rt||t.man||t.stops.length<2||t.stops.some(x=>!posDe(x)))return;
     const o=t.stops.map((x,i)=>[x,i]).sort((a,b)=>clave(a[0],t)-clave(b[0],t)||a[1]-b[1]);t.stops.splice(0,t.stops.length,...o.map(a=>a[0]))}
+  // Los tours anteriores conservan su criterio de regreso hasta que el guía elija.
+  const vueltaCompleta=t=>t.vueltaCompleta??(!t.man&&!finG(t));
   const memo={};
   /* la ruta del tour: ok = hay mapa para todas las paradas; si no, se usan los minutos fijos de siempre */
   function ruta(t){
     if(!t||!t.rt||!t.stops||!t.stops.length)return{ok:false};
     const ps=t.stops.map(posDe);if(ps.some(p=>!p))return{ok:false};
-    const s0=inicio(t),s1=finG(t)?llegada(t):s0,key=JSON.stringify([ps,s0,s1,t.rev,t.man,t.stops.map(x=>x.id)]);if(memo[key])return memo[key];
+    const s0=inicio(t),s1=finG(t)?llegada(t):s0,key=JSON.stringify([ps,s0,s1,t.rev,t.man,vueltaCompleta(t),t.stops.map(x=>x.id)]);if(memo[key])return memo[key];
     const pts=[s0].concat(ps,[s1]),sent=t.man?undefined:(t.rev?-1:1),legs=[],n=pts.length-1;
     for(let i=1;i<=n;i++){let s=i===1?undefined:sent;const a=pts[i-1],b=pts[i];
       if(i===1&&sent){const A=enRuta(a).s,B=enRuta(b).s,off=sent>0?((B-A)%LOOPKM+LOOPKM)%LOOPKM:((A-B)%LOOPKM+LOOPKM)%LOOPKM;s=off>LOOPKM-3?undefined:sent} /* si la 1.ª parada queda justo ahí, el camino corto */
-      if(i===n&&(s1!==s0))s=undefined; /* si los dejas en otro lugar, el camino más corto */
+      if(i===n)s=vueltaCompleta(t)?(t.rev?-1:1):undefined;
       const r=tramo(a,b,s);legs.push({km:r.km,min:Math.round(r.min),path:trazo(a,b,s)})}
     const r={ok:true,pts,ids:t.stops.map(x=>x.id),legs,km:legs.reduce((x,l)=>x+l.km,0),min:legs.reduce((x,l)=>x+l.min,0)};
     memo[key]=r;const ks=Object.keys(memo);if(ks.length>40)delete memo[ks[0]];return r}
@@ -128,7 +132,7 @@ const RT=(()=>{
 
     return `<svg viewBox="${v.join(' ')}" data-mid="${mid}" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;${o.full?'height:100%':'border-radius:14px;background:#16214f'}" role="img" aria-label="Map of Cozumel">${g}${o.full?'':`<text x="${v[0]+v[2]-3}" y="${v[1]+v[3]-3}" font-size="5.5" text-anchor="end" fill="#9fb4d6" opacity=".8">© OpenStreetMap</text>`}</svg>`}
   function vuelta(){let t=0;for(let k=0;k<LOOPKM;k+=.5){const s=k+.25;let i=1;while(i<LOOPS.length-1&&LOOPS[i]*F<s)i++;const q=LOOP[i];t+=.5/(enCiudad(q[0],q[1])?40:70)*60}return{km:LOOPKM,min:Math.round(t)}}
-  return{vuelta,gps2px,px2gps,enRuta,tramo,posDe,inicio,ordena,ruta,mapa,advance,LOOP,LOOPKM,F,enCiudad,POS0,KMPX,TOWN}
+  return{vuelta,vueltaCompleta,gps2px,px2gps,enRuta,tramo,posDe,inicio,ordena,ruta,mapa,advance,LOOP,LOOPKM,F,enCiudad,POS0,KMPX,TOWN}
 })();
 /* coordenadas de una liga larga de Google Maps o escritas a mano ("20.42, -86.97") */
 function leeGPS(t){t=decodeURIComponent(String(t||'').trim());const ok=(a,o)=>Math.abs(a)<=90&&Math.abs(o)<=180&&a>19&&a<22&&o>-88&&o<-85?[+(+a).toFixed(5),+(+o).toFixed(5)]:null;
