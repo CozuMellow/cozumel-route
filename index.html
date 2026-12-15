@@ -37,6 +37,8 @@ addEventListener('appinstalled',function(){window.__bip=null;try{localStorage.se
 :root{--g:#39ff9c;--y:#ffd84d;--p:#ff5fc4;--v:#8b3dff}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#1b1033;color:#f6f1ff;font:15px system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+/* tocar o mantener presionado no selecciona texto ni abre la búsqueda de Google; solo se puede seleccionar en cajas de texto y en la liga */
+html,body{overflow-anchor:none}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,.link{-webkit-user-select:text;user-select:text}svg,svg text{-webkit-user-select:none;user-select:none;pointer-events:none}.mapc{-webkit-touch-callout:none}
 #app{max-width:430px;margin:auto;min-height:100vh;min-height:100dvh;padding:8px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px}
 #app>*{flex:none}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -240,6 +242,9 @@ a.guide,a.trip{display:block;color:inherit;text-decoration:none;transition:trans
 .camino{position:sticky;top:calc(6px + env(safe-area-inset-top,0px));z-index:6;background:#24174a;border:1px solid var(--line);border-radius:20px;padding:10px 12px;box-shadow:0 14px 26px -10px #000}.camino small{display:block;font-size:11px;letter-spacing:1.3px;font-weight:700;color:#b9aee0;text-align:left}.camino .cab{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}.camino .tot{display:block;font-size:38px;font-weight:900;line-height:1.05;color:var(--g);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:left}.camino .reg small{text-align:right}.camino .retb{display:block;font-size:12px;text-align:right;white-space:nowrap;opacity:.9}.camino .reg .retb b{display:inline;font-size:15px;color:#6ee7ff}
 .camino .reg b{display:block;font-size:20px;text-align:right;white-space:nowrap}
 .cupo{background:#241a4d;border:1px solid #4b3a86;border-radius:14px;padding:10px 12px;margin:6px 0 8px;font-size:14px;color:#e8e0ff;text-align:left}.cupo b{color:#ffd84a}.sg.no{opacity:.55}.sg.no .af{filter:grayscale(1)}.sg .cost,.sg .why{display:block;font-size:12px;font-weight:700;margin-top:3px;text-align:center}.sg .cost{color:#9fe9c8}.sg .why{color:#ffb36b}.sg button:disabled{background:#2a2050;color:#9a8fc4;box-shadow:none;border:1px dashed #5a4b8c;cursor:not-allowed}
+.fullmap{position:fixed;inset:0;z-index:99;background:#0d0620;display:flex;flex-direction:column}.fullmap .fb{display:flex;gap:8px;align-items:center;padding:10px 12px;color:#f6f1ff;font-weight:700}.fullmap .fb span{flex:1}.fullmap .fb button{background:#2a1a52;color:#fff;border:1px solid #6a48b0;border-radius:12px;font-size:18px;font-weight:800;min-width:44px;height:44px}.fullmap .fv{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}.fullmap .fv svg{display:block;width:100%;max-width:none;border-radius:0}.mapc:not(.pinmap){cursor:zoom-in}
+.pinmap{border-radius:14px;overflow:hidden;background:#0c2a4a;touch-action:manipulation;cursor:crosshair}.pinmap svg{display:block;width:100%;height:auto;max-height:300px}
+.encs{display:flex;flex-direction:column;gap:6px}.encs .chip{padding:11px 14px;font-size:14.5px}
 .mapc{margin:8px 0 4px}.mapc svg{display:block}
 .pts{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin-top:6px}.pts em{position:absolute;left:calc(50% / var(--n));right:calc(50% / var(--n));top:20px;height:6px;border-radius:3px;background:#3d2e6e}.pts u{display:block;height:100%;border-radius:3px;background:#2fe0c8}.pt{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0}.pt i{width:34px;height:34px;margin:6px 0;border-radius:50%;background:#3d2e6e;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:17px}.pt.pok i{background:#2fe0c8;color:#10241f;font-weight:900}.pt.pon i{width:44px;height:44px;margin:1px 0;background:#ffd84a;font-size:23px;box-shadow:0 0 0 5px rgba(255,216,74,.28)}.pt span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:#b9aee0;margin-top:3px}.pt.pon span{color:#ffd84a;font-weight:800}.camino.muchas .pt span{display:none}.camino.muchas .pt i{width:28px;height:28px;margin:9px 0;font-size:14px}.camino.muchas .pt.pon i{width:38px;height:38px;margin:4px 0;font-size:20px}
 .cnow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;background:rgba(255,216,74,.14);border:1px solid rgba(255,216,74,.55);border-radius:12px;padding:6px 10px;font-size:14px;line-height:1.3;text-align:left}.cnow b{color:#ffd84a;white-space:nowrap;font-size:16px;font-variant-numeric:tabular-nums}
@@ -359,10 +364,21 @@ const ce=id=>CAT[id]?CAT[id].e+' ':'';
 const okImg=u=>/^(https:\/\/\S+$|img\/[\w-]+\.(webp|jpe?g|png)$|fs:[\w-]+$)/.test(u||'');
 const MAXT=300;
 /* ---------- Rutas: distancias, orden y mapa de Cozumel (OSM © colaboradores, ODbL; el mismo mapa de la guía) ---------- */
+/* Puntos de encuentro más comunes (ubicación exacta tomada en Google Maps) */
+const ENC={pm:{e:'🏪',n:'7-Eleven · Puerta Maya',g:[20.4774159,-86.9729957],es:'En el 7-Eleven, junto a la gasolinera Pemex, cerca de Puerta Maya',en:'At the 7-Eleven next to the Pemex gas station, near Puerta Maya'},
+  pl:{e:'☕',n:'Faro y Starbucks · Punta Langosta',g:[20.5074805,-86.9552646],es:'En el faro junto al Starbucks, en el muelle de Punta Langosta',en:'At the lighthouse next to the Starbucks, at the Punta Langosta pier'},
+  fe:{e:'🍴',n:'Esquina Palmeras · frente al ferry',g:[20.5111078,-86.9498167],es:'En la esquina del restaurante Palmeras, cruzando la calle de la terminal del ferry de pasajeros',en:'At the corner of the Palmeras restaurant, across the street from the passenger ferry terminal'}};
+const gOk=g=>Array.isArray(g)&&g.length===2&&isFinite(g[0])&&isFinite(g[1]);
+const encG=t=>t.enc==='ho'?(gOk(t.encG)?t.encG:null):(ENC[t.enc]?ENC[t.enc].g:null);
+const finG=t=>t.fin==='ot'?(gOk(t.finG)?t.finG:null):(ENC[t.fin]?ENC[t.fin].g:null);
+const finNom=(t,en)=>t.fin==='ot'?(t.finN||(en?'another place':'otro lugar')):(ENC[t.fin]?ENC[t.fin].n:'');
+/* "Cómo llegar" del cliente: directo al punto de encuentro de su tour */
+const encUrl=t=>{const g=encG(t);if(g)return `https://www.google.com/maps/dir/?api=1&destination=${g[0]},${g[1]}`;if(t.enc==='ho'&&t.encN)return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(t.encN+' Cozumel')}`;return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((t.pier||t.place||'Muelle')+' Cozumel')}`};
 const RT=(()=>{
   if(typeof MAPA==='undefined')window.MAPA={isl:[],roads:['0,0 1,1'],av:''};
   const GT=[304,48.5,948.4141082924125,-1.9009600647557328,-81.27359574010681,-20.5927,0.9370993491224588];
   const gps2px=(la,lo)=>{const e=lo*GT[6]-GT[4],n=-la-GT[5];return[GT[0]+GT[2]*e-GT[3]*n,GT[1]+GT[3]*e+GT[2]*n]};
+  const px2gps=(x,y)=>{const dx=x-GT[0],dy=y-GT[1],k=GT[2]*GT[2]+GT[3]*GT[3],e=(GT[2]*dx+GT[3]*dy)/k,n=(-GT[3]*dx+GT[2]*dy)/k;return[+(-(n+GT[5])).toFixed(6),+((e+GT[4])/GT[6]).toFixed(6)]};
   const KMPX=111.19/948.414,SPUR=1.1,LOOPKM=71;
   const PIERS={pm:[78.5,158.5],ssa:[82.5,153.5],pl:[100.6,132.2],fe:[101.7,130.3]};
   /* lugares de Arma tu tour (posición en píxeles del mapa; si das una ubicación en Mis lugares, esa manda) */
@@ -387,20 +403,25 @@ const RT=(()=>{
     if(dir>0){while(i!==B.i&&guard++<400){pts.push(LOOP[i]);i=i+1>=n?1:i+1}}else{i=A.i-1;while(i!==B.i-1&&guard++<400){pts.push(LOOP[i]);i=i-1<0?n-2:i-1}}
     pts.push([B.x,B.y],b);return pts}
   const posDe=x=>{const c=CAT[x.id];return c&&c.g&&c.g.length===2?gps2px(c.g[0],c.g[1]):(POS0[x.id]||null)};
-  const inicio=t=>{const p=t.pier||'';if(t.p==='cru')return /langosta/i.test(p)?PIERS.pl:/\bssa\b|internacional|international/i.test(p)?PIERS.ssa:PIERS.pm;return PIERS.fe};
-  const clave=(x,rev)=>{const p=posDe(x);if(!p)return 0;const s=enRuta(p).s;return rev?-s:s};
+  const inicio=t=>{const g=encG(t);if(g)return gps2px(g[0],g[1]);const p=t.pier||'';if(t.p==='cru')return /langosta/i.test(p)?PIERS.pl:/\bssa\b|internacional|international/i.test(p)?PIERS.ssa:PIERS.pm;return PIERS.fe};
+  const llegada=t=>{const g=finG(t);return g?gps2px(g[0],g[1]):inicio(t)};
+  /* lugar de cada parada contando desde la salida, en el sentido elegido; las que quedan casi en la salida van primero */
+  const clave=(x,t)=>{const p=posDe(x);if(!p)return 0;const S=enRuta(inicio(t)).s,s=enRuta(p).s,k=t.rev?((S-s)%LOOPKM+LOOPKM)%LOOPKM:((s-S)%LOOPKM+LOOPKM)%LOOPKM;return k>LOOPKM-3?k-LOOPKM:k};
   /* acomoda las paradas según la vuelta (↻ normal, ↺ al revés); si las moviste a mano (t.man) se respeta */
   function ordena(t){if(!t.rt||t.man||t.stops.length<2||t.stops.some(x=>!posDe(x)))return;
-    const o=t.stops.map((x,i)=>[x,i]).sort((a,b)=>clave(a[0],t.rev)-clave(b[0],t.rev)||a[1]-b[1]);t.stops.splice(0,t.stops.length,...o.map(a=>a[0]))}
+    const o=t.stops.map((x,i)=>[x,i]).sort((a,b)=>clave(a[0],t)-clave(b[0],t)||a[1]-b[1]);t.stops.splice(0,t.stops.length,...o.map(a=>a[0]))}
   const memo={};
   /* la ruta del tour: ok = hay mapa para todas las paradas; si no, se usan los minutos fijos de siempre */
   function ruta(t){
     if(!t||!t.rt||!t.stops||!t.stops.length)return{ok:false};
     const ps=t.stops.map(posDe);if(ps.some(p=>!p))return{ok:false};
-    const key=JSON.stringify([ps,t.rev,t.man,t.p,t.pier]);if(memo[key])return memo[key];
-    const s0=inicio(t),pts=[s0].concat(ps,[s0]),sent=t.man?undefined:(t.rev?-1:1),legs=[];
-    for(let i=1;i<pts.length;i++){const s=i===1?undefined:sent,a=pts[i-1],b=pts[i],r=tramo(a,b,s);legs.push({km:r.km,min:Math.round(r.min),path:trazo(a,b,s)})}
-    const r={ok:true,pts,legs,km:legs.reduce((x,l)=>x+l.km,0),min:legs.reduce((x,l)=>x+l.min,0)};
+    const s0=inicio(t),s1=finG(t)?llegada(t):s0,key=JSON.stringify([ps,s0,s1,t.rev,t.man,t.stops.map(x=>x.id)]);if(memo[key])return memo[key];
+    const pts=[s0].concat(ps,[s1]),sent=t.man?undefined:(t.rev?-1:1),legs=[],n=pts.length-1;
+    for(let i=1;i<=n;i++){let s=i===1?undefined:sent;const a=pts[i-1],b=pts[i];
+      if(i===1&&sent){const A=enRuta(a).s,B=enRuta(b).s,off=sent>0?((B-A)%LOOPKM+LOOPKM)%LOOPKM:((A-B)%LOOPKM+LOOPKM)%LOOPKM;s=off>LOOPKM-3?undefined:sent} /* si la 1.ª parada queda justo ahí, el camino corto */
+      if(i===n&&(s1!==s0))s=undefined; /* si los dejas en otro lugar, el camino más corto */
+      const r=tramo(a,b,s);legs.push({km:r.km,min:Math.round(r.min),path:trazo(a,b,s)})}
+    const r={ok:true,pts,ids:t.stops.map(x=>x.id),legs,km:legs.reduce((x,l)=>x+l.km,0),min:legs.reduce((x,l)=>x+l.min,0)};
     memo[key]=r;const ks=Object.keys(memo);if(ks.length>40)delete memo[ks[0]];return r}
   const pl=p=>p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
   const pathLen=p=>{let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L};
@@ -426,15 +447,22 @@ const RT=(()=>{
         if(t>0)g+=`<polyline points="${pl(cut(l.path,t))}" fill="none" stroke="#39ff9c" stroke-width="${lw+1.4}" stroke-linecap="round" stroke-linejoin="round"/>`});
       if(o.arrows)g+=flechas(R);
       if(o.prog!=null){const i=Math.min(R.legs.length-1,Math.floor(o.prog)),t=Math.min(1,o.prog-i),c=cut(R.legs[i].path,t),q=c[c.length-1];g+=`<circle cx="${q[0]}" cy="${q[1]}" r="9" fill="#39ff9c" opacity=".25"/><text x="${q[0]}" y="${q[1]+5}" font-size="${o.mk||13}" text-anchor="middle">🚙</text>`}
-      R.pts.forEach((p,i)=>{if(i===R.pts.length-1)return;const r=o.r||4.8,done=o.prog!=null&&i<=o.prog;g+=`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${i===0?'#ffd84d':done?'#39ff9c':'#ff5fc4'}" stroke="#fff" stroke-width="1.4"/><text x="${p[0]}" y="${p[1]+r*.38}" font-size="${r*1.2}" font-weight="800" text-anchor="middle" fill="#190a33">${i===0?'⚓':i}</text>`})}
+      {const n=R.pts.length,r=(o.r||10)*Math.max(.5,Math.min(1,v[2]/332)),ids=R.ids||[],idx=[];
+       for(let i=0;i<n;i++)if(!(i===n-1&&R.pts[i]===R.pts[0]))idx.push(i);
+       const D=idx.map(i=>R.pts[i].slice());
+       for(let it=0;it<60;it++){let mv=0;for(let a=0;a<D.length;a++)for(let b2=a+1;b2<D.length;b2++){let dx=D[b2][0]-D[a][0],dy=D[b2][1]-D[a][1],d=Math.hypot(dx,dy);const m=r*2.15;if(d<m){if(d<.01){dx=Math.cos(a*2.4);dy=Math.sin(a*2.4);d=1}const k=(m-d)/2/d;D[a][0]-=dx*k;D[a][1]-=dy*k;D[b2][0]+=dx*k;D[b2][1]+=dy*k;mv=1}}if(!mv)break}
+       idx.forEach((i,j)=>{const p=R.pts[i],q=D[j],moved=Math.hypot(p[0]-q[0],p[1]-q[1])>1.2,done=o.prog!=null&&i<=o.prog,last=i===n-1,em=i===0?'⚓':last?'🏁':(CAT[ids[i-1]]&&CAT[ids[i-1]].e)||'';
+        if(moved)g+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#fff" stroke-width=".8" opacity=".8"/><circle cx="${p[0]}" cy="${p[1]}" r="1.3" fill="#fff"/>`;
+        g+=`<circle cx="${q[0]}" cy="${q[1]}" r="${r}" fill="${i===0?'#ffd84d':done?'#39ff9c':'#ff5fc4'}" stroke="#fff" stroke-width="1.4"/>`+(em?`<text x="${q[0]}" y="${q[1]+r*.36}" font-size="${r*1.15}" text-anchor="middle">${em}</text>`:`<text x="${q[0]}" y="${q[1]+r*.36}" font-size="${r*1.1}" font-weight="800" text-anchor="middle" fill="#190a33">${i}</text>`)
+        +(i>0&&!last?`<circle cx="${q[0]-r*.78}" cy="${q[1]-r*.78}" r="${r*.42}" fill="#190a33" stroke="#fff" stroke-width=".6"/><text x="${q[0]-r*.78}" y="${q[1]-r*.78+r*.15}" font-size="${r*.5}" font-weight="800" text-anchor="middle" fill="#fff">${i}</text>`:'')})}}
     (o.extra||[]).forEach(e=>g+=e);
     return `<svg viewBox="${v.join(' ')}" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;border-radius:14px;background:#16214f" role="img" aria-label="Map of Cozumel">${g}<text x="${v[0]+v[2]-3}" y="${v[1]+v[3]-3}" font-size="5.5" text-anchor="end" fill="#9fb4d6" opacity=".8">© OpenStreetMap</text></svg>`}
   function vuelta(){let t=0;for(let k=0;k<LOOPKM;k+=.5){const s=k+.25;let i=1;while(i<LOOPS.length-1&&LOOPS[i]*F<s)i++;const q=LOOP[i];t+=.5/(enCiudad(q[0],q[1])?40:70)*60}return{km:LOOPKM,min:Math.round(t)}}
-  return{vuelta,gps2px,enRuta,tramo,posDe,inicio,ordena,ruta,mapa,LOOP,LOOPKM,F,enCiudad,POS0,KMPX,TOWN}
+  return{vuelta,gps2px,px2gps,enRuta,tramo,posDe,inicio,ordena,ruta,mapa,LOOP,LOOPKM,F,enCiudad,POS0,KMPX,TOWN}
 })();
 /* coordenadas de una liga larga de Google Maps o escritas a mano ("20.42, -86.97") */
 function leeGPS(t){t=decodeURIComponent(String(t||'').trim());const ok=(a,o)=>Math.abs(a)<=90&&Math.abs(o)<=180&&a>19&&a<22&&o>-88&&o<-85?[+(+a).toFixed(5),+(+o).toFixed(5)]:null;
-  for(const r of [/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,/@(-?\d+\.\d+),(-?\d+\.\d+)/,/[?&](?:q|ll|query|destination)=(-?\d+\.\d+)[, ]+(-?\d+\.\d+)/,/^\s*(-?\d+\.\d+)\s*[, ]\s*(-?\d+\.\d+)\s*$/]){const m=t.match(r);if(m){const g=ok(+m[1],+m[2]);if(g)return g}}return null}
+  for(const r of [/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,/@(-?\d+\.\d+),(-?\d+\.\d+)/,/\/(?:search|place|dir)\/(-?\d+\.\d+),\+?(-?\d+\.\d+)/,/[?&](?:q|ll|query|destination|center)=(-?\d+\.\d+)[, ]+(-?\d+\.\d+)/,/^\s*(-?\d+\.\d+)\s*[, ]\s*(-?\d+\.\d+)\s*$/]){const m=t.match(r);if(m){const g=ok(+m[1],+m[2]);if(g)return g}}return null}
 const f1=n=>(Math.round(n*10)/10).toString().replace(/\.0$/,'');
 /* minutos de manejo del tramo i (0 = salida→1.ª parada, n = regreso): por distancia si hay ruta, si no los de siempre */
 function legMin(t,i){const R=RT.ruta(t);return R.ok&&R.legs[i]?R.legs[i].min:(+t.drive||0)}
@@ -460,7 +488,7 @@ const dayName=(date,lang)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(date||''))return '';c
 const money=(v,c)=>(c==='MXN'?'$':'US$')+Number(v||0).toLocaleString('en-US',{maximumFractionDigits:2})+(c==='MXN'?' MXN':'');
 
 /* ---------- plan del tour ---------- */
-function backLabel(p,en){if(en)return p.p==='cru'?'Back to the cruise pier':p.p==='fer'?'Back to the ferry pier':'Back'+(p.place?' to '+p.place:'');return p.p==='cru'?'Regreso al muelle de cruceros':p.p==='fer'?'Regreso al muelle de ferris':'Regreso'+(p.place?' a '+p.place:'')}
+function backLabel(p,en){if(p.fin)return en?'Drop-off: '+finNom(p,1):'Los dejamos en: '+finNom(p);if(p.enc==='ho')return en?'Back to your hotel':'Regreso al hotel';if(en)return p.p==='cru'?'Back to the cruise pier':p.p==='fer'?'Back to the ferry pier':'Back'+(p.place?' to '+p.place:'');return p.p==='cru'?'Regreso al muelle de cruceros':p.p==='fer'?'Regreso al muelle de ferris':'Regreso'+(p.place?' a '+p.place:'')}
 function meetDefault(p){
   if(p.p==='cru')return{es:'A la salida del muelle de cruceros'+(p.pier?' '+p.pier:''),en:'As you walk out of the cruise pier'+(p.pier?' ('+p.pier+')':'')};
   if(p.p==='fer')return{es:'A la salida del muelle de los ferris, en el centro',en:'As you leave the downtown ferry pier'};
@@ -3012,9 +3040,9 @@ function vNuevo(){
   if(draft){const d=draft,j=isJ(d);h+=`<p class="m">¿Quién hace este tour?</p><div class="three">${[['yo','🚙 Yo'],['jrc','🤝 JRC'],['taxi','🚕 Taxi 31']].map(([k,l])=>`<button class="chip ${(d.quien||'yo')===k?'on':''}" data-a="quien" data-q="${k}">${l}</button>`).join('')}</div>${mode==='msg'?'<p class="m">Revisa lo que entendió:</p>':''}
   <label>Cliente<input data-d="client" value="${esc(d.client)}"></label>
   <div class="two"><label>Fecha<input type="date" data-d="date" value="${d.date}"></label><label>Hora${btnHora('draft',d.hora||(startMin(d)!=null?fromMin(startMin(d)):''))}</label></div>
-  <div class="two"><label>Adultos<input type="number" min="1" inputmode="numeric" data-d="a" value="${d.a}"></label><label>Infantes<input type="number" min="0" inputmode="numeric" data-d="n" value="${d.n}"></label></div>${isT(d)?'':`<p class="m">¿En qué vehículo?</p><div class="tri">${Object.entries(TIPOS).map(([k,l])=>`<button class="chip veh ${d.v===k?'on':''}" data-a="dv" data-v="${k}">${l}</button>`).join('')}</div>${d.unidad?`<button class="chip unid" data-a="dv" data-v="${d.v}">${TIPOS[d.v]?TIPOS[d.v].split(' ')[0]:'🚙'} ${esc(d.unidad)} <span class="m">✎ cambiar</span></button>`:''}`}${quienDe(d)==='yo'?`<p class="m">¿De dónde viene?</p><div class="two"><button class="chip ${d.civ?'':'on'}" data-a="civ" data-c="0">Normal · ${money(pagoBase(),'MXN').replace(' MXN','')}</button><button class="chip ${d.civ?'on':''}" data-a="civ" data-c="1">Civitatis · ${money(pagoCiv(),'MXN').replace(' MXN','')}</button></div>`:''}
+  <div class="two"><label>Adultos<input type="number" min="1" inputmode="numeric" data-d="a" value="${d.a}"></label><label>Infantes<input type="number" min="0" inputmode="numeric" data-d="n" value="${d.n}"></label></div>${isT(d)?'':`<p class="m">¿En qué vehículo?</p><div class="tri">${Object.entries(TIPOS).map(([k,l])=>`<button class="chip veh ${(d.vok||d.editar)&&d.v===k?'on':''}" data-a="dv" data-v="${k}">${l}</button>`).join('')}</div>${d.unidad?`<button class="chip unid" data-a="dv" data-v="${d.v}">${TIPOS[d.v]?TIPOS[d.v].split(' ')[0]:'🚙'} ${esc(d.unidad)} <span class="m">✎ cambiar</span></button>`:''}`}${quienDe(d)==='yo'?`<p class="m">¿De dónde viene?</p><div class="two"><button class="chip ${d.civ?'':'on'}" data-a="civ" data-c="0">Normal · ${money(pagoBase(),'MXN').replace(' MXN','')}</button><button class="chip ${d.civ?'on':''}" data-a="civ" data-c="1">Civitatis · ${money(pagoCiv(),'MXN').replace(' MXN','')}</button></div>`:''}
   <p class="m">Idioma del cliente</p><div class="two"><button class="chip ${d.lang==='en'?'on':''}" data-a="dlang" data-l="en">🇺🇸 English</button><button class="chip ${d.lang==='es'?'on':''}" data-a="dlang" data-l="es">🇲🇽 Español</button></div>
-  ${barcoCampo(d,'d')}${d.p==='cru'&&d.ship&&!isT(d)?barcoChips(d,'dbarco'):''}<label>${d.lang==='en'?'Meeting point (lo lee tu cliente)':'Punto de encuentro (lo lee tu cliente)'}<textarea rows="3" class="crece" data-d="meet" placeholder="${d.lang==='en'?'Write it in English':''}">${esc(d.meet[d.lang]||'')}</textarea></label>${d.lang==='en'&&d.meet.revisar?`<p class="m y">Revisa el inglés. El mensaje decía: “${esc(d.meet.es)}”</p>`:''}
+  ${barcoCampo(d,'d')}${d.p==='cru'&&d.ship&&!isT(d)?barcoChips(d,'dbarco'):''}${encSel(d,'d')}<label>${d.lang==='en'?'Meeting point (lo lee tu cliente)':'Punto de encuentro (lo lee tu cliente)'}<textarea rows="3" class="crece" data-d="meet" placeholder="${d.lang==='en'?'Write it in English':''}">${esc(d.meet[d.lang]||'')}</textarea></label>${d.lang==='en'&&d.meet.revisar?`<p class="m y">Revisa el inglés. El mensaje decía: “${esc(d.meet.es)}”</p>`:''}
   ${d.lang==='en'?d.stops.map((s,i)=>s.id?'':`<label>“${esc(s.n)}” en inglés<input data-sen="${i}" value="${esc(s.en||'')}" placeholder="Write it in English"></label>`).join(''):''}
   <p class="m">Paradas (toca para elegir)</p>${barra(d,'draft')}<div class="sqs">${LUG.map(c=>cuadro(c,d.stops.some(s=>s.id===c.id),`data-a="dstop" data-id="${c.id}"`)).join('')}${d.stops.filter(s=>!s.id).map(s=>cuadro({e:'📌',n:s.n},true,'')).join('')}<button class="sq" data-a="lugnuevo"><span class="ft">＋</span><span class="nm">Nuevo lugar</span></button></div>
   ${d.editar?(j?comBox(d,'draft'):'')+'<button class="btn" data-a="savenew">GUARDAR CAMBIOS</button>':j?comBox(d,'draft')+'<button class="btn ghost" data-a="savenew">GUARDAR</button><button class="btn" data-a="savenew" data-send="1">🟢 Enviar a JRC</button>':'<button class="btn" data-a="savenew">GUARDAR TOUR</button>'}`}
@@ -3355,7 +3383,7 @@ function vCliente(){
   if(clPage===0)return h+`<div class="hero ${anim?'anim':''}" style="--el:${el.toFixed(2)}s">${glitter()}<div class="em"><span class="sun">🌅</span><span class="car">🚙</span><span class="palm">🌴</span></div>${hello(L('¡Hola','Hi')+', '+(t.client||'').split(' ')[0]+'!')}<div class="sub">${L('Soy Fernando, tu guía local en Cozumel.','I’m Fernando, your local guide in Cozumel.')}</div></div>
    <div class="card">${pasos(t,en)}</div>
    <div class="card"><div class="m">${L('TU TOUR','YOUR TOUR')} · ${dayName(t.date,en?'en':'es')}</div><div class="big">📍 ${hora}</div>${t.meet[en?'en':'es']||t.meet.es?`<div class="m">${esc(t.meet[en?'en':'es']||t.meet.es)}</div>`:''}<div class="m">${[`${t.a+t.n} ${L('personas','people')}`,veh(t),t.ship&&`🚢 ${L('Barco','Ship')}: ${esc(t.ship)}`].filter(Boolean).join(' · ')}</div></div>
-   <div class="acc"><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((t.pier||t.place||'Muelle')+' Cozumel')}"><i>🗺️</i>${L('Cómo llegar','Directions')}</a><button data-a="clp" data-i="1"><i>🚙</i>${L('Mi recorrido','My route')}</button><button data-a="clp" data-i="2"><i>💬${t.chat.filter(m=>m.de==='f').length>vistos(t)?'<b></b>':''}</i>${L('Mensaje','Message')}</button></div>
+   <div class="acc"><a target="_blank" rel="noopener" href="${encUrl(t)}"><i>🗺️</i>${L('Cómo llegar','Directions')}</a><button data-a="clp" data-i="1"><i>🚙</i>${L('Mi recorrido','My route')}</button><button data-a="clp" data-i="2"><i>💬${t.chat.filter(m=>m.de==='f').length>vistos(t)?'<b></b>':''}</i>${L('Mensaje','Message')}</button></div>
    ${yaInstalada()?row('✅',`${L('Ya tienes la app instalada','You already have the app')}<small>${L('Si la cierras, búscala en tu pantalla de inicio.','If you close it, look for it on your home screen.')}</small>`,'',''):row('📲',`${L('Guarda tu tour en tu celular','Save your tour on your phone')}<small>${L('Tenlo a un toque el día del paseo. Al terminar, puedes borrarlo.','One tap away on tour day. You can delete it afterwards.')}</small>`,'›','data-a="install"')}${guia}`;
   if(clPage===1){
     const r=t.run,s=r&&!r.end?curSeg(t):null,done=r?r.segs.filter(x=>x.k==='s'&&x.e).length:0;
@@ -3385,6 +3413,7 @@ const thread=(t,me,en)=>t.chat.map(m=>`<div class="msg ${m.de===me?'me':''}">${e
 /* ---------- ventanitas ---------- */
 function sheetHTML(){
   if(sheet==='barcos')return barcosHTML();
+  if(sheet==='lugar'&&PK)return `<div class="shade" data-a="close"></div><div class="sheet">${lugarHTML()}</div>`;
   if(sheet==='unidad'&&draft){const v=draft.v,l=UNIDADES[v]||[];return `<div class="shade" data-a="close"></div><div class="sheet"><div class="top"><span>${TIPOS[v]||'Vehículo'} · ¿cuál te tocó?</span><button class="x" data-a="close">✕</button></div>
    <div class="g2u">${l.map(n=>`<button class="chip ${draft.unidad===n?'on':''}" data-a="dun" data-n="${esc(n)}">${esc(n.replace(/ (Jeep|Buggy)$/,''))}</button>`).join('')}</div>
    <label>${v==='otro'?'Otro vehículo':'Otro nombre'}<input data-d="unidad" placeholder="Escribe el nombre" value="${l.includes(draft.unidad)?'':esc(draft.unidad||'')}"></label>
@@ -3396,7 +3425,7 @@ function sheetHTML(){
       +(RR.ok?`<div class="mapc">${RT.mapa({R:RR,arrows:true,deco:true})}</div>`:t.rt&&n?`<p class="m">Algún lugar no tiene ubicación: en Mis lugares dale “Estoy aquí” o pega una liga de Maps para verlo en el mapa.</p>`:'')
       +t.stops.map((s,i)=>row(ce(s.id)||'📌',`${RR.ok?(i+1)+'. ':''}${esc(s.n)}<small>🕒 ${hm(+s.m||0)} · 🚙 ${RR.ok?f1(RR.legs[i].km)+' km · '+RR.legs[i].min:legMin(t,i)} min de manejo</small>`,`${live?'':`<button class="chip" data-a="up" data-i="${i}">↑</button><button class="chip" data-a="dn" data-i="${i}">↓</button><button class="chip" data-a="del" data-i="${i}">✕</button>`}`)).join('')+reg
       +(live?'<p class="m">Puedes agregar paradas; se ponen al final.</p>':t.stops.length>1?'<p class="m">Se acomodan solas según tu vuelta. Si mueves una con ↑↓, se respeta.</p>':'')+`<p class="m">Toca para agregar</p><div class="sqs">${LUG.filter(c=>!t.stops.some(s=>s.id===c.id)).map(c=>cuadro(c,false,`data-a="add" data-id="${c.id}"`)).join('')}</div>`}
-  if(sheet==='encuentro'){title='Encuentro';h=`<label>Hora${btnHora('enc',startMin(t)!=null?fromMin(startMin(t)):'')}</label><label>Lugar ${t.lang==='en'?'(en inglés, lo lee tu cliente)':''}<textarea rows="3" class="crece" data-e="meet">${esc(t.meet[t.lang]||t.meet.es)}</textarea></label>${barcoCampo(t,'e')}<button class="btn" data-a="close">LISTO</button>`}
+  if(sheet==='encuentro'){title='Encuentro';h=`<label>Hora${btnHora('enc',startMin(t)!=null?fromMin(startMin(t)):'')}</label>${encSel(t,'e')}<label>Lugar ${t.lang==='en'?'(en inglés, lo lee tu cliente)':''}<textarea rows="3" class="crece" data-e="meet">${esc(t.meet[t.lang]||t.meet.es)}</textarea></label>${barcoCampo(t,'e')}<button class="btn" data-a="close">LISTO</button>`}
   if(sheet==='chat'){title='Chat con '+esc(t.client);h=thread(t,'f')+`<div class="chips mid"><input id="say" placeholder="Responder…"><button class="chip on" data-a="say" data-de="f">➤</button></div>`}
   if(sheet==='check'){title=esc(t.client||'Sin nombre');h=`<div class="chips mid tres">${['ℹ️ Info','⏱ Tiempos','☑️ Checklist'].map((l,i)=>`<button class="chip ${ckT===i?'on':''}" data-a="ckt" data-i="${i}">${l}</button>`).join('')}</div>`+[infoTour,tiemposCtl,checkHTML][ckT](t)}
   if(sheet==='dinero'){title='Dinero';h=(t&&!isJ(t)?`<button class="btn" data-a="cierre" data-id="${t.id}">💵 Saldo, gastos y propina</button><button class="btn ghost" data-a="venta">🥃 Venta de tequila</button>`:'')+`<div class="two"><button class="btn ghost" data-a="go" data-v="precios">💲 Precios</button><button class="btn ghost" data-a="go" data-v="bono">🥃 Bono ${ventas().length%10}/10</button></div><button class="btn ghost" data-a="sheet" data-s="tarifas">⚙️ Mis pagos y estacionamientos</button>`}
@@ -3408,14 +3437,16 @@ function sheetHTML(){
 }
 
 let LD=null;
+/* los lugares en el orden de la vuelta a la isla (sentido del reloj); los que no tienen ubicación van al final */
+function lugOrden(){const k=c=>{const p=RT.posDe({id:c.id});return p?RT.enRuta(p).s:1e9};return LUG.map((c,i)=>[c,i]).sort((a,b)=>k(a[0])-k(b[0])||a[1]-b[1]).map(a=>a[0])}
 function vLugares(){
-  return topBar('Mis lugares')+`<button class="btn ghost" data-a="go" data-v="miruta">🗺️ Mi ruta · la vuelta a la isla</button><p class="m">Toca un lugar para editarlo. ✓ = se lo sugieres al cliente.</p><div class="sqs">${LUG.map(c=>cuadro(Object.assign({},c,{n:(c.sug?'✓ ':'')+c.n}),false,`data-a="lugedit" data-id="${c.id}"`)).join('')}<button class="sq" data-a="lugnuevo"><span class="ft">＋</span><span class="nm">Nuevo lugar</span></button></div>`;
+  return topBar('Mis lugares')+`<button class="btn ghost" data-a="go" data-v="miruta">🗺️ Mi ruta · la vuelta a la isla</button><p class="m">Toca un lugar para editarlo. ✓ = se lo sugieres al cliente.</p><div class="sqs">${lugOrden().map(c=>cuadro(Object.assign({},c,{n:(c.sug?'✓ ':'')+c.n}),false,`data-a="lugedit" data-id="${c.id}"`)).join('')}<button class="sq" data-a="lugnuevo"><span class="ft">＋</span><span class="nm">Nuevo lugar</span></button></div>`;
 }
 function ubicacionLugar(d){
   const p=d.g&&d.g.length===2?RT.gps2px(d.g[0],d.g[1]):RT.POS0[d.id],e=p?RT.enRuta(p):null;
   const pin=p?`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#ff5fc4" stroke="#fff" stroke-width="1.6"/><text x="${p[0]}" y="${p[1]+2.6}" font-size="7" text-anchor="middle" fill="#190a33" font-weight="800">★</text>`:'';
   return `<p class="m">Ubicación en el mapa</p><div class="two"><button class="chip on" data-a="lugaqui">📍 Estoy aquí</button><button class="chip ${d.verLiga?'on':''}" data-a="luglink">🔗 Liga de Maps</button></div>
-  ${d.verLiga?`<label>Liga de Google Maps o coordenadas<input data-lg="liga" value="${esc(d.liga||'')}" placeholder="https://www.google.com/maps/…@20.42,-86.97"></label><p class="m">Si es una liga corta (maps.app.goo.gl), ábrela en Maps y copia la liga larga o las coordenadas.</p>`:''}
+  ${d.verLiga?`<label>Liga de Google Maps o coordenadas<input data-lg="liga" value="${esc(d.liga||'')}" placeholder="https://www.google.com/maps/…@20.42,-86.97"></label><p class="m" id="ligahint">${d.liga&&!leeGPS(d.liga)?'⚠️ No pude leer esa liga. ':''}Las ligas cortas (maps.app.goo.gl) no se pueden leer. En Google Maps deja presionado el lugar: arriba salen las coordenadas; tócalas para copiarlas y pégalas aquí.</p>`:''}
   ${p?`<div class="mapc">${RT.mapa({view:[p[0]-62,p[1]-48,124,96],extra:[pin]})}</div><div class="card"><div class="m">${d.g?'UBICACIÓN GUARDADA':'UBICACIÓN POR OMISIÓN'}</div>${d.g?`<div class="big g" style="font-size:17px">${d.g[0]}, ${d.g[1]}</div>`:''}<div class="m">≈ ${f1(e.s)} km del centro${e.d>.5?` · desvío ${f1(e.d)} km`:''}</div></div>`:'<p class="m">Sin ubicación: no saldrá en el mapa ni se calculará su manejo.</p>'}`}
 function vMiRuta(){
   const L=RT.LOOP,v=RT.vuelta(),poly=`<polyline points="${L.concat([L[0]]).map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="none" stroke="#ff5fc4" stroke-width="2.4" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>`;
@@ -3425,6 +3456,59 @@ function vMiRuta(){
   <div class="card c"><p class="m">LA VUELTA A LA ISLA</p><div class="big g">${v.km} km · ≈ ${hm(v.min)}</div><p class="m">sin paradas, en sentido del reloj ↻</p></div>
   <div class="mapc">${RT.mapa({deco:true,extra:[poly,pins]})}</div>
   <p class="m">Tus lugares en orden · km desde el centro</p>${con.map(({c,e})=>row(esc(c.e||'📍'),esc(c.n),`<span class="g">km ${f1(e.s)}${e.d>.5?` <em>+${f1(e.d)}</em>`:''}</span>`)).join('')}<div class="gap"></div>`}
+/* punto de encuentro y dónde los dejas (formulario k='d' y ficha k='e') */
+const GV={};
+function encMeet(o){const E=ENC[o.enc];if(E)o.meet=Object.assign({},o.meet,{es:E.es,en:E.en,mapa:''});else if(o.enc==='ho')o.meet=Object.assign({},o.meet,{es:'Pasamos por ti a tu hotel o dirección'+(o.encN?': '+o.encN:''),en:'We pick you up at your hotel or address'+(o.encN?': '+o.encN:''),mapa:''});o.meetAuto=false}
+function encSel(o,k){
+  const chip=(act,v,on,t)=>`<button class="chip ${on?'on':''}" style="text-align:left" data-a="${act}" data-k="${k}" data-v="${v}">${t}</button>`,
+   pk=(w,on,t)=>`<button class="chip ${on?'on':''}" style="text-align:left" data-a="pk" data-k="${k}" data-w="${w}">${t}</button>`,
+   sum=(w)=>{const n=o[w+'N'],g=o[w+'G'];return `${esc(n||(w==='enc'?'Hotel o dirección':'Otro lugar'))} ✎${g?'':'<small style="display:block;opacity:.7">Falta poner el pin</small>'}`};
+  return `<p class="m">Punto de encuentro</p><div class="encs">${['pm','pl','fe'].map(c=>chip('enc',c,o.enc===c,ENC[c].e+' '+ENC[c].n)).join('')}${pk('enc',o.enc==='ho','🏨 '+(o.enc==='ho'?sum('enc'):'Recoger en hotel o dirección'))}</div>
+  <p class="m">¿Dónde los dejas al final?</p><div class="encs">${chip('fin','',!o.fin,'↩ Donde salimos')}${['pm','pl','fe'].map(c=>chip('fin',c,o.fin===c,ENC[c].e+' '+ENC[c].n)).join('')}${pk('fin',o.fin==='ot','📍 '+(o.fin==='ot'?sum('fin'):'Otro lugar (restaurante, su casa…)'))}</div>`}
+/* ---- ventana para elegir hotel o poner el pin ---- */
+const HOT0={n:['Suites Turquesa','Hotel B Unique','Meliá Cozumel','Playa Azul','El Cozumeleño','The Westin','Zel Cozumel'],c:['Hotel Plaza Cozumel','Hotel Kiin','Luna Azul'],s:['Cozumel Palace','Casa del Mar','Presidente InterContinental','Occidental Grand','Dreams Cozumel Cape','Allegro Cozumel','Iberostar Waves']};
+const PKV={isla:null,n:[85,75,80,60],c:[80,100,50,50],s:[20,120,110,110]};
+let PK=null;
+const hotG=n=>{const h=(S.hot||[]).find(x=>x.n.toLowerCase()===n.toLowerCase());return h&&gOk(h.g)?h.g:null};
+function pkMapa(){
+  const pin=PK.g?(()=>{const q=RT.gps2px(PK.g[0],PK.g[1]);return `<g><circle cx="${q[0]}" cy="${q[1]}" r="1.6" fill="#ff3d9a" opacity=".3"/><path d="M${q[0]} ${q[1]}c-1.8-2.4-2.7-3.8-2.7-5.2a2.7 2.7 0 0 1 5.4 0c0 1.4-.9 2.8-2.7 5.2z" fill="#ff3d9a" stroke="#fff" stroke-width=".5"/><circle cx="${q[0]}" cy="${q[1]-5.2}" r="1" fill="#fff"/></g>`})():'';
+  return RT.mapa({view:PKV[PK.z]||undefined,lw:0,r:0,extra:[pin]})}
+function lugarHTML(){
+  const w=PK.w,tit=w==='enc'?'¿Dónde los recoges?':'¿Dónde los dejas?',chip=(a,v,on,t,x='')=>`<button class="chip ${on?'on':''}" data-a="${a}" data-v="${v}" ${x}>${t}</button>`;
+  let h=`<div class="top"><span>${w==='enc'?'🏨':'📍'} ${tit}</span><button class="x" data-a="close">✕</button></div>`;
+  if(PK.mode==='lista'){
+    const q=(PK.q||'').toLowerCase(),nom=PK.tab==='m'?(S.hot||[]).filter(x=>!Object.values(HOT0).flat().some(y=>y.toLowerCase()===x.n.toLowerCase())).map(x=>x.n):HOT0[PK.tab]||[];
+    h+=`<div class="two" style="grid-template-columns:repeat(4,1fr)">${[['n','Norte'],['c','Centro'],['s','Sur'],['m','Mis lugares']].map(([k,t])=>chip('pktab',k,PK.tab===k,t,'style="padding:9px 4px;font-size:13px"')).join('')}</div>
+    <div class="g2u">${nom.filter(n=>!q||n.toLowerCase().includes(q)).map(n=>`<button class="chip" style="text-align:left;padding:10px 12px;font-size:14px" data-a="pkhot" data-n="${esc(n)}">${esc(n)}<small style="display:block;opacity:.65;font-size:11px">${hotG(n)?'✓ ubicación guardada':'poner pin (1.ª vez)'}</small></button>`).join('')||'<p class="m">Nada aquí todavía.</p>'}</div>
+    <button class="chip" style="text-align:left" data-a="pkotro">➕ Otro hotel, dirección o lugar</button>`}
+  else{
+    h+=`${PK.msg?`<p class="m ${PK.ok?'g':''}">${esc(PK.msg)}</p>`:''}
+    <label>Dirección, coordenadas o liga de Google Maps / Earth<input data-p="txt" value="${esc(PK.txt||'')}" placeholder="Pega aquí lo que tengas"></label>
+    <button class="chip on" data-a="pkbuscar">🔍 Buscar</button>
+    <p class="m">O toca el mapa para poner el pin (toca otra vez para moverlo)</p>
+    <div class="two" style="grid-template-columns:repeat(4,1fr)">${[['isla','Isla'],['n','Norte'],['c','Centro'],['s','Sur']].map(([k,t])=>chip('pkz',k,(PK.z||'isla')===k,t,'style="padding:8px 4px;font-size:13px"')).join('')}</div>
+    <div class="pinmap">${pkMapa()}</div>
+    <label>Nombre del lugar<input data-p="n" value="${esc(PK.n||'')}" placeholder="Hotel, restaurante o dirección"></label>
+    ${w==='enc'?chip('pkmismo','',PK.mismo,(PK.mismo?'✓ ':'')+'Los dejo aquí mismo'):''}
+    <div class="two"><button class="btn ghost" data-a="pkback">← Lista</button><button class="btn" data-a="pkusar">${w==='enc'&&!PK.mismo?'SIGUIENTE':'USAR ESTE LUGAR'}</button></div>`}
+  return h}
+function pkAbre(d){const o=d.k==='e'?sel():draft,w=d.w,ya=o[w+'G']&&((w==='enc'&&o.enc==='ho')||(w==='fin'&&o.fin==='ot'));
+  PK={k:d.k,w,mode:ya?'pin':'lista',tab:'n',q:'',txt:'',n:ya?o[w+'N']||'':'',g:ya?o[w+'G']:null,z:'isla',msg:'',mismo:!(o.fin&&o.fin!==''),ok:false};if(w==='fin')PK.mismo=false;sheet='lugar'}
+function pkBuscar(){
+  const v=(PK.txt||'').trim();if(!v){PK.msg='Escribe o pega algo primero';return}
+  const g=leeGPS(v);if(g){PK.g=g;PK.msg='✓ Ubicación leída';PK.ok=true;PK.z='isla';render();return}
+  if(/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl)/i.test(v)){PK.msg='Las ligas cortas no se pueden leer. Copia las coordenadas o pon el pin en el mapa.';PK.ok=false;return}
+  PK.msg='Buscando…';PK.ok=false;render();
+  fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=mx&viewbox=-87.05,20.62,-86.70,20.25&bounded=1&q='+encodeURIComponent(v)).then(r=>r.json()).then(j=>{
+    const r=j&&j[0];if(r){PK.g=[+(+r.lat).toFixed(6),+(+r.lon).toFixed(6)];PK.msg='✓ Encontrado. Revisa el pin y ajústalo si hace falta.';PK.ok=true;if(!PK.n)PK.n=v.split(',')[0]}else{PK.msg='No encontré esa dirección. Pon el pin en el mapa.';PK.ok=false}render()}).catch(()=>{PK.msg='No pude buscar (sin señal). Pon el pin en el mapa.';PK.ok=false;render()})}
+function pkUsar(){
+  if(!PK.g){toast('Pon el pin en el mapa o busca la dirección');return false}
+  if(!PK.n.trim()){toast('Ponle un nombre al lugar');return false}
+  const o=PK.k==='e'?sel():draft,w=PK.w;S.hot=(S.hot||[]).filter(x=>x.n.toLowerCase()!==PK.n.trim().toLowerCase()).concat([{n:PK.n.trim(),g:PK.g}]);
+  if(w==='enc'){o.enc='ho';o.encN=PK.n.trim();o.encG=PK.g;encMeet(o);if(!isLive(o))RT.ordena(o);
+    if(PK.mismo){o.fin='';o.finN='';o.finG=null;sheet=null;PK=null;return}
+    PK=Object.assign({},PK,{w:'fin',mode:'lista',tab:'n',n:'',g:null,txt:'',msg:'',z:'isla',mismo:false});return}
+  o.fin='ot';o.finN=PK.n.trim();o.finG=PK.g;sheet=null;PK=null}
 function vLugar(){
   const d=LD,f=d.nueva||fotoDe(d.f),c=(k,l,ph='')=>`<label>${l}<input data-lg="${k}" value="${esc(d[k]??'')}" placeholder="${ph}"></label>`,area=(k,l)=>`<label>${l}<textarea rows="3" data-lg="${k}">${esc(d[k]||'')}</textarea></label>`;
   return `<div class="top"><span>${d.esNuevo?'Nuevo lugar':'Editar lugar'}</span><button class="x" data-a="go" data-v="${d.volver}" aria-label="Cerrar">✕</button></div>
@@ -3442,7 +3526,6 @@ function guardaLugares(){API.saveLug(limpio(LUG)).catch(()=>toast('No se pudo gu
 function achica(file,ok){const u=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{const k=Math.min(1,900/im.width,900/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.72))};
   im.onerror=()=>toast('No pude abrir esa imagen');im.src=u}
-document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.lg==='liga'&&LD)render()});
 document.addEventListener('change',e=>{if(e.target.id!=='lugfoto'||!e.target.files[0])return;achica(e.target.files[0],x=>{if(LD){LD.nueva=x;render()}})});
 // Ficha que ve el cliente al tocar una parada
 function verFicha(id,en){const c=CAT[id];if(!c)return;const m=document.createElement('div');m.className='capver';
@@ -3573,7 +3656,8 @@ function render(){
 function cuenta(){document.querySelectorAll('[data-cd]').forEach(x=>{const ms=+x.dataset.cd-Date.now(),m=Math.round(ms/60000);x.textContent=ms<0?'⏱ ya es hora':m<60?`⏱ en ${m} min`:m<1440?`⏱ en ${Math.floor(m/60)} h ${pad(m%60)}`:`📅 en ${Math.round(m/1440)} días`})}
 /* el camino se hace compacto cuando queda flotando; el margen evita que brinque el contenido */
 function flota(){const c=document.querySelector('.camino'),s=document.querySelector('.centi');if(!c||!s)return;const on=s.getBoundingClientRect().top<0;if(on===c.classList.contains('chico'))return;
-  if(on){const h1=c.offsetHeight;c.classList.add('chico');c.style.marginBottom=(h1-c.offsetHeight)+'px'}else{c.classList.remove('chico');c.style.marginBottom=''}}
+  /* el margen grande evita que la página se encoja un instante (eso hacía brincar el scroll) */
+  if(on){const h1=c.offsetHeight;c.style.marginBottom='2000px';c.classList.add('chico');c.style.marginBottom=Math.max(0,h1-c.offsetHeight)+'px'}else{c.classList.remove('chico');c.style.marginBottom=''}}
 addEventListener('scroll',()=>requestAnimationFrame(flota),{passive:true});
 function tick(){cuenta();flota();
   const ahora=clock(Date.now());document.querySelectorAll('[data-tm=hl]').forEach(e=>{if(e.textContent!==ahora)e.textContent=ahora});
@@ -3628,11 +3712,24 @@ const A={
   lugedit:d=>{LD=Object.assign({},CAT[d.id],{volver:'lugares'});V={v:'lugar'}},
   lugnuevo:()=>{LD={id:'u'+uid(),e:'📍',n:'',en:'',m:60,d:'',de:'',tp:'',tpe:'',f:'',sug:false,esNuevo:true,volver:V.v};V={v:'lugar'};sheet=null},
   lugsug:()=>{LD.sug=!LD.sug},
+  enc:d=>{const o=d.k==='e'?sel():draft;o.enc=o.enc===d.v?'':d.v;if(o.enc)encMeet(o);if(!isLive(o))RT.ordena(o)},
+  fin:d=>{const o=d.k==='e'?sel():draft;o.fin=d.v},
+  pk:d=>{pkAbre(d)},
+  pktab:d=>{PK.tab=d.v},
+  pkhot:d=>{const g=hotG(d.n);PK.mode='pin';PK.n=d.n;PK.g=g;PK.txt='';PK.z='isla';PK.msg=g?'✓ Ubicación guardada. Confirma o mueve el pin.':'Pon el pin de este hotel en el mapa (solo esta vez; ya queda guardado).';PK.ok=!!g},
+  pkotro:()=>{PK.mode='pin';PK.n='';PK.g=null;PK.txt='';PK.msg='';PK.z='isla'},
+  pkback:()=>{PK.mode='lista'},
+  pkz:d=>{PK.z=d.v},
+  pkmismo:()=>{PK.mismo=!PK.mismo},
+  pkbuscar:()=>{pkBuscar();return false},
+  pkusar:()=>pkUsar(),
+
   luglink:()=>{LD.verLiga=!LD.verLiga},
   lugaqui:()=>{if(!navigator.geolocation){toast('Este teléfono no da la ubicación');return false}
     navigator.geolocation.getCurrentPosition(q=>{const g=[+q.coords.latitude.toFixed(5),+q.coords.longitude.toFixed(5)];if(g[0]>19&&g[0]<22&&g[1]>-88&&g[1]<-85){LD.g=g;toast('✓ Ubicación guardada')}else toast('Estás fuera de Cozumel: usa la liga de Maps');render()},()=>toast('No pude ver tu ubicación. Activa el GPS y el permiso del navegador'),{enableHighAccuracy:true,timeout:15000});return false},
   sinfoto:()=>{LD.nueva='';LD.f=''},
   lugsave:()=>{if(!LD.n.trim()){toast('Escribe el nombre en español');return false}
+    if(LD.liga&&LD.liga.trim()&&!leeGPS(LD.liga)){toast('No pude leer la liga de Maps: usa las coordenadas');return false}
     const{volver,esNuevo,nueva,liga,verLiga,...o}=LD;o.m=num(o.m)||60;o.e=o.e.trim()||'📍';
     if(nueva){const id='p_'+uid();FOTOS[id]=nueva;o.f='fs:'+id;API.saveFoto(id,nueva).catch(()=>toast('No se pudo guardar la foto'))}
     const i=LUG.findIndex(c=>c.id===o.id);setCat(i<0?[...LUG,o]:LUG.map(c=>c.id===o.id?o:c));guardaLugares();
@@ -3693,7 +3790,7 @@ const A={
   bdia:d=>{S.day=addDays(S.day,+d.n);S.sel=null},
   dlang:d=>{draft.lang=d.l},
   dbarco:d=>{draft.barco=+d.h},tbarco:d=>{sel().barco=+d.h},
-  dv:d=>{if(draft.v!==d.v)draft.unidad='';draft.v=d.v;sheet='unidad'},
+  dv:d=>{if(draft.v!==d.v)draft.unidad='';draft.v=d.v;draft.vok=true;sheet='unidad'},
   bsel:d=>{bselK=d.k;sheet='barcos'},
   bcierra:()=>{sheet=bselK==='e'?'encuentro':null},
   bpon:d=>{if(bselK==='e'){ponBarco(sel(),d.v);save()}else ponBarco(draft,d.v);sheet=bselK==='e'?'encuentro':null},
@@ -3721,14 +3818,24 @@ const A={
 function addStop(t,id){if(t.stops.some(s=>s.id===id))return;const s={id,n:CAT[id].n,m:+CAT[id].m||DUR};t.stops.push(s);if(!isLive(t))RT.ordena(t);
   if(isLive(t)){const r=t.run,back=r.segs[r.segs.length-1],add=segsOf(Object.assign({},t,{stops:[s]})).slice(0,2);add.forEach(x=>x.lim=x.k==='s'?x.plan||DUR:x.plan);
     if(r.cur===r.segs.length-1){ /* ya de regreso */ Object.assign(add[0],{s:Date.now()});back.e=Date.now();r.segs.push(...add,Object.assign({},back,{s:0,e:0,p:0}));r.cur++}else r.segs.splice(r.segs.length-1,0,...add)}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(A[b.dataset.a](b.dataset)===false)return;save();render()});
+let fullW=100;
+function mapaFull(svg){let el=document.getElementById('fullmap');if(!el){el=document.createElement('div');el.id='fullmap';el.className='fullmap';document.body.appendChild(el)}fullW=100;
+  el.innerHTML=`<div class="fb"><span>🗺️ Cozumel</span><button data-z="-">−</button><button data-z="+">＋</button><button data-z="x">✕</button></div><div class="fv">${svg}</div>`;el.style.display='flex'}
+document.addEventListener('click',e=>{const zb=e.target.closest('#fullmap [data-z]');if(zb){const el=document.getElementById('fullmap'),z=zb.dataset.z;if(z==='x'){el.style.display='none';el.innerHTML='';return}fullW=Math.max(100,Math.min(400,fullW+(z==='+'?60:-60)));const sv=el.querySelector('svg');if(sv)sv.style.width=fullW+'%';return}
+  const mc=e.target.closest('.mapc');if(mc&&!mc.classList.contains('pinmap')&&!e.target.closest('[data-a]')){const sv=mc.querySelector('svg');if(sv){mapaFull(sv.outerHTML);return}}
+  const pm=e.target.closest('.pinmap');if(pm&&PK){const sv=pm.querySelector('svg');if(sv&&sv.getScreenCTM){const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse()),g=RT.px2gps(q.x,q.y);if(g[0]>20.25&&g[0]<20.62&&g[1]>-87.05&&g[1]<-86.7){PK.g=g;PK.msg='✓ Pin puesto';PK.ok=true;render()}}return}
+  const b=e.target.closest('[data-a]');if(!b)return;if(A[b.dataset.a](b.dataset)===false)return;save();render()});
 document.addEventListener('change',e=>{if(e.target.dataset.d!=='date'||!draft)return;const antes=draft.arr&&draft.ship;if(antes&&BARCOS&&typeof BARCOS==='object')ponBarco(draft,delDia(draft.date).some(x=>x[0]===draft.ship)?draft.ship:'');render()});
 document.addEventListener('input',e=>{const d=e.target.dataset,v=e.target.value;
+  if(d.p&&PK){PK[d.p]=v;return}
   if(e.target.classList.contains('crece'))crece(e.target);
   if(d.d==='barco'){ponBarco(draft,v);render();return}
   if(d.e==='barco'){ponBarco(sel(),v);save();render();return}
+  {const kk=d.d||d.e;if(kk&&/^(enc|fin)(Liga|N)$/.test(kk)){const o=d.d?draft:sel(),w=kk.slice(0,3);
+    if(/Liga$/.test(kk)){GV[(d.d?'d':'e')+w+'t']=v;const g=leeGPS(v);if(g){o[w+'G']=g;if(w==='enc'&&!isLive(o))RT.ordena(o);repinta();const h=document.getElementById('gh-'+(d.d?'d':'e')+w);if(h)h.textContent='✓ Ubicación guardada: '+g[0]+', '+g[1];toast('✓ Ubicación leída')}}
+    else{o[kk]=v;if(kk==='encN')encMeet(o);if(d.e)save()}return}}
   if(d.d){if(d.d==='meet'){draft.meet[draft.lang]=v;draft.meetAuto=false}else if(d.d==='a')draft.a=Math.max(1,num(v));else if(d.d==='n')draft.n=Math.max(0,num(v));else draft[d.d]=v;return}
-  if(d.lg){LD[d.lg]=v;if(d.lg==='liga'){const g=leeGPS(v);if(g){LD.g=g;repinta();toast('✓ Ubicación leída')}}return}
+  if(d.lg){LD[d.lg]=v;if(d.lg==='liga'){const g=leeGPS(v),h=document.getElementById('ligahint');if(g){LD.g=g;repinta();toast('✓ Ubicación leída')}else if(h&&v.trim())h.textContent='⚠️ No pude leer esa liga. Las ligas cortas (maps.app.goo.gl) no se pueden leer. En Google Maps deja presionado el lugar: arriba salen las coordenadas; tócalas para copiarlas y pégalas aquí.'}return}
   if(d.sen!==undefined){draft.stops[+d.sen].en=v;return}
   if(d.c){tour(V.id).cierre[d.c]=v;if(d.c==='estM')delete tour(V.id).cierre.estN;save()}
   if(d.e){const t=sel();if(d.e==='meet')t.meet=Object.assign({},t.meet,{[t.lang]:v});else t[d.e]=v;save()}
@@ -3743,7 +3850,7 @@ const limpio=o=>JSON.parse(JSON.stringify(o));
 const sinLocal=t=>{const o=limpio(t);delete o.chat;delete o.pedidos;return o};
 // Lo que ve el cliente: nunca precios, pagos, teléfono ni notas.
 function pubDe(t){
-  const d=S.datos||{},base={id:t.clave,clave:t.clave,client:first(t),lang:t.lang,date:t.date,estado:t.estado,cerrada:!!t.cerrada,etapa:t.etapa||0,a:t.a,n:t.n,v:t.v,p:t.p,ship:t.ship||'',unidad:t.unidad||'',dep:t.dep||'',drive:+t.drive||0,rt:t.rt?1:0,rev:!!t.rev,man:!!t.man,mas:+t.mas||0,ajuste:+t.ajuste||0,barco:+t.barco||0,hora:t.hora,arr:t.arr,pier:t.pier,place:t.place,meet:t.meet,stops:[],run:null};
+  const d=S.datos||{},base={id:t.clave,clave:t.clave,client:first(t),lang:t.lang,date:t.date,estado:t.estado,cerrada:!!t.cerrada,etapa:t.etapa||0,a:t.a,n:t.n,v:t.v,p:t.p,ship:t.ship||'',unidad:t.unidad||'',dep:t.dep||'',drive:+t.drive||0,rt:t.rt?1:0,rev:!!t.rev,man:!!t.man,enc:t.enc||'',encN:t.encN||'',encG:gOk(t.encG)?t.encG:null,fin:t.fin||'',finN:t.finN||'',finG:gOk(t.finG)?t.finG:null,mas:+t.mas||0,ajuste:+t.ajuste||0,barco:+t.barco||0,hora:t.hora,arr:t.arr,pier:t.pier,place:t.place,meet:t.meet,stops:[],run:null};
   const fin=!!(t.run&&t.run.end)&&!t.cerrada;
   if(fin||!cerrada(t))Object.assign(base,{stops:t.stops,run:t.run});
   const sug=cerrada(t)?[]:LUG.filter(c=>c.sug).map(c=>c.id),lug={};
@@ -3751,7 +3858,7 @@ function pubDe(t){
   return limpio({activo:true,t:base,sug,lug,wa:d.wa||PERFIL.wa||'',mail:d.mail||PERFIL.mail});
 }
 function publicar(t){const o=pubDe(t),j=JSON.stringify(o);if(lastPub[t.clave]===j)return;lastPub[t.clave]=j;API.savePub(t.clave,o).catch(()=>{delete lastPub[t.clave];toast('No se pudo actualizar la liga')})}
-const extra=()=>limpio({precios:S.precios,datos:S.datos||{},resenas:S.resenas||[]});
+const extra=()=>limpio({precios:S.precios,datos:S.datos||{},resenas:S.resenas||[],hoteles:S.hot||[]});
 function save(){
   if(CLIENTE||!ready)return;
   const fail=()=>toast('No se pudo guardar. Revisa la conexión');
@@ -3772,7 +3879,7 @@ function panel(){
   S={tours:[],precios:{mon:'MXN',entrada:'',bono:'',botellas:[{n:'Blanco',p:''},{n:'Reposado',p:''},{n:'Añejo',p:''}]},day:today()};
   let hayTours=false,hayExtra=false;
   const listo=()=>{if(!hayTours||!hayExtra)return;ready=true;mezcla();repinta()};
-  API.watchExtra(x=>{if(x){S.precios=x.precios||S.precios;S.datos=x.datos||{};S.resenas=x.resenas||[];lastExtra=JSON.stringify(extra())}hayExtra=true;listo()},sinPermiso);
+  API.watchExtra(x=>{if(x){S.precios=x.precios||S.precios;S.datos=x.datos||{};S.resenas=x.resenas||[];S.hot=x.hoteles||[];lastExtra=JSON.stringify(extra())}hayExtra=true;listo()},sinPermiso);
   // Mis lugares
   const usa=l=>{setCat(l);if(ready){S.tours.forEach(publicar);if(V.v!=='lugar'&&V.v!=='nuevo')repinta()}};
   let copiado=false;
