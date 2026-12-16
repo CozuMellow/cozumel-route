@@ -123,6 +123,25 @@
 
 
 
-/* Mantener la escala de la ficha sin bloquear la ampliación en el panel. */
-html:has(#app.cli),body:has(#app.cli),#app.cli,html.fmopen,html.fmopen body,#fullmap .fm-bot{touch-action:pan-x pan-y}
+/* El desplazamiento de la página sigue activo en el panel y en la ficha. */
+html:has(#app),body:has(#app),#app,html.fmopen,html.fmopen body,#fullmap .fm-bot{touch-action:pan-x pan-y}
 #fullmap #fmmap{touch-action:none;overscroll-behavior:contain}
+
+/* Hora actual junto a la salida y el regreso estimado. */
+#app.cm-tour .camino .relojes{
+ margin:8px 0 3px;background:#171431;border:1px solid #567796;
+ border-radius:14px;box-shadow:inset 0 0 14px #11daca0d
+}
+#app.cm-tour .camino .relojes .rl{gap:3px;padding:7px 4px;min-height:50px}
+#app.cm-tour .camino .relojes .rl:only-child{flex-flow:row wrap;gap:3px 14px}
+#app.cm-tour .camino .relojes small{
+ font:700 clamp(12px,3.3vw,14px)/1.2 system-ui;letter-spacing:.015em;
+ text-transform:none;color:#f6f3ff
+}
+#app.cm-tour .camino .relojes b{
+ font-size:clamp(24px,6.8vw,29px);line-height:1.1;font-variant-numeric:tabular-nums;color:#ffdf75
+}
+#app.cm-tour .camino .relojes .rl:only-child b{font-size:clamp(27px,7.6vw,32px)}
+#app.cm-tour .camino .relojes .rb b{color:#6efaff}
+#app.cm-tour .camino .relojes .rb .igual{font-size:16px;padding:0;line-height:1.3}
+#app.cm-tour .camino .relojes .rl:only-child small{font-size:clamp(14px,4vw,17px)}
