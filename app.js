@@ -478,8 +478,24 @@ function repinta(){
   const a=document.activeElement,id=a.id,val=a.value;
   if(id==='say'){const start=a.selectionStart,end=a.selectionEnd;render();const n=document.querySelector('#say');if(n){n.value=val;n.focus({preventScroll:true});n.setSelectionRange(start,end);growCM(n)}}
 }
+// Cada escucha entrega un arreglo nuevo. Reutiliza el índice mientras no cambie.
+const agruparPorLiga=()=>{
+  let origen, grupos;
+  return filas=>{
+    if(origen!==filas){
+      origen=filas;grupos=new Map();
+      for(const fila of filas){
+        if(!grupos.has(fila.clave))grupos.set(fila.clave,[]);
+        grupos.get(fila.clave).push(fila);
+      }
+    }
+    return grupos;
+  };
+};
+const chatsPorLiga=agruparPorLiga(), pedidosPorLiga=agruparPorLiga();
 function mezcla(){
-  S.tours.forEach(t=>{if(!t.sala38&&!t.salasPasadas)t.chat=CHATS.filter(m=>m.clave===t.clave);t.pedidos=PEDS.filter(p=>p.clave===t.clave&&CAT[p.id]&&(t.sugeridas||[]).includes(p.id)&&!t.stops.some(s=>s.id===p.id)).map(p=>p.id)});
+  const chats=chatsPorLiga(CHATS), pedidos=pedidosPorLiga(PEDS);
+  S.tours.forEach(t=>{if(!t.sala38&&!t.salasPasadas)t.chat=(chats.get(t.clave)||[]).slice();t.pedidos=(pedidos.get(t.clave)||[]).filter(p=>CAT[p.id]&&(t.sugeridas||[]).includes(p.id)&&!t.stops.some(s=>s.id===p.id)).map(p=>p.id)});
   if(S.tours.some(t=>t.sala38||t.salasPasadas))mezclarSalas38();
 }
 const sinPermiso=()=>{const s=document.querySelector('#status');s.hidden=false;s.innerHTML='<h2>No se pudieron leer tus datos</h2><p class="m">Revisa que las reglas de Firestore estén publicadas.</p>'};
@@ -529,6 +545,19 @@ function cliente(clave){
   escucharTema42();
   let chat=[],directos=[],extras=[],privSala,canal='',ped=[];
   function juntar(){chat=directos.concat(extras).sort((a,b)=>a.t-b.t);if(S.tours[0]){S.tours[0].chat=chat;repinta()}}
+  // Escuchar mensajes solo mientras exista una conversación visible.
+  let pararDirecto,turnoChat=0;
+  function chatActivo(activo){
+    if(!activo){
+      turnoChat++;pararDirecto?.();pararDirecto=null;
+      escucha(null);directos=[];extras=[];chat=[];return;
+    }
+    if(pararDirecto)return;
+    const turno=++turnoChat;
+    pararDirecto=API.watchChat(clave,l=>{
+      if(turno===turnoChat){directos=l;juntar()}
+    },()=>{if(turno===turnoChat)pararDirecto=null});
+  }
   function escucha(sala){
     if((sala?.id||'')===canal)return;
     privSala?.();extras=[];canal=sala?.id||'';chat=directos.slice();
@@ -536,7 +565,7 @@ function cliente(clave){
   }try{ped=JSON.parse(localStorage.getItem('cm_ped_'+clave))||[]}catch(e){}
   clLang=tourLang(clave);memories=null;fin46=null;stopMemory?.();stopMemory=null;stopFin46?.();stopFin46=null;
   const cerradaYa=()=>{
-    escucha(null);S.tours=[];S.datos={};chat=[];sheet=null;quitar=false;clPage=0;
+    chatActivo(false);S.tours=[];S.datos={};chat=[];sheet=null;quitar=false;clPage=0;
     V={v:'cliente',id:clave,expirada:true};
     clearTimeout(fzT);cierraFull();document.querySelectorAll('.capver').forEach(el=>el.remove());
     lastHTML='';lastV='';pintaCerrada();scrollTo(0,0);if(API.pedir&&(!stopMemory||!stopFin46))watchMemory(clave)
@@ -545,7 +574,9 @@ function cliente(clave){
     if(clave.endsWith("_fin")||clave===claveTema42||!o||!o.t||o.t.equipo38||o.t.canalGPS||clave.startsWith("gps40_")||clave.startsWith('chat_')||clave.endsWith("_mem")||o.activo===false||o.t.cerrada||(o.t.vence&&Date.now()>o.t.vence))return cerradaYa();
     if(V.expirada){V={v:'cliente',id:clave};app().classList.remove('cm-expired')}
     if(document.documentElement.lang!==clLang)setAppLang(clLang);
-    escucha(o.t.sala38);
+    const activo=!cerrada(o.t);
+    chatActivo(activo);
+    if(activo)escucha(o.t.sala38);
     const t=Object.assign({stops:[]},o.t,{id:clave,chat,pedidos:ped});
     if(cerrada(t)){
       if(API.pedir&&!memories&&!stopMemory)watchMemory(clave);
@@ -562,7 +593,7 @@ function cliente(clave){
     }
     precarga(Object.keys(o.lug||{}));
   },cerradaYa);
-  API.watchChat(clave,l=>{directos=l;juntar()},()=>{});
+
 }
 window.__tc=x=>{API=x.api;x.mode==='client'?cliente(x.clave):panel()};
 setInterval(()=>{if(S&&!document.hidden){

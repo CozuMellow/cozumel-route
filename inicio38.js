@@ -65,7 +65,7 @@ if(!fragmento){
   }
   arranca(x)
  };
- await import('./firebase.js?v=lista1')
+ await import('./firebase.js?v=lista38')
 }
 else{
  const {firebaseConfig}=await import('./config.js?v=19f27de');

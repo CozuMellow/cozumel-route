@@ -180,7 +180,7 @@ function watchMemory(key){
   if(fin46?.anterior)votos46.set(key,fin46.anterior);else if(fin46)observarVoto46(key);
   if(V.expirada)pintaCerrada();else if(S.tours.length)repinta()
  },()=>{fin46=null;stopFin46=null;if(V.expirada)pintaCerrada()});
- if(typeof stopMemory==='function')stopMemory();stopMemory=API.watchPub(key+'_mem',o=>{memories=o?.t||null;if(V.expirada)pintaCerrada();else if(S.tours.length)repinta()},()=>{memories={estado:'error'};stopMemory=null;if(V.expirada)pintaCerrada();else if(S.tours.length)repinta()})
+ if(!stopMemory)stopMemory=API.watchPub(key+'_mem',o=>{memories=o?.t||null;if(V.expirada)pintaCerrada();else if(S.tours.length)repinta()},()=>{memories={estado:'error'};stopMemory=null;if(V.expirada)pintaCerrada();else if(S.tours.length)repinta()})
 }
 function publicGallery(t){
  const g=t.galeria||{hasta:addDays(t.date||today(),29)};

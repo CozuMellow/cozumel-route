@@ -29,18 +29,20 @@ const ayudaCM=(()=>{
       };
       if(foco){
         const el=bloques.find(el=>el.dataset.temaAy===foco);
-        if(el){el.open=true;el.querySelector('summary').focus();cuerpo.scrollTop=el.offsetTop-cuerpo.offsetTop}
+        if(el){el.open=true;el.querySelector('summary').focus();el.scrollIntoView({block:'start'})}
       }
     }
-    if(b.hasAttribute('data-cliente36'))lista('ligas');else if(Object.hasOwn(indice,tema)){
+    const desdeCliente=b.hasAttribute('data-cliente36');
+    if(Object.hasOwn(indice,tema)&&!desdeCliente){
       cuerpo.innerHTML=(Object.hasOwn(leyenda,estado)?item(estado):`<h3>${indice[tema][0]}</h3><p>${indice[tema][1]}</p>`)+
         '<button type="button" class="ay-mas">Ver en Ayuda y glosario ›</button>';
       cuerpo.querySelector('button').onclick=()=>lista(tema);
-    }else lista();
+    }else if(!desdeCliente)lista();
     d.querySelector('header button').onclick=()=>d.close();
     d.addEventListener('close',()=>d.remove(),{once:true});
     document.body.append(d);
     d.showModal();
+    if(desdeCliente)lista("ligas");
   }
   // Evita que al tocar una insignia también se abra la tarjeta que la contiene.
   document.addEventListener('click',e=>{

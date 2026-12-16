@@ -54,9 +54,9 @@ async function mezclarSalas38(){
  const version=++revision38;
  for(const t of S.tours){
   const salas=[...(t.salasPasadas||[]),t.sala38].filter(Boolean);if(!salas.length)continue;
-  const rows=await Promise.all(salas.map(o=>mensajes38(CHATS.filter(m=>m.clave===o.id),o)));
+  const rows=await Promise.all(salas.map(o=>mensajes38(log38(o.id),o)));
   if(version!==revision38)return;
-  t.chat=[...CHATS.filter(m=>m.clave===t.clave),...rows.flat()].sort((a,b)=>a.t-b.t)
+  t.chat=[...log38(t.clave),...rows.flat()].sort((a,b)=>a.t-b.t)
  }
  if(version===revision38&&S.tours.some(t=>t.sala38||t.salasPasadas))repinta()
 }
@@ -80,7 +80,7 @@ function publicarEquipo38(){
   lastPub[a.key]=j;API.savePub(a.key,doc).catch(()=>{delete lastPub[a.key];toast('No se sincronizó el acceso de '+p.n)})
  }
 }
-const log38=k=>CHATS.filter(m=>m.clave===k);
+const log38=k=>chatsPorLiga(CHATS).get(k)||[];
 function nota38(m){try{const o=JSON.parse(m.txt);if(o&&typeof o.txt==='string')return o}catch{}return {txt:m.txt}}
 function pendientes38(a){
  const l=log38(a.key);return l.filter(m=>m.de==='c'&&nota38(m).tipo==='sol'&&!l.some(x=>x.de==='f'&&nota38(x).ref===m.id))

@@ -23,7 +23,7 @@ catch { fs = initializeFirestore(app, {}); }
 
 const msgsOf = q => q.docs.map(d => { const x = d.data({ serverTimestamps: 'estimate' }); return { id: d.id, clave: d.ref.parent.parent.id, de: x.de, txt: x.txt, t: x.t && x.t.toMillis ? x.t.toMillis() : Date.now() }; }).sort((a, b) => a.t - b.t);
 const api = {
-  watchTours: (cb, err) => onSnapshot(collection(fs, 'tours'), { includeMetadataChanges: true },
+  watchTours: (cb, err) => onSnapshot(collection(fs, 'tours'),
     q => cb(q.docs.map(d => ({ ...d.data(), id: d.id })), q.metadata.fromCache, q.metadata.hasPendingWrites), err),
   saveTour: t => { const { id, ...o } = t; return setDoc(doc(fs, 'tours', id), o); },
   savePub: (k, o) => setDoc(doc(fs, 'publico', k), o),
