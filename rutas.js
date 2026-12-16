@@ -247,13 +247,13 @@ function mapaFull(mid){
     const sal=t.enc==='ho'?(t.encN||L('Hotel','Hotel')):ENC[t.enc]?ENC[t.enc].n:(t.pier||L('Salida','Start'));
     const it=[{p:0,i:'⚓',n:L('Salida','Start'),d:esc(sal),c:'ini'}].concat(t.stops.map((x,i)=>{const c=CAT[x.id]||{};return{p:i+1,i:c.e||'📍',n:`${i+1}. ${esc(en&&c.en?c.en:x.n)}`,d:`⏱️ ${hm(+x.m||c.m||60)} · 🚙 ${f1(R.legs[i].km)} km`,c:''}}),[{p:R.pts.length-1,i:'🏁',n:esc(backLabel(t,en)),d:`🚙 ${f1(R.legs[R.legs.length-1].km)} km`,c:'fin'}]);
     FZ.it=it;FZ.sel=-1;FZ.hint=L('Toca un círculo o las flechas para ver cada parada','Tap a circle or the arrows to see each stop');
-    chips=`${o.vehiculo&&t?tarjeta40(t,en):''}<div class="rail40"><div class="fm-dots"  style="--n:${it.length}"><em></em>${it.map((x,k)=>`<button class="fmd ${x.c}" style="--colorRuta:${tono48(k,it.length-1)}" data-fz="${k}" aria-label="${x.n}"><i>${x.i}</i></button>`).join('')}</div>
+    chips=`${o.vehiculo&&t?tarjeta40(t,en,true):''}<div class="rail40"><div class="fm-dots"  style="--n:${it.length}"><em></em>${it.map((x,k)=>`<button class="fmd ${x.c}" style="--colorRuta:${tono48(k,it.length-1)}" data-fz="${k}" aria-label="${x.n}"><i>${x.i}</i></button>`).join('')}</div>
      </div><div class="fm-card"><button class="fm-ar" data-fzs="-1" aria-label="${L('Anterior','Previous')}">‹</button><div class="fm-cc" id="fmcc"><small>${FZ.hint}</small></div><button class="fm-ar" data-fzs="1" aria-label="${L('Siguiente','Next')}">›</button></div>`}
   const sendero=R?.ids?.includes('jd')||o.lugares;
   el.innerHTML=`<div class="fm-stage"><div class="fm-map" id="fmmap">${RT.mapa(Object.assign({},o,{full:true,deco:true,arrows:true,view:FZ.v}))}</div></div>
    <section class="fm-bot" aria-label="${L('Controles del mapa','Map controls')}">
-    <div class="fm-ctl">${rosa41(en)}<button data-z="+" aria-label="${L('Acercar','Zoom in')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-z="-" aria-label="${L('Alejar','Zoom out')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="isla" data-z="0" aria-label="${L('Toda la isla','Show entire island')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="contraer41" data-z="x" aria-label="${L('Contraer mapa','Exit full screen')}"><svg viewBox="0 0 24 24"><path d="M9 4v5H4m11-5v5h5M4 15h5v5m6 0v-5h5"/></svg><span>${L('Cerrar','Close')}</span></button></div>
-    <div class="fm-tip">${L('Toca el mapa para cerrar','Tap the map to close')}</div>
+    <div class="fm-ctl">${rosa41(en)}<button data-z="+" aria-label="${L('Acercar','Zoom in')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-z="-" aria-label="${L('Alejar','Zoom out')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="isla" data-z="0" aria-label="${L('Toda la isla','Show entire island')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>${o.vehiculo&&isLive(t)?'<button type="button" class="seguirRuta" data-a="centrar40" aria-pressed="false">'+textoSeguir(en)+'</button>':''}</div>
+    <button type="button" class="fm-tip" data-z="x">${L('Toca el mapa para cerrar','Tap the map to close')}</button>
     <div class="fm-info47">
       <div class="fm-tt"><b>${tt}</b><small>${sub}</small></div>
       <div class="escala47" aria-hidden="true"></div>
@@ -262,7 +262,7 @@ function mapaFull(mid){
     <div class="credito47">${sendero?L('– – Jade · trazo aproximado','– – Jade · approximate trail'):''}<span>© OpenStreetMap</span></div>
    </section>`;
   el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',tt);
-  el.style.display='flex';el.querySelector('.contraer41')?.focus({preventScroll:true});document.documentElement.classList.add('fmopen');fzEv();cmSync(el);norte41.orientar();escala47();if(o.vehiculo)relojRuta(document);syncHist()}
+  el.style.display='flex';el.querySelector('.fm-tip')?.focus({preventScroll:true});document.documentElement.classList.add('fmopen');fzEv();cmSync(el);norte41.orientar();escala47();if(o.vehiculo)relojRuta(document);syncHist()}
 function escala47(){
   const bar=document.querySelector('#fullmap .escala47');
   const m=document.querySelector('#fmmap .mundo41')?.getScreenCTM?.();

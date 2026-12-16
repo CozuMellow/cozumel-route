@@ -73,7 +73,7 @@ function pintar40(t,R,raiz,mp,en){
  pintar(mp);
  if(raiz===document&&FZ?.o.live){
   const boton=document.querySelector('#fullmap [data-a="centrar40"]');
-  if(boton){boton.setAttribute("aria-pressed",String(!!FZ.seguir));boton.textContent=FZ.seguir?L('Dejar de seguir','Stop following'):z.actual?L("◎ Ubicación actual","◎ Live location"):L("◎ Centrar","◎ Center")}
+  if(boton){boton.setAttribute("aria-pressed",String(!!FZ.seguir));const texto=textoSeguir(en,FZ.seguir);if(boton.textContent!==texto)boton.textContent=texto}
   if(FZ.seguir&&!FZ.pts.size){
    const pin=mp.querySelector('.movil40'),q=z.q||pin?.style.transform.match(/-?[\d.]+/g)?.map(Number);
    if(q){const [,,w,h]=FZ.v;fzSet([q[0]-w/2,q[1]-h/2,w,h])}
@@ -84,9 +84,12 @@ function pintar40(t,R,raiz,mp,en){
  escribe('[data-gps-eta]',detalle);
  return z
 }
-function tarjeta40(t,en){
+function textoSeguir(en,activo=false){
+ return activo?(en?'Stop following':'Dejar de seguir'):(en?'Follow my route':'Seguir mi recorrido')
+}
+function tarjeta40(t,en,ampliado=false){
  if(!isLive(t))return '';
- return `<div class="gps40"><button type="button" data-a="centrar40">◎ ${en?'Center':'Centrar'}</button><b data-gps-label>${en?'Estimated progress':'Avance estimado'}</b><span data-gps-dest></span><small data-gps-eta></small></div>`
+ return `<div class="gps40">${ampliado?'':'<button type="button" data-a="centrar40">'+textoSeguir(en)+'</button>'}<b data-gps-label>${en?'Estimated progress':'Avance estimado'}</b><span data-gps-dest></span><small data-gps-eta></small></div>`
 }
 function centrar40(){
  const box=document.getElementById('fmmap'),pin=box?.querySelector('.movil40');
