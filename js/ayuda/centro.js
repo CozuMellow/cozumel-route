@@ -32,7 +32,7 @@ const ayudaCM=(()=>{
         if(el){el.open=true;el.querySelector('summary').focus();cuerpo.scrollTop=el.offsetTop-cuerpo.offsetTop}
       }
     }
-    if(Object.hasOwn(indice,tema)){
+    if(b.hasAttribute('data-cliente36'))lista('ligas');else if(Object.hasOwn(indice,tema)){
       cuerpo.innerHTML=(Object.hasOwn(leyenda,estado)?item(estado):`<h3>${indice[tema][0]}</h3><p>${indice[tema][1]}</p>`)+
         '<button type="button" class="ay-mas">Ver en Ayuda y glosario ›</button>';
       cuerpo.querySelector('button').onclick=()=>lista(tema);

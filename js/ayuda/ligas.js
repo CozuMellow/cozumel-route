@@ -30,7 +30,22 @@ const ligasCM = (() => {
   function ficha(t){
     return `<span class="liga-ayuda" data-liga-id="${esc(t.id)}">Liga ${botones(t)}</span>`;
   }
+  function rotulo(keys){
+    const k=keys.at(-1),uso=keys[0];
+    return punto(k)+'CLIENTE · '+(k==='pronto'?'Vence pronto':leyenda[k][0])+(k!==uso?' · '+leyenda[uso][0]:'')+' ⓘ'
+  }
+  function cliente(t){
+    const keys=estados(t);
+    return `<button type="button" data-ayuda="ligas" data-cliente36="${esc(t.id)}" data-claves="${keys.join()}" aria-haspopup="dialog">${rotulo(keys)}</button>`
+  }
   function actualizar(){
+    if(!CLIENTE && V.v==='dia'){
+      const b=document.querySelector('[data-cliente36]'),t=b&&sel();
+      if(t && b.dataset.cliente36===String(t.id)){
+        const keys=estados(t);
+        if(b.dataset.claves!==keys.join()){b.dataset.claves=keys.join();b.innerHTML=rotulo(keys)}
+      }
+    }
     if(CLIENTE)return;
     const nodos=document.querySelectorAll('[data-liga-id]');
     if(!nodos.length)return;
@@ -43,5 +58,5 @@ const ligasCM = (() => {
   }
   setInterval(actualizar,30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)actualizar()});
-  return {leyenda,punto,estados,ficha};
+  return {leyenda,punto,estados,ficha,cliente};
 })();

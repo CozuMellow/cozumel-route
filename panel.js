@@ -1,6 +1,6 @@
 /* ===== panel ===== */
 // La versión visible y la compilación son independientes de la caché y de S.mig.
-const VERSION_APP=Object.freeze({version:'Beta 1.0',compilacion:35,fecha:'2026-12-16'});
+const VERSION_APP=Object.freeze({version:'Beta 1.0',compilacion:36,fecha:'2026-12-16'});
 function versionPanel(){
   const {version,compilacion,fecha}=VERSION_APP;
   const dia=new Date(fecha+'T12:00:00-05:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Cancun'});
@@ -141,8 +141,8 @@ function vDia(){
   const nuevos=t.chat.length?t.chat.filter((m,i)=>m.de!=='f'&&i>=leidoPanel(t)).length:0;
   const tile=(i,n,s,c,sh)=>`<button class="tile ${sh==='chat'&&nuevos?'cm-unread':''}" data-a="${sh==='cliente'?'cliente':'sheet'}" data-s="${sh}"><i>${cmIcon(i)}</i><b>${n}</b><span class="${c}">${s}</span></button>`;
   const punto=t.meet.es||t.meet.en,lista=punto&&startMin(t)!=null;
-  h+=`<div class="sec">👤 CLIENTE <small>(lo ve en su liga)</small>${ayudaCM.info('etapas','Estados del tour')}${startMin(t)!=null&&!t.run?`<span class="cd" data-cd="${dayTs(t.date,startMin(t))}"></span>`:''}</div><div class="card tarjeta" data-a="ficha_t" role="button" aria-label="Abrir información del tour"><div class="big">${esc(t.client||'Sin nombre')}<span class="ir">${isLive(t)?'En curso':t.estado==='terminado'?'Terminado':t.estado==='confirmado'?'Confirmado':'Pendiente'} ›</span></div>${horario(t)}<div class="m">👥 ${t.n?paxDet(t):t.a+t.n} · ${isT(t)?'🚕 <b class="y">Taxi 31</b>':'🚙 '+esc(veh(t))}${t.ship?' · 🚢 '+esc(t.ship):''}<br>📍 <span class="dos-l">${esc(punto||'Sin punto de encuentro')}</span></div>${pasos(t,false,true)}</div>
-  ${ligasCM.ficha(t)}${recoger(t)}${!isLive(t)?pedidosCM(t):""}<div class="five">${tile('map','Paradas',t.stops.length?'✓ '+t.stops.length:'Faltan',t.stops.length?'g':'y','paradas')}${tile('pin','Punto',lista?'✓ Listo':'Falta',lista?'g':'y','encuentro')}${tile('chat','Chat',nuevos?nuevos+' nuevos':'Al día',nuevos?'p':'g','chat')}${tile('link','Liga',closedCM(t)?'Cerrada':'Con QR','','liga')}${tile('eye','Vista','Ver','','cliente')}</div>`+ubicacion.boton(t)+referencia38(t)+neg;
+  h+=`<div class="sec cliente36">${ligasCM.cliente(t)}${startMin(t)!=null&&!t.run?`<span class="cd" data-cd="${dayTs(t.date,startMin(t))}"></span>`:''}</div><div class="card tarjeta" data-a="ficha_t" role="button" aria-label="Abrir información del tour"><div class="big">${esc(t.client||'Sin nombre')}<span class="ir">${isLive(t)?'En curso':t.estado==='terminado'?'Terminado':t.estado==='confirmado'?'Confirmado':'Pendiente'} ›</span></div>${horario(t)}<div class="m">👥 ${t.n?paxDet(t):t.a+t.n} · ${isT(t)?'🚕 <b class="y">Taxi 31</b>':'🚙 '+esc(veh(t))}${t.ship?' · 🚢 '+esc(t.ship):''}<br>📍 <span class="dos-l">${esc(punto||'Sin punto de encuentro')}</span></div>${pasos(t,false,true)}</div>
+  ${recoger(t)}${!isLive(t)?pedidosCM(t):""}<div class="five">${tile('map','Paradas',t.stops.length?'✓ '+t.stops.length:'Faltan',t.stops.length?'g':'y','paradas')}${tile('pin','Punto',lista?'✓ Listo':'Falta',lista?'g':'y','encuentro')}${tile('chat','Chat',nuevos?nuevos+' nuevos':'Al día',nuevos?'p':'g','chat')}${tile('link','Liga',closedCM(t)?'Cerrada':'Con QR','','liga')}${tile('eye','Vista','Ver','','cliente')}</div>`+ubicacion.boton(t)+referencia38(t)+neg;
   h+=isLive(t)?`<button class="btn end" data-a="go" data-v="tour">⏱ VOLVER AL TOUR</button>`:t.estado==='terminado'?`<button class="btn end" data-a="detail" data-id="${t.id}">VER RESUMEN</button>`:`<div class="dos end"><button class="btn ghost" data-a="sheet" data-s="avisar">${cmIcon('bell')} Avisar</button><button class="btn" data-a="start">▶ EMPEZAR TOUR</button></div>`;
   return h+foot+postCM(t)+'</section></details>';
 }

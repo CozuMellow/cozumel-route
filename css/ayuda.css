@@ -24,3 +24,9 @@ dialog.ay-centro{box-sizing:border-box;background:#1b0d2d;color:#f9f5ff;border:1
 .ay-centro p{margin:5px 0 16px;color:#eee6ff;white-space:pre-line}
 .ay-color{display:flex;align-items:baseline;gap:10px;padding:4px}
 .ay-centro [hidden]{display:none}
+
+#app.dia>.sec.cliente36{display:flex;align-items:center;flex-wrap:nowrap;gap:4px;letter-spacing:0}
+#app.dia>.sec.cliente36:before{display:none}
+#app.dia .cliente36 button{display:flex;align-items:center;gap:7px;min-height:26px;padding:0 2px;margin:0;background:transparent;border:none;box-shadow:none;font:700 12px/1.25 system-ui;color:#83faef;text-align:left;cursor:pointer}
+#app.dia .cliente36 .cd{flex:none}
+@media(max-width:350px){#app.dia .cliente36 button{font-size:11px}#app.dia .cliente36 .cd{font-size:10px}}
