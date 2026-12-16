@@ -3,7 +3,7 @@
 const FOTOS={};
 function fotoDe(f){if(!okImg(f))return '';if(!f.startsWith('fs:'))return f;const id=f.slice(3);
   if(FOTOS[id]===undefined){FOTOS[id]='';API.getFoto(id).then(u=>{FOTOS[id]=u||'';if(u)repinta()},()=>{delete FOTOS[id]})}return FOTOS[id]}
-const cuadro=(c,on,attr,orden=0)=>{const f=fotoDe(c.f);return `<button class="sq ${on?'on':''}" aria-pressed="${!!on}" ${attr}>${on?`<b class="check38">✓ ${orden||''}</b>`:''}<span class="ft" ${f?`style="background-image:url('${f}')"`:''}>${f?'':esc(c.e||'📍')}</span><span class="nm">${esc(c.n)}${c.m?`<small>🕒 ${hm(+c.m)}</small>`:''}</span></button>`};
+const cuadro=(c,on,attr,orden=0)=>{const f=fotoDe(c.f),marco=fotoMarco47(c,f);return `<button class="sq ${on?'on':''}" aria-pressed="${!!on}" ${attr}>${on?`<b class="check38">✓ ${orden||''}</b>`:''}<span class="ft" ${f&&!marco?`style="background-image:url('${f}')"`:''}>${f?marco:esc(c.e||'📍')}</span><span class="nm">${esc(c.n)}${c.m?`<small>🕒 ${hm(+c.m)}</small>`:''}</span></button>`};
 function vNuevo(){
   let h=draft&&draft.editar?topBar('Editar tour',draft.vuelve):topBar('Nuevo tour')+`<div class="two"><button class="chip ${mode==='msg'?'on':''}" data-a="mode" data-m="msg">Pegar mensaje</button><button class="chip ${mode==='man'?'on':''}" data-a="mode" data-m="man">A mano</button></div>`;
   if(mode==='msg')h+=`<textarea id="msg" rows="6" class="${draft?'':'grande'}" placeholder="Pega aquí el mensaje de WhatsApp (Arma tu tour, tu jefa o una agencia)"></textarea><button class="btn ghost ${draft?'':'leer'}" data-a="read">✨ Leer mensaje</button>`;

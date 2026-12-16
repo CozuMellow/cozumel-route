@@ -14,9 +14,6 @@ function carriles41(R,k){
   return n?[x+dx*3.1*k/n,y+dy*3.1*k/n]:[x,y]
  }))
 }
-function selva41(mid){
- return `<polygon points="${MAPA.isl.join(' ')}" fill="none" stroke="#fff6c9" stroke-width=".7" stroke-linejoin="round"/>`
-}
 function gotas41(R,v,k,pg){
  const ids=R.ids||[],last=R.pts.length-1;
  const l=R.pts.map((p,i)=>({p:[p[0],p[1]-21*k],i}));
@@ -40,15 +37,18 @@ function rosa41(en){
 }
 const norte41=(()=>{
  let activo=false,angulo=0,temporizador,ultimo=0,pendiente=0,token=0;
+ function factor(w){return activo?1-.22*Math.max(0,Math.min(1,(w-210)/122)):1}
  function orientar(){
+  if(typeof escala47==='function'&&FZ)requestAnimationFrame(escala47);
   const grados=activo?angulo:0;
   document.querySelectorAll('.rosa41').forEach(el=>{
-   el.style.setProperty('--giro',-grados+'deg');el.setAttribute('aria-pressed',String(activo))
+   const dir=FZ?.seguir&&el.closest?.('#fullmap')?FZ.rumbo41||0:grados;
+   el.style.setProperty('--giro',-dir+'deg');el.setAttribute('aria-pressed',String(activo))
   });
   document.querySelectorAll('.mapc:has(.rosa41) .mundo41,#fmmap .mundo41').forEach(el=>{
    if(!activo&&FZ?.seguir&&el.closest('#fmmap'))return;
    const v=el.ownerSVGElement.viewBox.baseVal;
-   const escala=activo&&v.width>=320 ? .78 : 1;
+   const escala=factor(v.width);
    el.style.transformOrigin=(v.x+v.width/2)+'px '+(v.y+v.height/2)+'px';
    el.style.transform='rotate('+(-grados)+'deg) scale('+escala+')';
    el.style.setProperty('--recto',grados+'deg')
@@ -56,21 +56,30 @@ const norte41=(()=>{
  }
  function detener(){
   token++;clearTimeout(temporizador);cancelAnimationFrame(pendiente);pendiente=0;
-  if(!activo)return;
+  if(!activo){orientar();return}
   activo=false;angulo=0;ultimo=0;
   window.removeEventListener('deviceorientationabsolute',sensor);window.removeEventListener('deviceorientation',sensor);orientar()
  }
  function sensor(e){
   if(!activo||Date.now()-ultimo<65)return;
+  const rad=Math.PI/180,screenAngle=window.screen?.orientation?.angle??window.orientation??0;
   let h=e.webkitCompassHeading;
-  if(!Number.isFinite(h)||h<0){
+  if(Number.isFinite(h)&&h>=0){
+   if(e.webkitCompassAccuracy<0)return;
+   h+=screenAngle
+  }else{
    if(!e.absolute||!Number.isFinite(e.alpha))return;
-   const rad=Math.PI/180,b=(e.beta||0)*rad,g=(e.gamma||0)*rad;
-   h=-e.alpha+Math.atan2(Math.sin(b)*Math.sin(g),Math.cos(b))/rad
+   // Proyección horizontal del borde superior de la pantalla. Al sostener
+   // el móvil verticalmente esa proyección deja de ser fiable.
+   const a=screenAngle*rad,b=(e.beta||0)*rad,g=(e.gamma||0)*rad;
+   const x=Math.sin(a)*Math.cos(g),y=Math.cos(a)*Math.cos(b)+Math.sin(a)*Math.sin(b)*Math.sin(g);
+   if(Math.hypot(x,y)<.18)return;
+   h=-e.alpha+Math.atan2(x,y)/rad
   }
-  h+=window.screen?.orientation?.angle||window.orientation||0;
   clearTimeout(temporizador);
+  if(!ultimo)toast(clLang==='en'?'Compass on · tap for north up':'Brújula activa · toca para fijar el norte');
   const delta=((h-angulo)%360+540)%360-180;
+  if(ultimo&&Math.abs(delta)<1)return;
   angulo+=ultimo?delta*.42:delta;ultimo=Date.now();
   if(!pendiente)pendiente=requestAnimationFrame(()=>{pendiente=0;orientar()})
  }
@@ -83,16 +92,16 @@ const norte41=(()=>{
    if(D.requestPermission&&await D.requestPermission(true)!=='granted')return error();
    if(n!==token||document.hidden||!document.querySelector('.rosa41'))return;
    activo=true;
-   if(FZ)FZ.seguir=false;
+   if(FZ){FZ.seguir=false;delete FZ.rumbo41}
    window.addEventListener('deviceorientationabsolute',sensor);
    window.addEventListener('deviceorientation',sensor);
    temporizador=setTimeout(error,4200);
-   toast(en?'Compass on · tap again for north up':'Brújula activa · toca de nuevo para fijar el norte')
+   orientar()
   }catch{error()}
  }
  function vector(x,y){
   if(!activo&&!FZ?.seguir)return [x,y];
-  const a=(activo?angulo:FZ.rumbo41||0)*Math.PI/180,k=activo&&FZ?.v[2]>=320 ? .78 : 1;
+  const a=(activo?angulo:FZ.rumbo41||0)*Math.PI/180,k=factor(FZ?.v[2]||0);
   return [(x*Math.cos(a)-y*Math.sin(a))/k,(x*Math.sin(a)+y*Math.cos(a))/k]
  }
  function revisar(){

@@ -81,3 +81,11 @@ dialog.cm-crop{
 .cm-regreso span{font-size:13px;color:white;font-variant-numeric:tabular-nums}
 .cm-regreso small{grid-column:1/-1;color:#deceec;text-align:center;line-height:1.4}
 
+
+#app .fotobox.reubicar47{position:relative;width:100%;overflow:hidden;padding:0;cursor:pointer;align-items:flex-end}
+.reubicar47 img,.reubicar47 .foto47,.ft .foto47,.af .foto47{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.reubicar47 span{position:relative;margin-bottom:10px;color:white;border:1px solid #58efed;font-size:16px}
+.sq .ft:has(.foto47),.sg .af:has(.foto47){position:relative;overflow:hidden}
+.ficha .foto47{display:block;width:100%;aspect-ratio:8/5;margin-bottom:12px;border-radius:14px}
+.cm-spot .foto47{display:block;width:100%;height:118px}
+.cm-spot .foto47+div{position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#130323f5);padding-top:34px}

@@ -58,7 +58,7 @@ function camino(t,en){
   const L=(es,e)=>en?e:es,r=t.run,fin=r&&r.end,cur=r&&!fin?curSeg(t):null,pd=cur?paradaDe(t):fin?t.stops.length:-1,n=t.stops.length,muchas=n>3;
   const RR=RT.ruta(t),pg=progDe(t,RR),ptsH=barra41(t,en,RR);
   const live=cur&&cur.k==='s'?cur:null,place=live&&CAT[live.id],photo=place&&fotoDe(place.f);
-  const spotlight=live?`<div class="cm-spot">${photo?`<img src="${esc(photo)}" alt="">`:''}<div><small>${L('Estás aquí','You are here')} · ${r.segs.slice(0,r.cur+1).filter(z=>z.k==='s').length} ${L('de','of')} ${n}</small><b>${esc(en&&place&&place.en?place.en:live.n)}</b></div></div>`:'';
+  const spotlight=live?`<div class="cm-spot">${photo?fotoMarco47(place,photo)||`<img src="${esc(photo)}" alt="">`:''}<div><small>${L('Estás aquí','You are here')} · ${r.segs.slice(0,r.cur+1).filter(z=>z.k==='s').length} ${L('de','of')} ${n}</small><b>${esc(en&&place&&place.en?place.en:live.n)}</b></div></div>`:'';
   const cnow=`<div class="cnow"><span data-tm="foot"></span><b data-tm="falta"></b></div>`;
   /* el mapa va arriba; la tarjeta queda justo abajo y se pega arriba al deslizar (sin aparecer de golpe) */
   return `${RR.ok?`<div class="cmapa"><div class="mapc" data-tm="mapa">${rosa41(en)}${RT.mapa({R:RR,vehiculo:isLive(t)?marcaVehiculo40(t):null,prog:pg,live:!!t.run,deco:true,arrows:true})}</div><button type="button" class="cmh" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M4 4l6 6m10-6-6 6m6 10-6-6M4 20l6-6"/></svg>${L('Ver mapa en pantalla completa','View full-screen map')}</button></div>${tarjeta40(t,en)}`:''}<i class="centi"></i>
@@ -109,7 +109,7 @@ function vCliente(pagina=clPage){
     h+=itinerario38(t,en,L);
 
     if(sugeridas(t).length){const cupo=cupoDe(t),lim=MAXT+(+t.mas||0),f=c=>{const co=costoAgregar(t,c);return{c,co,ok:co<=cupo}};
-      h+=`<div class="sec">✨ ${L('¿QUIERES AGREGAR ALGO?','WANT TO ADD SOMETHING?')}</div><div class="cupo">⏱️ ${L('Tu tour dura','Your tour is')} <b>≈ ${hm(planMin(t))}</b> ${L('de','of')} <b>${hm(lim)}</b> · ${cupo?L('caben','room for')+' <b>'+hm(cupo)+'</b>':L('ya no cabe nada más','nothing else fits')}</div><div class="sugs">`+sugeridas(t).map(f).map(({c,co,ok})=>{const fo=fotoDe(c.f),ya=(t.pedidos||[]).includes(c.id);return `<div class="sg ${ok||ya?'':'no'}"><span class="af" data-a="ficha" data-id="${c.id}" ${fo?`style="background-image:url('${fo}')"`:''}>${fo?'':esc(c.e||'📍')}</span><b>${esc(en?c.en:c.n)}</b>${ya?`<span class="m g">✓ ${L('Enviado','Sent')}</span>`:ok?`<button class="chip on" data-a="ask" data-id="${c.id}">＋ ${L('Pedir','Ask')}</button><span class="cost">+${hm(co)}</span>`:`<button class="chip" disabled>✕ ${L('No disponible','Not available')}</button><span class="why">${L('Suma ','Adds ')}${hm(co)}</span>`}</div>`}).join('')+`</div>`}
+      h+=`<div class="sec">✨ ${L('¿QUIERES AGREGAR ALGO?','WANT TO ADD SOMETHING?')}</div><div class="cupo">⏱️ ${L('Tu tour dura','Your tour is')} <b>≈ ${hm(planMin(t))}</b> ${L('de','of')} <b>${hm(lim)}</b> · ${cupo?L('caben','room for')+' <b>'+hm(cupo)+'</b>':L('ya no cabe nada más','nothing else fits')}</div><div class="sugs">`+sugeridas(t).map(f).map(({c,co,ok})=>{const fo=fotoDe(c.f),marco=fotoMarco47(c,fo),ya=(t.pedidos||[]).includes(c.id);return `<div class="sg ${ok||ya?'':'no'}"><span class="af" data-a="ficha" data-id="${c.id}" ${fo&&!marco?`style="background-image:url('${fo}')"`:''}>${fo?marco:esc(c.e||'📍')}</span><b>${esc(en?c.en:c.n)}</b>${ya?`<span class="m g">✓ ${L('Enviado','Sent')}</span>`:ok?`<button class="chip on" data-a="ask" data-id="${c.id}">＋ ${L('Pedir','Ask')}</button><span class="cost">+${hm(co)}</span>`:`<button class="chip" disabled>✕ ${L('No disponible','Not available')}</button><span class="why">${L('Suma ','Adds ')}${hm(co)}</span>`}</div>`}).join('')+`</div>`}
     return h+cmGuia(en,'pez-angel');
   }
 
@@ -153,7 +153,7 @@ function itinerario38(t,en,L){
     let at=t.run?toMin(clock(t.run.start)):startMin(t);
     h+=`<div class="sec">🗺️ ${L('TU ITINERARIO','YOUR ITINERARY')}</div>`+t.stops.map((x,i)=>{const here=s&&s.k==='s'&&i===done,c=CAT[x.id]||{},f=fotoDe(c.f),d=en?(c.de||c.d):(c.d||c.de),tip=en?(c.tpe||c.tp):(c.tp||c.tpe),m=+x.m||+c.m||0;
       if(at!=null)at+=legMin(t,i);const hh=at!=null?fromMin(at):'';if(at!=null)at+=m;
-      const foto=f?`<img src="${esc(f)}" alt="" decoding="async" loading="${i?'lazy':'eager'}" draggable="false">`:'';
+      const foto=f?fotoMarco47(c,f)||`<img src="${esc(f)}" alt="" decoding="async" loading="${i?'lazy':'eager'}" draggable="false">`:'';
       const estado=i<done?`<b class="as">✓ ${L('Listo','Done')}</b>`:here?`<b class="as on">● ${L('Estás aquí','You are here')}</b>`:'';
       return `<button type="button" data-tema="${tema40(c,i)}" class="act ${i<done?'ya':''} ${here?'aqui':''}" ${CAT[x.id]?`data-a="ficha" data-id="${esc(x.id)}"`:''}>
         <span class="af${okImg(c.f)?'':' sin-foto'}">

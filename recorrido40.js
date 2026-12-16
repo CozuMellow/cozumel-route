@@ -43,8 +43,9 @@ function calculo40(t,R){
  const q=p?RT.gps2px(p.lat,p.lon):null;
  const tramo=R.legs[Math.min(i,R.legs.length-1)];
  const proy=q&&s.k==='d'?proyeccion40(tramo.path,q):null;
- const fuera=proy&&proy.metros>350;
- if(actual&&proy&&!fuera)pg=i+proy.fraccion;
+ const sendero=tramo.inicioJade||tramo.finJade;
+ const fuera=proy&&!sendero&&proy.metros>350;
+ if(actual&&proy&&!fuera&&!sendero)pg=i+proy.fraccion;
  const destino=t.stops[i],lugar=destino&&CAT[destino.id];
  const frac=s.k==='s'?0:Math.min(1,Math.max(0,pg-i));
  const km=tramo.km*(1-frac),min=Math.round(tramo.min*(1-frac)+(s.k==='s'?Math.max(0,left(s)/60000):0));
@@ -72,7 +73,7 @@ function pintar40(t,R,raiz,mp,en){
  pintar(mp);
  if(raiz===document&&FZ?.o.live){
   const boton=document.querySelector('#fullmap [data-a="centrar40"]');
-  if(boton)boton.textContent=FZ.seguir?L('Dejar de seguir','Stop following'):L('◎ Seguir','◎ Follow');
+  if(boton){boton.setAttribute("aria-pressed",String(!!FZ.seguir));boton.textContent=FZ.seguir?L('Dejar de seguir','Stop following'):z.actual?L("◎ Ubicación actual","◎ Live location"):L("◎ Centrar","◎ Center")}
   if(FZ.seguir&&!FZ.pts.size){
    const pin=mp.querySelector('.movil40'),q=z.q||pin?.style.transform.match(/-?[\d.]+/g)?.map(Number);
    if(q){const [,,w,h]=FZ.v;fzSet([q[0]-w/2,q[1]-h/2,w,h])}

@@ -201,8 +201,9 @@ const A={
   lugz:d=>{LD.z=d.v},
   lugaqui:()=>{if(!navigator.geolocation){toast('Este teléfono no da la ubicación');return false}
     navigator.geolocation.getCurrentPosition(q=>{const g=[+q.coords.latitude.toFixed(5),+q.coords.longitude.toFixed(5)];if(g[0]>19&&g[0]<22&&g[1]>-88&&g[1]<-85){LD.g=g;toast('✓ Ubicación guardada')}else toast('Estás fuera de Cozumel: usa la liga de Maps');render()},()=>toast('No pude ver tu ubicación. Activa el GPS y el permiso del navegador'),{enableHighAccuracy:true,timeout:15000});return false},
-  crop:()=>{cmCrop(LD.nueva||fotoDe(LD.f));return false},
-  sinfoto:()=>{LD.nueva='';LD.f=''},
+  elegirFoto47:()=>{document.getElementById("lugfoto")?.click();return false},
+  crop:()=>{cmCrop(LD.nueva||fotoDe(LD.f),true);return false},
+  sinfoto:()=>{LD.nueva='';LD.f='';delete LD.marco47},
   lugsave:()=>{if(!LD.n.trim()){toast('Escribe el nombre en español');return false}
     if(LD.liga&&LD.liga.trim()&&!leeGPS(LD.liga)){toast('No pude leer la liga de Maps: usa las coordenadas');return false}
     const{volver,esNuevo,nueva,liga,verLiga,z,...o}=LD;o.m=num(o.m)||60;o.e=o.e.trim()||'📍';
