@@ -45,7 +45,7 @@ let sinPop=false;
 function syncHist(){try{const st=history.state&&history.state.cm;if(!enCasa()&&!st)history.pushState({cm:1},'');else if(enCasa()&&st){sinPop=true;history.back()}}catch(e){}}
 addEventListener('popstate',()=>{if(sinPop){sinPop=false;return}if(!enCasa())atras();else syncHist()});
 /* iPhone instalado como app: deslizar desde la orilla izquierda para regresar */
-if(navigator.standalone){let sx=null,sy=0;addEventListener('touchstart',e=>{const q=e.touches[0];sx=q.clientX<22?q.clientX:null;sy=q.clientY},{passive:true});
+if(navigator.standalone){let sx=null,sy=0;addEventListener('touchstart',e=>{const q=e.touches[0];sx=e.touches.length===1&&!fmAbierto()&&q.clientX<22?q.clientX:null;sy=q.clientY},{passive:true});
   addEventListener('touchend',e=>{if(sx==null)return;const q=e.changedTouches[0];if(q.clientX-sx>70&&Math.abs(q.clientY-sy)<60&&!enCasa())atras();sx=null},{passive:true})}
 function cmSync(box){
   const now=document.timeline?.currentTime;

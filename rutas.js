@@ -304,6 +304,11 @@ function fzEv(){const m=document.getElementById('fmmap');if(!m)return;
   const sesion=FZ;
   let last=null,inicio=null,prevTap=null;
   function cancelar(){clearTimeout(sesion.cierre);prevTap=null}
+  function pellizco(){
+    if(sesion.pts.size!==2)return null;
+    const [a,b]=sesion.pts.values();
+    return {d:Math.hypot(a[0]-b[0],a[1]-b[1]),c:[(a[0]+b[0])/2,(a[1]+b[1])/2]}
+  }
   function tocar(e,pin){
     if(pin){cancelar();if(pin.classList?.contains('movil40')){info40();return}if(pin.hasAttribute('data-parada')&&FZ.it)fzSel(+pin.dataset.parada);return}
     const x=e.clientX,y=e.clientY;
@@ -317,7 +322,7 @@ function fzEv(){const m=document.getElementById('fmmap');if(!m)return;
     clearTimeout(sesion.cierre);
     inicio=FZ.pts.size?null:{x:e.clientX,y:e.clientY,t:Date.now(),pin:e.target.closest('[data-parada],.cm-pines,.cm-car')};
     if(!inicio)cancelar();
-    m.setPointerCapture(e.pointerId);FZ.pts.set(e.pointerId,[e.clientX,e.clientY]);last=null});
+    m.setPointerCapture(e.pointerId);FZ.pts.set(e.pointerId,[e.clientX,e.clientY]);last=pellizco()});
   m.addEventListener('pointermove',e=>{if(FZ!==sesion||!FZ.pts.has(e.pointerId))return;
     if(inicio){
       if(Math.hypot(e.clientX-inicio.x,e.clientY-inicio.y)<8)return;
@@ -325,12 +330,18 @@ function fzEv(){const m=document.getElementById('fmmap');if(!m)return;
     }
     if(FZ.seguir){FZ.seguir=false;norte41.orientar()}const prev=FZ.pts.get(e.pointerId);FZ.pts.set(e.pointerId,[e.clientX,e.clientY]);
     if(FZ.pts.size===1){const{u}=fzUnit(),v=FZ.v;const [dx,dy]=norte41.vector(e.clientX-prev[0],e.clientY-prev[1]);fzSet([v[0]-dx*u,v[1]-dy*u,v[2],v[3]])}
-    else if(FZ.pts.size===2){const[a,b]=[...FZ.pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2];
-      if(last&&d>0&&last.d>0){const p=fzPt(c[0],c[1]),f=d/last.d,v=FZ.v;const{u}=fzUnit();let nv=[p[0]-(p[0]-v[0])/f,p[1]-(p[1]-v[1])/f,v[2]/f,v[3]/f];const [dx,dy]=norte41.vector(c[0]-last.c[0],c[1]-last.c[1]);nv[0]-=dx*u;nv[1]-=dy*u;fzSet(nv)}
+    else if(FZ.pts.size===2){
+      const {d,c}=pellizco();
+      if(last&&d>0&&last.d>0){
+        const v=FZ.v,p=fzPt(...last.c),u=fzUnit().u;
+        const factor=Math.min(FZ.v0[2],Math.max(FZ.v0[2]/7,v[2]*last.d/d))/v[2];
+        const [dx,dy]=norte41.vector(c[0]-last.c[0],c[1]-last.c[1]);
+        fzSet([p[0]-(p[0]-v[0]+dx*u)*factor,p[1]-(p[1]-v[1]+dy*u)*factor,v[2]*factor,v[3]*factor])
+      }
       last={d,c}}});
   const up=e=>{
     if(FZ!==sesion||!FZ.pts.delete(e.pointerId))return;
-    last=null;
+    last=pellizco();
     const p=inicio;inicio=null;
     if(!FZ.pts.size&&p&&e.type==='pointerup'&&Date.now()-p.t<450&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<8){
       tocar(e,p.pin)

@@ -1,6 +1,6 @@
 /* ===== panel ===== */
 // La versión visible y la compilación son independientes de la caché y de S.mig.
-const VERSION_APP=Object.freeze({version:'1.1 Beta',compilacion:2,fecha:'2026-12-15'});
+const VERSION_APP=Object.freeze({version:'1.1 Beta',compilacion:3,fecha:'2026-12-15'});
 function versionPanel(){
   const {version,compilacion,fecha}=VERSION_APP;
   const dia=new Date(fecha+'T12:00:00-05:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Cancun'});

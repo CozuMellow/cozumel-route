@@ -72,9 +72,23 @@ const pestanas=(()=>{
   limpiar();
   if(mostrar(i))soltar(true);else activar(i)
  }
+ // En la ficha el navegador no debe escalar el documento. El SVG ampliado
+ // gestiona sus dos punteros directamente, sin cancelar su captura.
+ function protegerEscala(e){
+  if(!e.cancelable||!(fmAbierto()||V.v==='cliente'||CLIENTE))return;
+  if(e.type==='touchmove'&&(e.touches.length<2||e.target.closest?.('#fmmap')))return;
+  e.preventDefault()
+ }
+ for(const tipo of ['gesturestart','gesturechange','touchmove']){
+  document.addEventListener(tipo,protegerEscala,{passive:false,capture:true})
+ }
  function inicio(e){
   if(fin)return;
-  limpiar();ignorarHasta=0;
+  limpiar();
+  if(e.touches.length>1&&V.v==='cliente'&&!fmAbierto()){
+   ignorarHasta=Date.now()+420;return
+  }
+  ignorarHasta=0;
   if(e.touches.length!==1||V.v!=='cliente'||V.expirada||sheet||fmAbierto())return;
   const t=tour(V.id),q=e.touches[0];
   if(!t||cerrada(t)||q.clientX<28||q.clientX>innerWidth-28||

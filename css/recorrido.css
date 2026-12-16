@@ -76,6 +76,6 @@ html.fmopen,html.fmopen body{overflow:hidden}
 @keyframes entra{from{opacity:.35}}
 @media(prefers-reduced-motion:reduce){body::before,.btn::after,.sec::before,.pp.ya i,.entra{animation:none}}
 
-#app.cli:not(.cm-farewell){touch-action:pan-y pinch-zoom}
+#app.cli:not(.cm-farewell){touch-action:pan-y}
 #app.cli.cm-arrastre,.cm-adyacente{will-change:transform}
 .cm-adyacente{position:fixed;top:0;height:100dvh;overflow:hidden;pointer-events:none;z-index:20}

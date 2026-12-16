@@ -53,7 +53,7 @@
 #app.cm-tour .camino .pt.pok:after{content:'✓';position:absolute;top:3px;right:4%;background:#57ffd0;border-radius:50%;color:#13313b;font:bold 12px/17px system-ui;width:17px}
 #app.cm-tour .camino .pt:last-child i{border-color:#ffc96a}
 /* Los bloques se recortan al ritmo del gesto. La barra se mantiene interactiva. */
-#app.cm-tour .camino{--pliegue:0;--sombra:rgb(31 6 54 / calc(.69 + .22 * var(--pliegue)));touch-action:pan-x pan-y pinch-zoom}
+#app.cm-tour .camino{--pliegue:0;--sombra:rgb(31 6 54 / calc(.69 + .22 * var(--pliegue)));touch-action:pan-x pan-y}
 #app.cm-tour .camino .plegar44{overflow:hidden;opacity:clamp(0,calc(1 - 1.35 * var(--pliegue)),1)}
 #app.cm-tour .camino .plegar44>div{display:flow-root}
 #app.cm-tour .camino .cab{display:grid;grid-template-columns:minmax(0,1fr) minmax(96px,40%);gap:6px}
