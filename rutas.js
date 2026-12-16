@@ -69,7 +69,7 @@ const RT=(()=>{
   const KMPX=111.19/948.414,SPUR=1.1,LOOPKM=71;
   const PIERS={pm:[78.5,158.5],ssa:[82.5,153.5],pl:[100.6,132.2],fe:[101.7,130.3]};
   /* lugares de Arma tu tour (posición en píxeles del mapa; si das una ubicación en Mis lugares, esa manda) */
-  const POS0={ct:[101.7,128.9],co:[103,126.5],sg:[221.7,137.8],pm:[140,134.5],jd:gps2px(...JADE47),ced:[61.9,260.1],rb:[132.4,285.7],ps:[74.8,350.3],cm:[137.4,294.6],tq:[147.5,165.6],mz:[202.7,208.8],cl:[193.6,221.6],cr:[179.8,239.1],sm:[166.4,258.7],mi:[124.9,311.7],mo:[105.6,326.5],ch:[49.3,230.9],tg:[63.9,199.1],mb:[77.9,178.8],bf:[198.8,205.4],th:[122,214],sn:[61.8,185.1],bp:[66,172.5],ce:[188,226]};
+  const POS0={ct:[101.7,128.9],co:[103,126.5],sg:[221.7,137.8],pm:[140,134.5],jd:gps2px(...JADE47),ced:[61.9,260.1],rb:[132.4,285.7],ps:[74.8,350.3],cm:[137.4,294.6],tq:gps2px(...RANCHO_ALEJANDRA),mz:[202.7,208.8],cl:[193.6,221.6],cr:[179.8,239.1],sm:[166.4,258.7],mi:[124.9,311.7],mo:[105.6,326.5],ch:[49.3,230.9],tg:[63.9,199.1],mb:[77.9,178.8],bf:[198.8,205.4],th:[122,214],sn:[61.8,185.1],bp:[66,172.5],ce:[188,226]};
   const TOWN=[101.7,130];
   /* la vuelta a la isla: del centro por la transversal, costa este al sur y regreso por la zona hotelera */
   const LOOP=[TOWN].concat(MAPA.roads[0].split(' ').map(s=>s.split(',').map(Number)));
@@ -194,8 +194,10 @@ const RT=(()=>{
     const R=o.R,v=o.view||[4,34,332,344];
     const k=o.full?Math.max(.18,Math.min(1,v[2]/332)):1;
     let vehiculo='';let g=`<g class="mundo41">${mar47(mid)}${o.deco?'<text class="recto41" style="transform-origin:203px 126px" x="203" y="126" text-anchor="middle" font-size="14" font-weight="800" fill="white" stroke="#093629" stroke-width="2.3" paint-order="stroke">Cozumel</text>':''}`;
+    const rancho=posDe({id:'tq'}),cruce=enRuta(rancho);
     const pueblo=posDe({id:'ced'}),jade=posDe({id:'jd'});
     g+=`<g fill="none" pointer-events="none" stroke-linecap="round">
+      <path d="M${cruce.x} ${cruce.y} L${rancho}" stroke="#ffebbd" stroke-width="${2*k}" stroke-dasharray="${1.1*k} ${1.4*k}"><title>Rancho Alejandra · acceso aproximado</title></path>
       <path d="M${acceso47} L${pueblo}" stroke="#f3d098" stroke-width="${3.4*k}"/>
       <path d="M${pueblo} L${jade}" stroke="#ffebbd" stroke-width="${1.8*k}" stroke-dasharray="${3*k} ${3*k}"/></g>`;
     if(R&&R.ok){const prog=o.prog==null?0:o.prog,lw=4.6*k;
