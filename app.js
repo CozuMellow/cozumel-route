@@ -204,18 +204,38 @@ const A={
   pkusar:()=>pkUsar(),
 
   luglink:()=>{LD.verLiga=!LD.verLiga},
-  lugz:d=>{LD.z=d.v},
+  lugz:d=>{LD.z=d.v;delete LD.centro9},
+  rancho9:()=>{moverPin9(RANCHO_ALEJANDRA.slice());delete LD.centro9;LD.z='aqui'},
   lugaqui:()=>{if(!navigator.geolocation){toast('Este teléfono no da la ubicación');return false}
-    navigator.geolocation.getCurrentPosition(q=>{const g=[+q.coords.latitude.toFixed(5),+q.coords.longitude.toFixed(5)];if(g[0]>19&&g[0]<22&&g[1]>-88&&g[1]<-85){LD.g=g;toast('✓ Ubicación guardada')}else toast('Estás fuera de Cozumel: usa la liga de Maps');render()},()=>toast('No pude ver tu ubicación. Activa el GPS y el permiso del navegador'),{enableHighAccuracy:true,timeout:15000});return false},
+    const ficha9=LD;navigator.geolocation.getCurrentPosition(q=>{if(!LD||LD!==ficha9)return;const g=[+q.coords.latitude.toFixed(7),+q.coords.longitude.toFixed(7)];if(g[0]>19&&g[0]<22&&g[1]>-88&&g[1]<-85){moverPin9(g);delete LD.centro9;LD.z='aqui';toast('Pulsa Guardar lugar para confirmar')}else toast('Estás fuera de Cozumel: usa la liga de Maps');render()},()=>toast('No pude ver tu ubicación. Activa el GPS y el permiso del navegador'),{enableHighAccuracy:true,timeout:15000});return false},
   elegirFoto47:()=>{document.getElementById("lugfoto")?.click();return false},
   crop:()=>{cmCrop(LD.nueva||fotoDe(LD.f),true);return false},
   sinfoto:()=>{LD.nueva='';LD.f='';delete LD.marco47},
   lugsave:()=>{if(!LD.n.trim()){toast('Escribe el nombre en español');return false}
     if(LD.liga&&LD.liga.trim()&&!leeGPS(LD.liga)){toast('No pude leer la liga de Maps: usa las coordenadas');return false}
-    const{volver,esNuevo,nueva,liga,verLiga,z,...o}=LD;o.m=num(o.m)||60;o.e=o.e.trim()||'📍';
-    if(nueva){const id='p_'+uid();FOTOS[id]=nueva;o.f='fs:'+id;API.saveFoto(id,nueva).catch(()=>toast('No se pudo guardar la foto'))}
-    const i=LUG.findIndex(c=>c.id===o.id);setCat(i<0?[...LUG,o]:LUG.map(c=>c.id===o.id?o:c));guardaLugares();
-    if(volver==='nuevo'&&draft&&esNuevo)draft.stops.push({id:o.id,n:o.n,m:DUR});V={v:volver};LD=null;toast('✓ Lugar guardado')},
+    if(LD.guardando9)return false;
+    const ficha=LD,{volver,esNuevo,nueva,liga,verLiga,z,centro9,pendiente9,guardando9,...o}=LD;
+    if(liga?.trim())o.g=leeGPS(liga);
+    if(o.id==='tq')o.ranchoCoord1=true;
+    o.m=num(o.m)||60;o.e=o.e.trim()||'📍';
+    let foto;
+    if(nueva){const id='p_'+uid();FOTOS[id]=nueva;o.f='fs:'+id;foto=()=>API.saveFoto(id,nueva)}
+    const lista=LUG.some(c=>c.id===o.id)?LUG.map(c=>c.id===o.id?o:c):[...LUG,o];
+    ficha.guardando9=true;
+    const enviar=()=>API.saveLug(limpio(lista));
+    const guardar=async()=>{
+     try{
+      if(foto)await foto();
+      await enviar()
+     }catch(err){ficha.guardando9=false;toast(err?.name==='QuotaExceededError'?'Sin espacio. No se guardaron los cambios':'No se guardó el lugar. Intenta de nuevo');return}
+     setCat(lista);
+     if(ficha===LD&&V.v==='lugar'){
+      if(volver==='nuevo'&&draft&&esNuevo)draft.stops.push({id:o.id,n:o.n,m:DUR});
+      V={v:volver};LD=null
+     }
+     save();render();toast('✓ Lugar guardado'+(o.g?' · '+o.g.join(', '):''))
+    };
+    guardar();return false},
   lugdel:()=>{if(armed!=='lug'+LD.id){armed='lug'+LD.id;setTimeout(()=>armed=0,4000);toast('Toca otra vez para quitarlo');return false}armed=0;setCat(LUG.filter(c=>c.id!==LD.id));guardaLugares();V={v:'lugares'};LD=null;toast('Lugar quitado')},
   ficha:d=>{verFicha(d.id,V.v!=='equipo'&&(clLang||tour(V.id)?.lang)==='en');return false},
   open:d=>{const t=tour(d.id);if(t.estado==='terminado')V={v:'detalle',id:t.id};else if(t.estado==='cancelado'){toast('Ese tour está cancelado');return false}else{S.day=t.date;S.sel=t.id;V={v:'dia'}}},
@@ -339,7 +359,7 @@ const A={
 function addStop(t,id){if(t.stops.some(s=>s.id===id))return;const s={id,n:CAT[id].n,m:+CAT[id].m||DUR};t.stops.push(s);if(!isLive(t))RT.ordena(t);
   if(isLive(t)){const r=t.run,back=r.segs[r.segs.length-1],add=segsOf(Object.assign({},t,{stops:[s]})).slice(0,2);add.forEach(x=>x.lim=x.k==='s'?x.plan||DUR:x.plan);
     if(r.cur===r.segs.length-1){ /* ya de regreso */ Object.assign(add[0],{s:Date.now()});back.e=Date.now();r.segs.push(...add,Object.assign({},back,{s:0,e:0,p:0}));r.cur++}else r.segs.splice(r.segs.length-1,0,...add)}}
-document.addEventListener('click',e=>{const pl=e.target.closest('.pinmap[data-pl]');if(pl&&LD){const sv=pl.querySelector('svg');if(sv&&sv.getScreenCTM){const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse()),g=RT.px2gps(q.x,q.y);if(g[0]>20.25&&g[0]<20.62&&g[1]>-87.05&&g[1]<-86.7){LD.g=g;LD.liga='';render()}}return}
+document.addEventListener('click',e=>{const pl=e.target.closest('.pinmap[data-pl]');if(pl&&LD){const sv=pl.querySelector('svg');if(sv&&sv.getScreenCTM){const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse()),g=RT.px2gps(q.x,q.y);if(g[0]>20.25&&g[0]<20.62&&g[1]>-87.05&&g[1]<-86.7){moverPin9(g);render()}}return}
   if(e.target.closest('.rosa41')){A.rumbo41();return}
   if(e.target.closest('#fullmap [data-a="centrar40"]')){FZ.seguir=!FZ.seguir;if(FZ.seguir){FZ.manual=0;norte41.detener();centrar40()}relojRuta(document);return}
   if(e.target.closest('.camino[data-plegado=listo]')&&!e.target.closest('[data-a]')){A.volverMapa41();return}
@@ -362,7 +382,7 @@ document.addEventListener('input',e=>{const d=e.target.dataset,v=e.target.value;
     if(/Liga$/.test(kk)){GV[(d.d?'d':'e')+w+'t']=v;const g=leeGPS(v);if(g){o[w+'G']=g;if(w==='enc'&&!isLive(o))RT.ordena(o);repinta();const h=document.getElementById('gh-'+(d.d?'d':'e')+w);if(h)h.textContent='✓ Ubicación guardada: '+g[0]+', '+g[1];toast('✓ Ubicación leída')}}
     else{o[kk]=v;if(kk==='encN')encMeet(o);if(d.e)save()}return}}
   if(d.d){if(d.d==='plataforma'){draft.plataforma=v;draft.civ=v==='Civitatis';render();return}if(d.d==='meet'){draft.meet[draft.lang]=v;draft.meetAuto=false}else if(d.d==='a')draft.a=Math.max(1,num(v));else if(d.d==='n')draft.n=Math.max(0,num(v));else draft[d.d]=v;return}
-  if(d.lg){LD[d.lg]=v;if(d.lg==='liga'){const g=leeGPS(v),h=document.getElementById('ligahint');if(g){LD.g=g;repinta();toast('✓ Ubicación leída')}else if(h&&v.trim())h.textContent='⚠️ No pude leer esa liga. Las ligas cortas (maps.app.goo.gl) no se pueden leer. En Google Maps deja presionado el lugar: arriba salen las coordenadas; tócalas para copiarlas y pégalas aquí.'}return}
+  if(d.lg){LD[d.lg]=v;if(d.lg==='liga'){const g=leeGPS(v),h=document.getElementById('ligahint');if(g){moverPin9(g);LD.liga=v;delete LD.centro9;LD.z='aqui';const marco=document.querySelector('.pinmap[data-pl]');if(marco){const aux=document.createElement('div');aux.innerHTML=ubicacionLugar(LD);const mapa=aux.querySelector('.pinmap');marco.nextElementSibling.replaceWith(mapa.nextElementSibling);marco.replaceWith(mapa)}if(h)h.textContent='Pulsa Guardar lugar para confirmar'}else if(h&&v.trim())h.textContent='⚠️ No pude leer esa liga. Las ligas cortas (maps.app.goo.gl) no se pueden leer. En Google Maps deja presionado el lugar: arriba salen las coordenadas; tócalas para copiarlas y pégalas aquí.'}return}
   if(d.sen!==undefined){draft.stops[+d.sen].en=v;return}
   if(d.c){const t=tour(V.id);t.reporte=0;if(d.c.startsWith('saldo'))(t.tareas??={}).efectivo=0;t.cierre[d.c]=v;if(d.c==='estM')delete tour(V.id).cierre.estN;save()}
   if(d.e){const t=sel();if(d.e==='meet')t.meet=Object.assign({},t.meet,{[t.lang]:v});else t[d.e]=v;save()}

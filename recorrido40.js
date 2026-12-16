@@ -11,7 +11,7 @@ function marcaVehiculo40(t){
  return {color:color40(t),tipo:isT(t)?'taxi':t.v,jrc:jeep(t)}
 }
 function coche40(m,k,q){
- if(m.jrc)return `<g class="cm-car movil40" style="transform:translate(${q[0]}px,${q[1]}px)"><g transform="scale(${k})"><circle class="pulso40" r="18" fill="#6dffe4"/><circle class="aro40" r="17" stroke="#ffe5a0" stroke-width="1.6" fill="white"/><g class="recto41"><title>JRC · Jeep Riders Cozumel</title><image href="img/jeep-riders-sello.jpg" x="-16" y="-16" width="32" height="32" style="clip-path:circle(49% at center);transform-box:fill-box"/></g></g></g>`;
+ if(m.jrc)return `<g data-k9="${k}" class="cm-car movil40" style="transform:translate(${q[0]}px,${q[1]}px)"><g transform="scale(${k})"><path class="guia9" stroke="#fff3be" stroke-width="1.5"/><circle r="3" fill="#53fff2" stroke="#190e31"/><g class="insignia9"><circle class="pulso40" r="18" fill="#6dffe4"/><circle class="aro40" r="17" stroke="#ffe5a0" stroke-width="1.6" fill="white"/><g class="recto41"><title>JRC · Jeep Riders Cozumel</title><image href="img/jeep-riders-sello.jpg" x="-16" y="-16" width="32" height="32" style="clip-path:circle(49% at center);transform-box:fill-box"/></g></g></g></g>`;
  const color=/^#[a-f0-9]{6}$/i.test(m.color)?m.color:'#319aff';
  const buggy=m.tipo==='buggy',taxi=m.tipo==='taxi',otro=m.tipo==='otro';
  return `<g class="cm-car movil40" style="transform:translate(${q[0]}px,${q[1]}px)">
@@ -124,4 +124,14 @@ function info40(){
 function isla40(){
  const p=MAPA.isl.filter((_,i)=>i%3===0).join(' ');
  return `<svg class="isla40" aria-hidden="true" viewBox="0 0 340 400" fill="currentColor"><polygon points="${p}"/><path d="M248 370Q294 295 268 220Q250 286 207 276Q217 232 258 215Q218 219 186 242Q198 190 254 201Q211 148 188 158Q250 137 266 194Q283 144 331 157Q301 166 282 201Q332 184 339 236Q312 212 282 217Q324 231 308 276L278 229Q309 317 270 370Z"/></svg>`
+}
+// La coordenada y el centro de seguimiento permanecen en q. Solo se aparta el sello.
+function separar9(car,svg,q){
+ const k=Number(car.dataset.k9);
+ const sitios=Array.from(svg.querySelectorAll('[data-x9]'),p=>[(+p.dataset.x9-q[0])/k,(+p.dataset.y9-q[1])/k]);
+ const libre=([x,y])=>sitios.every(([a,b])=>Math.hypot(a-x,b-y)>42);
+ const posiciones=[[0,0],[32,21],[0,40],[-32,21],[39,0],[-39,0],[0,-43],[35,-32],[-35,-32],[0,59]];
+ const [x,y]=posiciones.find(libre)||[0,59];
+ car.querySelector('.insignia9').setAttribute('transform','translate('+x+' '+y+')');
+ car.querySelector('.guia9').setAttribute('d',x||y?'M0 0L'+x+' '+y:'')
 }

@@ -31,7 +31,8 @@ const YA={};
 function precarga(ids){(window.requestIdleCallback||setTimeout)(()=>LUG.filter(c=>!Array.isArray(ids)||ids.includes(c.id)).forEach(c=>{const f=c.f&&fotoDe(c.f);if(f&&!YA[f]){const i=new Image();i.decoding='async';i.src=f;if(i.decode)i.decode().catch(()=>{});YA[f]=i}}))}
 function setCat(l){l.forEach(x=>{
  if(x.id==='tq'&&!x.ranchoCoord1){
-  x.g=RANCHO_ALEJANDRA.slice();x.ranchoCoord1=true
+  if(!Array.isArray(x.g)||x.g.length!==2||(x.g[0]===20.469562&&x.g[1]===-86.905252))x.g=RANCHO_ALEJANDRA.slice();
+  x.ranchoCoord1=true
  }
  if(x.id==='pm'&&/^Ven con hambre/.test(x.tp||'')){x.tp=TIPS.pm[0];x.tpe=TIPS.pm[1]}});LUG=l;CAT=Object.fromEntries(l.map(x=>[x.id,x]))}
 const SEED_NEW=[{id:'ce',e:'🌊',n:'Recorrido por la costa este',en:'East coast drive',m:30,d:'Manejas por el lado salvaje de Cozumel: olas del Caribe rompiendo en la roca, playas casi vacías y mucho mar abierto. Paradas para fotos y para sentir el viento.',de:"A drive along Cozumel's wild side: Caribbean waves crashing on the rocks, almost empty beaches and open sea. Stops for photos and to feel the breeze.",tp:'Trae lentes de sol y cuida tus cosas con el viento. Aquí el mar es bravo: mejor para ver que para nadar.',tpe:"Bring sunglasses and hold on to your things in the wind. The sea is rough here: great to look at, not to swim in.",f:'',sug:true}];

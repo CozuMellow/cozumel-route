@@ -16,7 +16,7 @@ function carriles41(R,k){
 }
 function gotas41(R,v,k,pg){
  const ids=R.ids||[],last=R.pts.length-1;
- const l=R.pts.map((p,i)=>({p:[p[0],p[1]-21*k],i}));
+ const l=R.pts.map((p,i)=>({p:ids[i-1]==='tq'?[p[0]-21*k,p[1]-4*k]:[p[0],p[1]-21*k],i}));
  if(last>0&&Math.hypot(R.pts[0][0]-R.pts[last][0],R.pts[0][1]-R.pts[last][1])<.01)l.pop();
  const {puntos}=posicionesRuta(l,332*k,41);
  for(const q of puntos)if(Math.hypot(q[0]-72,q[1]-346)<22*k)q[0]=72+23*k;
@@ -26,7 +26,7 @@ function gotas41(R,v,k,pg){
   const emoji=i===0?'⚓':fin?'🏁':esc(CAT[ids[i-1]]?.e||'📍');
   const color=tono48(i,last);
   lines.push(`<path d="M${p}L${x} ${y}" fill="none" stroke="#efffff" stroke-width="${1.2*k}"/><circle cx="${p[0]}" cy="${p[1]}" r="${2*k}" fill="#fff"/>`);
-  pins.push(`<g transform="translate(${x} ${y}) scale(${k})" data-parada="${i}"><g class="recto41">
+  pins.push(`<g transform="translate(${x} ${y}) scale(${k})" data-parada="${i}" data-x9="${x}" data-y9="${y}"><g class="recto41">
   <path ${stop?'data-stop="'+i+'"':''} d="M0 22Q-15 8 -15 0a15 15 0 1 1 30 0Q15 8 0 22Z" stroke="#fff" stroke-width="1.5" fill="${color}"/>
   <circle r="12.2" fill="#200e38"/><text y="5.8" font-size="17" text-anchor="middle">${emoji}</text>
   ${stop?`<circle cx="-10" cy="-11" r="7.2" stroke="white" fill="#200e38"/><text x="-10" y="-7.5" fill="#fff" text-anchor="middle" font-size="10" font-weight="900">${i}</text>`:''}</g></g>`)

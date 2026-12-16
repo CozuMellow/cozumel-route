@@ -69,7 +69,7 @@ const RT=(()=>{
   const KMPX=111.19/948.414,SPUR=1.1,LOOPKM=71;
   const PIERS={pm:[78.5,158.5],ssa:[82.5,153.5],pl:[100.6,132.2],fe:[101.7,130.3]};
   /* lugares de Arma tu tour (posición en píxeles del mapa; si das una ubicación en Mis lugares, esa manda) */
-  const POS0={ct:[101.7,128.9],co:[103,126.5],sg:[221.7,137.8],pm:[140,134.5],jd:gps2px(...JADE47),ced:[61.9,260.1],rb:[132.4,285.7],ps:[74.8,350.3],cm:[137.4,294.6],tq:gps2px(...RANCHO_ALEJANDRA),mz:[202.7,208.8],cl:[193.6,221.6],cr:[179.8,239.1],sm:[166.4,258.7],mi:[124.9,311.7],mo:[105.6,326.5],ch:[49.3,230.9],tg:[63.9,199.1],mb:[77.9,178.8],bf:[198.8,205.4],th:[122,214],sn:[61.8,185.1],bp:[66,172.5],ce:[188,226]};
+  const POS0={ct:[101.7,128.9],co:[103,126.5],sg:gps2px(20.50166,-86.8476),pm:[140,134.5],jd:gps2px(...JADE47),ced:[61.9,260.1],rb:[132.4,285.7],ps:[74.8,350.3],cm:[137.4,294.6],tq:gps2px(...RANCHO_ALEJANDRA),mz:[202.7,208.8],cl:[193.6,221.6],cr:[179.8,239.1],sm:[166.4,258.7],mi:[124.9,311.7],mo:[105.6,326.5],ch:[49.3,230.9],tg:[63.9,199.1],mb:[77.9,178.8],bf:[198.8,205.4],th:[122,214],sn:[61.8,185.1],bp:[66,172.5],ce:[188,226]};
   const TOWN=[101.7,130];
   /* la vuelta a la isla: del centro por la transversal, costa este al sur y regreso por la zona hotelera */
   const LOOP=[TOWN,[110,135.5],[125,144.7],...MAPA.roads[0].split(' ').map(s=>s.split(',').map(Number)).slice(0,-3),[83.6,165],[86,157],[89.5,149],[94.6,139.5],TOWN];
@@ -99,7 +99,24 @@ const RT=(()=>{
   const entrada47=enRuta(gps2px(20.37192,-87.02381));
   const acceso47=[entrada47.x,entrada47.y];
   const ramal47=id=>id==='ced'||id==='jd';
+  // INAH, lugares.inah.gob.mx/es/node/5381: acceso por el km 8 de la Transversal.
+  // Referencia del sitio: OSM vía Mapcarta 34491442. Interior ilustrativo, sin traza GPS.
+  const tramoSG=LOOPS.findIndex(d=>d*F>=8),aSG=LOOP[tramoSG-1],bSG=LOOP[tramoSG];
+  const entradaSG=aSG.map((x,i)=>x+(bSG[i]-x)*(8/F-LOOPS[tramoSG-1])/(LOOPS[tramoSG]-LOOPS[tramoSG-1]));
+  function caminoSG(fin){
+    const [x,y]=entradaSG,dx=fin[0]-x,dy=fin[1]-y;
+    return [entradaSG,...[[.14,-.025],[.28,-.027],[.43,.009],[.6,.012],[.71,-.015],[.86,-.012],[.94,.014]].map(([t,h])=>[x+dx*t-dy*h,y+dy*t+dx*h]),fin]
+  }
   function viaCedral47(a,b,ida,idb,s,ced){
+    if(ida==='sg'||idb==='sg'){
+      const sale=ida==='sg',entra=idb==='sg';
+      if(sale&&entra)return {path:[a,b],km:0,min:0};
+      const r=viaCedral47(sale?entradaSG:a,entra?entradaSG:b,sale?null:ida,entra?null:idb,s,ced);
+      const rama=caminoSG(sale?a:b),km=pathLen(rama)*KMPX;
+      r.path=sale?rama.reverse().concat(r.path.slice(1)):r.path.slice(0,-1).concat(rama);
+      r.km+=km;r.min+=Math.round(km*2);
+      return r
+    }
     const salir=ramal47(ida),entrar=ramal47(idb);
     const A=salir?acceso47:a,B=entrar?acceso47:b;
     let path,extra=0,r={km:0,min:0};
@@ -119,7 +136,7 @@ const RT=(()=>{
       inicioJade:ida==='jd',finJade:idb==='jd'}
   }
   /* lugar de cada parada contando desde la salida, en el sentido elegido; las que quedan casi en la salida van primero */
-  const clave=(x,t)=>{const p=posDe(x);if(!p)return 0;const S=enRuta(inicio(t)).s,s=ramal47(x.id)?entrada47.s:enRuta(p).s,k=t.rev?((S-s)%LOOPKM+LOOPKM)%LOOPKM:((s-S)%LOOPKM+LOOPKM)%LOOPKM;return k>LOOPKM-3?k-LOOPKM:k};
+  const clave=(x,t)=>{const p=posDe(x);if(!p)return 0;const S=enRuta(inicio(t)).s,s=x.id==="sg"?8:ramal47(x.id)?entrada47.s:enRuta(p).s,k=t.rev?((S-s)%LOOPKM+LOOPKM)%LOOPKM:((s-S)%LOOPKM+LOOPKM)%LOOPKM;return k>LOOPKM-3?k-LOOPKM:k};
   /* acomoda las paradas según la vuelta (↻ normal, ↺ al revés); si las moviste a mano (t.man) se respeta */
   function ordena(t){if(!t.rt||t.man||t.stops.length<2||t.stops.some(x=>!posDe(x)))return;
     const o=t.stops.map((x,i)=>[x,i]).sort((a,b)=>clave(a[0],t)-clave(b[0],t)||a[1]-b[1]);t.stops.splice(0,t.stops.length,...o.map(a=>a[0]))}
@@ -133,7 +150,7 @@ const RT=(()=>{
     const ced=posDe({id:"ced"}),s0=inicio(t),s1=finG(t)?llegada(t):s0,key=JSON.stringify([ps,ced,s0,s1,t.rev,t.man,vueltaCompleta(t),t.stops.map(x=>x.id)]);if(memo[key])return memo[key];
     const pts=[s0].concat(ps,[s1]),sent=t.man?undefined:(t.rev?-1:1),legs=[],n=pts.length-1;
     for(let i=1;i<=n;i++){let s=i===1?undefined:sent;const a=pts[i-1],b=pts[i];
-      if(i===1&&sent){const A=enRuta(a).s,B=ramal47(t.stops[0].id)?entrada47.s:enRuta(b).s,off=sent>0?((B-A)%LOOPKM+LOOPKM)%LOOPKM:((A-B)%LOOPKM+LOOPKM)%LOOPKM;s=off>LOOPKM-3?undefined:sent} /* si la 1.ª parada queda justo ahí, el camino corto */
+      if(i===1&&sent){const A=enRuta(a).s,B=t.stops[0].id==="sg"?8:ramal47(t.stops[0].id)?entrada47.s:enRuta(b).s,off=sent>0?((B-A)%LOOPKM+LOOPKM)%LOOPKM:((A-B)%LOOPKM+LOOPKM)%LOOPKM;s=off>LOOPKM-3?undefined:sent} /* si la 1.ª parada queda justo ahí, el camino corto */
       if(i===n)s=vueltaCompleta(t)?(t.rev?-1:1):undefined;
       const leg=viaCedral47(a,b,t.stops[i-2]?.id,t.stops[i-1]?.id,s,ced);if(leg.path.length===1)leg.path.push(b);legs.push(leg)}
     const r={ok:true,pts,ids:t.stops.map(x=>x.id),legs,km:legs.reduce((x,l)=>x+l.km,0),min:legs.reduce((x,l)=>x+l.min,0)};
@@ -186,6 +203,7 @@ const RT=(()=>{
     const car=svg.querySelector('.cm-car'),i=Math.min(R.legs.length-1,Math.max(0,Math.floor(pg)));
     if(car){
       const q=real||cut(R.legs[i].path,Math.max(0,Math.min(1,pg-i))).at(-1);
+      if(car.dataset?.k9)separar9(car,svg,q);
       car.style.transform='translate('+q[0]+'px,'+q[1]+'px)';
     }
   }
@@ -195,9 +213,10 @@ const RT=(()=>{
     const R=o.R,v=o.view||[4,34,332,344];
     const k=o.full?Math.max(.18,Math.min(1,v[2]/332)):1;
     const labelY=R?.pts?.some(([x,y])=>Math.abs(x-203)<52&&Math.abs(y-21*k-126)<24)?94:126;let vehiculo='';let g=`<g class="mundo41">${mar47(mid)}${o.deco?'<text class="recto41" style="transform-origin:203px '+labelY+'px" x="203" y="'+labelY+'" text-anchor="middle" font-size="14" font-weight="800" fill="white" stroke="#093629" stroke-width="2.3" paint-order="stroke">Cozumel</text>':''}`;
-    const rancho=posDe({id:'tq'}),cruce=enRuta(rancho);
+    const rancho=o.rancho9||posDe({id:'tq'}),cruce=enRuta(rancho);
     const pueblo=posDe({id:'ced'}),jade=posDe({id:'jd'});
     g+=`<g fill="none" pointer-events="none" stroke-linecap="round">
+      <path d="M${pl(caminoSG(o.sg9||posDe({id:'sg'})))}" stroke="#f9dcaa" stroke-linejoin="round" stroke-width="2.5"><title>San Gervasio · acceso aproximado</title></path>
       <path d="M${pl(sendero8([[cruce.x,cruce.y],rancho],pueblo,jade,rancho))}" stroke="#ffebbd" stroke-width="${2*k}"><title>Rancho Alejandra · acceso aproximado</title></path>
       <path d="M${acceso47} L${pueblo}" stroke="#f3d098" stroke-width="${3.4*k}"/>
       <path d="M${pl(sendero8([pueblo,jade],pueblo,jade,rancho))}" stroke="#ffebbd" stroke-width="${1.8*k}"/></g>`+faros8(k);
@@ -214,7 +233,7 @@ const RT=(()=>{
         g+='</g>'
       });
       if(o.prog!=null){const i=Math.min(R.legs.length-1,Math.floor(o.prog)),t=Math.min(1,o.prog-i),c=cut(R.legs[i].path,t),q=c[c.length-1];vehiculo=o.vehiculo?coche40(o.vehiculo,k,o.posicion40||q):`<g class="cm-car" style="transform:translate(${q[0]}px,${q[1]}px)"><circle r="${9*k}" fill="#39ff9c" opacity=".25"/><text y="${5*k}" font-size="${(o.mk||13)*k}" text-anchor="middle">🚙</text></g>`}
-      g+=gotas41(R,v,k,o.prog)
+      g+=gotas41(R,v,k,o.prog);
     }
     g+=vehiculo;
     (o.extra||[]).forEach(e=>g+=e);
@@ -225,7 +244,7 @@ const RT=(()=>{
   return{vuelta,vueltaCompleta,gps2px,px2gps,enRuta,tramo,posDe,inicio,ordena,ruta,mapa,advance,LOOP,LOOPKM,F,enCiudad,POS0,KMPX,TOWN}
 })();
 /* coordenadas de una liga larga de Google Maps o escritas a mano ("20.42, -86.97") */
-function leeGPS(t){t=decodeURIComponent(String(t||'').trim());const ok=(a,o)=>Math.abs(a)<=90&&Math.abs(o)<=180&&a>19&&a<22&&o>-88&&o<-85?[+(+a).toFixed(5),+(+o).toFixed(5)]:null;
+function leeGPS(t){try{t=decodeURIComponent(String(t||'').trim())}catch{return null}const ok=(a,o)=>Math.abs(a)<=90&&Math.abs(o)<=180&&a>19&&a<22&&o>-88&&o<-85?[+(+a).toFixed(7),+(+o).toFixed(7)]:null;
   for(const r of [/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,/@(-?\d+\.\d+),(-?\d+\.\d+)/,/\/(?:search|place|dir)\/(-?\d+\.\d+),\+?(-?\d+\.\d+)/,/[?&](?:q|ll|query|destination|center)=(-?\d+\.\d+)[, ]+(-?\d+\.\d+)/,/^\s*(-?\d+\.\d+)\s*[, ]\s*(-?\d+\.\d+)\s*$/]){const m=t.match(r);if(m){const g=ok(+m[1],+m[2]);if(g)return g}}return null}
 const f1=n=>(Math.round(n*10)/10).toString().replace(/\.0$/,'');
 /* minutos de manejo del tramo i (0 = salida→1.ª parada, n = regreso): por distancia si hay ruta, si no los de siempre */
@@ -250,7 +269,7 @@ function mapaFull(mid){
     FZ.it=it;FZ.sel=-1;FZ.hint=L('Toca un círculo o las flechas para ver cada parada','Tap a circle or the arrows to see each stop');
     chips=`${o.vehiculo&&t?tarjeta40(t,en,true):''}<div class="rail40"><div class="fm-dots"  style="--n:${it.length};--avance:${100*(o.prog||0)/(it.length-1)}%"><em></em>${it.map((x,k)=>`<button class="fmd ${x.c}" style="--colorRuta:${tono48(k,it.length-1)}" data-fz="${k}" aria-label="${x.n}"><i>${x.i}</i></button>`).join('')}</div>
      </div><div class="fm-card"><button class="fm-ar" data-fzs="-1" aria-label="${L('Anterior','Previous')}">‹</button><div class="fm-cc" id="fmcc"><small>${FZ.hint}</small></div><button class="fm-ar" data-fzs="1" aria-label="${L('Siguiente','Next')}">›</button></div>`}
-  const sendero=R?.ids?.includes('jd')||o.lugares;
+  const sendero=[['jd','Jade'],['sg','San Gervasio']].filter(([id])=>o.lugares||R?.ids?.includes(id)).map(([,n])=>n).join(' / ');
   el.innerHTML=`<div class="fm-stage"><div class="escala47" aria-hidden="true"></div><div class="fm-map" id="fmmap">${RT.mapa(Object.assign({},o,{full:true,deco:true,arrows:true,view:FZ.v}))}</div></div>
    <section class="fm-bot" aria-label="${L('Controles del mapa','Map controls')}">
     <div class="fm-ctl">${rosa41(en)}<button data-z="+" aria-label="${L('Acercar','Zoom in')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-z="-" aria-label="${L('Alejar','Zoom out')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="isla" data-z="0" aria-label="${L('Toda la isla','Show entire island')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>${o.vehiculo&&isLive(t)?'<button type="button" class="seguirRuta" data-a="centrar40" aria-pressed="false">'+textoSeguir(en)+'</button>':''}</div>
@@ -260,7 +279,7 @@ function mapaFull(mid){
 
     </div>
     ${chips}
-    <div class="credito47">${sendero?L('Jade · trazo aproximado','Jade · approximate trail'):''}<span>© OpenStreetMap</span></div>
+    <div class="credito47">${sendero?sendero+L(' · trazo aproximado',' · approximate trail'):''}<span>© OpenStreetMap</span></div>
    </section>`;
   el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',tt);
   el.style.display='flex';el.querySelector('.fm-tip')?.focus({preventScroll:true});document.documentElement.classList.add('fmopen');fzEv();cmSync(el);norte41.orientar();escala47();if(o.vehiculo)relojRuta(document);syncHist()}

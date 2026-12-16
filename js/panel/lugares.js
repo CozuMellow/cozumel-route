@@ -1,4 +1,14 @@
 let LD=null;
+function moverPin9(g){
+ if(!LD)return;
+ LD.g=g;LD.pendiente9=true;LD.liga='';
+ if(LD.id==='tq')LD.ranchoCoord1=true
+}
+function vistaPin9(d,p){
+ if(d.z&&d.z!=='aqui')return PKV[d.z]||undefined;
+ const c=d.centro9||(d.centro9=p.slice());
+ return [c[0]-24,c[1]-18,48,36]
+}
 /* los lugares en el orden de la vuelta a la isla (sentido del reloj); los que no tienen ubicación van al final */
 function lugOrden(){const k=c=>{const p=RT.posDe({id:c.id});return p?RT.enRuta(p).s:1e9};return LUG.map((c,i)=>[c,i]).sort((a,b)=>k(a[0])-k(b[0])||a[1]-b[1]).map(a=>a[0])}
 function vLugares(){
@@ -7,11 +17,13 @@ function vLugares(){
 function ubicacionLugar(d){
   const coords=d.g?.length===2?d.g:(d.id==='jd'?JADE47:d.id==='tq'?RANCHO_ALEJANDRA:null);
   const p=coords?RT.gps2px(...coords):RT.POS0[d.id],e=p?RT.enRuta(p):null;
-  const pin=p?`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#ff5fc4" stroke="#fff" stroke-width="1.6"/><text x="${p[0]}" y="${p[1]+2.6}" font-size="7" text-anchor="middle" fill="#190a33" font-weight="800">★</text>`:'';
-  return `<p class="m">Ubicación en el mapa</p><p class="m">Toca el mapa para poner el pin donde está el lugar (toca otra vez para moverlo).</p><div class="two" style="grid-template-columns:repeat(5,1fr)">${[['aqui','Zoom'],['isla','Isla'],['n','Norte'],['c','Centro'],['s','Sur']].map(([k,t])=>`<button class="chip ${(d.z||'aqui')===k?'on':''}" style="padding:8px 2px;font-size:12.5px" data-a="lugz" data-v="${k}">${t}</button>`).join('')}</div>
+  const vista=p?vistaPin9(d,p):null;
+  const escala=(vista?.[2]||332)/200;
+  const pin=p?`<g transform="translate(${p}) scale(${escala})"><circle r="5" fill="#ff5fc44d" stroke="#fff" stroke-width="1.25"/><circle r="2.3" fill="#ff3285" stroke="#341137" stroke-width=".7"/></g>`:'';
+  return `<p class="m">Ubicación en el mapa</p><p class="m">Toca el mapa para mover el punto. Zoom lo centra. Guarda para aplicar el cambio.</p><div class="two" style="grid-template-columns:repeat(5,1fr)">${[['aqui','Zoom'],['isla','Isla'],['n','Norte'],['c','Centro'],['s','Sur']].map(([k,t])=>`<button class="chip ${(d.z||'aqui')===k?'on':''}" style="padding:8px 2px;font-size:12.5px" data-a="lugz" data-v="${k}">${t}</button>`).join('')}</div>
   <div class="two" style="grid-template-columns:1fr"><button class="chip ${d.verLiga?'on':''}" data-a="luglink">🔗 Liga o coordenadas de Maps</button></div>
   ${d.verLiga?`<label>Liga de Google Maps o coordenadas<input data-lg="liga" value="${esc(d.liga||'')}" placeholder="https://www.google.com/maps/…@20.42,-86.97"></label><p class="m" id="ligahint">${d.liga&&!leeGPS(d.liga)?'⚠️ No pude leer esa liga. ':''}Las ligas cortas (maps.app.goo.gl) no se pueden leer. En Google Maps deja presionado el lugar: arriba salen las coordenadas; tócalas para copiarlas y pégalas aquí.</p>`:''}
-  ${p?`<div class="mapc pinmap" data-pl="1">${RT.mapa({view:(d.z||'aqui')==='aqui'?[p[0]-62,p[1]-48,124,96]:PKV[d.z]||undefined,extra:[pin]})}</div><div class="card"><div class="m">${d.g?'UBICACIÓN GUARDADA':'UBICACIÓN POR OMISIÓN'}</div>${coords?`<div class="big g" style="font-size:17px">${coords[0]}, ${coords[1]}</div>`:''}<div class="m">${d.id==='tq'?'Rancho Alejandra · acceso aproximado desde la Transversal<br>':''}≈ ${f1(e.s)} km del centro${e.d>.5?` · desvío ${f1(e.d)} km`:''}</div></div>`:'<p class="m">Sin ubicación: no saldrá en el mapa ni se calculará su manejo.</p>'}`}
+  ${p?`<div class="mapc pinmap" data-pl="1">${RT.mapa({view:vista,sg9:d.id==='sg'?p:null,rancho9:d.id==='tq'?p:null,extra:[pin]})}</div><div class="card"><div class="m">${d.pendiente9?'CAMBIO SIN GUARDAR':d.g?'UBICACIÓN GUARDADA':'UBICACIÓN POR OMISIÓN'}</div>${coords?`<div class="big g" style="font-size:17px">${coords[0]}, ${coords[1]}</div>`:''}<div class="m">${d.id==='tq'?'Rancho Alejandra · acceso aproximado desde la Transversal<br>':''}≈ ${f1(e.s)} km del centro${e.d>.5?` · desvío ${f1(e.d)} km`:''}</div></div>`:'<p class="m">Sin ubicación: no saldrá en el mapa ni se calculará su manejo.</p>'}`}
 function vMiRuta(){
   const L=RT.LOOP,v=RT.vuelta(),poly=`<polyline vector-effect="non-scaling-stroke" points="${L.concat([L[0]]).map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="none" stroke="#ff5fc4" stroke-width="2.6"/><polyline vector-effect="non-scaling-stroke" class="cm-flow" points="${L.concat([L[0]]).map(q=>q.join(',')).join(' ')}" fill="none" stroke="white" stroke-width="1.1" stroke-dasharray="1.4 5.6" stroke-linecap="round"/>`;
   const con=LUG.map(c=>{const p=RT.posDe({id:c.id});return p?{c,p,e:RT.enRuta(p)}:null}).filter(Boolean).sort((a,b)=>a.e.s-b.e.s);
@@ -90,7 +102,7 @@ function vLugar(){
   ${area('d','Descripción en español')}${area('de','Descripción en inglés')}${c('tp','Consejo en español')}${c('tpe','Consejo en inglés')}
   ${ubicacionLugar(d)}
 
-  <button class="btn" data-a="lugsave">GUARDAR LUGAR</button>${d.esNuevo?'':'<button class="btn ghost pk" data-a="lugdel">🗑️ Quitar lugar</button>'}<div class="gap"></div>`;
+  <button class="btn" data-a="lugsave">GUARDAR LUGAR</button>${d.id==='tq'?'<button class="chip" data-a="rancho9">Restablecer coordenadas de Rancho Alejandra</button>':''}${d.esNuevo?'':'<button class="btn ghost pk" data-a="lugdel">🗑️ Quitar lugar</button>'}<div class="gap"></div>`;
 }
 function guardaLugares(){API.saveLug(limpio(LUG)).catch(()=>toast('No se pudo guardar el lugar'))}
 
