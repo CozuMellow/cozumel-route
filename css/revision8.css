@@ -116,3 +116,18 @@
 }
 #app.p2 .cm-local.guia39.mantarraya :is(strong,p,b){max-width:58%;text-wrap:pretty}
 #app.p2 .cm-local.guia39.mantarraya small{top:5px;right:8px}
+
+/* Bienvenida conserva la altura natural si el texto necesita más espacio. */
+#app.cli.p0:has(>.tabs13){height:auto;min-height:var(--cm-height,100dvh)}
+#app.cli.p0>.cm-welcome[lang]{flex:1 0 auto;min-width:0}
+#app.cli.p0>.cm-welcome[data-ajuste]{gap:4px}
+#app.cli.p0>.cm-welcome[data-ajuste] .cm-tools>*{gap:2px;padding-block:5px}
+#app.cli.p0>.cm-welcome[data-ajuste] section:has(.cm-state){padding-block:6px}
+#app.cli.p0>.cm-welcome[data-ajuste] ol{margin-block:5px 0}
+#app.cli.p0>.cm-welcome[data-ajuste] .cm-info{padding-block:5px}
+#app.cli.p0>.cm-welcome[data-ajuste] .cm-debt{padding-block:5px}
+#app.cli.p0>.cm-welcome[data-ajuste="2"] .cm-tools small{display:none}
+#app.cli.p0>.cm-welcome[data-ajuste="2"] .cm-info div{margin-top:2px}
+#app.cli.p0>.cm-welcome[data-ajuste="2"] .cm-save{min-height:38px;padding-block:4px}
+#app.cli.p0>.cm-welcome[data-ajuste="2"] .cm-tools>*{min-height:44px;padding-block:3px}
+#app.cli.p0>.cm-welcome[data-ajuste="2"] .cm-state{font-size:15px}

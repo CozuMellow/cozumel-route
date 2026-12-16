@@ -122,7 +122,7 @@ function chatCM(t,admin,en=false){
 function growCM(el){if(!el)return;el.style.height='auto';el.style.height=Math.min(156,el.scrollHeight+3)+'px'}
 document.addEventListener('input',e=>{if(e.target.id==='say'){draftChat[e.target.dataset.chatkey]=e.target.value;growCM(e.target)}});
 function chatSize(){
- const vv=window.visualViewport,h=vv?.height||innerHeight;
+ const vv=window.visualViewport,h=Math.floor(vv?.height||innerHeight);
  document.documentElement.style.setProperty('--cm-height',h+'px');
  document.documentElement.style.setProperty('--cm-y',(vv?.offsetTop||0)+'px');
  document.documentElement.classList.toggle('typingCM',document.activeElement?.id==='say'&&innerHeight-h>90)
@@ -138,10 +138,28 @@ function ajustarGracias26(){
  if(ancho>el.clientWidth-3)el.style.fontSize=Math.floor(140*(el.clientWidth-3)/ancho)/10+'px'
 }
 window.addEventListener('resize',ajustarGracias26);
+// Reducir el aire entre tarjetas solo cuando exceden la altura disponible.
+function encajarInicio28(){
+ const vista=document.querySelector('#app.cli.p0:has(>.tabs13)');
+ const cuerpo=vista?.querySelector(':scope > .cm-welcome[lang]');
+ if(!cuerpo||vista.classList.contains('cm-arrastre'))return;
+ const alto=Math.floor(window.visualViewport?.height||innerHeight);
+ cuerpo.removeAttribute('data-ajuste');
+ if(vista.offsetHeight>alto)cuerpo.dataset.ajuste='1';
+ if(vista.offsetHeight>alto)cuerpo.dataset.ajuste='2'
+}
+let marcoInicio28=0;
+function medirInicio28(){
+ if(!marcoInicio28)marcoInicio28=requestAnimationFrame(()=>{marcoInicio28=0;encajarInicio28()})
+}
+window.addEventListener('resize',medirInicio28);
+window.visualViewport?.addEventListener('resize',medirInicio28);
+document.fonts?.ready.then(medirInicio28);
 function afterCM(){
  ajustarGracias26();
  const x=document.querySelector('#say');if(x)growCM(x);
- if(window.visualViewport)chatSize()
+ if(window.visualViewport)chatSize();
+ encajarInicio28()
 }
 const galleryKey=t=>t.clave+'_mem';
 const endOfDay=d=>d?Date.parse(d+'T00:00:00-05:00')+86400000:0;

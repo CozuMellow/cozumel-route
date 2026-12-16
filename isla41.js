@@ -40,32 +40,54 @@ function rosa41(en){
  return `<button class="rosa41" type="button" data-a="rumbo41" aria-pressed="false" aria-label="${en?'Rotate map with phone':'Orientar mapa con el teléfono'}"><span><b>N</b><i></i></span></button>`
 }
 const norte41=(()=>{
- let activo=false,angulo=0,temporizador,ultimo=0,pendiente=0,token=0;
+ let activo=false,angulo=0,temporizador,pendiente=0,token=0;
+ let objetivo=null,anterior=0,fuente='',lectura=0;
  function factor(w){return activo?1-.22*Math.max(0,Math.min(1,(w-210)/122)):1}
+ // El mapa y los símbolos reciben el mismo ángulo en el mismo fotograma.
+ // Limitar el cambio a los símbolos evita propagar estilos a toda la ruta.
+ function aplicar(el,v,giro,escala){
+  el.style.transformOrigin=(v.x+v.width/2)+'px '+(v.y+v.height/2)+'px';
+  el.style.transform='rotate('+(-giro)+'deg) scale('+escala+')';
+  for(const pin of el.querySelectorAll('.recto41'))pin.style.transform='rotate('+giro+'deg)'
+ }
  function orientar(){
-  if(typeof escala47==='function'&&FZ)requestAnimationFrame(escala47);
   const grados=activo?angulo:0;
-  document.querySelectorAll('.rosa41').forEach(el=>{
-   const dir=FZ&&el.closest?.('#fullmap')?(FZ.seguir?FZ.rumbo41||0:FZ.manual||grados):grados;
-   el.style.setProperty('--giro',-dir+'deg');el.setAttribute('aria-pressed',String(activo))
-  });
-  document.querySelectorAll('.mapc:has(.rosa41) .mundo41,#fmmap .mundo41').forEach(el=>{
-   if(!activo&&FZ?.seguir&&el.closest('#fmmap'))return;
-   const v=el.ownerSVGElement.viewBox.baseVal;
-   const escala=factor(v.width),giro=FZ?.manual&&el.closest('#fmmap')?FZ.manual:grados;
-   el.style.transformOrigin=(v.x+v.width/2)+'px '+(v.y+v.height/2)+'px';
-   el.style.transform='rotate('+(-giro)+'deg) scale('+escala+')';
-   el.style.setProperty('--recto',giro+'deg')
-  })
+  const giro=FZ?(FZ.seguir?FZ.rumbo41||0:FZ.manual||grados):grados;
+  const rosa=document.querySelector(FZ?'#fullmap .rosa41':'.mapc .rosa41');
+  if(rosa){
+   rosa.style.setProperty('--giro',-giro+'deg');
+   if(rosa.getAttribute('aria-pressed')!==String(activo))rosa.setAttribute('aria-pressed',String(activo))
+  }
+  const el=document.querySelector(FZ?'#fmmap .mundo41':'.mapc:has(.rosa41) .mundo41');
+  if(!el)return;
+  const v=el.ownerSVGElement.viewBox.baseVal;
+  aplicar(el,v,giro,factor(v.width))
+ }
+ function medir(){
+  if(FZ&&typeof escala47==='function')requestAnimationFrame(escala47)
  }
  function detener(){
-  token++;clearTimeout(temporizador);cancelAnimationFrame(pendiente);pendiente=0;
-  if(!activo){orientar();return}
-  activo=false;angulo=0;ultimo=0;
-  window.removeEventListener('deviceorientationabsolute',sensor);window.removeEventListener('deviceorientation',sensor);orientar()
+  token++;clearTimeout(temporizador);temporizador=0;
+  cancelAnimationFrame(pendiente);pendiente=0;
+  activo=false;angulo=0;objetivo=null;anterior=0;fuente='';lectura=0;
+  window.removeEventListener('deviceorientationabsolute',sensor);
+  window.removeEventListener('deviceorientation',sensor);
+  orientar();medir()
+ }
+ function cuadro(t){
+  pendiente=0;
+  if(!activo||objetivo===null)return;
+  const dt=anterior?Math.min(50,t-anterior):16;
+  const delta=objetivo-angulo;
+  // Suavizado temporal independiente de la frecuencia de la pantalla.
+  const fin=Math.abs(delta)<.12;
+  angulo=fin?objetivo:angulo+delta*(1-Math.exp(-dt/90));
+  anterior=fin?0:t;
+  orientar();
+  if(!fin)pendiente=requestAnimationFrame(cuadro)
  }
  function sensor(e){
-  if(!activo||Date.now()-ultimo<65)return;
+  if(!activo)return;
   const rad=Math.PI/180,screenAngle=window.screen?.orientation?.angle??window.orientation??0;
   let h=e.webkitCompassHeading;
   if(Number.isFinite(h)&&h>=0){
@@ -80,12 +102,20 @@ const norte41=(()=>{
    if(Math.hypot(x,y)<.18)return;
    h=-e.alpha+Math.atan2(x,y)/rad
   }
-  clearTimeout(temporizador);
-  if(!ultimo)toast(clLang==='en'?'Compass on · tap for north up':'Brújula activa · toca para fijar el norte');
-  const delta=((h-angulo)%360+540)%360-180;
-  if(ultimo&&Math.abs(delta)<1)return;
-  angulo+=ultimo?delta*.42:delta;ultimo=Date.now();
-  if(!pendiente)pendiente=requestAnimationFrame(()=>{pendiente=0;orientar()})
+  if(!Number.isFinite(h))return;
+  // Algunos móviles publican las dos clases de evento con rumbos distintos.
+  const ahora=performance.now();
+  if(fuente&&fuente!==e.type&&ahora-lectura<700)return;
+  fuente=e.type;lectura=ahora;
+  if(objetivo===null){
+   clearTimeout(temporizador);temporizador=0;
+   toast(clLang==='en'?'Compass on · tap for north up':'Brújula activa · toca para fijar el norte');
+   objetivo=angulo
+  }
+  const delta=((h-objetivo)%360+540)%360-180;
+  if(Math.abs(delta)<1.2)return;
+  objetivo+=delta;
+  if(!pendiente)pendiente=requestAnimationFrame(cuadro)
  }
  async function cambiar(){
   if(FZ)FZ.manual=0;
@@ -101,7 +131,7 @@ const norte41=(()=>{
    window.addEventListener('deviceorientationabsolute',sensor);
    window.addEventListener('deviceorientation',sensor);
    temporizador=setTimeout(error,4200);
-   orientar()
+   orientar();medir()
   }catch{error()}
  }
  function vector(x,y){
@@ -110,7 +140,7 @@ const norte41=(()=>{
   return [(x*Math.cos(a)-y*Math.sin(a))/k,(x*Math.sin(a)+y*Math.cos(a))/k]
  }
  function revisar(){
-  if(!activo){if(FZ?.manual)orientar();return}
+  if(!activo){orientar();return}
   const mapa=document.querySelector('.mapc:has(.rosa41)');
   if(document.hidden||(!FZ&&(!mapa||mapa.getBoundingClientRect().bottom<=0||mapa.getBoundingClientRect().top>=innerHeight)))detener();
   else orientar()
@@ -167,12 +197,9 @@ function seguir41(z){
   return
  }
  const el=document.querySelector('#fmmap .mundo41');if(!el)return;
- const v=FZ.v,prev=FZ.rumbo41||0,h=z.actual&&Number.isFinite(z.p.rumbo)?z.p.rumbo:0;
- const ang=FZ.rumbo41=prev+((h-prev)%360+540)%360-180;
- el.style.transformOrigin=(v[0]+v[2]/2)+'px '+(v[1]+v[3]/2)+'px';
- el.style.transform='rotate('+(-ang)+'deg)';
- el.style.setProperty('--recto',ang+'deg');
- document.querySelector('#fullmap .rosa41')?.style.setProperty('--giro',-ang+'deg')
+ const prev=FZ.rumbo41||0,h=z.actual&&Number.isFinite(z.p.rumbo)?z.p.rumbo:0;
+ FZ.rumbo41=prev+((h-prev)%360+540)%360-180;
+ norte41.orientar()
 }
 function avisoConexion41(){
  const el=document.querySelector('.offline41');

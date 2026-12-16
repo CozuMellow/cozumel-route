@@ -64,6 +64,7 @@
 #app .mapc:has(.rosa41)::after{display:none}
 #app .mapc:has(.rosa41){position:relative;margin:0}
 #app .mapc [data-parada] *{pointer-events:visiblePainted}
+.mundo41,.recto41,.rosa41 span{transition:none}
 .mundo41{transform-box:view-box}
 .recto41{transform:rotate(var(--recto,0deg));transform-origin:0 0}
 #app button.rosa41,#fullmap button.rosa41{position:absolute;z-index:3;top:9px;left:9px;border:1px solid #9ef5ff;border-radius:50%;background:#180b30e8;width:48px;height:48px;padding:0;display:grid;place-items:center;color:#fff}
@@ -74,7 +75,7 @@
  .cab41:before,.camino:after{animation:jrc-luz 7s ease-in-out infinite alternate}
  .camino .pt.pon i{animation:pulsoPin41 2.3s ease-in-out infinite alternate}
  .camino .pts em u{background-size:190% 100%!important;animation:brillo41 3s linear infinite alternate}
- .mundo41,.recto41,.rosa41 span{transition:transform .16s linear}
+ .rosa41[aria-pressed=true] span{will-change:transform}
  .activo41 .cm-flow{stroke-width:1.6}
 }
 @keyframes brillo41{to{background-position:100% 0}}
