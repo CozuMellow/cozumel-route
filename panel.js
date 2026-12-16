@@ -1,6 +1,6 @@
 /* ===== panel ===== */
 // La versión visible y la compilación son independientes de la caché y de S.mig.
-const VERSION_APP=Object.freeze({version:'Beta 1.0',compilacion:32,fecha:'2026-12-16'});
+const VERSION_APP=Object.freeze({version:'Beta 1.0',compilacion:33,fecha:'2026-12-16'});
 function versionPanel(){
   const {version,compilacion,fecha}=VERSION_APP;
   const dia=new Date(fecha+'T12:00:00-05:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Cancun'});
@@ -13,8 +13,9 @@ function barra(t,ctl,en){
   const act=st.reduce((x,s)=>x+(+s.m||0),0),man=manejoMin(t),tot=act+man,lim=MAXT+(+t.mas||0),esc2=Math.max(tot,lim),pc=m=>(m/esc2*100).toFixed(2)+'%',sobra=lim-tot;
   const fr=[legMin(t,0)];let segs=`<i class="mj"></i>`;st.forEach((s,i)=>{const c=CAT[s.id]||{};fr.push(+s.m||0,legMin(t,i+1));segs+=`<i style="background:${COLS[i%COLS.length]}">${(+s.m||0)/esc2>.09?esc(c.e||'📌'):''}</i><i class="mj"></i>`});if(esc2>tot){fr.push(esc2-tot);segs+='<i class="vac"></i>'}
   return `<div class="tb"><div class="tbh"><b>⏱️ ${hm(tot)}</b>${ctl?'':`<span class="m">${L('Duración aproximada','Approximate length')}</span>`}<span style="${ctl?'':'display:none'}" class="${sobra<0?'p':sobra<=30?'y':'g'}">${sobra<0?L('Te pasas ','Over by ')+hm(-sobra):L('Quedan ','')+hm(sobra)+L('',' left')} · ${L('límite','limit')} ${hm(lim)}</span></div>
-   <div class="tbb" style="grid-template-columns:${fr.map(x=>x+'fr').join(' ')}">${segs}<u style="left:${pc(MAXT)}"></u>${t.mas?`<u class="ux" style="left:${pc(lim)}"></u>`:''}</div>
-   <div class="tbl"><span><i style="background:linear-gradient(90deg,#ff5fc4,#8b3dff,#2fe0c8)"></i>${L('Actividades','Activities')} ${hm(act)}</span><span><i class="mj"></i>${L('Manejo','Driving')} ${hm(man)} <small>(${RR.ok?f1(RR.km)+' km':(st.length+1)+'×'+dr+' min'})</small></span></div>
+   ${ctl==='sel'?`<div class="editor33">${paradas33(t,en,true,100*(progDe(t,RR)||0)/(st.length+1))}
+   <div class="tbl"><span>🚙 Manejo est. ${hm(man)} ${RR.ok?'· '+f1(RR.km)+' km':''}</span><span>🌴 En paradas ${hm(act)}</span></div></div>`: `<div class="tbb" style="grid-template-columns:${fr.map(x=>x+'fr').join(' ')}">${segs}<u style="left:${pc(MAXT)}"></u>${t.mas?`<u class="ux" style="left:${pc(lim)}"></u>`:''}</div>
+   <div class="tbl"><span><i style="background:linear-gradient(90deg,#ff5fc4,#8b3dff,#2fe0c8)"></i>${L('Actividades','Activities')} ${hm(act)}</span><span><i class="mj"></i>${L('Manejo','Driving')} ${hm(man)} <small>(${RR.ok?f1(RR.km)+' km':(st.length+1)+'×'+dr+' min'})</small></span></div>`}
    ${ctl?`<div class="tbx"><span>${L('Tiempo extra','Extra time')}</span>${[0,30,60].map(m=>`<button class="chip ${(+t.mas||0)===m?'on':''}" data-a="mas" data-w="${ctl}" data-m="${m}">${m?'+'+hm(m):L('Sin extra','None')}</button>`).join('')}</div>`:t.mas?`<p class="m">${L('Incluye ','Includes ')}+${hm(t.mas)} ${L('extra acordado con tu guía','extra agreed with your guide')}</p>`:''}</div>`;
 }
 const GUIA='https://cozumellow.github.io/likealocal/';

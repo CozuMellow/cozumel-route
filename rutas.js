@@ -395,8 +395,8 @@ const RT=(()=>{
   function mapa(o){
     const mid=o.full?'full':'m'+(++MREGN%40);
     if(!o.full)MREG[mid]=o;
-    // Margen de mar para Punta Molas solo en la tarjeta de Mi Tour.
-    const R=o.R,v=o.view||(!o.full&&R&&V.v==="cliente"?[1,19,338,359]:[4,34,332,344]);
+    // Margen de mar para Punta Molas en Mi Tour y en el editor de paradas.
+    const R=o.R,v=o.view||(!o.full&&R&&(V.v==="cliente"||o.editor33)?[1,19,338,359]:[4,34,332,344]);
     const k=Math.max(.14,Math.min(1,v[2]/332));
     let vehiculo='',g=`<g class="mundo41">${mar47(mid)}${carreteras21()}`;
     g+=faros8(k)+(o.deco?nombreIsla22(mid):"");
@@ -461,8 +461,8 @@ function mapaFull(mid){
     ${chips}
     <div class="credito47">${sendero?sendero+L(' · trazo aproximado',' · approximate trail'):''}<span>© OpenStreetMap</span></div>
    </section>`;
-  el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',tt);
-  el.style.display='flex';el.querySelector('.fm-tip')?.focus({preventScroll:true});document.documentElement.classList.add('fmopen');fzEv();cmSync(el);norte41.orientar();escala47();if(o.vehiculo)relojRuta(document);syncHist()}
+  el.tabIndex=-1;el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',tt);
+  document.documentElement.classList.add('fmopen');el.style.display='flex';el.focus({preventScroll:true});fzEv();cmSync(el);norte41.orientar();escala47();if(o.vehiculo)relojRuta(document);syncHist()}
 function escala47(){
   const bar=document.querySelector('#fullmap .escala47');
   const m=document.querySelector('#fmmap .mundo41')?.getScreenCTM?.();

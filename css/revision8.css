@@ -180,3 +180,15 @@ html:has(#calendario31[open]){overflow:hidden}
  #app.cm-farewell .costa42:has(.fotos42) .opinion46>svg{width:min(29vw,14dvh)}
  #app.cm-farewell .costa42:has(.fotos42) header{min-height:0;padding-block:8px}
 }
+
+/* Mantener la tarjeta en su propia capa al alternar el mapa ampliado. */
+#app .cmapa,#app .mapaParadas33,#fullmap.fullmap{isolation:isolate;contain:paint;transform:translateZ(0);backface-visibility:hidden}
+#app .cmapa .mapc,#app .mapaParadas33{background:#043661;overflow:hidden}
+#app .mapaParadas33{border-radius:14px;margin-block:9px}
+#app .editor33 .pts{min-width:calc(var(--n)*48px);margin:4px 0 8px}
+#app .editor33 .pts em{top:24px;background:#684274;height:5px}
+#app .editor33 .pts em u{width:var(--avance);background:linear-gradient(95deg,#5bffc4,#44efff,#fff)}
+#app .editor33 .pts em b,#app .editor33 .pt span{display:none}
+#app .editor33 button.pt{padding:0;border:0;background:none;box-shadow:none;min-width:0}
+#app .editor33 .pt i{width:38px;height:38px;margin:7px 0;background:#331849;border:2px solid var(--colorRuta);font-size:21px}
+#app .editor33 .tbl{justify-content:space-between}

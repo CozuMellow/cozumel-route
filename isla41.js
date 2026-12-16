@@ -152,15 +152,20 @@ const norte41=(()=>{
  }
  return {cambiar,detener,revisar,vector,orientar,girar}
 })();
-function barra41(t,en,R){
+function paradas33(t,en,editor=false,avance=0){
  const l=(a,b)=>en?b:a;
  const paradas=t.stops.map((s,i)=>({e:CAT[s.id]?.e||'📍',n:en&&CAT[s.id]?.en||s.n,id:s.id}));
  if(!paradas.length)return '';
  const ruta=[{e:'⚓',n:l('Salida','Start')},...paradas,{e:'🏁',n:backLabel(t,en)}];
+ return `<div class="rail40"><div class="pts" style="--n:${ruta.length};--avance:${avance}%"><em><u></u><b aria-hidden="true">${isT(t)?'🚕':'🚙'}</b></em>
+ ${ruta.map((x,i)=>`<button type="button" class="pt" style="--colorRuta:${tono48(i,ruta.length-1)}" aria-label="${esc(x.n)}" data-a="${x.id?'ficha':editor?'mapaParadas33':'volverMapa41'}" data-id="${esc(x.id||'')}"><i>${x.e}</i><span>${esc(x.n)}</span></button>`).join('')}</div></div>`
+}
+function barra41(t,en,R){
+ if(!t.stops.length)return "";
+ const l=(a,b)=>en?b:a;
  const min=t.stops.reduce((n,x)=>n+(+x.m||0),0);
  return `${plegable44(`<div class="totales41"><span>🚙 ${l('Manejo est.','Est. drive')} <b>${hm(R.ok?R.min:manejoMin(t))}</b></span><span>🌴 ${l('En paradas','At stops')} <b>${hm(min)}</b></span></div>`)}
- <div class="rail40"><div class="pts" style="--n:${ruta.length}"><em><u></u><b aria-hidden="true">${isT(t)?'🚕':'🚙'}</b></em>
- ${ruta.map((x,i)=>`<button type="button" class="pt" style="--colorRuta:${tono48(i,ruta.length-1)}" aria-label="${esc(x.n)}" data-a="${x.id?'ficha':'volverMapa41'}" data-id="${esc(x.id||'')}"><i>${x.e}</i><span>${esc(x.n)}</span></button>`).join('')}</div></div>
+ ${paradas33(t,en)}
  <div class="mini41"><span data-tm="mini"></span></div>`
 }
 function actualizar41(t,R,pg,z,raiz,en){
