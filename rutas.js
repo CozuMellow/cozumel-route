@@ -89,10 +89,6 @@ const RT=(()=>{
     if(x===77.6&&y===179.5)return [p,aforo(20.461140,-86.980546)];
     return [p]
   }),[88.18,154.29],...malecon];
-  const norte=[TOWN,[109.14,124.68],[110.52,122.89],[111.56,120.89],
-    [112.82,118.38],[114,116.33],[115.43,112.62],[117.77,110.88],[118.21,109.65],
-    [117.11,107.52],[119.24,101.92],[121.16,99.14],[123.5,97.04],[126.74,92.47],
-    [129.22,89.05],[130.7,87.9],[132.8,87.8],[136.3,87.8],[141.4,89.9]];
   const LOOPS=(()=>{let s=0;return LOOP.map((p,i)=>(i&&(s+=Math.hypot(p[0]-LOOP[i-1][0],p[1]-LOOP[i-1][1])*KMPX),s))})();
   const F=LOOPKM/LOOPS[LOOPS.length-1]; /* el trazo simplificado se ajusta a ~71 km reales */
   function enRuta(p){let best=null;for(let i=1;i<LOOP.length;i++){const a=LOOP[i-1],b=LOOP[i],dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy||1;let t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2;t=t<0?0:t>1?1:t;const x=a[0]+t*dx,y=a[1]+t*dy,d=Math.hypot(p[0]-x,p[1]-y);if(!best||d<best.d)best={d,x,y,i,s:LOOPS[i-1]+Math.hypot(x-a[0],y-a[1])*KMPX}}return{s:best.s*F,d:best.d*KMPX*SPUR,x:best.x,y:best.y,i:best.i}}
@@ -244,21 +240,6 @@ const RT=(()=>{
       car.style.transform='translate('+q[0]+'px,'+q[1]+'px)';
     }
   }
-  // El WebP histórico conserva la playa y el mar. Cubrir la franja pintada
-  // con una muestra del bosque y dibujar una calzada que se afina al ampliar.
-  function redVial11(id,k){
-    const ancho=1.05+5.55*k;
-    return `<defs>
-      <clipPath id="franja11${id}"><path d="M100.4 132.6 L103.4 127.6 L141.7 151.9 L204.2 206.5 L200.1 211.5 L137.6 156.7Z"/></clipPath>
-      </defs>
-      <g fill="none" pointer-events="none" stroke-linecap="round" stroke-linejoin="round">
-      <g clip-path="url(#franja11${id})"><use href="#isla${id}" x="4.9" y="14.2"/></g>
-      <path d="M${pl(norte)}" stroke="#765f38" stroke-width="${ancho*.48+.45}"/>
-      <path d="M${pl(norte)}" stroke="#ffe5ac" stroke-width="${ancho*.48}"/>
-      <path d="M${pl(LOOP)}Z" stroke="#735332" stroke-opacity=".68" stroke-width="${ancho+.48}"/>
-      <path data-eje11="isla" d="M${pl(LOOP)}Z" stroke="#ffe1a4" stroke-width="${ancho}"/>
-      <path d="M${pl(LOOP)}Z" stroke="#ffedc5" stroke-width="${ancho*.65}"/></g>`
-  }
   function sanGervasio([x,y],o,k){
     // Reservar espacio para el pin sin mover la parada ni el camino.
     const cerca=([a,b])=>Math.hypot(a-x,b-y)<27*k;
@@ -284,14 +265,9 @@ const RT=(()=>{
     const R=o.R,v=o.view||[4,34,332,344];
     const k=Math.max(.14,Math.min(1,v[2]/332));
     const sg=o.sg9||posDe({id:'sg'});
-    let vehiculo='',g=`<g class="mundo41">${mar47(mid)}${redVial11(mid,k)}`;
-    const rancho=o.rancho9||posDe({id:'tq'});
+    let vehiculo='',g=`<g class="mundo41">${mar47(mid)}`;
     const pueblo=posDe({id:'ced'}),jade=posDe({id:'jd'});
-    g+=`<g fill="none" pointer-events="none" stroke-linecap="round">
-      <path d="M${pl(caminoSG(sg))}" stroke="#f9dcaa" stroke-linejoin="round" stroke-width="${.48+2*k}"><title>San Gervasio · acceso aproximado</title></path>
-      <path d="M${pl(accesoRancho(rancho))}" stroke="#ffebbd" stroke-width="${.46+2.6*k}"><title>Rancho Alejandra · acceso aproximado</title></path>
-      <path d="M${acceso47} L${pueblo}" stroke="#f3d098" stroke-width="${3.4*k}"/>
-      <path d="M${pl(sendero8([pueblo,jade],pueblo,jade))}" stroke="#ffebbd" stroke-width="${1.8*k}"/></g>`+faros8(k)+sanGervasio(sg,o,k);
+    g+=faros8(k)+sanGervasio(sg,o,k);
     if(R&&R.ok){const prog=o.prog==null?0:o.prog,lw=4.6*k;
       const caminos=carriles41({legs:R.legs.map(l=>({path:sendero8(l.path,pueblo,jade)}))},k);
       caminos.forEach((total,i)=>{
@@ -299,7 +275,7 @@ const RT=(()=>{
         const path=total.slice(from,to);
         if(path.length<2){g+='<g data-leg41="'+i+'"><path class="cm-leg" fill="none"/></g>';return}
         const t=Math.max(0,Math.min(1,prog-i)),p=pl(path);
-        g+=`<g data-leg41="${i}" class="${o.live&&Math.floor(prog)===i?'activo41':''}"><polyline points="${p}" fill="none" stroke="#ffe7b6" stroke-width="${lw+1.05*k}" stroke-linejoin="round" stroke-linecap="round"/>${degradado48(path,i,caminos.length,lw)}`;
+        g+=`<g data-leg41="${i}" class="${o.live&&Math.floor(prog)===i?'activo41':''}">${degradado48(path,i,caminos.length,lw)}`;
         if(o.prog!=null)g+=`<polyline class="cm-leg" pathLength="1" stroke-dasharray="1 1" style="stroke-dashoffset:${1-t}" points="${p}" fill="none" stroke="#ffffff" opacity=".28" stroke-width="${lw}" stroke-linejoin="round"/>`;
         if(o.arrows||o.full||o.flow!==false)g+=flechas47(path,k);
         g+='</g>'

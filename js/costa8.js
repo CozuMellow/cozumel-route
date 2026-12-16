@@ -24,5 +24,5 @@ function faros8(k){
    <circle class="luz8" cy="-14.6" r="3.5" fill="#fff6a3" opacity=".5"/>
   </g></g>`
  }
- return `<g pointer-events="none"><path d="M201 209 Q206 201 212 198 T220 190 Q221 186 228 181 T241 171 Q251 164 253 157 T263 141 Q266 134 272 126 T277 111 Q278 107 282 103 T286 94 Q288 89 294 82 T299 68 L303 54 M94 332Q88 340 80 344L72 352" fill="none" stroke="#efd4a0" stroke-linecap="round" stroke-width="1.15"/>${torre(303,54,'Punta Molas')}${torre(72,352,'Faro Celarain')}</g>`
+ return `<g pointer-events="none">${torre(303,54,'Punta Molas')}${torre(72,352,'Faro Celarain')}</g>`
 }
