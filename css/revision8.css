@@ -87,15 +87,26 @@
 #app .costa42 .review42{font-family:system-ui,sans-serif}
 
 /* La barra conserva el mismo ancho y altura en las tres páginas. */
-#app.cli:has(>.tabs13){padding-top:0}
+#app.cli:has(>.tabs13){
+ padding:max(10px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom));
+ gap:8px!important;background:linear-gradient(#210539 0 205px,#150025 65%,#290738)
+}
+#app.cli:has(>.tabs13)>.cm-head{
+ display:grid;flex:none;gap:10px;align-items:center;grid-template-columns:minmax(0,1fr) auto
+}
+#app.cli:has(>.tabs13)>.cm-head .labOpen{position:static;justify-self:end}
+#app.cli:has(>.tabs13) .cm-brand{grid-column:1/-1;gap:10px;flex-wrap:nowrap}
+#app.cli:has(>.tabs13) .cm-brand button{flex:none}
+#app.cli:has(>.tabs13) .cm-brand .jrc-gracias{
+ text-align:center;font-size:clamp(16px,4.5vw,19px);font-weight:750;line-height:1.18
+}
 #app.cli>.tabs13{
- position:sticky;top:0;z-index:12;flex:none;width:100%;
- padding:calc(5px + env(safe-area-inset-top,0px)) 0 5px;
- background:#140b28;box-shadow:0 4px 7px -5px #090419
+ position:sticky;top:0;z-index:22;flex:none;width:calc(100% + 20px);
+ margin:0 -10px;padding:5px 10px;background:#210539
 }
 #app.cli>.tabs13 nav button{min-height:42px;flex-wrap:nowrap}
-#app.cli.cm-arrastre{position:relative;z-index:21}
-#app.cli.cm-arrastre>.tabs13{will-change:transform}
+#app.cli.cm-arrastre{isolation:isolate;overflow-x:clip;will-change:auto}
+#app.cli.cm-arrastre>.tabs13~*{translate:var(--avance23,0px) 0}
 @media(max-width:355px){#app.cli>.tabs13 nav button svg{display:none}}
 
 #app.p2 .cm-local.guia39.mantarraya{

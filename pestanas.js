@@ -20,8 +20,7 @@ const pestanas=(()=>{
   marco=0;
   if(!par)return;
   if(fin){for(const a of fin)a.cancel();fin=null}
-  par.tabs?.style.removeProperty('transform');
-  par.actual.style.removeProperty('transform');
+  par.actual.style.removeProperty('--avance23');
   par.actual.classList.remove('cm-arrastre');
   capa.hidden=true;capa.shadowRoot.getElementById('app').replaceChildren();
   par=null
@@ -35,8 +34,11 @@ const pestanas=(()=>{
   vista.className='cli '+['p0','cm-tour','p2'][i];
   vista.innerHTML=vCliente(i);
   const tabs=actual.querySelector('.tabs13');
-  const copia=vista.querySelector('.tabs13');
-  if(copia)copia.style.visibility='hidden';
+  if(!tabs)return false;
+  const borde=tabs.getBoundingClientRect().bottom;
+  vista.querySelectorAll(':scope > :is(.cm-head,.tabs13)').forEach(el=>el.remove());
+  vista.style.padding='8px 10px';vista.style.setProperty('gap','8px','important');
+  capa.style.top=borde+'px';
   actual.classList.remove('entra');
   actual.classList.add('cm-arrastre');
   Object.assign(capa.style,{width:caja.width+'px',left:caja.left+'px',transform:mover(signo*caja.width)});
@@ -44,14 +46,13 @@ const pestanas=(()=>{
   const hilo=vista.querySelector('.hilo');
   if(hilo){growCM(vista.querySelector('#say'));hilo.scrollTop=hilo.scrollHeight}
   if(i===1){relojRuta(vista);cmSync(vista)}
-  par={actual,tabs,i,signo,ancho:caja.width,x:0,id:V.id};
+  par={actual,i,signo,ancho:caja.width,x:0,id:V.id};
   return true
  }
  function pintar(){
   marco=0;if(!par)return;
   const {actual,x,signo,ancho}=par;
-  actual.style.transform=mover(x);
-  if(par.tabs)par.tabs.style.transform=mover(-x);
+  actual.style.setProperty('--avance23',x+'px');
   capa.style.transform=mover(x+signo*ancho)
  }
  function activar(i){
@@ -69,8 +70,9 @@ const pestanas=(()=>{
   };
   if(pausa()||Math.abs(destino-p.x)<1){terminar();return}
   const opciones={duration:135+165*Math.abs(destino-p.x)/p.ancho,easing:'cubic-bezier(.22,.7,.24,1)',fill:'forwards'};
-  fin=[p.actual,capa].map((el,k)=>el.animate([{transform:mover(p.x+k*dist)},{transform:mover(destino+k*dist)}],opciones));
-  if(p.tabs)fin.push(p.tabs.animate([{transform:mover(-p.x)},{transform:mover(-destino)}],opciones));
+  fin=[...p.actual.querySelectorAll(':scope > .tabs13 ~ *')].map(el=>
+   el.animate([{translate:p.x+'px'},{translate:destino+'px'}],opciones));
+  fin.push(capa.animate([{transform:mover(p.x+dist)},{transform:mover(destino+dist)}],opciones));
   Promise.all(fin.map(a=>a.finished)).then(terminar,()=>{if(par===p)limpiar()})
  }
  function ir(i){

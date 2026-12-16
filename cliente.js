@@ -17,13 +17,12 @@ function cmCabecera(en,tabs=true,pagina=clPage){
   const L=(es,e)=>en?e:es,icon=cmIcon;
   const t=tour(V.id),unread=t&&pagina!==2?Math.max(0,t.chat.filter(m=>m.de!=='c').length-vistos(t)):0;
   const nav=[L('Bienvenida','Welcome'),L('Mi Tour','My Tour'),L('Contacto','Contact')];
-  return `${tabs?`<div class="cm-welcome tabs13"><nav>${nav.map((n,i)=>`<button data-a="clp" data-i="${i}" ${i!==pagina?'':'aria-current="page"'}>${icon(['home','route','chat'][i])}${n}${i===2&&unread?'<em class="badgeCM">'+unread+'</em>':''}</button>`).join('')}</nav></div>`:''}
-  <div class="cm-head cm-welcome">
+  return `  <div class="cm-head cm-welcome">
     ${V.own?`<button class="chip back" data-a="go" data-v="dia">‹ Volver a mi panel</button>`:''}
-    <div class="cm-brand">${!tabs?"":t&&jeep(t)?(pagina===0?'<span class="jrc-gracias">'+gracias(t,en)+'</span>':firma40()):marca38(t)}
+    <div class="cm-brand">${!tabs?"":t&&jeep(t)?'<span class="jrc-gracias">'+gracias(t,en)+'</span>':marca38(t)}
     <button data-a="lang" aria-label="${L('Cambiar a inglés','Switch to Spanish')}"><b class="${en?'sel':''}">EN</b><b class="${en?'':'sel'}">ES</b></button></div>
 
-  </div>`;
+  </div>${tabs?`<div class="cm-welcome tabs13"><nav>${nav.map((n,i)=>`<button data-a="clp" data-i="${i}" ${i!==pagina?'':'aria-current="page"'}>${icon(['home','route','chat'][i])}${n}${i===2&&unread?'<em class="badgeCM">'+unread+'</em>':''}</button>`).join('')}</nav></div>`:''}`;
 }
 function cmGuia(en,fondo='golondrina'){
  return `<a class="cm-sky cm-local guia39 ${fondo}" target="_blank" rel="noopener" href="${GUIA}">
