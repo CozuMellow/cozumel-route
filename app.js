@@ -82,24 +82,38 @@ function render(){
   if(V.v==="cliente"&&!finCliente)pestanas.preparar();
 }
 function cuenta(){document.querySelectorAll('[data-cd]').forEach(x=>{const ms=+x.dataset.cd-Date.now(),m=Math.round(ms/60000);x.textContent=ms<0?'⏱ ya es hora':m<60?`⏱ en ${m} min`:m<1440?`⏱ en ${Math.floor(m/60)} h ${pad(m%60)}`:`📅 en ${Math.round(m/1440)} días`})}
-/* Mantener estable la altura total al compactar la tarjeta del recorrido. */
+/* La referencia está antes del sticky y no cambia de posición al plegarse. */
 let frameCamino=0;
 function flota(){
  norte41.revisar();
  const c=document.querySelector('.camino'),s=document.querySelector('.centi');
  if(!c||!s)return;
- const compacto=c.classList.contains('chico'),y=s.getBoundingClientRect().top;
- const on=!matchMedia('(max-height:490px)').matches&&(compacto?y<24:y<6);
- if(on===compacto)return;
- if(on){
-  const alto=c.getBoundingClientRect().height;
-  c.classList.add('chico');
-  c.style.marginBottom=Math.max(0,alto-c.getBoundingClientRect().height)+'px'
- }else{
-  c.classList.remove('chico');
-  c.style.marginBottom=''
+ const inicio=parseFloat(getComputedStyle(c).top)||0;
+ const distancia=Math.max(0,inicio-s.getBoundingClientRect().top);
+ const piezas=Array.from(c.querySelectorAll('.plegar44'));
+ if(!piezas.length)return;
+ if(!distancia&&!c.hasAttribute('data-plegado'))return;
+ // Leer las alturas naturales antes de escribir. El contenido interior nunca se comprime.
+ const alturas=piezas.map(el=>el.firstElementChild.getBoundingClientRect().height);
+ const total=alturas.reduce((a,b)=>a+b,0);
+ const fijo=matchMedia('(max-height:490px)').matches;
+ const fraccion=fijo||!total?0:Math.min(1,distancia/Math.max(96,total+12));
+ const p=matchMedia('(prefers-reduced-motion: reduce)').matches&&fraccion<1?0:fraccion;
+ const estado=p===1?'listo':p?'plegando':'';
+ if(!estado){
+  c.removeAttribute('data-plegado');
+  c.style.removeProperty('--pliegue');
+  c.style.marginBottom='';
+  for(const el of piezas)el.style.height='';
+  return
  }
+ if(c.dataset.plegado!==estado)c.dataset.plegado=estado;
+ c.style.setProperty('--pliegue',String(p));
+ piezas.forEach((el,i)=>{el.style.height=alturas[i]*(1-p)+'px'});
+ // Nunca se reserva más espacio del que ya pasó por arriba de la pantalla.
+ c.style.marginBottom=total*p+'px'
 }
+addEventListener('resize',revisarCamino,{passive:true});
 function revisarCamino(){
  if(!frameCamino)frameCamino=requestAnimationFrame(()=>{frameCamino=0;flota()})
 }
@@ -318,7 +332,7 @@ function addStop(t,id){if(t.stops.some(s=>s.id===id))return;const s={id,n:CAT[id
 document.addEventListener('click',e=>{const pl=e.target.closest('.pinmap[data-pl]');if(pl&&LD){const sv=pl.querySelector('svg');if(sv&&sv.getScreenCTM){const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse()),g=RT.px2gps(q.x,q.y);if(g[0]>20.25&&g[0]<20.62&&g[1]>-87.05&&g[1]<-86.7){LD.g=g;LD.liga='';render()}}return}
   if(e.target.closest('.rosa41')){A.rumbo41();return}
   if(e.target.closest('#fullmap [data-a="centrar40"]')){FZ.seguir=!FZ.seguir;if(FZ.seguir){norte41.detener();centrar40()}relojRuta(document);return}
-  if(e.target.closest('.camino.chico')&&!e.target.closest('[data-a]')){A.volverMapa41();return}
+  if(e.target.closest('.camino[data-plegado=listo]')&&!e.target.closest('[data-a]')){A.volverMapa41();return}
   if(e.target.closest('.mapc .movil40')){info40();return}
   const zb=e.target.closest('#fullmap [data-z]');if(zb){const el=document.getElementById('fullmap'),z=zb.dataset.z;if(z==='x'){cierraFull();syncHist();return}if(z==='0'){FZ.seguir=false;norte41.detener();fzSet(FZ.v0,true);return}fzZoom(z==='+'?1.6:1/1.6);return}
   const fc=e.target.closest('#fullmap [data-fz],#fullmap [data-fzs]');if(fc&&FZ&&FZ.it){const n=FZ.it.length;fzSel(fc.dataset.fz!=null?+fc.dataset.fz:FZ.sel<0?(+fc.dataset.fzs>0?0:n-1):(FZ.sel+ +fc.dataset.fzs+n)%n);return}

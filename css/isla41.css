@@ -22,12 +22,13 @@
 #app pre.cm-paper{overflow-wrap:anywhere}
 #app .offline41{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:20;color:#ffe49f;background:#180923f5;border:1px solid;border-radius:20px;font:600 13px system-ui;padding:7px 13px;white-space:nowrap;pointer-events:none}
 /* La guía conserva el encuadre original de cada pestaña. */
-#app:is(.p0,.p2,.cm-tour,.cm-farewell) .cm-local.guia39{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;height:auto;min-height:max-content;aspect-ratio:auto;padding:10px 12px;gap:4px;overflow:hidden;border:1px solid #fb69c3;border-radius:17px;background:linear-gradient(95deg,#14062bef,#11092886 75%,transparent),var(--escena) right center/cover;text-align:left;color:white}
+#app:is(.p0,.p2,.cm-tour,.cm-farewell) .cm-local.guia39{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;height:auto;min-height:max-content;aspect-ratio:auto;padding:11px 13px;gap:5px;overflow:hidden;border:1px solid #fb69c3;border-radius:17px;background:linear-gradient(90deg,#130729ec,#1307299e 48%,transparent 78%),#100827 var(--escena) right var(--horizonte,center)/cover;text-align:left;color:white}
 #app:is(.p0,.p2,.cm-tour,.cm-farewell) .cm-local.guia39:before,#app:is(.p0,.p2,.cm-tour,.cm-farewell) .cm-local.guia39:after{display:none}
-#app:is(.p0,.p2,.cm-tour,.cm-farewell) .cm-local.guia39 strong{max-width:calc(100% - 72px);font:bold italic clamp(14px,4vw,18px)/1.15 system-ui}
-#app:is(.p0,.p2,.cm-tour,.cm-farewell) .cm-local.guia39 p{display:block;max-width:96%;margin:0;color:#fff;font:italic 600 13px/1.25 system-ui;text-shadow:0 1px 3px #000}
-#app:is(.p0,.p2,.cm-tour,.cm-farewell) .cm-local.guia39 small{position:absolute;top:8px;right:6px;color:#ffdd6a;background:#271334dc;border:1px solid #ffcc5555;border-radius:9px;padding:4px;font:bold 10px system-ui}
-#app:is(.p0,.p2,.cm-tour,.cm-farewell) .cm-local.guia39 b{max-width:100%;background:#55fff0;border-radius:25px;padding:6px 12px;color:#10082e;font:750 14px system-ui}
+#app:is(.p0,.p2,.cm-tour,.cm-farewell) .cm-local.guia39 strong{padding:0;max-width:calc(100% - 74px);font:bold italic clamp(14px,4vw,18px)/1.15 system-ui}
+#app:is(.p0,.p2,.cm-tour,.cm-farewell) .cm-local.guia39 p{display:block;max-width:72%;margin:0;color:#fff;font:600 13px/1.3 system-ui;text-shadow:0 1px 3px #000}
+.guia39.playa{--escena:url(../img/cliente/playa-estrellas.webp);--horizonte:55%}
+#app:is(.p0,.p2,.cm-tour,.cm-farewell) .cm-local.guia39 small{position:absolute;top:9px;right:9px;margin:0;padding:3px 6px;border:1px solid #ffda58;border-radius:20px;color:#ffe16b;background:#1d0935ed;font:800 9px/1.1 system-ui;letter-spacing:0;white-space:nowrap}
+#app:is(.p0,.p2,.cm-tour,.cm-farewell) .cm-local.guia39 b{margin:0;text-shadow:none;max-width:100%;background:#55fff0;border-radius:25px;padding:6px 12px;color:#10082e;font:750 14px system-ui}
 #app.cli.cm-tour .cm-status{background:linear-gradient(110deg,#150527bb,#1503229e),url(../img/estado-tour.webp) center/cover}
 #app.cm-tour .camino{--acento:#d897ff;--sombra:#1f0636b0;background:linear-gradient(115deg,#210532ef,var(--sombra)),url(../img/faro.webp) center 55%/cover;border:1px solid var(--acento);box-shadow:0 7px 18px #0d012d99;overflow-anchor:none}
 #app.cm-tour .camino[data-fase=viaje]{--acento:#5dfffa}
@@ -39,11 +40,6 @@
 .totales41 b{color:#fff}
 .mini41{width:100%;font-size:12px;border:0;background:none;box-shadow:none}
 .mini41 b{color:#7affeb}
-#app.cm-tour .camino.chico{--sombra:#21042ede;cursor:pointer;padding:7px 11px;max-height:42svh;overflow-y:auto}
-#app.cm-tour .camino.chico :is(.fx,.cnow,.totales41,.cm-spot){display:none}
-#app.cm-tour .camino.chico .cab{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:6px}
-#app.cm-tour .chico .cab small{font:700 11px/1.18 system-ui;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#app.cm-tour .chico .cab .tot{font-size:23px!important}
 #app.cm-tour .camino .rail40{scrollbar-width:none}
 #app.cm-tour .camino .pts{display:grid;min-width:calc(var(--n)*52px);margin:1px 0;isolation:isolate}
 #app.cm-tour .camino .pts em{top:24px;background:#684274;height:5px}
@@ -56,7 +52,15 @@
 #app.cm-tour .camino .pt.pok i{border-color:#48ffce}
 #app.cm-tour .camino .pt.pok:after{content:'✓';position:absolute;top:3px;right:4%;background:#57ffd0;border-radius:50%;color:#13313b;font:bold 12px/17px system-ui;width:17px}
 #app.cm-tour .camino .pt:last-child i{border-color:#ffc96a}
-#app.cm-tour .camino.chico .mini41{padding:0 0 2px}
+/* Los bloques se recortan al ritmo del gesto. La barra se mantiene interactiva. */
+#app.cm-tour .camino{--pliegue:0;--sombra:rgb(31 6 54 / calc(.69 + .22 * var(--pliegue)));touch-action:pan-x pan-y pinch-zoom}
+#app.cm-tour .camino .plegar44{overflow:hidden;opacity:clamp(0,calc(1 - 1.35 * var(--pliegue)),1)}
+#app.cm-tour .camino .plegar44>div{display:flow-root}
+#app.cm-tour .camino .cab{display:grid;grid-template-columns:minmax(0,1fr) minmax(96px,40%);gap:6px}
+#app.cm-tour .camino .cab .tot{transform-origin:left center;transform:scale(calc(1 - .17 * var(--pliegue)))}
+#app.cm-tour .camino[data-plegado=listo]{cursor:pointer}
+#app.cm-tour .camino[data-plegado=listo] .plegar44{visibility:hidden}
+@media(prefers-reduced-motion:reduce){#app.cm-tour .camino .cab .tot{transform:none}}
 /* Mapa y orientación */
 #app .mapc:has(.rosa41)::after{display:none}
 #app .mapc:has(.rosa41){position:relative;margin:0}
@@ -82,16 +86,8 @@
 @media(max-height:600px){#fullmap .fm-ctl{display:grid;grid-template-columns:repeat(2,40px)}}
 #fullmap .fm-ctl button.contraer41{background:linear-gradient(145deg,#6a1967,#321142)!important}
 #app .camino .rail40{touch-action:pan-x pan-y}
-#app.cm-tour .camino.chico{touch-action:pan-x pan-y pinch-zoom}
 #app.cm-tour .camino .cab>div:first-child{min-width:0}
 #app .camino .pt:focus-visible,#app .rosa41:focus-visible{outline:2px solid #fff}
 #app .cm-brand .firma40 svg{fill:initial;stroke:none}
 @media(max-width:350px){#app .cab41 strong{font-size:18px}#app .cab41 .bell41{right:3px}}
 @media(max-height:740px){#app:is(.p0,.p2) .cm-local.guia39{gap:2px;padding:7px 9px}#app:is(.p0,.p2) .cm-local.guia39 p{font-size:12px}}
-
-/* Banner del arrecife en Contacto y las pantallas finales. */
-#app:is(.p2,.cm-farewell) .cm-local.guia39.arrecife{gap:5px;padding:11px 13px;background:linear-gradient(90deg,#130729c9,transparent 78%),#100827 var(--escena) right center/cover}
-#app:is(.p2,.cm-farewell) .cm-local.guia39.arrecife strong{padding:0;max-width:calc(100% - 74px)}
-#app:is(.p2,.cm-farewell) .cm-local.guia39.arrecife p{font-style:normal;line-height:1.3;max-width:72%}
-#app:is(.p2,.cm-farewell) .cm-local.guia39.arrecife b{margin:0}
-#app:is(.p2,.cm-farewell) .cm-local.guia39.arrecife small{position:absolute;top:9px;right:9px;margin:0;padding:3px 6px;border:1px solid #ffda58;border-radius:20px;color:#ffe16b;background:#1d0935ed;font:800 9px/1.1 system-ui;letter-spacing:0;white-space:nowrap}

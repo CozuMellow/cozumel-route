@@ -116,7 +116,7 @@ function barra41(t,en,R){
  if(!paradas.length)return '';
  const ruta=[{e:'⚓',n:l('Salida','Start')},...paradas,{e:'🏁',n:backLabel(t,en)}];
  const min=t.stops.reduce((n,x)=>n+(+x.m||0),0);
- return `<div class="totales41"><span>🚙 ${l('Manejo','Driving')} <b>${hm(R.ok?R.min:manejoMin(t))}</b></span><span>🌴 ${l('Actividades','Activities')} <b>${hm(min)}</b></span></div>
+ return `${plegable44(`<div class="totales41"><span>🚙 ${l('Manejo','Driving')} <b>${hm(R.ok?R.min:manejoMin(t))}</b></span><span>🌴 ${l('Actividades','Activities')} <b>${hm(min)}</b></span></div>`)}
  <div class="rail40"><div class="pts" style="--n:${ruta.length}"><em><u></u><b aria-hidden="true">${isT(t)?'🚕':'🚙'}</b></em>
  ${ruta.map((x,i)=>`<button type="button" class="pt" aria-label="${esc(x.n)}" data-a="${x.id?'ficha':'volverMapa41'}" data-id="${esc(x.id||'')}"><i>${x.e}</i><span>${esc(x.n)}</span></button>`).join('')}</div></div>
  <button type="button" class="mini41" data-a="volverMapa41"><span data-tm="mini"></span><b>↑ ${l('Mapa','Map')}</b></button>`
