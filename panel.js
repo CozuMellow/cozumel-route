@@ -1,10 +1,10 @@
 /* ===== panel ===== */
 // La versión visible y la compilación son independientes de la caché y de S.mig.
-const VERSION_APP=Object.freeze({version:'1.1',compilacion:2,fecha:'2026-12-16'});
+const VERSION_APP=Object.freeze({version:'1.0',compilacion:1,fecha:'2026-12-16'});
 function versionPanel(){
   const {version,compilacion,fecha}=VERSION_APP;
   const dia=new Date(fecha+'T12:00:00-05:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Cancun'});
-  return '<footer class="c version37"><b>CozuMellow Tour Guide · '+version+'</b><div class="m">Compilación '+compilacion+'</div><small>Actualización del '+dia+'</small></footer>'
+  return '<footer class="c version37"><b>CozuMellow Tour Guide · v'+version+'</b><div class="m">Compilación '+compilacion+'</div><small>Actualización del '+dia+'</small></footer>'
 }
 const DUR=60;
 const COLS=['#ff5fc4','#8b3dff','#2fe0c8','#ffd84d','#4fd8ff','#ff8a5b','#39ff9c'];
