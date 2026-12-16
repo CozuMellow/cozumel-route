@@ -63,10 +63,14 @@ function marca38(t){
 function referencia38(t){
  if(!isJ(t))return '';
  const j=jd(t);
- return `<details class="card"><summary>🤝 Referido · ${esc(guiaDe(t)||'Por confirmar')} · ${j.cobrada?'Cobrado':'Pendiente'}</summary>
+ return `<button type="button" class="btn ghost referido34" data-a="sheet" data-s="referido" aria-haspopup="dialog">🤝 Referido · ${esc(guiaDe(t)||'Por confirmar')} · ${j.cobrada?'Cobrado':'Pendiente'}</button>`
+}
+function contenidoReferido34(t){
+ const j=jd(t);
+ return `<p class="c">🤝 ${esc(guiaDe(t)||'Por confirmar')} · ${j.cobrada?'Cobrado':'Pendiente'}</p>
  ${btnCM('reasignar38','Cambiar guía')}${jrcDay(t)}
  <p class="m">${j.fecha?'Cobrado el '+esc(j.fecha):''}</p>
- ${(t.cambiosGuia||[]).map(x=>`<small>${esc(x.fecha+' · '+x.nombre)}</small>`).join('<br>')}</details>`
+ ${(t.cambiosGuia||[]).map(x=>`<small>${esc(x.fecha+' · '+x.nombre)}</small>`).join('<br>')}`
 }
 A.reasignar38=()=>{
  const t=sel();

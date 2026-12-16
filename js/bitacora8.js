@@ -1,6 +1,6 @@
 // Solo el teléfono del titular. No escribir trayectos en el tour, chat, informes ni API.
 const bitacora8=(()=>{
- let db,activo=null,dialogo,lock,reloj,replay;
+ let aviso="",db,activo=null,dialogo,lock,reloj,replay;
  const abrir=()=>db||(db=new Promise((ok,no)=>{
   const r=indexedDB.open('cozumellow-recorridos-8',1);
   r.onupgradeneeded=()=>{r.result.createObjectStore('sesiones');r.result.createObjectStore('puntos')};
@@ -27,39 +27,43 @@ const bitacora8=(()=>{
  }
  function estado(){
   const b=document.querySelector('[data-estado8]');
-  if(b)b.textContent=activo?(activo.error||((activo.pausa?'En pausa':'Grabando')+' · '+activo.n+' puntos · '+(activo.prev?new Date(activo.prev.t).toLocaleTimeString():'Buscando GPS'))):'Sin grabación activa'
+  if(b)b.textContent=activo?(activo.libre?'Manual · ':'Tour · ')+(activo.error||((activo.pausa?'En pausa':'Grabando')+' · '+activo.n+' puntos · '+(activo.prev?new Date(activo.prev.t).toLocaleTimeString():'Buscando GPS'))):(aviso||'Sin grabación activa')
  }
- function parar(fin=true){
+ function parar(fin=true,mensaje=''){
   const a=activo;if(!a)return;
   if(a.watch!=null)navigator.geolocation.clearWatch(a.watch);
+  aviso=mensaje||(a.n?'Recorrido guardado en este dispositivo':'Sin puntos GPS para guardar');
   activo=null;
-  if(fin){localStorage.removeItem('gps8-actual');if(lock)lock.release().catch(()=>{});if(dialogo?.open&&dialogo.classList.contains("oscuro8"))menu()}
+  if(fin){if(!a.libre)localStorage.removeItem('gps8-actual');if(lock)lock.release().catch(()=>{});if(dialogo?.open&&dialogo.querySelector('[data-estado8]'))menu()}
   estado()
  }
  function observar(a){
-  a.error='';a.pausa=false;
+  a.error='';a.pausa=false;const token=a.token=Symbol();
   a.watch=navigator.geolocation.watchPosition(pos=>{
-   if(activo!==a||a.pausa)return;
+   if(activo!==a||a.pausa||a.token!==token)return;
    const c=pos.coords,p={t:Math.round(pos.timestamp),lat:c.latitude,lon:c.longitude,h:c.heading,v:c.speed,a:c.accuracy};
    if(!Number.isFinite(p.lat+p.lon+p.t+p.a)||p.a>65){a.error='Señal GPS débil';estado();return}
    if(a.prev&&p.t-a.prev.t<intervalo(p,a.prev)*1000)return;
    p.corte=!!a.corte||!!a.prev&&p.t-a.prev.t>95000;a.corte=false;
    a.prev=p;a.error='';
-   tx((s,b)=>{b.put(p,[a.id,p.t]);s.put({id:a.id,t:a.t,fin:p.t,n:++a.n},a.id)}).then(estado).catch(()=>{if(a===activo){parar();toast('No hay espacio para guardar el GPS')}})
-  },err=>{if(a!==activo)return;a.error=err.code===1?'GPS sin permiso':'Esperando señal GPS';estado();if(err.code===1){parar();toast('Autoriza la ubicación para grabar el recorrido')}},{enableHighAccuracy:true,maximumAge:0,timeout:30000})
+   tx((s,b)=>{b.put(p,[a.id,p.t]);s.put({id:a.id,t:a.t,fin:p.t,n:++a.n},a.id)}).then(estado).catch(()=>{if(a===activo){parar(true,'No hay espacio para guardar el GPS')}})
+  },err=>{if(a!==activo||a.pausa||a.token!==token)return;a.error=err.code===1?'GPS sin permiso':'Esperando señal GPS';estado();if(err.code===1){parar(true,'Autoriza la ubicación para grabar el recorrido')}},{enableHighAccuracy:true,maximumAge:0,timeout:30000})
  }
  async function iniciar(t,manual=false){
-  if(CLIENTE||!t||externo(t)||!isLive(t)||!manual&&(!auto()||!gpsOn()||t.demo48)||activo)return;
-  if(!navigator.geolocation||!window.indexedDB){if(document.querySelector('#toast'))toast('Este dispositivo no permite grabar el GPS local');return}
-  const id=t.id+'_'+t.run.start,a=activo={id,t:t.run.start,n:0};
+  const libre=manual&&t===null;
+  if(CLIENTE||activo||(!libre&&(!t||externo(t)||!isLive(t)||!manual&&(!auto()||!gpsOn()||t.demo48))))return;
+  if(!navigator.geolocation||!window.indexedDB){aviso='Este dispositivo no permite grabar el GPS local';estado();return}
+  const inicio=libre?Date.now():t.run.start;
+  const id=libre?'manual_'+inicio:t.id+'_'+inicio,a=activo={id,t:inicio,n:0,libre};
   try{
    const pts=await leer(id);if(activo!==a)return;
    a.n=pts.length;a.prev=pts.at(-1);a.corte=!!a.prev;
-   localStorage.setItem('gps8-actual',id);observar(a);estado()
-  }catch{if(activo===a){parar();toast('No se pudo abrir el registro GPS local')}}
+   if(!libre)localStorage.setItem('gps8-actual',id);observar(a);estado()
+  }catch{if(activo===a){parar(true,'No se pudo abrir el registro GPS local')}}
  }
  function revisar(){
   if(typeof localStorage==='undefined'||typeof ready==='undefined'||!ready||CLIENTE||!S?.tours)return;
+  if(activo?.libre)return;
   const id=activo?.id||localStorage.getItem('gps8-actual');if(!id)return;
   const t=S.tours.find(x=>isLive(x)&&!externo(x)&&x.id+'_'+x.run.start===id);
   if(!t){if(activo)parar();else localStorage.removeItem('gps8-actual')}
@@ -96,24 +100,31 @@ const bitacora8=(()=>{
  }
  async function menu(){
   if(CLIENTE)return;
-  if(!dialogo){dialogo=document.createElement('dialog');dialogo.id='registro8';document.body.append(dialogo);dialogo.onclose=limpiar;document.addEventListener('visibilitychange',vela)}
+  if(!dialogo){dialogo=document.createElement('dialog');dialogo.id='registro8';dialogo.setAttribute('aria-label','GPS privado');document.body.append(dialogo);dialogo.onclose=limpiar;document.addEventListener('visibilitychange',vela)}
   limpiar();replay=null;
   const t=S.tours.find(x=>isLive(x)&&!externo(x)&&!x.demo48)||S.tours.find(x=>isLive(x)&&!externo(x));
-  dialogo.innerHTML='<button style="float:right" data-fin>Listo</button><h3>GPS privado</h3><p>Solo en este dispositivo. No se incluye en reportes ni ligas. Al bloquear el teléfono puede haber interrupciones.</p><label><input type="checkbox" '+(auto()?'checked':'')+'> Grabar al iniciar mis tours con GPS</label><p data-estado8></p><div></div><section></section>';
+  dialogo.innerHTML='<header><h3 id="tituloGPS34">GPS privado</h3><button data-fin>Listo</button></header><p>Solo en este dispositivo. No se incluye en reportes ni ligas. Al bloquear el teléfono puede haber interrupciones.</p><label class="auto34"><input type="checkbox" '+(auto()?'checked':'')+'><span>Grabar al iniciar mis tours con GPS</span></label><p data-estado8 role="status"></p><div class="acciones34"></div><section></section>';
   if(!dialogo.open)dialogo.showModal();
   estado();dialogo.querySelector('[data-fin]').onclick=()=>dialogo.close();
   dialogo.querySelector('input').onchange=e=>localStorage.setItem('gps8-auto',e.target.checked?'1':'0');
   function boton(el,txt,fn){const b=document.createElement('button');b.textContent=txt;b.onclick=fn;el.append(b)}
   const d=dialogo.querySelector('div'),a=activo;
   if(a){
-   boton(d,a.pausa?'Continuar':'Pausar',()=>{if(a.pausa)observar(a);else{navigator.geolocation.clearWatch(a.watch);a.pausa=true;a.corte=true;localStorage.removeItem('gps8-actual')}if(!a.pausa)localStorage.setItem('gps8-actual',a.id);menu()});
-   boton(d,'Detener',()=>{parar();menu()});boton(d,'Modo expedición',expedicion)
-  }else if(t)boton(d,t.demo48?'Probar con mi GPS real':'Grabar desde ahora',async()=>{await iniciar(t,true);menu()});
+   const nota=document.createElement('small');
+   nota.textContent=a.pausa?'El registro seguirá en pausa al cerrar.':'«Listo» cierra la ventana y sigue grabando. Para finalizar, toca «Detener y guardar».';
+   d.before(nota);
+   boton(d,a.pausa?'Continuar':'Pausar',()=>{if(a.pausa)observar(a);else{navigator.geolocation.clearWatch(a.watch);a.pausa=true;a.corte=true;if(!a.libre)localStorage.removeItem('gps8-actual')}if(!a.pausa&&!a.libre)localStorage.setItem('gps8-actual',a.id);menu()});
+   boton(d,'Detener y guardar',()=>parar());boton(d,'Modo expedición',expedicion)
+  }else{
+   const comenzar=async tour=>{if(activo)return;await iniciar(tour,true);if(dialogo.open&&d.isConnected)menu()};
+   boton(d,'Iniciar recorrido manual',()=>comenzar(null));
+   if(t)boton(d,t.demo48?'Grabar tour de prueba':'Grabar tour actual',()=>comenzar(t))
+  }
   const lista=dialogo.querySelector('section');
   try{const rows=await tx(s=>s.getAll(),'readonly');
    for(const r of rows.sort((a,b)=>b.t-a.t)){
     const fila=document.createElement('p');lista.append(fila);
-    boton(fila,new Date(r.t).toLocaleString('es-MX')+' · '+r.n+' puntos',async()=>ver(await leer(r.id)));
+    boton(fila,(String(r.id).startsWith('manual_')?'Manual · ':'Tour · ')+new Date(r.t).toLocaleString('es-MX')+' · '+r.n+' puntos',async()=>ver(await leer(r.id)));
     if(r.id!==activo?.id)boton(fila,'Eliminar',async()=>{if(confirm('¿Eliminar este recorrido del dispositivo?')){await tx((s,p)=>{s.delete(r.id);p.delete(rango(r.id))});menu()}})
    }
   }catch{lista.textContent='Almacenamiento local no disponible'}

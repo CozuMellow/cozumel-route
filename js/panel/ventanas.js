@@ -21,6 +21,7 @@ function sheetHTML(){
    <label>${v==='otro'?'Otro vehículo':'Otro nombre'}<input data-d="unidad" placeholder="Escribe el nombre" value="${l.includes(draft.unidad)?'':esc(draft.unidad||'')}"></label>
    <div class="two"><button class="btn ghost" data-a="dun" data-n="">Sin asignar</button><button class="btn" data-a="close">LISTO</button></div></div>`}
   const t=sel();let h='',title='';
+  if(sheet==='referido'&&isJ(t)){title='Referido';h=contenidoReferido34(t)}
   if(sheet==='paradas'){title='Paradas';const RR=RT.ruta(t),live=isLive(t),n=t.stops.length,sm=startMin(t);
     const reg=n?`<div class="li"><div class="ic">🏁</div><div class="gr">${esc(backLabel(t))}<small>🚙 ${RR.ok?f1(RR.legs[n].km)+' km · ':''}${legMin(t,n)} min${sm!=null?' · ≈ '+fromMin(sm+planMin(t)):''}</small></div><div class="val"></div></div>`:'';
     h=pedidosCM(t)+barra(t,'sel')+opcionesExtra(t)+(live?'':`<div class="chips mid"><button class="chip ${t.rt&&!t.rev?'on':''}" data-a="rev" data-r="0">↻ Ruta normal</button><button class="chip ${t.rt&&t.rev?'on':''}" data-a="rev" data-r="1">↺ Al revés</button></div>`)

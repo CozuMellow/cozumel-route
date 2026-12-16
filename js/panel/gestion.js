@@ -25,7 +25,7 @@ const btnHora=(w,v)=>`<button type="button" class="chip hbtn" data-a="hora" data
 function relojHTML(){
   const m=reloj.m,b=(txt,a,n,on)=>`<button type="button" class="chip${on?' on':''}" data-a="${a}" data-n="${n}" aria-label="${a==='hmas'?(n<0?'Restar ':'Sumar ')+Math.abs(n)+' minutos':n+' minutos'}">${txt}</button>`;
   return `<div class="relojbg"><div class="sheet reloj"><div class="top"><span>${reloj.t||'Hora de encuentro'}</span><button class="x" data-a="hno" aria-label="Cerrar">✕</button></div>
-  <div class="rbig"><input class="rin" type="text" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="Escribe la hora" value="${hora12(m)}"><span class="rap">${['AM','PM'].map(x=>`<button type="button" data-a="hapv" data-v="${x}" class="${ampm(m)===x?'on':''}">${x}</button>`).join('')}</span></div><p class="m c rtip">Toca la hora para escribirla o ajústala aquí</p>
+  <div class="rbig"><input class="rin" type="text" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="Escribe la hora" value="${hora12(m)}"><span class="rap">${['AM','PM'].map(x=>`<button type="button" data-a="hapv" data-v="${x}" class="${ampm(m)===x?'on':''}">${x}</button>`).join('')}</span></div><p class="m c rtip">Desliza la hora o los minutos ↕ · Toca para escribir</p>
  <div class="ajustesHora46"><div>${b('−','hmas',-60)}<b>Hora</b>${b('+','hmas',60)}</div><div>${b('−','hmas',-5)}<b>5 min</b>${b('+','hmas',5)}</div></div>
  <div class="g4">${[0,15,30,45].map(x=>b(':'+pad(x),'hm',x,x===m%60)).join('')}</div>
  <button class="btn" data-a="hok">Confirmar hora</button></div></div>`;

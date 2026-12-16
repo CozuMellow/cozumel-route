@@ -192,3 +192,22 @@ html:has(#calendario31[open]){overflow:hidden}
 #app .editor33 button.pt{padding:0;border:0;background:none;box-shadow:none;min-width:0}
 #app .editor33 .pt i{width:38px;height:38px;margin:7px 0;background:#331849;border:2px solid var(--colorRuta);font-size:21px}
 #app .editor33 .tbl{justify-content:space-between}
+
+#app .opinion46{position:relative}
+#app .opinion46 :is(span,.review42){transform:translateY(var(--ajuste34,0px))}
+#app .referido34{display:flex;align-items:center;justify-content:center;text-align:center;color:#74f7f4;padding:9px 12px;white-space:normal}
+#rj .rbig{max-width:100%;padding-inline:10px;gap:12px}
+#rj .rbig .rin{field-sizing:fixed;font-size:clamp(32px,12vw,52px);width:5.25ch;min-width:0;line-height:1.35;touch-action:none;letter-spacing:0;font-variant-numeric:tabular-nums}
+#rj .rap{flex:none}
+#registro8{position:fixed;inset:0;margin:auto;overflow:auto;overscroll-behavior:contain}
+#registro8:not(.oscuro8)[open]{display:grid;gap:12px}
+#registro8 header,#registro8 .auto34{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#registro8 :is(h3,p,button,.auto34){margin:0}
+#registro8 .auto34{padding:12px;border-radius:14px;background:#38204d;justify-content:flex-start;color:white;font-size:15px;text-align:left}
+#registro8 .auto34 input[type=checkbox]{appearance:auto;flex:none;width:22px;height:22px;min-height:0;margin:0;padding:0;accent-color:#48f4e3;box-shadow:none}
+#registro8 .acciones34,#registro8 section{display:grid;gap:8px}
+#registro8 section:empty{display:none}
+#registro8 section p{display:flex;gap:6px}
+#registro8 section button:first-child{flex:1}
+#registro8 [data-estado8]{text-align:center;color:#7cf7ea;font-weight:600}
+#registro8 .acciones34 button:first-child{background:linear-gradient(100deg,#44f8ce,#29deff);color:#160b32;font-weight:750}

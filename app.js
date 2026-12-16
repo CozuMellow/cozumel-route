@@ -19,10 +19,38 @@ document.addEventListener('input',e=>{if(!e.target.classList.contains('rin')||!r
 document.addEventListener('focusin',e=>{const x=e.target;if(!x.classList.contains('rin'))return;x.select();setTimeout(()=>{if(x.value===x.defaultValue)x.select()},0)});
 document.addEventListener('focusout',e=>{if(e.target.classList.contains('rin')&&reloj){e.target.value=hora12(reloj.m);e.target.classList.remove('mal')}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('rin'))e.target.blur()});
+// Un toque conserva la entrada numérica. El arrastre modifica solo la columna elegida.
+function deslizarHora34(x){
+ let arrastre=null;
+ x.onpointerdown=e=>{
+  if(!reloj||!e.isPrimary||e.button!==0)return;
+  const r=x.getBoundingClientRect();
+  arrastre={id:e.pointerId,y:e.clientY,m:reloj.m,hora:e.clientX-r.left<r.width*(x.value.indexOf(':')===1 ? .41 : .5),pasos:0};
+  x.setPointerCapture(e.pointerId)
+ };
+ x.onpointermove=e=>{
+  const a=arrastre;if(!a||!reloj||e.pointerId!==a.id)return;
+  const pasos=Math.trunc((a.y-e.clientY)/18);
+  if(pasos===a.pasos)return;
+  a.pasos=pasos;a.movido=true;
+  reloj.m=a.hora?((a.m+pasos*60)%1440+1440)%1440:a.m-a.m%60+((a.m%60+pasos)%60+60)%60;
+  x.value=hora12(reloj.m);x.classList.remove('mal');
+  const r=x.closest('.reloj');
+  r.querySelectorAll('.rap button').forEach(b=>b.classList.toggle('on',b.dataset.v===ampm(reloj.m)));
+  r.querySelectorAll('[data-a=hm]').forEach(b=>b.classList.toggle('on',+b.dataset.n===reloj.m%60))
+ };
+ x.onpointerup=x.onpointercancel=e=>{
+  const a=arrastre;if(!a||a.id!==e.pointerId)return;
+  arrastre=null;
+  if(!reloj||!a.movido)return;
+  if(e.type==='pointercancel')reloj.m=a.m;
+  x.blur();document.getElementById('rj')._h=null;pintaReloj()
+ }
+}
 function pintaReloj(){
   let e=document.querySelector('#rj');const h=reloj?relojHTML():'';
   if(!e){if(!h)return;e=document.body.appendChild(document.createElement('div'));e.id='rj'}
-  if(e._h!==h){e._h=h;e.innerHTML=h}
+  if(e._h!==h){e._h=h;e.innerHTML=h;const x=e.querySelector('.rin');if(x)deslizarHora34(x)}
 }
 /* ---- regresar con el gesto o botón "atrás" del celular, sin minimizar la app ---- */
 const PADRE={rapidas:'datos',avisos:'datos',lugar:'lugares',miruta:'lugares'};
@@ -65,6 +93,20 @@ function vigilaMapas(){
   document.querySelectorAll('.mapc svg').forEach(svg=>MAPIO?MAPIO.observe(svg):cmSync(svg));
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(S&&document.querySelector('#say'))registrarLectura();cmSync(document);if(S&&(ready||CLIENTE))tick()}});
+let resena34;
+function alinearResena34(){
+ resena34?.disconnect();
+ const c=document.querySelector('.opinion46'),qr=c?.querySelector('svg'),btn=c?.querySelector('.review42');
+ if(!qr||!btn)return;
+ const medir=()=>{
+  const dy=qr.getBoundingClientRect().bottom-c.getBoundingClientRect().top-c.clientTop-btn.offsetTop-btn.offsetHeight;
+  const titulo=c.querySelector('strong'),nota=c.querySelector('span');
+  const espacio=(nota?.offsetHeight?nota:btn).offsetTop-titulo.offsetTop-titulo.offsetHeight-2;
+  c.style.setProperty('--ajuste34',Math.max(-Math.max(0,espacio),Math.min(0,dy))+'px')
+ };
+ medir();
+ if(typeof ResizeObserver!=='undefined'){resena34=new ResizeObserver(medir);resena34.observe(c);resena34.observe(qr);resena34.observe(btn)}
+}
 function render(){
   if(!CLIENTE&&typeof bitacora8!=="undefined")bitacora8.revisar();
   pestanas.validar();
@@ -79,7 +121,7 @@ function render(){
   recordar38();const key=V.v+clPage+(finCliente?'fin':'');
   if(key!==lastV&&!(V.v==="cliente"&&lastV.startsWith("cliente")&&!finCliente)){const a=app();a.classList.remove('entra');void a.offsetWidth;a.classList.add('entra');clearTimeout(window.__en);window.__en=setTimeout(()=>a.classList.remove('entra'),200)}
   app().classList.toggle('dia',V.v==='dia');app().classList.toggle('cli',V.v==='cliente');app().classList.toggle('p0',V.v==='cliente'&&clPage===0&&!cerrada(tour(V.id)||{}));app().classList.toggle('p2',V.v==='cliente'&&clPage===2&&!cerrada(tour(V.id)||{}));MREGN=0;const html=VIEWS[V.v]()+(sheet?sheetHTML():'');if(html===lastHTML&&key===lastV){tick();return}lastHTML=html;app().innerHTML=html;
-  afterCM();
+  afterCM();alinearResena34();
   document.querySelectorAll('textarea.crece').forEach(crece);
   tick();const hl=document.querySelector('.hilo');if(hl)hl.scrollTop=hl.scrollHeight;restaurar38();flota();lastV=key;
   vigilaMapas();
@@ -466,7 +508,7 @@ function pintaCerrada(){ubicacion.actualizar();
   const a=app();
   a.className='cli cm-farewell cm-expired';
   a.innerHTML=cmCabecera(lang==='en',false)+cmCaducada(lang==='en')+(quitar?quitarHTML(lang==='en'):'');
-  document.documentElement.lang=lang;temporada42()
+  document.documentElement.lang=lang;temporada42();alinearResena34()
 }
 function cliente(clave){
   CLIENTE=true;S={tours:[],datos:{},day:today()};
