@@ -22,11 +22,11 @@
 #app pre.cm-paper{overflow-wrap:anywhere}
 #app .offline41{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:20;color:#ffe49f;background:#180923f5;border:1px solid;border-radius:20px;font:600 13px system-ui;padding:7px 13px;white-space:nowrap;pointer-events:none}
 /* La guía conserva el encuadre original de cada pestaña. */
-#app:is(.p0,.p2,.cm-tour,.cm-farewell) .cm-local.guia39{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;height:auto;min-height:max-content;aspect-ratio:auto;padding:11px 13px;gap:5px;overflow:hidden;border:1px solid #fb69c3;border-radius:17px;background:linear-gradient(90deg,#130729ec,#1307299e 48%,transparent 78%),#100827 var(--escena) right var(--horizonte,center)/cover;text-align:left;color:white}
+#app:is(.p0,.p2,.cm-tour,.cm-farewell) .cm-local.guia39{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;height:auto;min-height:max-content;aspect-ratio:auto;padding:11px 13px;gap:5px;overflow:hidden;border:1px solid #fb69c3;border-radius:17px;background:linear-gradient(90deg,#130729ec,#1307299e 48%,transparent 78%),#100827 var(--escena) right center/cover;text-align:left;color:white}
 #app:is(.p0,.p2,.cm-tour,.cm-farewell) .cm-local.guia39:before,#app:is(.p0,.p2,.cm-tour,.cm-farewell) .cm-local.guia39:after{display:none}
 #app:is(.p0,.p2,.cm-tour,.cm-farewell) .cm-local.guia39 strong{padding:0;max-width:calc(100% - 74px);font:bold italic clamp(14px,4vw,18px)/1.15 system-ui}
 #app:is(.p0,.p2,.cm-tour,.cm-farewell) .cm-local.guia39 p{display:block;max-width:72%;margin:0;color:#fff;font:600 13px/1.3 system-ui;text-shadow:0 1px 3px #000}
-.guia39.playa{--escena:url(../img/cliente/playa-estrellas.webp);--horizonte:55%}
+.guia39.pez-angel{--escena:url(../img/cliente/pez-angel.webp)}
 #app:is(.p0,.p2,.cm-tour,.cm-farewell) .cm-local.guia39 small{position:absolute;top:9px;right:9px;margin:0;padding:3px 6px;border:1px solid #ffda58;border-radius:20px;color:#ffe16b;background:#1d0935ed;font:800 9px/1.1 system-ui;letter-spacing:0;white-space:nowrap}
 #app:is(.p0,.p2,.cm-tour,.cm-farewell) .cm-local.guia39 b{margin:0;text-shadow:none;max-width:100%;background:#55fff0;border-radius:25px;padding:6px 12px;color:#10082e;font:750 14px system-ui}
 #app.cli.cm-tour .cm-status{background:linear-gradient(110deg,#150527bb,#1503229e),url(../img/estado-tour.webp) center/cover}
