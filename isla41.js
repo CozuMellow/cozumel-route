@@ -23,7 +23,7 @@ function gotas41(R,v,k,pg){
  l.forEach(({i},j)=>{
   const p=R.pts[i],[x,y]=puntos[j],fin=i===last,stop=i&&!fin;
   const emoji=i===0?'⚓':fin?'🏁':esc(CAT[ids[i-1]]?.e||'📍');
-  const color=stop?(pg!=null&&i<=pg?'#39ff9c':'#ff5fc4'):'#ffdb65';
+  const color=tono48(i,last);
   lines.push(`<path d="M${p}L${x} ${y}" fill="none" stroke="#efffff" stroke-width="${1.2*k}"/><circle cx="${p[0]}" cy="${p[1]}" r="${2*k}" fill="#fff"/>`);
   pins.push(`<g transform="translate(${x} ${y}) scale(${k})" data-parada="${i}"><g class="recto41">
   <path ${stop?'data-stop="'+i+'"':''} d="M0 22Q-15 8 -15 0a15 15 0 1 1 30 0Q15 8 0 22Z" stroke="#fff" stroke-width="1.5" fill="${color}"/>
@@ -119,10 +119,10 @@ function barra41(t,en,R){
  if(!paradas.length)return '';
  const ruta=[{e:'⚓',n:l('Salida','Start')},...paradas,{e:'🏁',n:backLabel(t,en)}];
  const min=t.stops.reduce((n,x)=>n+(+x.m||0),0);
- return `${plegable44(`<div class="totales41"><span>🚙 ${l('Manejo','Driving')} <b>${hm(R.ok?R.min:manejoMin(t))}</b></span><span>🌴 ${l('Actividades','Activities')} <b>${hm(min)}</b></span></div>`)}
+ return `${plegable44(`<div class="totales41"><span>🚙 ${l('Manejo est.','Est. drive')} <b>${hm(R.ok?R.min:manejoMin(t))}</b></span><span>🌴 ${l('En paradas','At stops')} <b>${hm(min)}</b></span></div>`)}
  <div class="rail40"><div class="pts" style="--n:${ruta.length}"><em><u></u><b aria-hidden="true">${isT(t)?'🚕':'🚙'}</b></em>
- ${ruta.map((x,i)=>`<button type="button" class="pt" aria-label="${esc(x.n)}" data-a="${x.id?'ficha':'volverMapa41'}" data-id="${esc(x.id||'')}"><i>${x.e}</i><span>${esc(x.n)}</span></button>`).join('')}</div></div>
- <button type="button" class="mini41" data-a="volverMapa41"><span data-tm="mini"></span><b>↑ ${l('Mapa','Map')}</b></button>`
+ ${ruta.map((x,i)=>`<button type="button" class="pt" style="--colorRuta:${tono48(i,ruta.length-1)}" aria-label="${esc(x.n)}" data-a="${x.id?'ficha':'volverMapa41'}" data-id="${esc(x.id||'')}"><i>${x.e}</i><span>${esc(x.n)}</span></button>`).join('')}</div></div>
+ <div class="mini41"><span data-tm="mini"></span></div>`
 }
 function actualizar41(t,R,pg,z,raiz,en){
  const box=raiz.querySelector('[data-tm=box]'),pts=box?.querySelector('.pts');if(!pts)return;
@@ -143,7 +143,7 @@ function actualizar41(t,R,pg,z,raiz,en){
  }
  const sig=!r?(en?'Starts ':'Inicio ')+(t.hora||'—'):z?.actual?(en?'Live GPS':'GPS en vivo'):z?.p?(en?'Last signal':'Última señal'):(en?'Estimated':'Estimado');
  const mini=box.querySelector('[data-tm=mini]');
- mini.textContent=done+'/'+n+(en?' stops':' paradas')+' · '+sig+(z&&s?.k==='d'&&!z.fuera?' · '+f1(z.km)+' km':'');
+ mini.textContent=done+'/'+n+(en?' stops':' paradas')+' · '+sig+(s?.k==='s'?(en?' · Time left here':' · Tiempo restante aquí'):z&&s?.k==='d'&&!z.fuera?' · ≈ '+f1(z.km)+' km '+(en?'to go':'restantes'):'');
  if(phase==='salida'&&left(s)>0){
   const x=t.stops[done+1];
   box.querySelector('[data-tm=head]').textContent=(en?'Leaving soon · ':'Salimos pronto · ')+(x?(en&&CAT[x.id]?.en||x.n):backLabel(t,en))
@@ -172,4 +172,28 @@ function avisoConexion41(){
   span.textContent=(clLang||tour(V.id)?.lang)==='en'?'Offline · saved itinerary':'Sin conexión · itinerario guardado';
   app().append(span)
  }
+}
+
+// Los tonos se interpolan por distancia a lo largo de cada tramo, incluso al doblar.
+function tono48(i,n){
+ const paleta=['#ff805d','#ff4f9a','#b66aff','#528bff','#00ddeb','#36f5b5'];
+ return i<=0||i>=n?'#ffd166':paleta[n===2?2:Math.round((i-1)*5/(n-2))]
+}
+function degradado48(p,i,n,w){
+ const rgb=j=>tono48(j,n).slice(1).match(/../g).map(x=>parseInt(x,16));
+ const a=rgb(i),b=rgb(i+1),dist=[0];
+ for(let j=1;j<p.length;j++)dist.push(dist[j-1]+Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1]));
+ const len=dist.at(-1),steps=Math.min(32,Math.max(2,Math.ceil(len/4)));
+ if(!len)return '';
+ let j=1,prev=p[0],out='';
+ for(let s=1;s<=steps;s++){
+  const d=len*s/steps,pts=[prev];
+  while(j<p.length-1&&dist[j]<=d)pts.push(p[j++]);
+  const r=(d-dist[j-1])/(dist[j]-dist[j-1]||1);
+  prev=p[j-1].map((v,k)=>v+(p[j][k]-v)*r);
+  pts.push(prev);
+  const c=a.map((v,k)=>Math.round(v+(b[k]-v)*(s-1)/(steps-1)));
+  out+='<polyline stroke="rgb('+c+')" points="'+pts.map(q=>q.map(x=>x.toFixed(2)).join(',')).join(' ')+'"/>';
+ }
+ return '<g stroke-width="'+w+'" fill="none" stroke-linejoin="round" stroke-linecap="round">'+out+'</g>'
 }

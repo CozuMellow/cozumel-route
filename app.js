@@ -150,6 +150,11 @@ function relojRuta(raiz){
       if(z.actual&&!z.fuera&&curSeg(t).k==='d')val=z.min<=0?L('Llegando','Arriving'):z.min+' min';
       if(z.actual&&!z.fuera)falta='🚙 '+f1(kmFalta(RRm,z.pg))+' km '+L('por recorrer','to go')
     }else if(mp&&RRm&&r){RT.advance(mp,RRm,pgm);if(raiz===document&&FZ&&FZ.o.live){FZ.o.prog=pgm;RT.advance(document.getElementById("fmmap"),RRm,pgm)}}
+    if(!r&&m!=null&&t.date===today()){head=L('TU TOUR COMIENZA','YOUR TOUR STARTS');val=L('Hoy · ','Today · ')+fromMin(m)}
+    if(plan&&!r?.end){
+      foot=L('⏱ Duración ≈ ','⏱ Total ≈ ')+hm(plan);
+      falta=RRm?L('Ruta total ','Total route ')+f1(RRm.km)+' km':'';
+    }
     q('head').textContent=head;q('cl').textContent=val;q('cl').style.fontSize=val.length>9?'30px':'';q('ret').textContent=ret;q('foot').textContent=foot;q('falta').textContent=falta;actualizar41(t,route,z?.pg??pgm,z,raiz,en);if(raiz===document)flota();
   }
 }

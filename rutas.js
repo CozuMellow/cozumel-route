@@ -164,7 +164,7 @@ const RT=(()=>{
     for(let i=1;i<path.length;i++)largo+=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);
     if(largo<5*k)return '';
     const n=Math.min(64,Math.max(1,Math.round(largo/(19*k)))),dur=largo/(8*k);
-    return `<g class="cm-flow rumbo47" pointer-events="none" fill="#fff8df" style="--dur47:${dur}s;--via47:path('M${pl(path)}')">${Array.from({length:n},(_,j)=>`<g style="animation-delay:-${dur*(j+.5)/n}s"><path transform="scale(${k})" d="M-2 -1.6L.1 -1.6L2 0 .1 1.6H-2L-.2 0Z"/></g>`).join('')}</g>`
+    return `<g class="cm-flow rumbo47" pointer-events="none" fill="white" stroke="#331a50" stroke-width=".44" style="--dur47:${dur}s;--via47:path('M${pl(path)}')">${Array.from({length:n},(_,j)=>`<g style="animation-delay:-${dur*(j+.5)/n}s"><path transform="scale(${k})" d="M-2 -1.6L.1 -1.6L2 0 .1 1.6H-2L-.2 0Z"/></g>`).join('')}</g>`
   }
   /* el mapa: o = {R:ruta, prog:0..legs (null = sin avance), view, deco, arrows, extra:[svg], lw, r, mk} */
   function advance(box,R,pg,real){
@@ -179,7 +179,7 @@ const RT=(()=>{
       if(el.style.strokeDashoffset!==offset)el.style.strokeDashoffset=offset;
     });
     svg.querySelectorAll('[data-stop]').forEach(el=>{
-      const fill=+el.dataset.stop<=pg?'#39ff9c':'#ff5fc4';
+      const fill=tono48(+el.dataset.stop,R.legs.length);
       if(el.getAttribute('fill')!==fill)el.setAttribute('fill',fill);
     });
     const car=svg.querySelector('.cm-car'),i=Math.min(R.legs.length-1,Math.max(0,Math.floor(pg)));
@@ -204,9 +204,9 @@ const RT=(()=>{
         const leg=R.legs[i],from=leg.inicioJade?1:0,to=total.length-(leg.finJade?1:0);
         const path=total.slice(from,to);
         if(path.length<2){g+='<g data-leg41="'+i+'"><path class="cm-leg" fill="none"/></g>';return}
-        const color=i===caminos.length-1?'#075c64':'#b83e48',t=Math.max(0,Math.min(1,prog-i)),p=pl(path);
-        g+=`<g data-leg41="${i}" class="${o.live&&Math.floor(prog)===i?'activo41':''}"><polyline points="${p}" fill="none" stroke="#ffe7b6" stroke-width="${lw+1.8*k}" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${p}" fill="none" stroke="${color}" stroke-width="${lw}" stroke-linecap="round" stroke-linejoin="round"/>`;
-        if(o.prog!=null)g+=`<polyline class="cm-leg" pathLength="1" stroke-dasharray="1 1" style="stroke-dashoffset:${1-t}" points="${p}" fill="none" stroke="#244a55" stroke-width="${lw}" stroke-linejoin="round"/>`;
+        const t=Math.max(0,Math.min(1,prog-i)),p=pl(path);
+        g+=`<g data-leg41="${i}" class="${o.live&&Math.floor(prog)===i?'activo41':''}"><polyline points="${p}" fill="none" stroke="#ffe7b6" stroke-width="${lw+1.8*k}" stroke-linejoin="round" stroke-linecap="round"/>${degradado48(path,i,caminos.length,lw)}`;
+        if(o.prog!=null)g+=`<polyline class="cm-leg" pathLength="1" stroke-dasharray="1 1" style="stroke-dashoffset:${1-t}" points="${p}" fill="none" stroke="#ffffff" opacity=".28" stroke-width="${lw}" stroke-linejoin="round"/>`;
         if(o.arrows||o.full||o.flow!==false)g+=flechas47(path,k);
         g+='</g>'
       });
@@ -245,7 +245,7 @@ function mapaFull(mid){
     const sal=t.enc==='ho'?(t.encN||L('Hotel','Hotel')):ENC[t.enc]?ENC[t.enc].n:(t.pier||L('Salida','Start'));
     const it=[{p:0,i:'⚓',n:L('Salida','Start'),d:esc(sal),c:'ini'}].concat(t.stops.map((x,i)=>{const c=CAT[x.id]||{};return{p:i+1,i:c.e||'📍',n:`${i+1}. ${esc(en&&c.en?c.en:x.n)}`,d:`⏱️ ${hm(+x.m||c.m||60)} · 🚙 ${f1(R.legs[i].km)} km`,c:''}}),[{p:R.pts.length-1,i:'🏁',n:esc(backLabel(t,en)),d:`🚙 ${f1(R.legs[R.legs.length-1].km)} km`,c:'fin'}]);
     FZ.it=it;FZ.sel=-1;FZ.hint=L('Toca un círculo o las flechas para ver cada parada','Tap a circle or the arrows to see each stop');
-    chips=`${o.vehiculo&&t?tarjeta40(t,en):''}<div class="rail40"><div class="fm-dots"  style="--n:${it.length}"><em></em>${it.map((x,k)=>`<button class="fmd ${x.c}" data-fz="${k}" aria-label="${x.n}"><i>${x.i}</i></button>`).join('')}</div>
+    chips=`${o.vehiculo&&t?tarjeta40(t,en):''}<div class="rail40"><div class="fm-dots"  style="--n:${it.length}"><em></em>${it.map((x,k)=>`<button class="fmd ${x.c}" style="--colorRuta:${tono48(k,it.length-1)}" data-fz="${k}" aria-label="${x.n}"><i>${x.i}</i></button>`).join('')}</div>
      </div><div class="fm-card"><button class="fm-ar" data-fzs="-1" aria-label="${L('Anterior','Previous')}">‹</button><div class="fm-cc" id="fmcc"><small>${FZ.hint}</small></div><button class="fm-ar" data-fzs="1" aria-label="${L('Siguiente','Next')}">›</button></div>`}
   const sendero=R?.ids?.includes('jd')||o.lugares;
   el.innerHTML=`<div class="fm-stage"><div class="fm-map" id="fmmap">${RT.mapa(Object.assign({},o,{full:true,deco:true,arrows:true,view:FZ.v}))}</div></div>
