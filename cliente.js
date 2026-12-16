@@ -25,10 +25,9 @@ function cmCabecera(en,tabs=true,pagina=clPage){
   </div>`;
 }
 function cmGuia(en,contacto=false){
- const titulo=contacto?(en?'Explore the reef':'Explora el arrecife'):(en?'Live the island like a local':'Vive la isla como local');
- const texto=contacto?(en?'Discover local wildlife, reefs and island history.':'Descubre la fauna, los arrecifes y la historia de Cozumel.'):(en?'Beaches, food, ferry and weather. Works offline.':'Playas, comida, ferri y clima. También sin conexión.');
  return `<a class="cm-sky cm-local guia39 ${contacto?'arrecife':'faro'}" target="_blank" rel="noopener" href="${GUIA}">
- <strong>${titulo}</strong><p>${texto}</p>
+ <small>100% ${en?'FREE':'GRATIS'}</small><strong>${en?'Live the island like a local':'Vive la isla como un local'} 🌴</strong>
+ <p>${en?'Beaches, food, ferry and weather. My island secrets in your pocket.':'Playas, comida, ferry y clima. Mis secretos de la isla en tu bolsillo.'}<br>${en?'No ads, no sign-up, and with you even offline ✨':'Sin anuncios, sin registros y contigo incluso sin internet ✨'}</p>
  <b>${en?'Open my free guide':'Abrir mi guía gratis'} ›</b></a>`
 }
 function cmResena(en,t){if(t&&isT(t))return '';
@@ -77,15 +76,12 @@ function costoAgregar(t,c){const t2=Object.assign({},t,{stops:t.stops.concat([{i
 const cupoDe=t=>Math.max(0,MAXT+(+t.mas||0)-planMin(t));
 function camino(t,en){
   const L=(es,e)=>en?e:es,r=t.run,fin=r&&r.end,cur=r&&!fin?curSeg(t):null,pd=cur?paradaDe(t):fin?t.stops.length:-1,n=t.stops.length,muchas=n>3;
-  const punto=(ico,nombre,st)=>`<div class="pt ${st}"><i>${st==='pok'?'✓':ico}</i><span>${esc(nombre)}</span></div>`;
-  const pts=t.stops.map((x,i)=>{const c=CAT[x.id]||{};return punto(c.e||'📌',en&&c.en?c.en:x.n,i<pd?'pok':i===pd?'pon':'')}).join('')+punto('🏁',L('Regreso','Back'),fin?'pok':cur&&pd>=n?'pon':'');
-  const lleno=n?Math.max(0,Math.min(pd,n))/n*100:0,RR=RT.ruta(t),pg=progDe(t,RR);
-  const ptsH=n?`<div class="rail40"><div class="pts" style="--n:${n+1}"><em><u style="width:${lleno}%"></u></em>${pts}</div></div>`:'';
+  const RR=RT.ruta(t),pg=progDe(t,RR),ptsH=barra41(t,en,RR);
   const live=cur&&cur.k==='s'?cur:null,place=live&&CAT[live.id],photo=place&&fotoDe(place.f);
   const spotlight=live?`<div class="cm-spot">${photo?`<img src="${esc(photo)}" alt="">`:''}<div><small>${L('Estás aquí','You are here')} · ${r.segs.slice(0,r.cur+1).filter(z=>z.k==='s').length} ${L('de','of')} ${n}</small><b>${esc(en&&place&&place.en?place.en:live.n)}</b></div></div>`:'';
   const cnow=`<div class="cnow"><span data-tm="foot"></span><b data-tm="falta"></b></div>`;
   /* el mapa va arriba; la tarjeta queda justo abajo y se pega arriba al deslizar (sin aparecer de golpe) */
-  return `${RR.ok?`<div class="cmapa"><div class="mapc" data-tm="mapa">${RT.mapa({R:RR,vehiculo:isLive(t)?marcaVehiculo40(t):null,prog:pg,live:!!t.run,deco:true,arrows:true})}</div><button type="button" class="cmh" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M4 4l6 6m10-6-6 6m6 10-6-6M4 20l6-6"/></svg>${L('Ver mapa en pantalla completa','View full-screen map')}</button></div>${tarjeta40(t,en)}`:''}<i class="centi"></i>
+  return `${RR.ok?`<div class="cmapa"><div class="mapc" data-tm="mapa">${rosa41(en)}${RT.mapa({R:RR,vehiculo:isLive(t)?marcaVehiculo40(t):null,prog:pg,live:!!t.run,deco:true,arrows:true})}</div><button type="button" class="cmh" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M4 4l6 6m10-6-6 6m6 10-6-6M4 20l6-6"/></svg>${L('Ver mapa en pantalla completa','View full-screen map')}</button></div>${tarjeta40(t,en)}`:''}<i class="centi"></i>
    <div class="camino ${muchas?'muchas':''} ${RR.ok?'conmapa':''}" data-tm="box">${spotlight}<div class="cab"><div><small data-tm="head"></small><b class="tot" data-tm="cl"></b></div><div class="reg"><small>${L('REGRESO · HORA LOCAL','RETURN · LOCAL TIME')}</small><b data-tm="ret"></b>${barcoCli(t)?`<span class="retb">🚢 <b data-tm="retb" data-h="${barcoCli(t)}"></b> ${L('crucero','cruise ship')}</span>`:''}<div class="fx fxc"><div><span class="hlr">🕒 ${L('Ahora','Now')} <b data-tm="hl">${clock(Date.now())}</b></span>${barcoCli(t)?`<span class="hlr">🚢 <b data-tm="hb" data-h="${barcoCli(t)}">${clock(Date.now()+barcoCli(t)*36e5)}</b></span>`:''}</div></div></div></div>
    ${cnow}${ptsH}<div class="fx fxa"><div>${abordo(t,L)}${relojes(t,L,1)}</div></div></div>`;
 }
@@ -131,13 +127,13 @@ function vCliente(pagina=clPage){
     h+=`<div class="card cm-status">${jeep(t)?isla40():""}${pasos(t,en)}</div>`;
     h+=camino(t,en);
     h+=itinerario38(t,en,L);
-    if(t.fotos)h+=galleryCM(t,en);
+
     if(sugeridas(t).length){const cupo=cupoDe(t),lim=MAXT+(+t.mas||0),f=c=>{const co=costoAgregar(t,c);return{c,co,ok:co<=cupo}};
       h+=`<div class="sec">✨ ${L('¿QUIERES AGREGAR ALGO?','WANT TO ADD SOMETHING?')}</div><div class="cupo">⏱️ ${L('Tu tour dura','Your tour is')} <b>≈ ${hm(planMin(t))}</b> ${L('de','of')} <b>${hm(lim)}</b> · ${cupo?L('caben','room for')+' <b>'+hm(cupo)+'</b>':L('ya no cabe nada más','nothing else fits')}</div><div class="sugs">`+sugeridas(t).map(f).map(({c,co,ok})=>{const fo=fotoDe(c.f),ya=(t.pedidos||[]).includes(c.id);return `<div class="sg ${ok||ya?'':'no'}"><span class="af" data-a="ficha" data-id="${c.id}" ${fo?`style="background-image:url('${fo}')"`:''}>${fo?'':esc(c.e||'📍')}</span><b>${esc(en?c.en:c.n)}</b>${ya?`<span class="m g">✓ ${L('Enviado','Sent')}</span>`:ok?`<button class="chip on" data-a="ask" data-id="${c.id}">＋ ${L('Pedir','Ask')}</button><span class="cost">+${hm(co)}</span>`:`<button class="chip" disabled>✕ ${L('No disponible','Not available')}</button><span class="why">${L('Suma ','Adds ')}${hm(co)}</span>`}</div>`}).join('')+`</div>`}
-    return h;
+    return h+cmGuia(en);
   }
 
-  return h+`<div class="cm-chat-title">${chatNombre(t,en)} <small>${jeep(t)?"Jeep Riders Cozumel Tours":empresa(t)}</small></div>
+  return h+`<div class="cm-chat-title" >${chatNombre(t,en)} <small>${jeep(t)?"Jeep Riders Cozumel Tours":empresa(t)}</small></div>
     ${chatCM(t,false,en)}
     <section class="cm-others">${jeep(t)?ola40:""}<small>${externo(t)?L('Reservaciones · Fernando','Bookings · Fernando'):L('Otras formas de contactarme','Other ways to reach me')}</small>
     <div class="two cm-contact"><a class="btn ghost coni" target="_blank" rel="noopener" href="${waHref(L('¡Hola Fernando!','Hi Fernando!'))}">${ICW}WhatsApp ↗</a><a class="btn ghost coni" href="mailto:${esc((S.datos||{}).mail||PERFIL.mail)}">${ICM}${L('Correo','Email')} ↗</a></div>

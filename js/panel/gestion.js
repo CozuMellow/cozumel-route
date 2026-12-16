@@ -42,10 +42,12 @@ function vDatos(){
  <button class="cm-pref" data-a="gpstog" role="switch" aria-checked="${gpsOn()}">${cmIcon('pin')}<span>Ubicación y GPS<small>Avisos de llegada y salida con la app abierta</small></span><i></i></button>
  <button class="chip" data-a="gpsPermiso">Permitir o comprobar ubicación</button>
  </div>
- <details class="card"><summary>Datos de contacto</summary><p class="m">Visibles en la liga del cliente</p><label>Mi WhatsApp<input type="tel" data-me="wa" value="${esc(d.wa||PERFIL.wa||'')}"></label><label>Mi correo<input type="email" data-me="mail" value="${esc(d.mail??PERFIL.mail)}"></label></details>
- <details class="card"><summary>${ICW} WhatsApp de Jeep Riders</summary><label>Número de la empresa<input type="tel" autocomplete="off" data-me="waJrc" placeholder="+52 y 10 dígitos" value="${esc(d.waJrc||'')}"></label>
- <small class="m">Solo para enviar reservas a Jeep Riders. Si lo dejas vacío, podrás elegir el contacto en WhatsApp.</small></details>
- ${alertasCM()}</section>`
+ <details class="card"><summary>Datos de contacto</summary><p class="m">Visibles en la liga del cliente</p>${telefono41('wa','Mi WhatsApp',d.wa||PERFIL.wa)}<label>Mi correo<input type="email" data-me="mail" value="${esc(d.mail??PERFIL.mail)}"></label>
+ <p class="m">Privados · para compartir por WhatsApp</p>
+ ${telefono41('waJrc','Jeep Riders',d.waJrc)}${telefono41('waTaxi','Taxi',d.waTaxi)}
+ <small>Si lo dejas vacío podrás elegir el contacto al compartir.</small></details>
+ <details class="card"><summary>Recordatorio semanal</summary>
+ <label>Aviso del sábado al abrir el panel<input type="time" data-me="sabado" value="${esc(d.sabado==='off'?'':d.sabado||'09:00')}"></label><small>Borra la hora para desactivarlo.</small></details></section>`
 }
 function permisoGPS(){
  if(!navigator.geolocation){toast('Ubicación no disponible');return}
@@ -62,7 +64,7 @@ function listaTours(){
   const l=[...S.tours].sort((a,b)=>a.date<b.date?1:-1).filter(t=>(fq==='todos'||quienDe(t)===fq)&&(fe==='todos'||(fe==='term'?t.estado==='terminado':t.estado!=='terminado'&&t.estado!=='cancelado')));
   return `<div class="cuatro">${[['todos','📋','Todos'],...Object.entries(QUIEN).map(([k,v])=>[k,...v])].map(([k,i,n])=>`<button class="chip ${fq===k?'on':''}" data-a="fq" data-k="${k}"><i>${i}</i>${n}</button>`).join('')}</div>
   <div class="chips mid">${[['todos','Cualquiera'],['prox','Próximos'],['term','Terminados']].map(([k,n])=>`<button class="chip ${fe===k?'on':''}" data-a="fe" data-k="${k}">${n}</button>`).join('')}</div>
-  ${l.map(t=>{const q=quienDe(t),m=startMin(t);return `<div class="li tl e-${estK(t)}" data-a="open" data-id="${t.id}"><div class="ic">${QUIEN[q][0]}</div><div class="gr">${esc(t.client||'Sin nombre')}<small>${short(t.date)}${m!=null?' · '+fromMin(m):''}</small><em class="est ${estK(t)}">${ESTI[estK(t)]}</em>${quienDe(t)==='yo'&&t.estado==='terminado'&&!t.pagado?' <em class="est cobrar">💰 Por cobrar</em>':''}${t.estado==='terminado'?(califDe(t)?` <em class="est star">${estrellas(califDe(t))}</em>`:' <em class="est nocal">Sin calificar</em>'):''} <em class="q ${q}">${QUIEN[q][1]}</em>${q==='taxi'?'':` <em class="q v">${veh(t)}</em>`}${t.civ&&q==='yo'?' <em class="q civ">Civitatis</em>':''}</div><button class="chip" data-a="editar" data-id="${t.id}" aria-label="Editar">✏️</button><button class="chip" data-a="borrar" data-id="${t.id}" aria-label="Borrar">🗑️</button></div>`}).join('')||'<p class="m c">No hay tours aquí.</p>'}`;
+  ${l.map(t=>{const q=quienDe(t),m=startMin(t);return `<div class="li tl e-${estK(t)}" data-a="open" data-id="${t.id}"><div class="ic">${QUIEN[q][0]}</div><div class="gr">${esc(t.client||'Sin nombre')}<small>${short(t.date)}${m!=null?' · '+fromMin(m):''}</small><em class="est ${estK(t)}">${ESTI[estK(t)]}</em>${quienDe(t)==='yo'&&t.estado==='terminado'&&!t.pagado&&liquidacion(semanaCM(t.date)).pendiente>0?' <em class="est cobrar">💰 Por cobrar</em>':''}${t.estado==='terminado'?(califDe(t)?` <em class="est star">${estrellas(califDe(t))}</em>`:' <em class="est nocal">Sin calificar</em>'):''} <em class="q ${q}">${QUIEN[q][1]}</em>${q==='taxi'?'':` <em class="q v">${esc(veh(t))}</em>`}${t.civ&&q==='yo'?' <em class="q civ">Civitatis</em>':''}${fichaResumen(t)}</div><button class="chip" data-a="editar" data-id="${t.id}" aria-label="Editar">✏️</button><button class="chip" data-a="borrar" data-id="${t.id}" aria-label="Borrar">🗑️</button></div>`}).join('')||'<p class="m c">No hay tours aquí.</p>'}`;
 }
 function vTodos(){return topBar('Mis tours')+listaTours()+(porBorrar?borrarHTML():'')}
 function borrarHTML(){
@@ -70,16 +72,5 @@ function borrarHTML(){
   return `<div class="shade" data-a="noborrar"></div><div class="modal"><div class="big">¿Borrar el tour de ${esc(t.client||'Sin nombre')}?</div><p class="m">${dayName(t.date,'es')}<br>Se borra para siempre, con sus ventas y su cierre, y su liga deja de abrir.</p><button class="btn" data-a="siborrar">🗑️ BORRAR</button><button class="btn ghost" data-a="noborrar">No, dejarlo</button></div>`;
 }
 const BONO_RES=100;
-let CAP='';const CAPS={};
-const resDe=(a,b)=>(S.resenas||[]).filter(r=>r.date>=a&&r.date<=b).length;
-// La captura se achica antes de guardarla
-document.addEventListener('change',e=>{if(e.target.id!=='capfile'||!e.target.files[0])return;const u=URL.createObjectURL(e.target.files[0]),im=new Image();
-  im.onload=()=>{const k=Math.min(1,900/im.width,1800/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);CAP=c.toDataURL('image/jpeg',.72);URL.revokeObjectURL(u);const l=document.querySelector('#caplbl');if(l)l.firstChild.textContent='✓ Captura lista (toca para cambiarla)'};
-  im.onerror=()=>toast('No pude abrir esa imagen');im.src=u});
-function vResenas(){
-  const l=S.resenas||[],dom=addDays(today(),-new Date().getDay()),sem=l.filter(r=>r.date>=dom).length;
-  return topBar('Reseñas externas')+`<div class="card c">Bonos de esta semana · ${money(bonosRes().filter(r=>r.date>=dom&&r.date<=addDays(dom,6)).length*100,'MXN')}<p>${l.length} reseñas registradas</p></div>${reviewsCM()}
-  <label>Nombre del cliente (opcional)<input id="resnom"></label><label>Día del tour<input type="date" id="resfecha" value="${today()}"></label>
-  <label class="btn ghost" id="caplbl">${CAP?'✓ Captura lista (toca para cambiarla)':'🖼️ Agregar evidencia'}<input type="file" accept="image/*" id="capfile" hidden></label><button class="btn" data-a="resena">＋ ANOTAR RESEÑA 5★</button>
-  ${[...l].reverse().map(r=>row('⭐',`${esc(r.n||'Sin nombre')}<small>${dayName(r.date,'es')} · ${esc(r.plataforma||"TripAdvisor")} ${r.verificada===false?btnCM("verifica","Verificar","data-id="+r.id):"✓"}</small>`,`${r.cap?`<button class="chip" data-a="vercap" data-id="${r.id}" aria-label="Ver captura">🖼️</button>`:''}<button class="chip" data-a="quitares" data-id="${r.id}">✕</button>`)).join('')}`;
-}
+const CAPS={};
+const resDe=(a,b)=>bonosRes().filter(r=>r.date>=a&&r.date<=b).length;

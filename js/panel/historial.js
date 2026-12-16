@@ -3,8 +3,8 @@ function vCierre(){
   const t=tour(V.id),c=t.cierre;
   const f=(i,l,k,mxn)=>`<div class="li"><div class="ic">${i}</div><div class="gr">${l}<div class="two">${mxn&&!num(c[k+'U'])?'':`<input type="number" inputmode="decimal" data-c="${k}U" value="${esc(c[k+'U']||'')}" placeholder="USD" aria-label="${l} en dólares">`}<input type="number" inputmode="decimal" data-c="${k}M" value="${esc(c[k+'M']||'')}" placeholder="MXN" aria-label="${l} en pesos"></div></div></div>`;
   return topBar('Cierre del tour')+`<p class="m">${esc(t.client)} · ${dayName(t.date,'es')}</p>${f('💵','Saldo cobrado','saldo')}${f('⛽','Gasolina (MXN)','gas',1)}${estacionamiento(t)}${f('➕','Otro gasto','otro')}
-  <div class="card lock"><div class="m p">🔒 SOLO PARA TI</div>${f('⭐','Propina','prop')}${f('🤝','Otra comisión','com')}</div>
-  ${t.stops.filter(x=>tequilaCM(x.id)).map(x=>visitaBtn(t,x.id)).join('')}   <label>Observaciones para la compañía<textarea data-c="notaEmpresa">${esc(c.notaEmpresa||'')}</textarea></label>   <div class="card lock"><label>Notas privadas<textarea data-c="privado">${esc(c.privado||'')}</textarea></label></div>   ${btnCM('toggleG',t.gasEmpresa?'Gasolina de la empresa':'Gasolina pagada por mí','data-k="gasEmpresa"','btn ghost')}   ${btnCM('toggleG',t.reembolsa?'Otros gastos reembolsables':'Otros gastos sin reembolso','data-k="reembolsa"','btn ghost')}   ${propios(t)?btnCM('feeCM','Pago de salida · '+money(feeCM(t),'MXN')):''}   ${t.estado==='terminado'?marcaCM(t,'destino','Cliente en destino')+marcaCM(t,'devolver','Vehículo entregado')+marcaCM(t,'neveraFin','Nevera entregada')+entregar(t)+btnCM('terminarCM','Guardar y completar reporte','','btn'):''}   <button class="btn ghost" data-a="go" data-v="dia">Volver al panel</button>`;
+  <details class="card"><summary>🔒 Propina, comisiones y notas</summary><div class="card lock">${f('⭐','Propina','prop')}${f('🤝','Otra comisión','com')}</div>
+  ${t.stops.filter(x=>tequilaCM(x.id)).map(x=>visitaBtn(t,x.id)).join('')}   </details><label>Observaciones para la compañía<textarea data-c="notaEmpresa">${esc(c.notaEmpresa||'')}</textarea></label>   <div class="card lock"><label>Notas privadas<textarea data-c="privado">${esc(c.privado||'')}</textarea></label></div>   ${btnCM('toggleG',t.gasEmpresa?'Gasolina de la empresa':'Gasolina pagada por mí','data-k="gasEmpresa"','btn ghost')}   ${btnCM('toggleG',t.reembolsa?'Otros gastos reembolsables':'Otros gastos sin reembolso','data-k="reembolsa"','btn ghost')}   ${propios(t)?btnCM('feeCM','Pago de salida · '+money(feeCM(t),'MXN')):''}   ${t.estado==='terminado'?marcaCM(t,'destino','Cliente en destino')+marcaCM(t,'devolver','Vehículo entregado')+marcaCM(t,'neveraFin','Nevera entregada')+entregar(t)+memoriaPanel(t)+btnCM('terminarCM','Guardar y completar cierre','','btn'):''}   <button class="btn ghost" data-a="go" data-v="dia">Volver al panel</button>`;
 }
 
 /* ---------- tequila ---------- */
@@ -20,7 +20,7 @@ function vPrecios(){
 /* ---------- historial y reporte ---------- */
 function range(p){
   const h=today();if(p==='dia')return[h,h];
-  if(p==='sem'){const a=addDays(h,-new Date().getDay()+7*wk);return[a,addDays(a,6)]}
+  if(p==='sem'){const a=addDays(semanaCM(h),7*wk);return[a,addDays(a,6)]}
   const[y,m]=h.split('-').map(Number);return[ymd(new Date(y,m-1,1)),ymd(new Date(y,m,0))];
 }
 const durOf=t=>t.run&&t.run.end?t.run.end-t.run.start:0;
@@ -62,10 +62,10 @@ function vHist(){
 }
 function vDetalle(){
   const t=tour(V.id),r=t.run,c=t.cierre,two_=k=>showM({USD:num(c[k+'U']),MXN:num(c[k+'M'])});
-  return topBar('Detalle del tour','hist')+`<div class="card"><div class="big">${esc(t.client)}</div><div class="m">${dayName(t.date,'es')} · ${t.a+t.n} personas · ${veh(t)}${t.civ?' · Civitatis':''}<br>${r&&r.end?`${clock(r.start)} – ${clock(r.end)} · <b class="g">${fmin(durOf(t))}</b>`:'Sin terminar'}</div></div>
-  ${r?r.segs.filter(s=>s.e).map(s=>row(s.k==='s'?(ce(s.id)||'📌'):'🚙',esc(s.n),fmin(elapsed(s)))).join(''):''}
+  return topBar('Detalle del tour','hist')+`<div class="card"><div class="big">${esc(t.client)}</div><div class="m">${dayName(t.date,'es')} · ${t.a+t.n} personas · ${esc(veh(t))}${t.civ?' · Civitatis':''}<br>${r&&r.end?`${clock(r.start)} – ${clock(r.end)} · <b class="g">${fmin(durOf(t))}</b>`:'Sin terminar'}</div></div>
+  ${detalle41(t)}${r?r.segs.filter(s=>s.e).map(s=>row(s.k==='s'?(ce(s.id)||'📌'):'🚙',esc(s.n),fmin(elapsed(s)))).join(''):''}
   ${row('💵','Saldo cobrado',two_('saldo'))}${row('⛽','Gasolina',two_('gas'))}${row('🅿️','Estacionamiento',two_('est'))}${row('⭐','Propina 🔒',`<span class="p">${two_('prop')}</span>`)}
-  ${postCM(t)}<button class="btn ghost" data-a="cierre" data-id="${t.id}">✏️ Editar cierre</button>`;
+  <button class="btn ghost" data-a="cierre" data-id="${t.id}">${t.reporte?'✓ Revisar cierre':'Completar cierre'}</button>${postCM(t)}`;
 }
 /* ---------- mi pago por salida ---------- */
 const estacs=()=>[num(S.precios.est1)||20,num(S.precios.est2)||25];

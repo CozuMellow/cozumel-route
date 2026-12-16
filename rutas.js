@@ -12,15 +12,15 @@ const finNom=(t,en)=>t.fin==='ot'?(t.finN||(en?'another place':'otro lugar')):(E
 const encUrl=t=>{const g=encG(t);if(g)return `https://www.google.com/maps/dir/?api=1&destination=${g[0]},${g[1]}`;if(t.enc==='ho'&&t.encN)return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(t.encN+' Cozumel')}`;return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((t.pier||t.place||'Muelle')+' Cozumel')}`};
 /* Mi ruta. Las coordenadas de los lugares y de la carretera permanecen fijas.
    Solo desplazamos las etiquetas. La separación depende de la escala del mapa. */
-function posicionesRuta(lugares,ancho){
-  const z=ancho/332, escala=z*(1+.23*(1-z)), margen=13*escala, paso=26*escala;
+function posicionesRuta(lugares,ancho,separacion=33){
+  const z=ancho/332, escala=z*(1+.23*(1-z)), margen=21*escala, paso=separacion*escala;
   const puntos=lugares.map(({p})=>p.slice());
   const limitar=q=>{
     q[0]=Math.min(336-margen,Math.max(4+margen,q[0]));
     q[1]=Math.min(378-margen,Math.max(34+margen,q[1]));
   };
   puntos.forEach(limitar);
-  for(let vuelta=0;vuelta<36;vuelta++){
+  for(let vuelta=0;vuelta<90;vuelta++){
     let cambio=false;
     for(let i=0;i<puntos.length;i++)for(let j=0;j<i;j++){
       const a=puntos[i],b=puntos[j];
@@ -55,7 +55,7 @@ function pinesRuta(lugares,ancho,capa){
       return
     }
     lineas.push(`<g transform="${origen}"><path d="${guia}" stroke="#111637" stroke-width="2.5"/><path d="${guia}" stroke="#fff" stroke-width="1.2"/><circle r="1.9" fill="white" stroke="#331448" stroke-width=".7"/></g>`);
-    marcas.push(`<g transform="${destino}"><title>${esc(c.n)}</title><circle r="11.3" fill="#24153d" stroke="#ff65be" stroke-width="1.5"/><text y="5.4" text-anchor="middle" font-size="15">${esc(c.e||'📍')}</text></g>`)
+    marcas.push(`<g transform="${destino}"><title>${esc(c.n)}</title><path d="M0 18 Q-14 8 -14 0 A14 14 0 1 1 14 0 Q14 8 0 18" fill="#24153d" stroke="#ff65be" stroke-width="1.5"/><text y="5.4" text-anchor="middle" font-size="16">${esc(c.e||'📍')}</text></g>`)
   });
   return lineas.join('')+marcas.join('')
 }
@@ -117,7 +117,7 @@ const RT=(()=>{
   const pathLen=p=>{let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L};
   function cut(p,frac){const L=pathLen(p)*frac;let a=0,out=[p[0]];for(let i=1;i<p.length;i++){const d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(a+d>=L){const t=d?(L-a)/d:0;out.push([p[i-1][0]+(p[i][0]-p[i-1][0])*t,p[i-1][1]+(p[i][1]-p[i-1][1])*t]);return out}out.push(p[i]);a+=d}return out}
   /* flechitas que marcan hacia dónde va el recorrido */
-  function flechas(R){let o='';R.legs.forEach(l=>{const a=l.path;let acc=0,next=14;for(let i=1;i<a.length;i++){const dx=a[i][0]-a[i-1][0],dy=a[i][1]-a[i-1][1],d=Math.hypot(dx,dy);while(acc+d>=next){const k=(next-acc)/d;o+=`<path d="M-2.6,-2.4 L2.8,0 L-2.6,2.4 L-1.2,0Z" transform="translate(${(a[i-1][0]+dx*k).toFixed(1)},${(a[i-1][1]+dy*k).toFixed(1)}) rotate(${(Math.atan2(dy,dx)*180/Math.PI).toFixed(0)})" fill="#fff" stroke="#190a33" stroke-width=".5"/>`;next+=22}acc+=d}});return o}
+  function flechas(R,escala){let o='';R.legs.forEach(l=>{const a=l.path;let acc=0,next=14*escala;for(let i=1;i<a.length;i++){const dx=a[i][0]-a[i-1][0],dy=a[i][1]-a[i-1][1],d=Math.hypot(dx,dy);while(acc+d>=next){const k=(next-acc)/d;o+=`<path d="M-2.6,-2.4 L2.8,0 L-2.6,2.4 L-1.2,0Z" transform="translate(${(a[i-1][0]+dx*k).toFixed(1)},${(a[i-1][1]+dy*k).toFixed(1)}) rotate(${(Math.atan2(dy,dx)*180/Math.PI).toFixed(0)}) scale(${escala})" fill="#fff" stroke="#190a33" stroke-width=".5"/>`;next+=26*escala}acc+=d}});return o}
   /* el mapa: o = {R:ruta, prog:0..legs (null = sin avance), view, deco, arrows, extra:[svg], lw, r, mk} */
   function advance(box,R,pg,real){
     if(!box||pg==null||!R.legs.length)return;
@@ -125,6 +125,7 @@ const RT=(()=>{
     if(!svg)return;
     const entry=MREG[svg.dataset.mid];
     if(entry)entry.prog=pg;
+    svg.querySelectorAll('[data-leg41]').forEach(el=>el.classList.toggle('activo41',+el.dataset.leg41===Math.floor(pg)));
     svg.querySelectorAll('.cm-leg').forEach((el,i)=>{
       const offset=String(1-Math.min(1,Math.max(0,pg-i)));
       if(el.style.strokeDashoffset!==offset)el.style.strokeDashoffset=offset;
@@ -144,31 +145,29 @@ const RT=(()=>{
     if(!o.full)MREG[mid]=o;
     const R=o.R,v=o.view||[4,34,332,344];
     const k=o.full?Math.max(.18,Math.min(1,v[2]/332)):1;
-    let vehiculo='';let g=`<defs><filter id="glw${mid}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${2*k}"/></filter></defs>
+    let vehiculo='';let g=`<g class="mundo41"><defs><filter id="glw${mid}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${2*k}"/></filter></defs>
       <rect x="-500" y="-500" width="1400" height="1500" fill="#04214f"/>
       <image href="isla.webp" x="-70" y="-20" width="400" height="450" preserveAspectRatio="none"/>
-      ${o.deco?'<text x="203" y="126" text-anchor="middle" font-size="14" font-weight="800" fill="white" stroke="#093629" stroke-width="2.3" paint-order="stroke">Cozumel</text>':''}`;
+      ${selva41(mid)}${o.deco?'<text class="recto41" style="transform-origin:203px 126px" x="203" y="126" text-anchor="middle" font-size="14" font-weight="800" fill="white" stroke="#093629" stroke-width="2.3" paint-order="stroke">Cozumel</text>':''}`;
     g+=`<path d="${MAPA.av}" fill="none" stroke="#6e8f7d" stroke-width=".7"/>`+MAPA.roads.map(r=>`<polyline points="${r}" fill="none" stroke="#ede1a9" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`).join('');
     if(R&&R.ok){const prog=o.prog==null?0:o.prog,lw=(o.lw||2.2)*k;
-      if(o.full)R.legs.forEach(l=>{g+=`<polyline points="${pl(l.path)}" fill="none" stroke="#ff5fc4" stroke-width="${lw*2.8}" stroke-linecap="round" stroke-linejoin="round" opacity=".55" filter="url(#glw${mid})"/>`});
-      R.legs.forEach((l,i)=>{const t=Math.max(0,Math.min(1,prog-i));g+=`<polyline points="${pl(l.path)}" fill="none" stroke="#ff5fc4" stroke-width="${lw}" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>`;
-        if(o.prog!=null)g+=`<polyline class="cm-leg" pathLength="1" stroke-dasharray="1 1" style="stroke-dashoffset:${1-t}" points="${pl(l.path)}" fill="none" stroke="#39ff9c" stroke-width="${lw+1.4*k}" stroke-linecap="butt" stroke-linejoin="round"/>`;
-        if(o.full||o.flow!==false){const P=7*k;g+=`<polyline points="${pl(l.path)}" fill="none" stroke="#fff" stroke-width="${lw*.42}" stroke-linecap="round" stroke-dasharray="${1.4*k} ${P-1.4*k}" opacity=".9" class="cm-flow" style="--shift:${-P}px"/>`}});
-      if(o.arrows)g+=flechas(R);
+      const caminos=carriles41(R,k);
+      caminos.forEach((path,i)=>{
+        const color=i===caminos.length-1?'#36f6ed':'#ff50b8',t=Math.max(0,Math.min(1,prog-i)),p=pl(path);
+        g+=`<g data-leg41="${i}" class="${o.live&&Math.floor(prog)===i?'activo41':''}"><polyline points="${p}" fill="none" stroke="#200c40" stroke-width="${lw+1.6*k}" stroke-linejoin="round" opacity=".68"/><polyline points="${p}" fill="none" stroke="${color}" stroke-width="${lw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        if(o.prog!=null)g+=`<polyline class="cm-leg" pathLength="1" stroke-dasharray="1 1" style="stroke-dashoffset:${1-t}" points="${p}" fill="none" stroke="#53ffac" stroke-width="${lw+k}" stroke-linejoin="round"/>`;
+        if(o.full||o.flow!==false){const P=7*k;g+=`<polyline points="${p}" fill="none" stroke="#fff" stroke-width="${lw*.42}" stroke-linecap="round" stroke-dasharray="${1.4*k} ${P-1.4*k}" opacity=".9" class="cm-flow" style="--shift:${-P}px"/>`}
+        g+='</g>'
+      });
+      if(o.arrows)g+=flechas({legs:caminos.map(path=>({path}))},k);
       if(o.prog!=null){const i=Math.min(R.legs.length-1,Math.floor(o.prog)),t=Math.min(1,o.prog-i),c=cut(R.legs[i].path,t),q=c[c.length-1];vehiculo=o.vehiculo?coche40(o.vehiculo,k,o.posicion40||q):`<g class="cm-car" style="transform:translate(${q[0]}px,${q[1]}px)"><circle r="${9*k}" fill="#39ff9c" opacity=".25"/><text y="${5*k}" font-size="${(o.mk||13)*k}" text-anchor="middle">🚙</text></g>`}
-      {const n=R.pts.length,r=(o.r||10)*(o.full?k:Math.max(.5,Math.min(1,v[2]/332))),ids=R.ids||[],idx=[];
-       for(let i=0;i<n;i++)if(!(i===n-1&&R.pts[i]===R.pts[0]))idx.push(i);
-       const D=idx.map(i=>R.pts[i].slice());
-       for(let it=0;it<60;it++){let mv=0;for(let a=0;a<D.length;a++)for(let b2=a+1;b2<D.length;b2++){let dx=D[b2][0]-D[a][0],dy=D[b2][1]-D[a][1],d=Math.hypot(dx,dy);const m=r*2.15;if(d<m){if(d<.01){dx=Math.cos(a*2.4);dy=Math.sin(a*2.4);d=1}const k=(m-d)/2/d;D[a][0]-=dx*k;D[a][1]-=dy*k;D[b2][0]+=dx*k;D[b2][1]+=dy*k;mv=1}}if(!mv)break}
-       idx.forEach((i,j)=>{const p=R.pts[i],q=D[j],moved=Math.hypot(p[0]-q[0],p[1]-q[1])>1.2,done=o.prog!=null&&i<=o.prog,last=i===n-1,em=i===0?'⚓':last?'🏁':(CAT[ids[i-1]]&&CAT[ids[i-1]].e)||'';
-        if(moved)g+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#fff" stroke-width=".8" opacity=".8"/><circle cx="${p[0]}" cy="${p[1]}" r="1.3" fill="#fff"/>`;
-        g+=`<g data-parada="${i}"><circle cx="${q[0]}" cy="${q[1]}" r="${r}" ${i?'data-stop="'+i+'"':''} fill="${i===0?'#ffd84d':done?'#39ff9c':'#ff5fc4'}" stroke="#fff" stroke-width="1.4"/>`+(em?`<text x="${q[0]}" y="${q[1]+r*.36}" font-size="${r*1.15}" text-anchor="middle">${esc(em)}</text>`:`<text x="${q[0]}" y="${q[1]+r*.36}" font-size="${r*1.1}" font-weight="800" text-anchor="middle" fill="#190a33">${i}</text>`)
-        +(i>0&&!last?`<circle cx="${q[0]-r*.78}" cy="${q[1]-r*.78}" r="${r*.42}" fill="#190a33" stroke="#fff" stroke-width=".6"/><text x="${q[0]-r*.78}" y="${q[1]-r*.78+r*.15}" font-size="${r*.5}" font-weight="800" text-anchor="middle" fill="#fff">${i}</text>`:'')+'</g>'})}}
+      g+=gotas41(R,v,k,o.prog)
+    }
     g+=vehiculo;
     (o.extra||[]).forEach(e=>g+=e);
     if(o.lugares)g+=`<g class="cm-pines">${pinesRuta(o.lugares,v[2])}</g>`;
 
-    return `<svg viewBox="${v.join(' ')}" data-mid="${mid}" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;${o.full?'height:100%':'border-radius:14px;background:#16214f'}" role="img" aria-label="${V.v==='cliente'&&(clLang||tour(V.id)?.lang)==='en'?'Map of Cozumel':'Mapa de Cozumel'}">${g}${o.full?'':`<text x="${v[0]+v[2]-3}" y="${v[1]+v[3]-3}" font-size="5.5" text-anchor="end" fill="#9fb4d6" opacity=".8">© OpenStreetMap</text>`}</svg>`}
+    return `<svg viewBox="${v.join(' ')}" data-mid="${mid}" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;${o.full?'height:100%':'border-radius:14px;background:#16214f'}" role="img" aria-label="${V.v==='cliente'&&(clLang||tour(V.id)?.lang)==='en'?'Map of Cozumel':'Mapa de Cozumel'}">${g}</g>${o.full?'':`<text x="${v[0]+v[2]-3}" y="${v[1]+v[3]-3}" font-size="5.5" text-anchor="end" fill="#9fb4d6" opacity=".8">© OpenStreetMap</text>`}</svg>`}
   function vuelta(){let t=0;for(let k=0;k<LOOPKM;k+=.5){const s=k+.25;let i=1;while(i<LOOPS.length-1&&LOOPS[i]*F<s)i++;const q=LOOP[i];t+=.5/(enCiudad(q[0],q[1])?40:70)*60}return{km:LOOPKM,min:Math.round(t)}}
   return{vuelta,vueltaCompleta,gps2px,px2gps,enRuta,tramo,posDe,inicio,ordena,ruta,mapa,advance,LOOP,LOOPKM,F,enCiudad,POS0,KMPX,TOWN}
 })();
@@ -198,13 +197,13 @@ function mapaFull(mid){
     FZ.it=it;FZ.sel=-1;FZ.hint=L('Toca un círculo o las flechas para ver cada parada','Tap a circle or the arrows to see each stop');
     chips=`${o.vehiculo&&t?tarjeta40(t,en):''}<div class="rail40"><div class="fm-dots"  style="--n:${it.length}"><em></em>${it.map((x,k)=>`<button class="fmd ${x.c}" data-fz="${k}" aria-label="${x.n}"><i>${x.i}</i></button>`).join('')}</div>
      </div><div class="fm-card"><button class="fm-ar" data-fzs="-1" aria-label="${L('Anterior','Previous')}">‹</button><div class="fm-cc" id="fmcc"><small>${FZ.hint}</small></div><button class="fm-ar" data-fzs="1" aria-label="${L('Siguiente','Next')}">›</button></div>`}
-  el.innerHTML=`<div class="fm-top"><div class="fm-tt"><b>${tt}</b><small>${sub}</small><span class="fm-tip">${L('Toca el fondo para cerrar · Doble toque para acercar','Tap background to close · Double-tap to zoom')}</span></div><button class="fm-x" data-z="x" aria-label="${L('Cerrar','Close')}">✕</button></div>
+  el.innerHTML=`<div class="fm-top"><div class="fm-tt"><b>${tt}</b><small>${sub}</small><span class="fm-tip">${L('Toca el fondo para cerrar · Doble toque para acercar','Tap background to close · Double-tap to zoom')}</span></div></div>
    <div class="fm-stage"><div class="fm-map" id="fmmap">${RT.mapa(Object.assign({},o,{full:true,deco:true,arrows:true,view:FZ.v}))}</div>
-   <span class="fm-rose" role="img" aria-label="${L('Brújula, norte arriba','Compass, north up')}">N</span><div class="fm-ctl"><button data-z="+" aria-label="${L('Acercar','Zoom in')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-z="-" aria-label="${L('Alejar','Zoom out')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="isla" data-z="0" aria-label="${L('Toda la isla','Show entire island')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+   ${rosa41(en)}<div class="fm-ctl"><button class="contraer41" data-z="x" aria-label="${L('Contraer mapa','Exit full screen')}"><svg viewBox="0 0 24 24"><path d="M9 4v5H4m11-5v5h5M4 15h5v5m6 0v-5h5"/></svg></button><button data-z="+" aria-label="${L('Acercar','Zoom in')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-z="-" aria-label="${L('Alejar','Zoom out')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="isla" data-z="0" aria-label="${L('Toda la isla','Show entire island')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
    </div>${chips?`<div class="fm-bot">${chips}</div>`:''}<div class="fm-osm">© OpenStreetMap</div>`;
   el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',tt);
-  el.style.display='flex';el.querySelector('.fm-x')?.focus({preventScroll:true});document.documentElement.classList.add('fmopen');fzEv();cmSync(el);if(o.vehiculo)relojRuta(document);syncHist()}
-function fzSel(k){FZ.sel=k;const x=FZ.it[k],q=FZ.R.pts[x.p];if(q){const w=FZ.v0[2]/3.2,h=w*FZ.v0[3]/FZ.v0[2];fzSet([q[0]-w/2,q[1]-h/2,w,h],true)}
+  el.style.display='flex';el.querySelector('.contraer41')?.focus({preventScroll:true});document.documentElement.classList.add('fmopen');fzEv();cmSync(el);norte41.orientar();if(o.vehiculo)relojRuta(document);syncHist()}
+function fzSel(k){FZ.seguir=false;FZ.sel=k;const x=FZ.it[k],q=FZ.R.pts[x.p];if(q){const w=FZ.v0[2]/3.2,h=w*FZ.v0[3]/FZ.v0[2];fzSet([q[0]-w/2,q[1]-h/2,w,h],true)}
   const cc=document.getElementById('fmcc');if(cc)cc.innerHTML=`<i class="${x.c}">${x.i}</i><span><b>${x.n}</b><small>${x.d}</small></span>`;
   document.querySelectorAll('#fullmap .fmd').forEach((b,j)=>{b.classList.toggle('on',j===k);b.classList.toggle('ya',j<k);
     if(j===k){const rail=b.closest?.('.rail40');if(rail)rail.scrollTo({left:b.getBoundingClientRect().left-rail.getBoundingClientRect().left+rail.scrollLeft+(b.offsetWidth-rail.clientWidth)/2,behavior:'smooth'})}})}
@@ -225,12 +224,12 @@ function fzSet(v,redo){const ancho=FZ.v[2];FZ.v=fzClamp(v);const m=document.getE
     if(ancho!==FZ.v[2])pinesRuta(FZ.o.lugares,FZ.v[2],svg.querySelector('.cm-pines'));
     return
   }
-  if(redo){m.innerHTML=RT.mapa(Object.assign({},FZ.o,{full:true,deco:true,arrows:true,view:FZ.v}));cmSync(m);if(FZ.o.vehiculo)relojRuta(document);return}
-  const sv=m.querySelector('svg');if(sv)sv.setAttribute('viewBox',FZ.v.join(' '))}
+  if(redo){m.innerHTML=RT.mapa(Object.assign({},FZ.o,{full:true,deco:true,arrows:true,view:FZ.v}));cmSync(m);norte41.orientar();if(FZ.o.vehiculo)relojRuta(document);return}
+  const sv=m.querySelector('svg');if(sv)sv.setAttribute('viewBox',FZ.v.join(' '));norte41.revisar()}
 let fzT=0;const fzLater=()=>{clearTimeout(fzT);fzT=setTimeout(()=>{if(FZ)fzSet(FZ.v,true)},180)};
 function fzZoom(f,cx,cy){const v=FZ.v;if(cx==null){cx=v[0]+v[2]/2;cy=v[1]+v[3]/2}const w=v[2]/f,h=v[3]/f;fzSet([cx-(cx-v[0])/f,cy-(cy-v[1])/f,w,h]);fzLater()}
 function fzUnit(){const m=document.getElementById('fmmap'),r=m.getBoundingClientRect(),v=FZ.v,u=Math.max(v[2]/r.width,v[3]/r.height);return{r,u,ox:(r.width-v[2]/u)/2,oy:(r.height-v[3]/u)/2}}
-function fzPt(x,y){const{r,u,ox,oy}=fzUnit(),v=FZ.v;return[v[0]+(x-r.left-ox)*u,v[1]+(y-r.top-oy)*u]}
+function fzPt(x,y){const{r,u,ox,oy}=fzUnit(),v=FZ.v;const [dx,dy]=norte41.vector((x-r.left-ox)*u-v[2]/2,(y-r.top-oy)*u-v[3]/2);return[v[0]+v[2]/2+dx,v[1]+v[3]/2+dy]}
 function fzEv(){const m=document.getElementById('fmmap');if(!m)return;
   const sesion=FZ;
   let last=null,inicio=null,prevTap=null;
@@ -254,10 +253,10 @@ function fzEv(){const m=document.getElementById('fmmap');if(!m)return;
       if(Math.hypot(e.clientX-inicio.x,e.clientY-inicio.y)<8)return;
       inicio=null;cancelar()
     }
-    const prev=FZ.pts.get(e.pointerId);FZ.pts.set(e.pointerId,[e.clientX,e.clientY]);
-    if(FZ.pts.size===1){const{u}=fzUnit(),v=FZ.v;fzSet([v[0]-(e.clientX-prev[0])*u,v[1]-(e.clientY-prev[1])*u,v[2],v[3]])}
+    if(FZ.seguir){FZ.seguir=false;norte41.orientar()}const prev=FZ.pts.get(e.pointerId);FZ.pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(FZ.pts.size===1){const{u}=fzUnit(),v=FZ.v;const [dx,dy]=norte41.vector(e.clientX-prev[0],e.clientY-prev[1]);fzSet([v[0]-dx*u,v[1]-dy*u,v[2],v[3]])}
     else if(FZ.pts.size===2){const[a,b]=[...FZ.pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2];
-      if(last&&d>0&&last.d>0){const p=fzPt(c[0],c[1]),f=d/last.d,v=FZ.v;const{u}=fzUnit();let nv=[p[0]-(p[0]-v[0])/f,p[1]-(p[1]-v[1])/f,v[2]/f,v[3]/f];nv[0]-=(c[0]-last.c[0])*u;nv[1]-=(c[1]-last.c[1])*u;fzSet(nv)}
+      if(last&&d>0&&last.d>0){const p=fzPt(c[0],c[1]),f=d/last.d,v=FZ.v;const{u}=fzUnit();let nv=[p[0]-(p[0]-v[0])/f,p[1]-(p[1]-v[1])/f,v[2]/f,v[3]/f];const [dx,dy]=norte41.vector(c[0]-last.c[0],c[1]-last.c[1]);nv[0]-=dx*u;nv[1]-=dy*u;fzSet(nv)}
       last={d,c}}});
   const up=e=>{
     if(FZ!==sesion||!FZ.pts.delete(e.pointerId))return;

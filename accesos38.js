@@ -101,7 +101,7 @@ async function acceso38(d){
  if(op==='chat'){V={v:'buzon',persona:p.id};render();return}
  if(op==='share'){
   const url=enlace38(a);
-  modalCM('Acceso · '+p.n,`<div class="c"><img width="210" src="${qrImg(url)}" alt="QR de acceso"><p>PIN · ${a.pin}</p><small>Comunícalo por otro medio.</small></div>${btnCM('copiar38','Copiar liga','data-id="'+p.id+'"')}<a class="btn" href="https://wa.me/?text=${encodeURIComponent('Tu panel de salidas · '+url)}" target="_blank" rel="noopener">${ICW} WhatsApp</a>`,null);return
+  modalCM('Acceso · '+p.n,`<div class="c"><img width="210" src="${qrImg(url)}" alt="QR de acceso"><p>PIN · ${a.pin}</p><small>Comunícalo por otro medio.</small></div>${btnCM('copiar38','Copiar liga','data-id="'+p.id+'"')}<a class="btn" href="https://wa.me/${numeroJrc(p.wa)||''}?text=${encodeURIComponent('Tu panel de salidas · '+url)}" target="_blank" rel="noopener">${ICW} WhatsApp</a>`,null);return
  }
  if(!p.activo&&op!=='delete'){toast('Activa el guía primero');return}
  if(a&&!confirm('¿'+({new:'Regenerar la liga y el PIN',delete:'Eliminar este acceso',toggle:a.on?'Desactivar el acceso':'Reactivar el acceso'})[op]+' de '+p.n+'?'))return;

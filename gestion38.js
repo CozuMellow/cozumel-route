@@ -2,7 +2,7 @@
 const nombres38='Sergio Tania Ricardo Jordi Kevin Katty John Miguel Fernando Amado Pastor Rocky Jorge'.split(' ');
 const guias38=()=>S.datos?.guias||nombres38.map((n,i)=>({id:'g'+i,n,activo:true,yo:n==='Fernando'}));
 const flota38=()=>S.datos?.flota||Object.entries(UNIDADES).flatMap(([tipo,l])=>l.map((n,i)=>({id:tipo+i,n,tipo,estado:'libre'})));
-const personas38=()=>[...guias38().filter(x=>!x.yo),{id:'taxi31',n:'Taxi 31',activo:true}];
+const personas38=()=>[...guias38().filter(x=>!x.yo),{id:'taxi31',n:'Taxi 31',wa:S.datos?.waTaxi||'',activo:true}];
 const asignado=t=>isT(t)?'taxi31':isJ(t)?t.guiaId||'':'';
 const externo=t=>!!(t&&(isJ(t)||isT(t)));
 const guiaDe=t=>!t?'':!externo(t)?'Fernando':isT(t)?'Taxi 31':t.guiaNombre||'';
@@ -60,7 +60,7 @@ function ficha38(d){
  const t=S.tours.filter(t=>f?t.unidadId===x.id||t.unidad===x.n&&!!x.n:t.guiaId===x.id);
  let foto=x.f||'';
  const campos=f?selCM('tipo','Categoría',Object.entries(TIPOS),x.tipo)+fld('color','Color',x.color)+fld('cap','Pasajeros',x.cap,'number','step="1"')+selCM('estado','Disponibilidad',[['libre','Disponible'],['taller','En mantenimiento'],['baja','Fuera de servicio']],x.estado):
- fld('wa','WhatsApp opcional',x.wa,'tel')+fld('idiomas','Idiomas',x.idiomas)+(x.yo?'':selCM('activo','Estado',[['si','Activo'],['no','Inactivo']],x.activo?'si':'no'));
+ telefono41('wa','WhatsApp opcional',x.wa)+fld('idiomas','Idiomas',x.idiomas)+(x.yo?'':selCM('activo','Estado',[['si','Activo'],['no','Inactivo']],x.activo?'si':'no'));
  const persist=l=>{(S.datos??={})[f?'flota':'guias']=l};
  const dialog=modalCM(f?'Vehículo':'Guía',fld('n',f?'Nombre del vehículo':'Nombre',x.n,'text','required maxlength="60"')+campos+'<label>Foto opcional<input type="file" accept="image/*"></label>'+(!f?t.map(r=>`<small>${esc(r.date+' · '+r.client+' · '+r.estado)}</small>`).join('<br>'):''),v=>{
   v.n=v.n.trim();if(!v.n||list.some(o=>o.id!==x.id&&normal38(o.n)===normal38(v.n)))return 'Escribe un nombre único';

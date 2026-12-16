@@ -138,13 +138,14 @@ const closedCM=t=>{const v=t.vence??venceDe(t);return !!(t.cerrada||t.estado==='
 const driveOK=s=>/^https:\/\/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/[\w-]+(?:[?#][^\s]*)?$/.test(s||'');
 let memories=null,stopMemory;
 function watchMemory(key){
- if(typeof stopMemory==='function')stopMemory();stopMemory=API.watchPub(key+'_mem',o=>{memories=o?.t||null;if(V.expirada)pintaCerrada();else if(S.tours.length)repinta()},()=>{memories=null;stopMemory=null;if(V.expirada)pintaCerrada();else if(S.tours.length)repinta()})
+ if(typeof stopMemory==='function')stopMemory();stopMemory=API.watchPub(key+'_mem',o=>{memories=o?.t||null;if(V.expirada)pintaCerrada();else if(S.tours.length)repinta()},()=>{memories={estado:'error'};stopMemory=null;if(V.expirada)pintaCerrada();else if(S.tours.length)repinta()})
 }
 function publicGallery(t){
  const g=t.galeria||{hasta:addDays(t.date||today(),29)};
  const datos={vence:endOfDay(g.hasta),url:g.url||"",marca:{quien:quienDe(t)}};
- const visible=t.fotos&&g.publica&&driveOK(g.url)&&datos.vence>Date.now()&&t.estado==='terminado';
- const pending=t.fotos&&t.estado==='terminado'&&datos.vence>Date.now();
+ const visible=estadoFotos(t)==='live';
+ datos.estado=estadoFotos(t);
+ const pending=visible||estadoFotos(t)==='wait'&&t.estado==='terminado'&&datos.vence>Date.now();
  if(!visible)datos.url='';
  if(!pending)datos.vence=0;
  const key=galleryKey(t),value=JSON.stringify(datos);
@@ -155,7 +156,10 @@ function publicGallery(t){
 function galleryCM(t,en){
  const g=CLIENTE?memories:t?.galeria?.publica&&t.fotos?{url:t.galeria.url,vence:endOfDay(t.galeria.hasta)}:null;
  const L=(a,b)=>en?b:a;
- if(!g||!driveOK(g.url)||Date.now()>=g.vence)return t?.fotos&&!closedCM(t)?`<div class="card">📸 CozuMellow Memories · ${L('Preparando tus recuerdos gratuitos','Preparing your free photos and videos')}</div>`:'';
+ if(g?.estado==='expired'||g?.url&&Date.now()>=g.vence||!CLIENTE&&t&&estadoFotos(t)==='expired')return '<div class="card">'+L('Disponibilidad finalizada','Photo access has ended')+'</div>';
+ if(CLIENTE&&g?.estado==='error')return t?.fotos?'<div class="card">'+L('No se pudo consultar la galería. Vuelve a abrir la liga.','Gallery unavailable. Please reopen the link.')+'</div>':'';
+ if(CLIENTE&&!g&&t?.fotos)return '<div class="card">'+L('Consultando disponibilidad de fotos…','Checking photo availability…')+'</div>';
+ if(!g||!driveOK(g.url))return (g?.estado==='wait'||t?.fotos&&finVista(t)&&!closedCM(t))?`<div class="card">📸 CozuMellow Memories · ${L('Preparando tus recuerdos gratuitos','Preparing your free photos and videos')}</div>`:'';
  return `<details class="card cm-mem"><summary>📸 ${L('Ver mis fotos y videos','View my photos & videos')}</summary><h3>CozuMellow Memories</h3>
  <p>${externo(t)?L('Tus fotos y videos son gratis.','Your photos and videos are free.'):L('Un regalo de tu guía. Tus fotos y videos son gratis. Si quieres agradecer este detalle, puedes invitarme un café.','A gift from your guide. Your photos and videos are free. If you’d like to say thanks, you can buy me a coffee.')}</p>
  ${cmCafe(en,t)}<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(g.url)}">${L('Abrir mis recuerdos','Open my memories')} ↗</a><small>${L('Disponible hasta','Available through')} ${new Date(g.vence-1).toLocaleDateString(en?'en-US':'es-MX',{timeZone:'America/Cancun'})}</small></details>`
@@ -166,15 +170,6 @@ function guiaFinal(en){
  <a class="btn" href="${GUIA}" target="_blank" rel="noopener">${en?'Explore Cozumel':'Explorar Cozumel'}</a>${btnCM('guiaShare',en?'Share guide':'Compartir guía','','btn ghost')}</div>`
 }
 const finVista=t=>t.estado==='terminado'||t.run?.end||closedCM(t);
-function memoriaPanel(t){
- const g=t.galeria||{};
- return `<details class="card" ${t.fotos?'open':''}><summary>📸 CozuMellow Memories</summary>
- <p>${g.publica?'Publicación programada al terminar · hasta '+esc(g.hasta):'Sin publicar'}</p>
- ${btnCM('galleryAdmin','Configurar carpeta','data-id="'+t.id+'"')}
- ${driveOK(g.url)?`<a href="${esc(g.url)}" target="_blank" rel="noopener">Probar carpeta ↗</a>`:''}
- ${t.fotos?['Carpeta creada','Fotos subidas','Cliente avisado','Acceso retirado en Drive'].map((l,i)=>marcaCM(t,'foto'+i,l)).join(''):''}
- ${t.estado==='terminado'&&g.publica?btnCM('photoMsg',ICW+' Fotos listas','data-id="'+t.id+'"'):''}</details>`
-}
 function marks(t){return t.tareas||{}}
 function marcaCM(t,k,l){
  const ok=marks(t)[k];return btnCM('marca',(ok?'✓ ':'○ ')+l+(ok?' · '+cuando(ok):''),`data-id="${t.id}" data-k="${k}"`,'li ck2 '+(ok?'ok':''))
@@ -189,11 +184,11 @@ function entregar(t){
  return btnCM('entregar',marks(t).efectivo?'✓ Entregado a '+esc(t.recibe)+' · '+cuando(marks(t).efectivo)+' · '+efectivo(t):'💵 Entregar '+efectivo(t),'data-id="'+t.id+'"','btn ghost')
 }
 function finalTareas(t){
- return marcaCM(t,'destino','Cliente en destino')+marcaCM(t,'devolver','Vehículo entregado')+marcaCM(t,'neveraFin','Nevera entregada')+entregar(t)+btnCM('cierre',t.reporte?'✓ Reporte completado · '+cuando(t.reporte):'📋 Completar reporte','data-id="'+t.id+'"','btn ghost')+memoriaPanel(t)
+ return btnCM('cierre',t.reporte?'✓ Revisar cierre':'📋 Completar cierre','data-id="'+t.id+'"','btn ghost')+memoriaPanel(t)
 }
 function postCM(t){
  if(t.estado!=='terminado')return '';
- return `<details class="card"><summary>${t.reporte?'✓ Reporte completado':'📋 Reporte pendiente'} · Entregas y liga</summary>${finalTareas(t)}${vigencia(t)}${btnCM('finLiga',t.cerrada?'Reactivar liga':'🔒 Cerrar liga del cliente','data-id="'+t.id+'"','btn ghost')}</details>`
+ return (V.v==='detalle'?'':finalTareas(t))+vigencia(t)+btnCM('finLiga',t.cerrada?'Reactivar liga':'🔒 Cerrar liga del cliente','data-id="'+t.id+'"','btn ghost')
 }
 function vigencia(t){
  const v=venceDe(t);
@@ -218,12 +213,12 @@ function alertasCM(){
   if(!t.cerrada&&v>Date.now()&&v-Date.now()<864e5)arr.push('Liga próxima a vencer');
   if(restoCM(t))arr.push('Falta cobrar');
   if(t.estado==='terminado'){
-   if(!t.reporte)arr.push('Reporte pendiente');
+   if(!t.reporte)arr.push('Cierre pendiente');
    if(cobrado(t)&&!marks(t).efectivo)arr.push('Entregar efectivo');
    if(t.tareas?.vehiculo&&!marks(t).devolver)arr.push('Entregar vehículo');
-   if(t.fotos&&!g?.publica)arr.push('Fotos pendientes');
-   if(g?.publica&&endOfDay(g.hasta)<Date.now()+2*864e5&&!marks(t).foto3)arr.push('Revisar acceso en Drive');
-   if(t.pideReview&&!S.resenas?.some(r=>r.tour===t.id))arr.push('Verificar reseña')
+   if(estadoFotos(t)==='wait')arr.push('Fotos pendientes');
+   if(t.fotos&&g?.publica&&endOfDay(g.hasta)<Date.now()+2*864e5&&!marks(t).foto3)arr.push('Revisar acceso en Drive');
+   if(t.pideReview&&propios(t)&&!bonosRes().some(r=>r.date===t.date))arr.push('Verificar reseña')
   }
   if(arr.length)out.push(btnCM('open',esc(first(t))+' · '+arr.join(' · '),'data-id="'+t.id+'"','li ck2'))
  }
@@ -252,14 +247,7 @@ Object.assign(A,{
  copyReview:()=>{comparteCM(enlaceReview(sel().lang==='en'));return false},
  markReview:()=>{const t=sel();t.pideReview=t.pideReview?0:Date.now();t.soloMarca=!!t.pideReview},
  autoReview:()=>{const t=sel();t.autoReview=!t.autoReview},
- galleryAdmin:d=>{const t=tour(d.id),g=t.galeria||{};
- modalCM('CozuMellow Memories',selCM('estado','Visibilidad',[['off','Desactivada'],['wait','En preparación'],['on','Publicar al terminar']],g.publica?'on':t.fotos?'wait':'off')+
- fld('url','Carpeta individual de Google Drive',g.url,'url')+fld('hasta','Disponible hasta',g.hasta||addDays(today(),29),'date')+
- '<p>Solo lectura. Quien tenga la liga podrá abrir la carpeta. Al vencer, retira también el permiso en Drive.</p>',v=>{
- if(v.url&&!driveOK(v.url.trim()))return 'Usa una liga de carpeta de drive.google.com';
- if(v.estado==='on'&&(!v.url||!(endOfDay(v.hasta)>Date.now())))return 'Revisa la carpeta y la fecha';
- t.fotos=v.estado!=='off';t.galeria={url:v.url.trim(),hasta:v.hasta,publica:v.estado==='on'}
- });return false},
+ galleryAdmin:d=>{carpeta41(tour(d.id));return false},
  photoMsg:d=>{const t=tour(d.id);if(endOfDay(t.galeria.hasta)>Date.now())open('https://wa.me/?text='+encodeURIComponent(personaliza(t,plantillaBase().at(-1),t.lang||'en')),'_blank','noopener');return false},
  plazo:d=>{const t=tour(d.id);modalCM('Vigencia',selCM('dur','Desde el día del tour',[...DURA,['fecha','Fecha personalizada']],t.hasta?'fecha':t.dura||'1')+fld('hasta','Fecha personalizada (hora de Cozumel)',t.hasta||today(),'date'),v=>{
  if(v.dur==='fecha'&&!v.hasta)return 'Selecciona una fecha';t.hasta=v.dur==='fecha'?v.hasta:'';t.dura=v.dur==='fecha'?'1':v.dur});return false},

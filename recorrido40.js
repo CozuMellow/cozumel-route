@@ -70,7 +70,14 @@ function pintar40(t,R,raiz,mp,en){
   }
  };
  pintar(mp);
- if(raiz===document&&FZ?.o.live){FZ.o.prog=z.pg;FZ.o.posicion40=z.q;pintar(document.getElementById('fmmap'))}
+ if(raiz===document&&FZ?.o.live){
+  const boton=document.querySelector('#fullmap [data-a="centrar40"]');
+  if(boton)boton.textContent=FZ.seguir?L('Dejar de seguir','Stop following'):L('◎ Seguir','◎ Follow');
+  if(FZ.seguir&&!FZ.pts.size){
+   const pin=mp.querySelector('.movil40'),q=z.q||pin?.style.transform.match(/-?[\d.]+/g)?.map(Number);
+   if(q){const [,,w,h]=FZ.v;fzSet([q[0]-w/2,q[1]-h/2,w,h])}
+  }
+  seguir41(z);FZ.o.prog=z.pg;FZ.o.posicion40=z.q;pintar(document.getElementById('fmmap'))}
  const escribe=(sel,v)=>raiz.querySelectorAll(sel).forEach(el=>{if(el.textContent!==v)el.textContent=v});
  escribe('[data-gps-label]',estado);escribe('[data-gps-dest]',L('Siguiente · ','Next · ')+nombre);
  escribe('[data-gps-eta]',detalle);
@@ -91,7 +98,7 @@ function centrar40(){
 }
 A.centrar40=()=>{
  const svg=document.querySelector('[data-tm="mapa"] svg[data-mid]');
- if(svg){mapaFull(svg.dataset.mid);relojRuta(document);centrar40()}
+ if(svg){norte41.detener();mapaFull(svg.dataset.mid);FZ.seguir=true;relojRuta(document);centrar40()}
  return false
 };
 function tema40(c,i){

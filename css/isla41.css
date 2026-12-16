@@ -1,0 +1,90 @@
+/* Panel privado */
+#app .cm-brand.cab41{position:relative;isolation:isolate;min-height:76px;justify-content:center;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#16052edf,#450d5d94 61%,#0bd6db30),url(../img/faro.webp) center 64%/cover;box-shadow:inset 0 -1px #7fffe877}
+.cab41:before,.camino::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;border-radius:inherit;background:radial-gradient(circle at 32% 20%,#fff 0 .65px,transparent 1px) 0 0/51px 63px,radial-gradient(circle at 80% 40%,#bbffff .6px,transparent 1.4px) 0 0/99px 45px;opacity:.42}
+#app .cab41 strong{font-size:clamp(21px,6.1vw,30px);text-shadow:0 1px 5px #160328,0 0 14px #cd87ff}
+#app .cab41 .bell41{position:absolute;right:7px;width:40px;height:40px;padding:7px;justify-content:center}
+#app .bell41 b{position:absolute;right:-3px;top:-7px;background:#ff429e;padding:2px 5px;font:800 12px system-ui}
+.tel41{margin:12px 0;display:grid;gap:5px}
+.tel41>div{display:grid;grid-template-columns:105px minmax(0,1fr);gap:8px}
+.tel41 :is(input,select){width:100%;min-width:0;font-size:16px;padding-inline:9px}
+.tel41 small{color:#81ffe5}
+.tel41:has(input:invalid) small{color:#ffcf70}
+#app .mem41{display:block;margin:5px 0;font-size:13px;font-weight:600;color:#d0badb;white-space:normal}
+#app .mem41.live{color:#6efdd0}
+#app .mem41.wait,#app .li small.y{color:#ffda7d}
+#app .mem41.expired{color:#ffa1bd}
+#app .li.tl{align-items:center;gap:7px;padding:11px}
+#app .tl .gr{overflow-wrap:anywhere}
+#app .tl .chip{padding:0;width:40px;height:42px;flex:none}
+#app [data-a=diaBono41]{justify-content:space-between;gap:10px;text-align:left}
+#app [data-a=diaBono41] b{font-size:23px;color:#57ffe7}
+#app [data-a=diaBono41] small{display:block}
+#app pre.cm-paper{overflow-wrap:anywhere}
+#app .offline41{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:20;color:#ffe49f;background:#180923f5;border:1px solid;border-radius:20px;font:600 13px system-ui;padding:7px 13px;white-space:nowrap;pointer-events:none}
+/* La guía conserva el encuadre original de cada pestaña. */
+#app:is(.p0,.p2,.cm-tour) .cm-local.guia39{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;height:auto;min-height:max-content;aspect-ratio:auto;padding:10px 12px;gap:4px;overflow:hidden;border:1px solid #fb69c3;border-radius:17px;background:linear-gradient(95deg,#14062bef,#11092886 75%,transparent),var(--escena) right center/cover;text-align:left;color:white}
+#app:is(.p0,.p2,.cm-tour) .cm-local.guia39:before,#app:is(.p0,.p2,.cm-tour) .cm-local.guia39:after{display:none}
+#app:is(.p0,.p2,.cm-tour) .cm-local.guia39 strong{max-width:calc(100% - 72px);font:bold italic clamp(14px,4vw,18px)/1.15 system-ui}
+#app:is(.p0,.p2,.cm-tour) .cm-local.guia39 p{display:block;max-width:96%;margin:0;color:#fff;font:italic 600 13px/1.25 system-ui;text-shadow:0 1px 3px #000}
+#app:is(.p0,.p2,.cm-tour) .cm-local.guia39 small{position:absolute;top:8px;right:6px;color:#ffdd6a;background:#271334dc;border:1px solid #ffcc5555;border-radius:9px;padding:4px;font:bold 10px system-ui}
+#app:is(.p0,.p2,.cm-tour) .cm-local.guia39 b{max-width:100%;background:#55fff0;border-radius:25px;padding:6px 12px;color:#10082e;font:750 14px system-ui}
+#app.cli.cm-tour .cm-status{background:linear-gradient(110deg,#150527bb,#1503229e),url(../img/estado-tour.webp) center/cover}
+#app.cm-tour .camino{--acento:#d897ff;--sombra:#1f0636b0;background:linear-gradient(115deg,#210532ef,var(--sombra)),url(../img/faro.webp) center 55%/cover;border:1px solid var(--acento);box-shadow:0 7px 18px #0d012d99;overflow-anchor:none}
+#app.cm-tour .camino[data-fase=viaje]{--acento:#5dfffa}
+#app.cm-tour .camino[data-fase=visita]{--acento:#64ffb4}
+#app.cm-tour .camino[data-fase=salida]{--acento:#ffda67}
+#app.cm-tour .camino[data-fase=fin]{--acento:#ff70c7}
+#app.cm-tour .camino .tot{color:var(--acento);font-size:clamp(25px,7vw,36px);line-height:1.12}
+.totales41,.mini41{display:flex;justify-content:space-between;gap:6px;align-items:center;padding:5px 0;flex-wrap:wrap;font:500 13px system-ui;color:#eadcf6}
+.totales41 b{color:#fff}
+.mini41{width:100%;font-size:12px;border:0;background:none;box-shadow:none}
+.mini41 b{color:#7affeb}
+#app.cm-tour .camino.chico{--sombra:#21042ede;cursor:pointer;padding:7px 11px;max-height:42svh;overflow-y:auto}
+#app.cm-tour .camino.chico :is(.fx,.cnow,.totales41,.cm-spot){display:none}
+#app.cm-tour .camino.chico .cab{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:6px}
+#app.cm-tour .chico .cab small{font:700 11px/1.18 system-ui;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#app.cm-tour .chico .cab .tot{font-size:23px!important}
+#app.cm-tour .camino .rail40{scrollbar-width:none}
+#app.cm-tour .camino .pts{display:grid;min-width:calc(var(--n)*52px);margin:1px 0;isolation:isolate}
+#app.cm-tour .camino .pts em{top:24px;background:#684274;height:5px}
+#app.cm-tour .camino .pts em u{width:var(--avance,0%);background:linear-gradient(95deg,#5bffc4,#44efff,#fff);box-shadow:0 0 8px #32ffd2;transition:width .7s linear}
+#app.cm-tour .camino .pts em b{position:absolute;left:var(--avance,0%);top:0;transform:translate(-50%,3px);font:17px system-ui;transition:left .7s linear;z-index:3;pointer-events:none;filter:drop-shadow(0 1px 2px black)}
+#app .camino:not([data-fase=viaje],[data-fase=fin]) .pts em b{display:none}
+#app.cm-tour .camino .pt{padding:0;border:0;box-shadow:none;background:none}
+#app.cm-tour .camino .pt i{background:#331849;border:2px solid #a06ab7;color:white;width:38px;height:38px;margin:7px 0;font-size:21px}
+#app.cm-tour .camino .pt.pon i{border-color:var(--acento);box-shadow:0 0 9px var(--acento);background:#501968}
+#app.cm-tour .camino .pt.pok i{border-color:#48ffce}
+#app.cm-tour .camino .pt.pok:after{content:'✓';position:absolute;top:3px;right:4%;background:#57ffd0;border-radius:50%;color:#13313b;font:bold 12px/17px system-ui;width:17px}
+#app.cm-tour .camino .pt:last-child i{border-color:#ffc96a}
+#app.cm-tour .camino.chico .mini41{padding:0 0 2px}
+/* Mapa y orientación */
+#app .mapc:has(.rosa41)::after{display:none}
+#app .mapc:has(.rosa41){position:relative;margin:0}
+#app .mapc [data-parada] *{pointer-events:visiblePainted}
+.mundo41{transform-box:view-box}
+.recto41{transform:rotate(var(--recto,0deg));transform-origin:0 0}
+#app button.rosa41,#fullmap button.rosa41{position:absolute;z-index:3;top:9px;left:9px;border:1px solid #9ef5ff;border-radius:50%;background:#180b30e8;width:48px;height:48px;padding:0;display:grid;place-items:center;color:#fff}
+.rosa41 span{display:grid;width:44px;height:44px;justify-items:center;transform:rotate(var(--giro,0deg));font:800 12px/15px system-ui}
+.rosa41 i{display:block;width:14px;height:24px;margin-top:-4px;clip-path:polygon(50% 0,100% 66%,50% 100%,0 66%);background:linear-gradient(90deg,#fff 50%,#ff59b2 50%)}
+.rosa41[aria-pressed=true]{box-shadow:0 0 12px #51fdf3}
+#fullmap .fm-ctl .contraer41{background:linear-gradient(140deg,#57136f,#952970);border:1px solid #ff9cda!important}
+#fullmap .fm-tip{animation:aviso41 6s both}
+@keyframes aviso41{0%,75%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ .cab41:before,.camino:after{animation:jrc-luz 7s ease-in-out infinite alternate}
+ .camino .pt.pon i{animation:pulsoPin41 2.3s ease-in-out infinite alternate}
+ .camino .pts em u{background-size:190% 100%!important;animation:brillo41 3s linear infinite alternate}
+ .mundo41,.recto41,.rosa41 span{transition:transform .16s linear}
+ .activo41 .cm-flow{stroke-width:1.6}
+}
+@keyframes brillo41{to{background-position:100% 0}}
+@keyframes pulsoPin41{to{filter:brightness(1.33)}}
+@media(max-height:600px){#fullmap .fm-ctl{display:grid;grid-template-columns:repeat(2,40px)}}
+#fullmap .fm-ctl button.contraer41{background:linear-gradient(145deg,#6a1967,#321142)!important}
+#app .camino .rail40{touch-action:pan-x pan-y}
+#app.cm-tour .camino.chico{touch-action:pan-x pan-y pinch-zoom}
+#app.cm-tour .camino .cab>div:first-child{min-width:0}
+#app .camino .pt:focus-visible,#app .rosa41:focus-visible{outline:2px solid #fff}
+#app .cm-brand .firma40 svg{fill:initial;stroke:none}
+@media(max-width:350px){#app .cab41 strong{font-size:18px}#app .cab41 .bell41{right:3px}}
+@media(max-height:740px){#app:is(.p0,.p2) .cm-local.guia39{gap:2px;padding:7px 9px}#app:is(.p0,.p2) .cm-local.guia39 p{font-size:12px}}
