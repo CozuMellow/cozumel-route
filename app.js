@@ -125,13 +125,6 @@ function render(){
   document.querySelectorAll('textarea.crece').forEach(crece);
   tick();const hl=document.querySelector('.hilo');if(hl)hl.scrollTop=hl.scrollHeight;restaurar38();
   if(V.v==='datos'&&sheet==='gps37')comprobar37();
-  if(V.v==='dia'){
-    const lista=document.querySelector('.reservas37'),activo=lista?.querySelector('.chip.on');
-    if(activo){
-      const r=lista.getBoundingClientRect(),c=activo.getBoundingClientRect();
-      if(c.left<r.left||c.right>r.right)lista.scrollLeft+=c.left-r.left-4
-    }
-  }
   flota();lastV=key;
   vigilaMapas();
   if(V.v==="cliente"&&!finCliente)pestanas.preparar();

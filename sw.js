@@ -1,6 +1,6 @@
 // Service worker de CozuMellow Tours: permite instalar la app y abrirla aunque falle la señal.
 // Siempre intenta la red primero; si no hay red, usa la última copia guardada.
-const CACHE = 'tours-beta-20261216-38';
+const CACHE = 'tours-beta-20261216-39';
 const FOTOS = 'tours-fotos'; // las fotos casi no cambian: se guardan aparte y no se borran al actualizar
 const BASE = [
   './js/ayuda/ligas.js', './js/ayuda/panel.js', './js/ayuda/cliente.js', './js/ayuda/centro.js', './css/ayuda.css',
