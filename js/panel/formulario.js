@@ -54,6 +54,6 @@ function sendJrc(t){
 function jrcDay(t){const j=jd(t),m=startMin(t);const st=(k,i,l)=>row(i,`${l}${j[k]?'':'<small>Toca para marcar</small>'}`,j[k]?'<span class="g">✓</span>':'',`data-a="jst" data-k="${k}"`);
   return `
   ${comBox(t,'sel')}<div class="jst">${st('enviado',ICW,'Enviado a JRC')}${st('conf','✅','Confirmado')}${st('cobrada','💵','Comisión cobrada')}</div><button class="btn ghost" data-a="jsend">${ICW} Enviar a Jeep Riders</button>`}
-function jrcHist(){const l=S.tours.filter(t=>isJ(t)&&t.estado!=='cancelado').sort((a,b)=>a.date<b.date?1:-1),pend=two(),cob=two();l.forEach(t=>{const j=jd(t);(j.cobrada?cob:pend)[j.cur]+=num(j.com)});
+function jrcHist(tours=S.tours){const l=tours.filter(t=>isJ(t)&&t.estado!=='cancelado').sort((a,b)=>a.date<b.date?1:-1),pend=two(),cob=two();l.forEach(t=>{const j=jd(t);(j.cobrada?cob:pend)[j.cur]+=num(j.com)});
   return `<div class="card"><div class="big">${l.length} para JRC</div><div class="m">Por cobrar: <b class="y">${showT(pend)}</b><br>Cobradas: <b class="g">${showT(cob)}</b></div></div>${l.map(t=>row('🤝',`${esc(t.client)}<small>${short(t.date)} · ${esc(guiaDe(t)||'Por confirmar')} · ${jd(t).fecha?esc(jd(t).fecha)+' · ':''}${jd(t).com?money(jd(t).com,jd(t).cur):'sin comisión anotada'}</small>`,jd(t).cobrada?'<span class="g">Cobrada</span>':'<span class="y">Pendiente</span>',`data-a="open" data-id="${t.id}"`)).join('')||'<p class="m c">Aún no tienes tours para JRC.</p>'}`}
 

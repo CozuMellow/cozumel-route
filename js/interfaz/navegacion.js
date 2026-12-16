@@ -11,6 +11,8 @@ function atras(){
   else if(reloj)reloj=null;
   else if(sheet){sheet=null;PK=null}
   else if(porBorrar)porBorrar=null;
+  else if(V.v==='hist'&&(V.hCard||V.hMenu))A.hCerrar();
+  else if(V.v==='detalle')V={v:'hist'};
   else if(quitar)quitar=false;
   else if(V.v==='cliente'){if(clPage!==0)clPage=0;else if(!CLIENTE)V={v:'dia'}}
   else if(V.v==='lugar'){V={v:(LD&&LD.volver)||'lugares'};LD=null}

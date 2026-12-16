@@ -3,7 +3,7 @@ const edita41=a=>((S.precios.semanas41??={})[a]??={});
 const fechaBono=r=>r.corte||r.date;
 const firmaBonos=w=>w.rs.map(x=>x.date).sort().join('|');
 const faltaCaptura=w=>w.rs.length&&registro41(w.a).capturas!==firmaBonos(w);
-const esSemana=w=>w.b===addDays(w.a,6)&&semanaCM(w.a)===w.a;
+const esSemana=w=>!w.externo&&w.b===addDays(w.a,6)&&semanaCM(w.a)===w.a;
 function estadoSemana(w){
  if(w.total&&w.pendiente<=.001)return 'Pago recibido';
  if(w.recibido)return 'Pago parcial';
@@ -21,9 +21,8 @@ function mes41(m){
  const a=m+'-01',b=new Date(Date.parse(a+'T12:00:00Z')+32*86400000).toISOString().slice(0,7)+'-01';
  return [a,addDays(b,-1)]
 }
-function reporteCM(){
- if(repMode==='mes'&&!V.individual){
-  const [a,b]=mes41(V.mes||today().slice(0,7));
+function reporteMesHist(mes){
+  const [a,b]=mes41(mes);
   const w=liquidacion(a,b,null,true);
   const pagos=pagosCM().filter(p=>p.fecha?.slice(0,7)===a.slice(0,7));
   const weeks=semanasCM().filter(x=>x.b>=a&&x.b<=b);
@@ -31,6 +30,9 @@ function reporteCM(){
     '\nSEMANAS QUE TOCAN EL MES (cortes completos)\n'+weeks.map(x=>x.a+' – '+x.b+' · '+estadoSemana(x)+' · Pendiente '+money(Math.max(0,x.pendiente),'MXN')).join('\n');
   return {w,text}
  }
+function reporteCM(){
+ if(V.v==='hist'&&hv==='rep')return consultaHist.reporte();
+ if(repMode==='mes'&&!V.individual)return reporteMesHist(V.mes||today().slice(0,7));
  const t=V.individual?tour(V.individual):null;
  const a=t?t.date:repMode==='dia'?S.day:V.semana||range('sem')[0],b=t||repMode==='dia'?a:addDays(a,6);
  const w=liquidacion(a,b,t?.id);
@@ -67,23 +69,24 @@ function chequeo41(w){
  (w.rs.length?btnCM('capturas41',(faltaCaptura(w)?'○ ':'✓ ')+'Capturas enviadas a Aremi','data-a41="'+a+'"','li ck2 '+(faltaCaptura(w)?'':'ok')):'')}
  ${r.enviado?'<p>✓ Envío confirmado · '+cuando(r.enviado)+'</p>':''}</section>`
 }
-function previewCM(){
+function previewCM(hist=false){
  const {w,text}=reporteCM(),sem=esSemana(w),attr='data-a41="'+w.a+'"';
  const btn=(k,l)=>btnCM('periodoCM',l,'data-k="'+k+'"','chip '+((V.individual?'dia':repMode)===k?'on':''));
- return topBar('Reporte para Jeep Riders','hist')+`<div class="chips mid">${btn('dia','Día')}${btn('sem','Semana')}${btn('mes','Mes')}</div>
- ${sem?chequeo41(w):repMode==='mes'?'<input type="month" aria-label="Mes del reporte" id="mes41" value="'+w.a.slice(0,7)+'">':''}
- ${sem&&!w.fijo?w.l.filter(t=>!t.reporte).map(t=>btnCM('cierre','Completar · '+esc(first(t)),'data-id="'+t.id+'"')).join(''):''}
- <pre class="card cm-paper">${esc(text)}</pre><small>Solo se comparte el recuadro. Adjunta las capturas en WhatsApp.</small>
+ return (hist?'':topBar('Reporte para Jeep Riders','hist')+`<div class="chips mid">${btn('dia','Día')}${btn('sem','Semana')}${btn('mes','Mes')}</div>`)+`
+ ${btnCM('hCopiar','Copiar reporte','','btn ghost')}
  ${btnCM('waInforme41',ICW+' Enviar por WhatsApp','','btn')}
+ ${sem?chequeo41(w):!hist&&repMode==='mes'?'<input type="month" aria-label="Mes del reporte" id="mes41" value="'+w.a.slice(0,7)+'">':''}
+ ${sem&&!w.fijo?w.l.filter(t=>!t.reporte).map(t=>btnCM('cierre','Completar · '+esc(first(t)),'data-id="'+t.id+'"')).join(''):''}
+ <b>Vista previa</b><pre class="card cm-paper">${esc(text)}</pre><small>Solo se comparte el recuadro.${sem?' Adjunta las capturas en WhatsApp.':''}</small>
  <div class="chips wrap">${sem&&!w.fijo?btnCM('enviado41',registro41(w.a).enviado?'Deshacer envío marcado':'Marcar como enviado',attr):''}
- ${sem&&w.pendiente>0?btnCM('pagoCM','Registrar depósito','data-fecha="'+w.a+'"'):''}${btnCM('go','Pagos','data-v="pagos"')}</div>
+ ${sem&&w.pendiente>0?btnCM('pagoCM','Registrar depósito','data-fecha="'+w.a+'"'):''}${w.externo?'':btnCM('go','Pagos','data-v="pagos"')}</div>
  <details class="card"><summary>Otros formatos</summary>${btnCM('textoCM','Texto')}${btnCM('imagenCM','Imagen')}${btnCM('pdfCM','PDF')}</details>`
 }
 function listo41(w){
  return !esSemana(w)||!!w.fijo||!faltaCaptura(w)||confirm('Falta confirmar las capturas de las reseñas. ¿Continuar de todos modos?')
 }
 document.addEventListener('change',e=>{if(e.target.id==='mes41'&&e.target.value){V.mes=e.target.value;render()}});
-function acciones41(){Object.assign(A,{
+function acciones41(){consultaHist.init();Object.assign(A,{
  bonos41:d=>{V={v:'resenas',semana:d.a41}},
  diaBono41:d=>{
   const l=S.tours.filter(t=>propios(t)&&t.date===d.date);if(!l.length)return false;

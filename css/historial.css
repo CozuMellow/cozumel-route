@@ -1,0 +1,32 @@
+/* El encabezado permanece visible al consultar listas largas. */
+#app:has(>.hHead){padding-top:0;gap:0}
+#app>.hHead{position:sticky;top:0;z-index:6;background:linear-gradient(#150927,#23052f);padding:env(safe-area-inset-top) 0 9px;border-bottom:1px solid #713881}
+#app .hHead .top{border:0;padding:6px 0}
+.hHead .top>span,.hHead nav,.hPeriods,.hDates,.hName,.hBadges{display:flex;align-items:center;gap:6px}
+.hHead nav,.hPeriods{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#app .hHead .chip,#app .hPeriods .chip,#app .hDates .chip{min-width:0;min-height:42px;padding:5px 2px;font-size:clamp(12px,3.55vw,15px);line-height:1.15}
+#app .hHead [data-k=rep]{border-color:#31eeda;color:#74fff2;background:#073845}
+#app .hHead [data-k=rep].on{background:linear-gradient(105deg,#3cffd7,#20dff9);color:#120829}
+#app .hBody,.hModal{display:flex;flex-direction:column;gap:8px;min-width:0;padding-top:10px}
+.hBody>*,.hModal>*{flex:none;min-width:0}
+.hFilt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#app .hBody select,#app .hBody input{min-width:0;width:100%;min-height:43px;padding:6px 8px;margin:0;line-height:1.25;font-size:clamp(12px,3.55vw,15px);color-scheme:dark}
+.hFilt label{min-width:0;display:grid;gap:4px}
+#app .hBody .hTour{position:relative;padding:9px 10px;cursor:pointer}
+#app .hTour .hName{background:none;border:none;box-shadow:none;justify-content:space-between;padding:0;flex-wrap:wrap;min-height:25px;text-align:left;font-size:16px;color:white;width:100%;margin-bottom:4px}
+.hName span{font-size:13px;color:#73fbeb}
+.hBadges{flex-wrap:wrap;gap:3px 9px;line-height:1.2;margin-top:4px}
+#app .hBadges .liga-ayuda{margin:0}
+#app .hBody .hDots{width:42px;align-self:flex-start;color:#79f9fe}
+#app .hBody .hCard{width:100%;text-align:left;font-size:14px;min-height:56px;gap:7px}
+.hCard b{color:#70ffea;text-align:right;max-width:46%;font-size:13px;overflow-wrap:anywhere}
+.hCard .gr{flex:1;min-width:0;overflow-wrap:anywhere}
+.hCard>span:first-child{font-size:19px}
+#app .hDates .chip{min-width:42px;font-size:20px}
+#app .hDates .chip:nth-child(2){flex:1;font-size:14px}
+#app .hPeriods:has([data-k=rango]){grid-template-columns:1fr 1.3fr 1fr 2fr;gap:4px}
+#app .hPeriods:has([data-k=rango]) .chip{font-size:clamp(11px,3.25vw,14px)}
+#app .hBody .cm-paper{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;max-width:100%;font:14px/1.5 system-ui}
+#app .hModal{overscroll-behavior:contain;z-index:210;max-height:85dvh;overflow-y:auto}
+#app .hModal .top{background:#300d43;position:sticky;top:-10px;z-index:1;flex-wrap:nowrap;overflow-wrap:anywhere}
+body:has(.hModal){overflow:hidden}
