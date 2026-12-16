@@ -1,7 +1,7 @@
 /* Herramientas del recorrido. Solo se publica la selección explícita de pubDe. */
-const operador=t=>t.operador||((isT(t)||t.agencia&&!t.civ&&!isJ(t)&&!/jeep riders/i.test(t.agencia))?'propio':'jeep');
+const operador=t=>isT(t)?'propio':'jeep';
 const jeep=t=>operador(t)==='jeep';
-const empresa=t=>jeep(t)?'Jeep Riders Cozumel':'CozuMellow';
+const empresa=t=>jeep(t)?'Jeep Riders Cozumel':'CozuMellow Tour Guide';
 const gracias=(t,en)=>en?'Thank you for choosing '+empresa(t)+'!':'¡Gracias por elegir '+empresa(t)+'!';
 const btnCM=(a,title,attrs='',cls='chip')=>`<button type="button" class="${cls}" data-a="${a}" ${attrs}>${title}</button>`;
 const fld=(name,title,v='',type='text',extra='')=>`<label>${title}<input name="${name}" type="${type}" value="${esc(v??'')}" ${type==='number'?'min="0" step="0.01" inputmode="decimal"':''} ${extra}></label>`;
@@ -39,7 +39,7 @@ function opcionesExtra(t){
  }).join('')}</div><small>🟡 Menos de 15 min libres · 🔴 Excede el tiempo</small>`:''}</details>`
 }
 function ajustesTour(t){
- return `<div class="card"><label>Empresa operadora<select data-d="operador"><option value="jeep" ${jeep(t)?'selected':''}>Jeep Riders Cozumel</option><option value="propio" ${!jeep(t)?'selected':''}>Particular / otra · CozuMellow</option></select></label>
+ return `<div class="card">
  <div class="chips wrap">${btnCM('civCM','Reserva Civitatis','',t.civ?'chip on':'chip')}${btnCM('fotoCM','📸 CozuMellow Memories','',t.fotos?'chip on':'chip')}</div>
  <label>Saldo por cobrar · 0 si está pagado<input type="number" min="0" inputmode="decimal" data-d="pendiente" value="${esc(t.pendiente||'')}" placeholder="0"></label>
  <div class="chips wrap">${['USD','MXN'].map(m=>btnCM('divCM',m,'data-m="'+m+'"',(t.divisa||'USD')===m?'chip on':'chip')).join('')}${btnCM('porCM',t.porPersona?'Por persona':'Total del grupo')}</div></div>`
@@ -53,7 +53,7 @@ function avisoSaldo(t,en){
 }
 function solicitud(t,en){
  const E=(a,b)=>en?b:a;
- return `<p>${E('¿Cómo fue tu experiencia con','How was your experience with')} ${empresa(t)}?</p><p>${E('Tu opinión sincera me ayuda mucho. Si puedes, menciona a tu guía, Fernando.','Your honest feedback helps me. Please mention your guide, Fernando, if you can.')}</p>${cmResena(en)}`
+ return `<p>${E('¿Cómo fue tu experiencia con','How was your experience with')} ${empresa(t)}?</p><p>${!guiaDe(t)||isT(t)?E('Gracias por tu opinión.','Thank you for your feedback.'):E('Tu opinión sincera me ayuda mucho. Si puedes, menciona a tu guía, Fernando.','Your honest feedback helps me. Please mention your guide, Fernando, if you can.').replace('Fernando',esc(guiaDe(t)))}</p>${cmResena(en,t)}`
 }
 let recordada='',popupCM='';
 function relojCM(){
@@ -68,16 +68,17 @@ function relojCM(){
    return
  }
  if(!ready)return;
- const t=S.tours.find(isLive);if(!t||t.pideReview||t.cerrada)return;
- const s=curSeg(t);if(!s||s.k!=='s'||t.run.cur!==t.run.segs.length-2||s.pausedAt)return;
+ for(const t of S.tours.filter(x=>isLive(x)&&!isT(x)&&!x.pideReview&&!x.cerrada)){
+ const s=curSeg(t);if(!s||s.k!=='s'||t.run.cur!==t.run.segs.length-2||s.pausedAt)continue;
  const m=left(s)/60000;
  if(m<=20&&recordada!==t.id){recordada=t.id;toast('⭐ Última parada · recuerda pedir la reseña')}
- if(m<=15&&t.autoReview){t.pideReview=Date.now();save();repinta()}
+ if(m<=15&&t.autoReview){t.pideReview=Date.now();save();repinta()}}
 }
 function reviewTools(t){
+ if(isT(t))return '';
  return `<div class="card"><b>⭐ ${t.pideReview?'Reseña solicitada':'Solicitar reseña'}</b><div class="chips wrap">
  ${t.pideReview?'':btnCM('requestCM','Avisar al cliente')}${btnCM('showQR','Mostrar QR')}${btnCM('copyReview','Compartir enlace')}
- ${btnCM('autoReview','Automática · 15 min','',t.autoReview?'chip on':'chip')}${btnCM('markReview',t.pideReview?'Desmarcar':'Marcar solicitada')}</div>${cmResena(false)}</div>`
+ ${btnCM('autoReview','Automática · 15 min','',t.autoReview?'chip on':'chip')}${btnCM('markReview',t.pideReview?'Desmarcar':'Marcar solicitada')}</div>${cmResena(false,t)}</div>`
 }
 function enlaceReview(en){return 'https://www.tripadvisor.'+(en?'com':'com.mx')+TRIP}
 async function comparteCM(url){
@@ -102,7 +103,8 @@ function plantillaBase(){
 const plantillas=()=>S.datos?.respuestas||plantillaBase();
 function personaliza(t,p,lang){
  const en=lang==='en',o={nombre:first(t),empresa:empresa(t),hora:startMin(t)!=null?fromMin(startMin(t)):'—',lugar:t.meet?.[lang]||t.place||t.pier||'—',barco:t.ship||'—',vehiculo:veh(t),resena:enlaceReview(en),cafe:CAFE,liga:ligaDe(t)};
- return p[lang].replace(/\{(\w+)\}/g,(m,k)=>o[k]??m)
+ if(externo(t)&&p.n==='Bienvenida')return (en?'Hi ':'¡Hola, ')+first(t)+'! '+gracias(t,en)+' '+saludo38(t,en);
+ return (externo(t)?p[lang].replaceAll('Fernando',guiaDe(t)||empresa(t)).replaceAll('{cafe}',''):p[lang]).replace(/\{(\w+)\}/g,(m,k)=>o[k]??m)
 }
 function listaPlantillas(){
  return topBar('Respuestas rápidas','datos')+`<section class="cm-settings">
@@ -112,8 +114,8 @@ function listaPlantillas(){
 function rapidList(){const cfg=S.datos??={};return cfg.respuestas??=plantillaBase()}
 function chatCM(t,admin,en=false){
  const lang=tempCM[t.id]||t.lang||'en',key=(admin?'f':'c')+t.id;
- const quick=admin?`<div class="cm-quick">${btnCM('chatLang',lang.toUpperCase(),'','chip on')}${plantillas().map((p,i)=>btnCM('rapid',esc(p.icon+' '+p.n),'data-i="'+i+'"')).join('')}${btnCM('editarRapida','＋')}</div>`:'';
- const hi=admin?'':`<div class="msg hola">${en?'Hi':'¡Hola'}, ${esc(first(t))}! 👋 ${gracias(t,en)} ${en?'How can I help?':'¿Cómo te puedo ayudar?'}</div>`;
+ const quick=admin?`<div class="cm-quick">${btnCM('chatLang',lang.toUpperCase(),'','chip on')}${plantillas().map((p,i)=>externo(t)&&/cafe|café|coffee/i.test(p.n+p.es+p.en)?'':btnCM('rapid',esc(p.icon+' '+p.n),'data-i="'+i+'"')).join('')}${btnCM('editarRapida','＋')}</div>`:'';
+ const hi=admin?'':`<div class="msg hola">${en?'Hi':'¡Hola'}, ${esc(first(t))}! 👋 ${gracias(t,en)} ${externo(t)?esc(saludo38(t,en)):""} ${en?'How can I help?':'¿Cómo te puedo ayudar?'}</div>`;
  return `<div class="chatbox cm-talk"><div class="hilo">${hi}${thread(t,admin?'f':'c',en)}</div>${quick}
  <div class="cm-write"><textarea id="say" rows="1" data-chatkey="${esc(key)}" maxlength="1000" placeholder="${en?'Type a message…':'Escribe un mensaje…'}">${esc(draftChat[key]||'')}</textarea>${btnCM('say','➤',`aria-label="${en?'Send':'Enviar'}" data-de="${admin?'f':'c'}"`,'chip on')}</div></div>`
 }
@@ -139,23 +141,24 @@ function watchMemory(key){
  if(typeof stopMemory==='function')stopMemory();stopMemory=API.watchPub(key+'_mem',o=>{memories=o?.t||null;if(V.expirada)pintaCerrada();else if(S.tours.length)repinta()},()=>{memories=null;stopMemory=null;if(V.expirada)pintaCerrada();else if(S.tours.length)repinta()})
 }
 function publicGallery(t){
- const g=t.galeria||(t.fotos?{hasta:addDays(t.date||today(),29)}:null);if(!g)return;
- const datos={vence:endOfDay(g.hasta),url:g.url};
+ const g=t.galeria||{hasta:addDays(t.date||today(),29)};
+ const datos={vence:endOfDay(g.hasta),url:g.url||"",marca:{quien:quienDe(t)}};
  const visible=t.fotos&&g.publica&&driveOK(g.url)&&datos.vence>Date.now()&&t.estado==='terminado';
  const pending=t.fotos&&t.estado==='terminado'&&datos.vence>Date.now();
  if(!visible)datos.url='';
- const key=galleryKey(t),value=pending?JSON.stringify(datos):'off';
+ if(!pending)datos.vence=0;
+ const key=galleryKey(t),value=JSON.stringify(datos);
  if(lastPub[key]===value)return;
  lastPub[key]=value;
- (pending?API.savePub(key,{activo:true,t:datos}):API.delPub(key)).catch(()=>{delete lastPub[key];toast('No se pudo actualizar la galería')})
+ API.savePub(key,{activo:true,t:datos}).catch(()=>{delete lastPub[key];toast('No se pudo actualizar la galería')})
 }
 function galleryCM(t,en){
  const g=CLIENTE?memories:t?.galeria?.publica&&t.fotos?{url:t.galeria.url,vence:endOfDay(t.galeria.hasta)}:null;
  const L=(a,b)=>en?b:a;
  if(!g||!driveOK(g.url)||Date.now()>=g.vence)return t?.fotos&&!closedCM(t)?`<div class="card">📸 CozuMellow Memories · ${L('Preparando tus recuerdos gratuitos','Preparing your free photos and videos')}</div>`:'';
  return `<details class="card cm-mem"><summary>📸 ${L('Ver mis fotos y videos','View my photos & videos')}</summary><h3>CozuMellow Memories</h3>
- <p>${L('Un regalo de Fernando. Tus fotos y videos son gratis. Si quieres agradecer este detalle, puedes invitarme un café.','A gift from Fernando. Your photos and videos are free. If you’d like to say thanks, you can buy me a coffee.')}</p>
- ${cmCafe(en)}<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(g.url)}">${L('Abrir mis recuerdos','Open my memories')} ↗</a><small>${L('Disponible hasta','Available through')} ${new Date(g.vence-1).toLocaleDateString(en?'en-US':'es-MX',{timeZone:'America/Cancun'})}</small></details>`
+ <p>${externo(t)?L('Tus fotos y videos son gratis.','Your photos and videos are free.'):L('Un regalo de tu guía. Tus fotos y videos son gratis. Si quieres agradecer este detalle, puedes invitarme un café.','A gift from your guide. Your photos and videos are free. If you’d like to say thanks, you can buy me a coffee.')}</p>
+ ${cmCafe(en,t)}<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(g.url)}">${L('Abrir mis recuerdos','Open my memories')} ↗</a><small>${L('Disponible hasta','Available through')} ${new Date(g.vence-1).toLocaleDateString(en?'en-US':'es-MX',{timeZone:'America/Cancun'})}</small></details>`
 }
 function guiaFinal(en){
  return `<div class="card cm-final"><h3>🌴 ${en?'Take a little piece of Cozumel with you':'Llévate un pedacito de Cozumel'}</h3><p>${en?'Explore our history, wildlife, plants, reefs and landmarks from anywhere. Share this free guide with friends and family planning a visit.':'Descubre nuestra historia, fauna, flora, arrecifes y lugares icónicos desde donde estés. Comparte esta guía gratuita con familiares y amigos que planean visitarnos.'}</p>
@@ -228,7 +231,7 @@ function alertasCM(){
 }
 Object.assign(A,{
  sugerir:d=>{const target=sheet==='paradas'?sel():draft;if(!target)return false;V.extras=true;const ids=new Set(target.sugeridas||[]);if(ids.has(d.id))ids.delete(d.id);else if(cabeCM(target,CAT[d.id]))ids.add(d.id);target.sugeridas=[...ids]},
- civCM:()=>{draft.civ=!draft.civ;if(draft.civ)draft.operador='jeep'},
+
  fotoCM:()=>{draft.fotos=!draft.fotos},divCM:d=>draft.divisa=d.m,porCM:()=>{draft.porPersona=!draft.porPersona},
  chatLang:()=>{const t=sel();tempCM[t.id]=(tempCM[t.id]||t.lang)==='en'?'es':'en'},
  rapid:d=>{const t=sel(),x=document.querySelector('#say'),s=personaliza(t,plantillas()[+d.i],tempCM[t.id]||t.lang||'en');
@@ -245,7 +248,7 @@ Object.assign(A,{
  return false},
  guiaShare:()=>{comparteCM(GUIA);return false},
  requestCM:()=>{const t=sel();if(!t.pideReview&&confirm('¿Mostrar la solicitud en la liga del grupo?'))t.pideReview=Date.now()},
- showQR:()=>{modalCM('TripAdvisor',`<img style="width:100%" alt="QR" src="${qrImg(enlaceReview(sel().lang==='en'))}">`+cmResena(false));return false},
+ showQR:()=>{modalCM('TripAdvisor',`<img style="width:100%" alt="QR" src="${qrImg(enlaceReview(sel().lang==='en'))}">`+cmResena(false,sel()));return false},
  copyReview:()=>{comparteCM(enlaceReview(sel().lang==='en'));return false},
  markReview:()=>{const t=sel();t.pideReview=t.pideReview?0:Date.now();t.soloMarca=!!t.pideReview},
  autoReview:()=>{const t=sel();t.autoReview=!t.autoReview},

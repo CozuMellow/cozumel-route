@@ -16,7 +16,7 @@ function sheetHTML(){
   if(sheet==='barcos')return barcosHTML();
   if(sheet==='bdia')return bdiaHTML();
   if(sheet==='lugar'&&PK)return `<div class="shade" data-a="close"></div><div class="sheet">${lugarHTML()}</div>`;
-  if(sheet==='unidad'&&draft){const v=draft.v,l=UNIDADES[v]||[];return `<div class="shade" data-a="close"></div><div class="sheet"><div class="top"><span>${TIPOS[v]||'Vehículo'} · ¿cuál te tocó?</span><button class="x" data-a="close" aria-label="Cerrar">✕</button></div>
+  if(sheet==='unidad'&&draft){const v=draft.v,l=flota38().filter(x=>x.tipo===v&&x.estado==='libre').map(x=>x.n);return `<div class="shade" data-a="close"></div><div class="sheet"><div class="top"><span>${TIPOS[v]||'Vehículo'} · ¿cuál te tocó?</span><button class="x" data-a="close" aria-label="Cerrar">✕</button></div>
    <div class="g2u">${l.map(n=>`<button class="chip ${draft.unidad===n?'on':''}" data-a="dun" data-n="${esc(n)}">${esc(n.replace(/ (Jeep|Buggy)$/,''))}</button>`).join('')}</div>
    <label>${v==='otro'?'Otro vehículo':'Otro nombre'}<input data-d="unidad" placeholder="Escribe el nombre" value="${l.includes(draft.unidad)?'':esc(draft.unidad||'')}"></label>
    <div class="two"><button class="btn ghost" data-a="dun" data-n="">Sin asignar</button><button class="btn" data-a="close">LISTO</button></div></div>`}

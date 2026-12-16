@@ -34,6 +34,9 @@ function vDatos(){
  const item=(icon,title,hint,target)=>`<button class="cm-pref" data-a="go" data-v="${target}">${cmIcon(icon)}<span>${title}<small>${hint}</small></span>›</button>`;
  return topBar('Configuración')+`<section class="cm-settings">
  <div class="card">
+ ${item('id','Guías','Equipo Jeep Riders','guias')}
+ ${item('pin','Vehículos','Jeep, buggy y otros','flota')}
+ ${item('link','Accesos y ligas',total38()+' solicitudes pendientes','accesos')}
  ${item('chat','Respuestas rápidas',plantillas().length+' mensajes · Editar y ordenar','rapidas')}
  ${item('bell','Notificaciones',activado()?'Activas · Elegir avisos':'Activar y elegir avisos','avisos')}
  <button class="cm-pref" data-a="gpstog" role="switch" aria-checked="${gpsOn()}">${cmIcon('pin')}<span>Ubicación y GPS<small>Avisos de llegada y salida con la app abierta</small></span><i></i></button>
@@ -49,7 +52,7 @@ function permisoGPS(){
   toast('Ubicación disponible · Avisos GPS activos');render()
  },e=>toast(e.code===1?'Permite la ubicación en los ajustes del navegador':'Revisa el GPS de tu teléfono'),{timeout:12000,maximumAge:30000})
 }
-const QUIEN={yo:['🚙','Yo'],jrc:['🤝','Jeep Riders'],taxi:['🚕','Taxi']};
+const QUIEN={yo:['🚙','Mi tour'],jrc:['🤝','Referido'],taxi:['🚕','Taxi']};
 const quienDe=t=>isJ(t)?'jrc':isT(t)?'taxi':'yo';
 const ESTADO={pendiente:'Pendiente',confirmado:'Confirmado',terminado:'Terminado',cancelado:'Cancelado'};
 const estK=t=>isLive(t)?'curso':ESTADO[t.estado]?t.estado:'pendiente',ESTI={pendiente:'⏳ Pendiente',confirmado:'✅ Confirmado',curso:'🌴 En curso',terminado:'🏁 Terminado',cancelado:'✖ Cancelado'};

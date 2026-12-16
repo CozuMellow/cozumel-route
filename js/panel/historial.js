@@ -25,7 +25,7 @@ function range(p){
 }
 const durOf=t=>t.run&&t.run.end?t.run.end-t.run.start:0;
 function stats(a,b,taxi=false){
-  const l=S.tours.filter(t=>isT(t)===taxi&&t.date>=a&&t.date<=b&&t.estado==='terminado').sort((x,y)=>x.date<y.date?-1:1);
+  const l=S.tours.filter(t=>!isJ(t)&&isT(t)===taxi&&t.date>=a&&t.date<=b&&t.estado==='terminado').sort((x,y)=>x.date<y.date?-1:1);
   const o={l,pax:0,dur:0,saldo:two(),gas:two(),est:two(),otro:two(),prop:two(),com:two()};
   l.forEach(t=>{o.pax+=t.a+t.n;o.dur+=durOf(t);['saldo','gas','est','otro','prop','com'].forEach(k=>{o[k].USD+=num(t.cierre[k+'U']);o[k].MXN+=num(t.cierre[k+'M'])});t.ventas.forEach(v=>o.com[v.mon||S.precios.mon]+=v.importe??comVenta(v))});
   return o;
@@ -52,7 +52,7 @@ function vHist(){
   if(rt==='tie')return h+sub+tiemposHTML();
   if(rt==='est')return h+sub+estrellasHTML();
   const[a,b]=range(per),o=stats(a,b,who==='taxi'),tx=who==='taxi';
-  const tabs=`<div class="three">${[['yo','🚙 Yo'],['jrc','🤝 JRC'],['taxi','🚕 Taxi']].map(([k,l])=>`<button class="chip ${who===k?'on':''}" data-a="who" data-k="${k}">${l}</button>`).join('')}</div>`;
+  const tabs=`<div class="three">${[['yo','🚙 Mi tour'],['jrc','🤝 Referidos'],['taxi','🚕 Taxi']].map(([k,l])=>`<button class="chip ${who===k?'on':''}" data-a="who" data-k="${k}">${l}</button>`).join('')}</div>`;
   if(who==='jrc')return h+sub+tabs+jrcHist();
   return h+sub+tabs+(tx?'':saldoHTML())+`<div class="chips mid">${[['dia','Día'],['sem','Semana'],['mes','Mes']].map(([k,l])=>`<button class="chip ${per===k?'on':''}" data-a="per" data-k="${k}">${l}</button>`).join('')}</div>${perNav()}
   <div class="card"><div class="big">${o.l.length} ${o.l.length===1?'tour':'tours'} · ${o.pax} personas</div>${barsHTML(bars(o.l,a,b))}</div>

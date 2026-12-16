@@ -1,0 +1,18 @@
+#app .sq{position:relative}
+#app .sq[aria-pressed=true]{border:3px solid #39fff1;background:linear-gradient(155deg,#114259,#281442);box-shadow:0 0 12px #04d8cd7a}
+#app .sq[aria-pressed=false] .ft{filter:brightness(.83)}
+.check38{position:absolute;z-index:2;top:4px;right:4px;min-width:27px;padding:5px 8px;border-radius:24px;background:#43ffb3;color:#062332;font-size:15px;line-height:1.1;box-shadow:0 1px 5px #001c}
+#app .marca38{display:grid;justify-items:center;gap:2px;min-width:0}
+#app .marca38 img{display:block;background:white;height:clamp(47px,7.25dvh,68px);width:auto;max-width:100%;object-fit:contain;border-radius:9px;padding:2px 6px}
+#app .marca38 small{font:600 10px system-ui;color:#c2effc;letter-spacing:.04em}
+#app .sello38{width:34px;height:34px;border-radius:50%;vertical-align:middle;object-fit:cover;margin-right:6px}
+#app .cm-thanks .sello38{width:80px;height:80px}
+#app .cm-chat-title .sello38{width:26px;height:26px}
+#app .cm-salida{text-align:left;color:white;font:inherit;line-height:1.55;border-left:3px solid #26efe8}
+.cm-settings img{border-radius:50%;object-fit:cover}
+#app .card p{overflow-wrap:anywhere}
+#app .sheet,#app,.sqs{scroll-behavior:auto;overflow-anchor:none}
+#app .card>summary{cursor:pointer;color:#80fff1;padding:4px;font-weight:700}
+#app .cm-pref img{border:1px solid #61f0ff}
+#app .card .msg{overflow-wrap:anywhere;white-space:pre-wrap}
+@media(max-width:365px){#app .three .chip{padding-inline:4px;font-size:12px}}

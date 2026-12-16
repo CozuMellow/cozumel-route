@@ -10,26 +10,29 @@ const cerrada=t=>!!finVista(t);
 const first=t=>(t.client||'').trim().split(' ')[0];
 const waHref=txt=>{let n=((S.datos||{}).wa||PERFIL.wa||'').replace(/\D/g,'');if(n.length===10)n='52'+n;return'https://wa.me/'+n+'?text='+encodeURIComponent(txt)};
 const logo=new Image();let logoOk=false,qrMemo={};logo.onload=()=>{logoOk=true;qrMemo={};if(S&&(ready||CLIENTE&&S.tours.length))render()};logo.src='icon-192.png';
-function qrImg(url){
-  if(qrMemo[url])return qrMemo[url];
+const logoJ38=new Image();let jOk38=false;
+logoJ38.onload=()=>{jOk38=true;qrMemo={};if(S&&ready&&sheet==='liga')render()};logoJ38.src='img/jeep-riders-sello.jpg';
+function qrImg(url,j=false){
+  const cache=(j?'jrc:':'')+url;
+  if(qrMemo[cache])return qrMemo[cache];
   const q=qrcode(0,'H');q.addData(url);q.make();
   const n=q.getModuleCount(),P=3,W=840,u=W/(n+2*P),cv=document.createElement('canvas');cv.width=cv.height=W;
   const x=cv.getContext('2d'),g=x.createLinearGradient(0,0,W,W);g.addColorStop(0,'#3b1a8e');g.addColorStop(1,'#a3217f');
   x.fillStyle='#fff';x.fillRect(0,0,W,W);x.fillStyle=x.strokeStyle=g;
   const box=(px,py,w,r)=>{x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+w,r);x.arcTo(px+w,py+w,px,py+w,r);x.arcTo(px,py+w,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath()};
-  const k=Math.floor(n*.25)|1,a0=(n-k)/2,eye=(r,c)=>(r<7&&c<7)||(r<7&&c>=n-7)||(r>=n-7&&c<7),mid=(r,c)=>logoOk&&r>=a0&&r<a0+k&&c>=a0&&c<a0+k;
+  const k=Math.floor(n*.25)|1,a0=(n-k)/2,eye=(r,c)=>(r<7&&c<7)||(r<7&&c>=n-7)||(r>=n-7&&c<7),mid=(r,c)=>(j?jOk38:logoOk)&&r>=a0&&r<a0+k&&c>=a0&&c<a0+k;
   for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c)&&!eye(r,c)&&!mid(r,c)){x.beginPath();x.arc((c+P+.5)*u,(r+P+.5)*u,u*.47,0,7);x.fill()}
   for(const[r,c]of[[0,0],[0,n-7],[n-7,0]]){x.lineWidth=u;box((c+P+.5)*u,(r+P+.5)*u,6*u,1.9*u);x.stroke();box((c+P+2)*u,(r+P+2)*u,3*u,u);x.fill()}
-  if(logoOk){const L=(k-.8)*u,o=(a0+P+.4)*u;x.save();box(o,o,L,L*.24);x.clip();x.drawImage(logo,o,o,L,L);x.restore()}
-  qrMemo['cv:'+url]=cv;return qrMemo[url]=cv.toDataURL('image/png');
+  if(j?jOk38:logoOk){const L=(k-.8)*u,o=(a0+P+.4)*u;x.save();box(o,o,L,L*.24);x.clip();x.drawImage(j?logoJ38:logo,o,o,L,L);x.restore()}
+  qrMemo['cv:'+cache]=cv;return qrMemo[cache]=cv.toDataURL('image/png');
 }
 /* imagen horizontal para WhatsApp (16:9): el QR no se recorta en la vista previa */
-function qrCard(t){const url=ligaDe(t);qrImg(url);const q=qrMemo['cv:'+url],en=t.lang==='en',W=1280,H=720,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+function qrCard(t){const url=ligaDe(t),cache=(jeep(t)?'jrc:':'')+url;qrImg(url,jeep(t));const q=qrMemo['cv:'+cache],en=t.lang==='en',W=1280,H=720,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#2a0f5e');g.addColorStop(.55,'#5b1a7a');g.addColorStop(1,'#b0216f');x.fillStyle=g;x.fillRect(0,0,W,H);
   const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
   x.fillStyle='rgba(255,255,255,.06)';for(let i=0;i<5;i++){x.beginPath();x.arc(1100-i*40,120+i*20,260-i*40,0,7);x.fill()}
   const S=600,ox=60,oy=60;x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=30;rr(ox,oy,S,S,36);x.fillStyle='#fff';x.fill();x.restore();x.drawImage(q,ox+12,oy+12,S-24,S-24);
-  const tx=720;x.textBaseline='top';x.fillStyle='#ffd84a';x.font='800 34px system-ui,sans-serif';x.fillText('🌴 COZUMELLOW',tx,96);
+  const tx=720;x.textBaseline='top';x.fillStyle='#ffd84a';x.font='800 34px system-ui,sans-serif';x.fillText(jeep(t)?'Jeep Riders Cozumel Tours':'CozuMellow Tour Guide',tx,96,500);
   x.fillStyle='#fff';x.font='900 58px system-ui,sans-serif';const nom=(en?'Hi ':'¡Hola, ')+first(t)+(en?'!':'!');
   let fs=58;while(x.measureText(nom).width>W-tx-50&&fs>34){fs-=2;x.font=`900 ${fs}px system-ui,sans-serif`}x.fillText(nom,tx,150);
   x.font='700 36px system-ui,sans-serif';x.fillStyle='#f4e9ff';const ln=en?['Your tour companion 🚙','Stops, times and','live countdown']:['Tu compañero de tour 🚙','Paradas, horarios y','cuenta regresiva en vivo'];ln.forEach((l,i)=>x.fillText(l,tx,240+i*48));
@@ -37,10 +40,10 @@ function qrCard(t){const url=ligaDe(t);qrImg(url);const q=qrMemo['cv:'+url],en=t
   x.fillStyle='#7dffbf';x.font='800 32px system-ui,sans-serif';x.fillText(en?'📷 Scan the code':'📷 Escanea el código',tx+28,438);x.font='600 27px system-ui,sans-serif';x.fillStyle='#e8fff4';x.fillText(en?'or tap the link in the message':'o toca la liga del mensaje',tx+28,482);
   x.font='600 24px system-ui,sans-serif';x.fillStyle='rgba(255,255,255,.7)';x.fillText(en?'Private link · no app needed':'Liga privada · sin descargar nada',tx,600);
   return cv.toDataURL('image/png')}
-const qrTag=(t,w)=>`<img class="qr" style="width:${w}px" src="${qrImg(ligaDe(t))}" alt="Código QR de la liga">`;
+const qrTag=(t,w)=>`<img class="qr" style="width:${w}px" src="${qrImg(ligaDe(t),jeep(t))}" alt="Código QR de la liga">`;
 function ligaMsg(t){
  const en=t.lang==='en',n=first(t),url=ligaDe(t);
- return en?`Hi ${n}! 👋🌴 I’m Fernando, your local guide with ${empresa(t)}. Thank you for choosing us!
+ return en?`Hi ${n}! 👋🌴 ${saludo38(t,true)} ${gracias(t,true)}
 
 🚙 *Your tour, your way!* See your meeting point, schedule, interactive map and live countdown. Message me to personalize your day.
 
@@ -51,7 +54,7 @@ You can also scan the QR code. Share this link only with family or friends in yo
 📲 I highly recommend tapping *Save your tour on your phone* before we meet. It’s free and optional, with no sign-up. Open it online first to keep saved details available offline. Live updates and chat require internet.
 
 You can also bookmark the link in Chrome or Safari or come back to this message. Feel free to remove the app after our adventure. See you soon! 🌴`:
- `¡Hola, ${n}! 👋🌴 Soy Fernando, tu guía local con ${empresa(t)}. ¡Gracias por elegirnos!
+ `¡Hola, ${n}! 👋🌴 ${saludo38(t,false)} ${gracias(t,false)}
 
 🚙 *¡Tu tour, a tu manera!* Consulta tu punto de encuentro, horarios, mapa interactivo y cuenta regresiva. Escríbeme para personalizar tu día.
 
@@ -81,6 +84,6 @@ function sheetLiga(t){
 }
 function vQr(){
   const t=tour(V.id);
-  return `<div class="qrbig"><div class="big">¡Hola, ${esc(first(t))}! 🌴</div><p class="m">Scan to see your tour<br>Escanea para ver tu tour</p>${qrTag(t,310)}<p class="m">🚙 CozuMellow</p></div><button class="btn ghost end" data-a="go" data-v="dia">✕ Cerrar</button><div class="gap"></div>`;
+  return `<div class="qrbig"><div class="big">¡Hola, ${esc(first(t))}! 🌴</div><p class="m">Scan to see your tour<br>Escanea para ver tu tour</p>${qrTag(t,310)}<p class="m">${empresa(t)} · Powered by CozuMellow</p></div><button class="btn ghost end" data-a="go" data-v="dia">✕ Cerrar</button><div class="gap"></div>`;
 }
 

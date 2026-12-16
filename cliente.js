@@ -15,11 +15,11 @@ function quitarHTML(en){
 // Cabecera común, acciones públicas y guía. La liga vencida no necesita datos del tour.
 function cmCabecera(en,tabs=true){
   const L=(es,e)=>en?e:es,icon=cmIcon;
-  const t=tour(V.id),unread=t&&clPage!==2?Math.max(0,t.chat.filter(m=>m.de==='f').length-vistos(t)):0;
+  const t=tour(V.id),unread=t&&clPage!==2?Math.max(0,t.chat.filter(m=>m.de!=='c').length-vistos(t)):0;
   const nav=[L('Bienvenida','Welcome'),L('Mi Tour','My Tour'),L('Contacto','Contact')];
   return `<div class="cm-head cm-welcome">
     ${V.own?`<button class="chip back" data-a="go" data-v="dia">‹ Volver a mi panel</button>`:''}
-    <div class="cm-brand">${cmLogo}
+    <div class="cm-brand">${marca38(t)}
     <button data-a="lang" aria-label="${L('Cambiar a inglés','Switch to Spanish')}"><b class="${en?'sel':''}">EN</b><b class="${en?'':'sel'}">ES</b></button></div>
     ${tabs?`<nav>${nav.map((n,i)=>`<button data-a="clp" data-i="${i}" ${i!==clPage?'':'aria-current="page"'}>${icon(['home','route','chat'][i])}${n}${i===2&&unread?'<em class="badgeCM">'+unread+'</em>':''}</button>`).join('')}</nav>`:''}
   </div>`;
@@ -31,30 +31,30 @@ function cmGuia(en){
  <p>${en?'No ads, no sign-up, and with you even offline ✨':'Sin anuncios, sin registros y contigo aun sin señal ✨'}</p>
  <b>${en?'Open my free guide':'Abrir mi guía gratis'} ›</b></a>`
 }
-function cmResena(en){
-  return `<a class="trip" href="https://www.tripadvisor.${en?'com':'com.mx'}${TRIP}" target="_blank" rel="noopener"><span class="tbtn">${cmIcon('star')} ${en?'Leave a review on TripAdvisor':'Dejar reseña en TripAdvisor'}</span></a>`;
+function cmResena(en,t){if(t&&isT(t))return '';
+  return `<a class="trip" href="https://www.tripadvisor.${en?'com':'com.mx'}${TRIP}" target="_blank" rel="noopener"><span class="tbtn">${t&&jeep(t)?sello38:cmIcon('star')} ${en?'Leave a review on TripAdvisor':'Dejar reseña en TripAdvisor'}</span></a>`;
 }
-function cmCafe(en){
+function cmCafe(en,t){if(externo(t))return '';
   return `<a class="btn ghost cafe coni" href="${CAFE}" target="_blank" rel="noopener">${ICB}${en?'Buy me a coffee':'Invítame un café'}</a>`;
 }
 const cmPalma='<div aria-hidden="true" class="cm-palm">🌴</div>';
-function cmCaducada(en){
-  return `<div class="cm-brand">${cmLogo}</div><section class="card c cm-ended">${cmPalma}
+function cmCaducada(en,t=memories?.marca){
+  return `<div class="cm-brand">${marca38(t)}</div><section class="card c cm-ended">${cmPalma}
     <h1>${en?'Link closed':'Liga cerrada'}</h1>
     <p>${en?'Thanks for your visit.':'Gracias por tu visita.'}</p>
-    ${CLIENTE?galleryCM(null,en):"<!--gallery-->"}${cmResena(en)}${cmCafe(en)}${guiaFinal(en)}
+    ${CLIENTE?galleryCM(t,en):"<!--gallery-->"}${t?cmResena(en,t)+cmCafe(en,t):''}${guiaFinal(en)}
   </section>`;
 }
 function vFin(t,en,head){
   const L=(es,e)=>en?e:es,r=t.run,hecho=!!(r&&r.end)&&!t.cerrada;
-  if(!hecho||closedCM(t)||V.own&&V.after)return (V.own?head+btnCM('after','Ver despedida'):'')+cmCaducada(en).replace('<!--gallery-->',galleryCM(t,en));
+  if(!hecho||closedCM(t)||V.own&&V.after)return (V.own?head+btnCM('after','Ver despedida'):'')+cmCaducada(en,t).replace('<!--gallery-->',galleryCM(t,en));
   const cv=califDe(t),ve=t.vence!=null?t.vence:venceDe(t),vence=ve?`<div class="vence" data-vence="${ve}" data-en="${en?1:0}"><div class="vk">⏳ ${L('ESTA LIGA CADUCA EN','THIS LINK EXPIRES IN')}</div><div class="vt">${faltaTxt(ve-Date.now(),en)}</div><div class="vs">${L('Déjame tu reseña antes de que se cierre 🙏','Leave me your review before it closes 🙏')}</div></div>`:'';
   const rs=cv?cv:(V.rsel||0),mt=V.mej||'';
   const rate=`<div class="card c rate"><div class="big">${L('¿Cómo estuvo tu día?','How was your day?')}</div><div class="stars${cv?' hecho':''}">${[1,2,3,4,5].map(n=>`<button ${cv?'disabled':'data-a="rate"'} data-n="${n}" class="${rs>=n?'on':''}" aria-label="${n}">★</button>`).join('')}</div>${cv?`<p class="m g">${L('¡Gracias por calificar!','Thanks for rating!')} 💛</p>`:`<p class="m">${rs?L('Toca la misma estrella para quitarla','Tap the same star to clear it'):L('Toca una estrella','Tap a star')}</p>${rs&&rs<=3?`<label>${L('¿Qué puedo mejorar? (opcional)','What can I improve? (optional)')}<textarea id="mejora" rows="3" maxlength="900" placeholder="${L('Me lo envías solo a mí','It goes only to me')}">${esc(mt)}</textarea></label>`:''}<button class="btn rsend" data-a="rsend" ${rs?'':'disabled'}>${L('Enviar calificación','Submit rating')}</button>`}</div>`;
-  const trip=rate+vence+cmResena(en),cafe=cmCafe(en);
+  const trip=rate+vence+cmResena(en,t),cafe=cmCafe(en,t);
   const ver=V.own&&hecho?`<button class="chip back" data-a="after">${V.after?L('Ver la despedida','See the farewell'):L('Ver si la abre después','See it opened later')}</button>`:'';
   const stops=r.segs.filter(x=>x.k==='s'&&x.e);
-  return head+ver+`<div class="hero cm-thanks"><div class="em">🌅🚙🌴</div><div class="big">${L('¡Gracias','Thank you')}, ${esc(first(t))}!</div><div>${L('Fue un gusto recorrer Cozumel contigo.','It was a pleasure exploring Cozumel with you.')}</div></div>
+  return head+ver+`<div class="hero cm-thanks"><div class="em">${jeep(t)?sello38:"🌅🚕"}</div><div class="big">${L('¡Gracias','Thank you')}, ${esc(first(t))}!</div><div>${L('Fue un gusto recorrer Cozumel contigo.','It was a pleasure exploring Cozumel with you.')}</div></div>
   <div class="card cm-summary"><div class="m">${L('TU DÍA','YOUR DAY')} · ${dayName(t.date,en?'en':'es')}</div><div class="big">⏱️ ${fmin(durOf(t))} ${L('juntos','together')}</div><div class="m">${clock(r.start)} – ${clock(r.end)} · ${stops.length} ${stops.length===1?L('parada','stop'):L('paradas','stops')}</div>
   ${stops.map(x=>`<div class="stop"><span>${CAT[x.id]?CAT[x.id].e:'📌'}</span><span class="gr">${esc(en&&CAT[x.id]?CAT[x.id].en:x.n)}</span><span class="m">${clock(x.s)} · ${fmin(elapsed(x))}</span></div>`).join('')}</div>
   <p class="c">${gracias(t,en)}</p>${trip}${galleryCM(t,en)}${cafe}${guiaFinal(en)}
@@ -94,11 +94,11 @@ function bienvenidaCM(t,en,L,hora,name){
   const icon=cmIcon;
   const step=etapa(t), keys=['mail','check','car','play','flag'], idx=en?2:1;
   const meet=t.meet[en?'en':'es']||t.meet.es||t.meet.en||'';
-  const unread=t.chat.filter(m=>m.de==='f').length>vistos(t);
+  const unread=t.chat.filter(m=>m.de!=='c').length>vistos(t);
   const saved=yaInstalada();
   return `<div class="cm-welcome" lang="${en?'en':'es'}">
     ${cmCabecera(en)}
-    <header class="cm-sky"><h1>${L('¡Hola','Hi')}${name?', '+name:''}!</h1><p>${gracias(t,en)} ${L('Soy Fernando, tu guía local.','I’m Fernando, your local guide.')}</p></header>
+    <header class="cm-sky"><h1>${L('¡Hola','Hi')}${name?', '+name:''}!</h1><p>${gracias(t,en)} ${esc(saludo38(t,en))}</p></header>
     ${avisoSaldo(t,en)}<section><div class="cm-state">${L('Estado del tour','Tour status')}<b>${ETAPAS[step-1][idx]}</b></div>
     <ol>${ETAPAS.map((s,i)=>`<li class="${i<step?'passed':''}" ${i+1===step?'aria-current="step"':''}><i>${icon(keys[i])}</i>${s[idx]}</li>`).join('')}</ol></section>
     <section class="cm-info"><b>${L('TU TOUR','YOUR TOUR')} · ${dayName(t.date,en?'en':'es')}</b>
@@ -108,7 +108,7 @@ function bienvenidaCM(t,en,L,hora,name){
     <div class="cm-tools">
     <a href="${encUrl(t)}" target="_blank" rel="noopener">${icon('map')}${L('Punto de encuentro','Meeting point')}<small>Google Maps</small></a>
     <button data-a="clp" data-i="1">${icon('route')}${L('Itinerario','Itinerary')}<small>${L('Paradas y horarios','Stops & times')}</small></button>
-    <button data-a="clp" data-i="2">${icon('chat')}${unread?`<em aria-label="${L('Mensaje nuevo','New message')}"></em>`:''}${L('Contáctame','Contact me')}<small>${L('Chat con Fernando','Chat with Fernando')}</small></button></div>
+    <button data-a="clp" data-i="2">${icon('chat')}${unread?`<em aria-label="${L('Mensaje nuevo','New message')}"></em>`:''}${L('Contáctame','Contact me')}<small>${chatNombre(t,en)}</small></button></div>
     <button class="cm-save" ${saved?'disabled':'data-a="install"'}>${icon(saved?'check':'phone')}${saved?L('Ya tienes la app instalada','App installed'):L('Guarda tu tour en tu celular','Save your tour on your phone')}${saved?'':'<b>›</b>'}</button>
     ${cmGuia(en)}
   </div>`;
@@ -125,19 +125,16 @@ function vCliente(){
     const r=t.run,s=r&&!r.end?curSeg(t):null,done=r?r.segs.filter(x=>x.k==='s'&&x.e).length:0;
     h+=`<div class="card cm-status">${pasos(t,en)}</div>`;
     h+=camino(t,en);
-    let at=t.run?toMin(clock(t.run.start)):startMin(t);
-    h+=`<div class="sec">🗺️ ${L('TU ITINERARIO','YOUR ITINERARY')}</div>`+t.stops.map((x,i)=>{const here=s&&s.k==='s'&&i===done,c=CAT[x.id]||{},f=fotoDe(c.f),d=en?(c.de||c.d):(c.d||c.de),tip=en?(c.tpe||c.tp):(c.tp||c.tpe),m=+x.m||+c.m||0;
-      if(at!=null)at+=legMin(t,i);const hh=at!=null?fromMin(at):'';if(at!=null)at+=m;
-      return `<button class="act ${i<done?'ya':''} ${here?'aqui':''}" ${CAT[x.id]?`data-a="ficha" data-id="${x.id}"`:''}><span class="af" ${f?`style="background-image:url('${f}')"`:''}>${f?'':esc(c.e||'📌')}<b class="an">${i+1}</b>${i<done?`<b class="as">✓ ${L('Listo','Done')}</b>`:here?`<b class="as on">● ${L('Estás aquí','You are here')}</b>`:''}</span><span class="ab">${s&&i===done+(s.k==='s'?1:0)?`<small>${L('Siguiente parada','Next stop')}</small>`:''}<b>${esc(en&&c.en?c.en:x.n)}</b><small>${hh?'🕒 ≈ '+hh+' · ':''}${m?hm(m):''}</small>${d?`<span class="ad">${esc(d)}</span>`:''}${tip?`<span class="at">💡 ${esc(tip)}</span>`:''}</span></button>`}).join('')+(t.stops.length?`<div class="act fin"><span class="ab"><b>${esc(backLabel(t,en))}</b>${at!=null?`<small>🕒 ≈ ${fromMin(at+legMin(t,t.stops.length)+(+t.ajuste||0))}</small>`:''}</span></div>`:'')+`<p class="m c">${L('Horas aproximadas: pueden moverse un poco.','Approximate times: they may shift a little.')}</p>`;
+    h+=itinerario38(t,en,L);
     if(t.fotos)h+=galleryCM(t,en);
     if(sugeridas(t).length){const cupo=cupoDe(t),lim=MAXT+(+t.mas||0),f=c=>{const co=costoAgregar(t,c);return{c,co,ok:co<=cupo}};
       h+=`<div class="sec">✨ ${L('¿QUIERES AGREGAR ALGO?','WANT TO ADD SOMETHING?')}</div><div class="cupo">⏱️ ${L('Tu tour dura','Your tour is')} <b>≈ ${hm(planMin(t))}</b> ${L('de','of')} <b>${hm(lim)}</b> · ${cupo?L('caben','room for')+' <b>'+hm(cupo)+'</b>':L('ya no cabe nada más','nothing else fits')}</div><div class="sugs">`+sugeridas(t).map(f).map(({c,co,ok})=>{const fo=fotoDe(c.f),ya=(t.pedidos||[]).includes(c.id);return `<div class="sg ${ok||ya?'':'no'}"><span class="af" data-a="ficha" data-id="${c.id}" ${fo?`style="background-image:url('${fo}')"`:''}>${fo?'':esc(c.e||'📍')}</span><b>${esc(en?c.en:c.n)}</b>${ya?`<span class="m g">✓ ${L('Enviado','Sent')}</span>`:ok?`<button class="chip on" data-a="ask" data-id="${c.id}">＋ ${L('Pedir','Ask')}</button><span class="cost">+${hm(co)}</span>`:`<button class="chip" disabled>✕ ${L('No disponible','Not available')}</button><span class="why">${L('Suma ','Adds ')}${hm(co)}</span>`}</div>`}).join('')+`</div>`}
     return h;
   }
 
-  return h+`<div class="cm-chat-title">${L('Chat con Fernando','Chat with Fernando')} · ${empresa(t)}</div>
+  return h+`<div class="cm-chat-title">${jeep(t)?sello38:""}${chatNombre(t,en)} · ${empresa(t)}</div>
     ${chatCM(t,false,en)}
-    <section class="cm-others"><small>${L('Otras formas de contactarme','Other ways to reach me')}</small>
+    <section class="cm-others"><small>${externo(t)?L('Reservaciones · Fernando','Bookings · Fernando'):L('Otras formas de contactarme','Other ways to reach me')}</small>
     <div class="two cm-contact"><a class="btn ghost coni" target="_blank" rel="noopener" href="${waHref(L('¡Hola Fernando!','Hi Fernando!'))}">${ICW}WhatsApp ↗</a><a class="btn ghost coni" href="mailto:${esc((S.datos||{}).mail||PERFIL.mail)}">${ICM}${L('Correo','Email')} ↗</a></div>
     ${cmGuia(en)}</section>`;
 }
@@ -159,12 +156,22 @@ function registrarLectura(){
  if(document.hidden)return;
  if(V.v==='cliente'&&clPage===2&&!sheet){
   const t=tour(V.id);
-  if(t&&!cerrada(t))leerCM(llaveLectura(t),t.chat.filter(m=>m.de==='f').length)
+  if(t&&!cerrada(t))leerCM(llaveLectura(t),t.chat.filter(m=>m.de!=='c').length)
  }else if(!CLIENTE&&sheet==='chat'){
   const t=sel();if(!t||!t.chat.length)return;
   leerCM('cm_panel_'+t.id,t.chat.length);
   if((t.leido||0)<t.chat.length){t.leido=t.chat.length;if(ready)save()}
  }
 }
-const thread=(t,me,en)=>t.chat.map((m,i)=>{const c=CALRE.exec(m.txt||'');const nt=c?(m.txt.split('\n').slice(1).join('\n').replace(/^💬\s*/,'').trim()):'';return (i&&new Date(t.chat[i-1].t).toDateString()===new Date(m.t).toDateString()?'':'<small class="cm-date">'+new Date(m.t).toLocaleDateString(en?'en-US':'es-MX',{month:'short',day:'numeric'})+'</small>')+(c?`<div class="msg cal ${m.de===me?'me':''}">${'⭐'.repeat(+c[1])}<br>${en?'Rated':'Calificó'} ${c[1]}/5${nt?`<div class="calt">“${esc(nt)}”</div>`:''}<small>${clock(m.t)}</small></div>`:`<div class="msg ${m.de===me?'me':''}">${esc(m.txt)}<small>${clock(m.t)}</small></div>`)}).join('');
+const thread=(t,me,en)=>t.chat.map((m,i)=>{const c=CALRE.exec(m.txt||'');const nt=c?(m.txt.split('\n').slice(1).join('\n').replace(/^💬\s*/,'').trim()):'';return (i&&new Date(t.chat[i-1].t).toDateString()===new Date(m.t).toDateString()?'':'<small class="cm-date">'+new Date(m.t).toLocaleDateString(en?'en-US':'es-MX',{month:'short',day:'numeric'})+'</small>')+(c?`<div class="msg cal ${m.de===me?'me':''}">${'⭐'.repeat(+c[1])}<br>${en?'Rated':'Calificó'} ${c[1]}/5${nt?`<div class="calt">“${esc(nt)}”</div>`:''}<small>${clock(m.t)}</small></div>`:`<div class="msg ${m.de===me?'me':''}">${m.de==='g'?'<b>'+esc(m.autor)+'</b><br>':m.de==='f'&&externo(t)?'<b>Fernando · '+(en?'Bookings':'Reservaciones')+'</b><br>':''}${esc(m.txt)}<small>${clock(m.t)}</small></div>`)}).join('');
 
+
+function itinerario38(t,en,L){
+ const r=t.run,s=r&&!r.end?curSeg(t):null,done=r?r.segs.filter(x=>x.k==='s'&&x.e).length:0;
+ let h='';
+    let at=t.run?toMin(clock(t.run.start)):startMin(t);
+    h+=`<div class="sec">🗺️ ${L('TU ITINERARIO','YOUR ITINERARY')}</div>`+t.stops.map((x,i)=>{const here=s&&s.k==='s'&&i===done,c=CAT[x.id]||{},f=fotoDe(c.f),d=en?(c.de||c.d):(c.d||c.de),tip=en?(c.tpe||c.tp):(c.tp||c.tpe),m=+x.m||+c.m||0;
+      if(at!=null)at+=legMin(t,i);const hh=at!=null?fromMin(at):'';if(at!=null)at+=m;
+      return `<button class="act ${i<done?'ya':''} ${here?'aqui':''}" ${CAT[x.id]?`data-a="ficha" data-id="${x.id}"`:''}><span class="af" ${f?`style="background-image:url('${f}')"`:''}>${f?'':esc(c.e||'📌')}<b class="an">${i+1}</b>${i<done?`<b class="as">✓ ${L('Listo','Done')}</b>`:here?`<b class="as on">● ${L('Estás aquí','You are here')}</b>`:''}</span><span class="ab">${s&&i===done+(s.k==='s'?1:0)?`<small>${L('Siguiente parada','Next stop')}</small>`:''}<b>${esc(en&&c.en?c.en:x.n)}</b><small>${hh?'🕒 ≈ '+hh+' · ':''}${m?hm(m):''}</small>${d?`<span class="ad">${esc(d)}</span>`:''}${tip?`<span class="at">💡 ${esc(tip)}</span>`:''}</span></button>`}).join('')+(t.stops.length?`<div class="act fin"><span class="ab"><b>${esc(backLabel(t,en))}</b>${at!=null?`<small>🕒 ≈ ${fromMin(at+legMin(t,t.stops.length)+(+t.ajuste||0))}</small>`:''}</span></div>`:'')+`<p class="m c">${L('Horas aproximadas: pueden moverse un poco.','Approximate times: they may shift a little.')}</p>`;
+ return h
+}

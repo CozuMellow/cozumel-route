@@ -12,7 +12,7 @@ function start(t){
   if(restoCM(t)&&!confirm('Falta cobrar '+money(restoCM(t),divCM(t))+'. ¿Iniciar y cobrar después?'))return;
   t.tarifa??=feeCM(t);
   if(!t.stops.length){toast('Primero agrega paradas');return}
-  const other=S.tours.find(x=>x.id!==t.id&&isLive(x));if(other){toast('Termina primero el tour de '+other.client);return}
+  const other=S.tours.find(x=>x.id!==t.id&&isLive(x)&&!externo(x)&&!externo(t));if(other){toast('Termina primero el tour de '+other.client);return}
   const segs=segsOf(t).map(s=>Object.assign(s,{lim:s.k==='s'?s.plan||DUR:s.plan}));
   segs[0].s=Date.now();t.run={segs,cur:0,start:Date.now()};t.estado='confirmado';V={v:'tour'};
 }
@@ -190,13 +190,13 @@ function gObjetivo(t){const r=t.run;if(!r||r.end)return null;const s=r.segs[r.cu
   if(last)return{tipo:'fin',j:r.cur,n:backLabel(t),id:'',g:gFin(t)};
   const x=r.segs[r.cur+1];return{tipo:'at',j:r.cur,n:x.n,id:x.id,g:gStop(x.id)}}
 function gpsSync(){
-  const t=!CLIENTE&&gpsOn()&&'geolocation' in navigator?S.tours.find(isLive):null;
+  const t=!CLIENTE&&gpsOn()&&'geolocation' in navigator?S.tours.find(x=>isLive(x)&&!externo(x)):null;
   if(!t){if(GP.w!=null){navigator.geolocation.clearWatch(GP.w);GP.w=null}gpsQuita();return}
   if(GP.prop&&(GP.prop.tid!==t.id||GP.prop.j!==t.run.cur))gpsQuita();
   if(GP.w==null)GP.w=navigator.geolocation.watchPosition(gpsLee,e=>{if(e.code===1&&!GP.err){GP.err=1;toast('📍 Sin permiso de ubicación: los avisos por GPS no funcionan')}},{enableHighAccuracy:true,maximumAge:10000,timeout:30000});
 }
 function gpsLee(p){
-  const t=S.tours.find(isLive);if(!t||!gpsOn())return;const o=gObjetivo(t);if(!o||!o.g)return;
+  const t=S.tours.find(x=>isLive(x)&&!externo(x));if(!t||!gpsOn())return;const o=gObjetivo(t);if(!o||!o.g)return;
   const acc=p.coords.accuracy||999;if(acc>300)return;
   const d=gDist([p.coords.latitude,p.coords.longitude],o.g),R=Math.max(150,Math.min(350,acc*1.5)),key=t.id+':'+o.j+':'+o.tipo;
   if(GP.key!==key){GP.key=key;GP.dent=0;GP.fuera=0}
