@@ -3,7 +3,7 @@
 const FOTOS={};
 function fotoDe(f){if(!okImg(f))return '';if(!f.startsWith('fs:'))return f;const id=f.slice(3);
   if(FOTOS[id]===undefined){FOTOS[id]='';API.getFoto(id).then(u=>{FOTOS[id]=u||'';if(u)repinta()},()=>{delete FOTOS[id]})}return FOTOS[id]}
-const cuadro=(c,on,attr,orden=0)=>{const f=fotoDe(c.f);return `<button class="sq ${on?'on':''}" aria-pressed="${!!on}" ${attr}>${on?`<b class="check38">✓ ${orden||''}</b>`:''}<span class="ft" ${f?`style="background-image:url('${f}')"`:''}>${f?'':esc(c.e||'📍')}</span><span class="nm">${esc(c.n)}${c.m?`<small>🕒 ${hm(+c.m)}</small>`:''}</span></button>`};
+const cuadro=(c,on,attr,orden=0)=>{const f=fotoDe(c.f),marco=fotoMarco47(c,f);return `<button class="sq ${on?'on':''}" aria-pressed="${!!on}" ${attr}>${on?`<b class="check38">✓ ${orden||''}</b>`:''}<span class="ft" ${f&&!marco?`style="background-image:url('${f}')"`:''}>${f?marco:esc(c.e||'📍')}</span><span class="nm">${esc(c.n)}${c.m?`<small>🕒 ${hm(+c.m)}</small>`:''}</span></button>`};
 function vNuevo(){
   let h=draft&&draft.editar?topBar('Editar tour',draft.vuelve):topBar('Nuevo tour')+`<div class="two"><button class="chip ${mode==='msg'?'on':''}" data-a="mode" data-m="msg">Pegar mensaje</button><button class="chip ${mode==='man'?'on':''}" data-a="mode" data-m="man">A mano</button></div>`;
   if(mode==='msg')h+=`<textarea id="msg" rows="6" class="${draft?'':'grande'}" placeholder="Pega aquí el mensaje de WhatsApp (Arma tu tour, tu jefa o una agencia)"></textarea><button class="btn ghost ${draft?'':'leer'}" data-a="read">✨ Leer mensaje</button>`;
@@ -54,6 +54,6 @@ function sendJrc(t){
 function jrcDay(t){const j=jd(t),m=startMin(t);const st=(k,i,l)=>row(i,`${l}${j[k]?'':'<small>Toca para marcar</small>'}`,j[k]?'<span class="g">✓</span>':'',`data-a="jst" data-k="${k}"`);
   return `
   ${comBox(t,'sel')}<div class="jst">${st('enviado',ICW,'Enviado a JRC')}${st('conf','✅','Confirmado')}${st('cobrada','💵','Comisión cobrada')}</div><button class="btn ghost" data-a="jsend">${ICW} Enviar a Jeep Riders</button>`}
-function jrcHist(){const l=S.tours.filter(t=>isJ(t)&&t.estado!=='cancelado').sort((a,b)=>a.date<b.date?1:-1),pend=two(),cob=two();l.forEach(t=>{const j=jd(t);(j.cobrada?cob:pend)[j.cur]+=num(j.com)});
+function jrcHist(tours=S.tours){const l=tours.filter(t=>isJ(t)&&t.estado!=='cancelado').sort((a,b)=>a.date<b.date?1:-1),pend=two(),cob=two();l.forEach(t=>{const j=jd(t);(j.cobrada?cob:pend)[j.cur]+=num(j.com)});
   return `<div class="card"><div class="big">${l.length} para JRC</div><div class="m">Por cobrar: <b class="y">${showT(pend)}</b><br>Cobradas: <b class="g">${showT(cob)}</b></div></div>${l.map(t=>row('🤝',`${esc(t.client)}<small>${short(t.date)} · ${esc(guiaDe(t)||'Por confirmar')} · ${jd(t).fecha?esc(jd(t).fecha)+' · ':''}${jd(t).com?money(jd(t).com,jd(t).cur):'sin comisión anotada'}</small>`,jd(t).cobrada?'<span class="g">Cobrada</span>':'<span class="y">Pendiente</span>',`data-a="open" data-id="${t.id}"`)).join('')||'<p class="m c">Aún no tienes tours para JRC.</p>'}`}
 

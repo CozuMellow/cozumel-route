@@ -40,32 +40,18 @@ const barsHTML=g=>{const m=Math.max(1,...g.map(x=>x[0]));return `<div class="col
 const short=d=>new Date(dayTs(d,0)).toLocaleDateString('es-MX',{day:'numeric',month:'short'});
 const perNav=()=>per==='sem'?`<div class="chips mid"><button class="chip" data-a="week" data-n="-1">◀</button><span class="m">Dom ${short(range('sem')[0])} – sáb ${short(range('sem')[1])}</span><button class="chip" data-a="week" data-n="1">▶</button></div>`:'';
 /* Resumen → ⭐ Estrellas: promedio, barras y cuántos no calificaron */
-function estrellasHTML(){const l=S.tours.filter(t=>t.estado==='terminado'),c=califStats(l),pc=l.length?Math.round(c.n/l.length*100):0;
+function estrellasHTML(l=S.tours.filter(t=>t.estado==='terminado')){const c=califStats(l),pc=l.length?Math.round(c.n/l.length*100):0;
   if(!l.length)return '<div class="card c">Aún no hay tours terminados.</div>';
-  return `<div class="card c"><div class="m">PROMEDIO TOTAL</div><div class="big y" style="font-size:44px">${c.n?c.prom.toFixed(1):'–'} ★</div><div class="m">${c.n} de ${l.length} tours calificados · ${c.sin} sin calificar (${pc} %)</div></div>
+  return `<div class="card c"><div class="m">PROMEDIO DEL PERIODO</div><div class="big y" style="font-size:44px">${c.n?c.prom.toFixed(1):'–'} ★</div><div class="m">${c.n} de ${l.length} tours calificados · ${c.sin} sin calificar (${pc} %)</div></div>
   <div class="card">${[5,4,3,2,1].map(e=>{const n=c.por[e]||0;return `<div class="sbar"><b>${e}★</b><span><i style="width:${c.n?n/c.n*100:0}%"></i></span><em>${n}</em></div>`}).join('')}</div>
   ${l.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,15).map(t=>row(califDe(t)?'⭐':'·',`${esc(t.client||'Sin nombre')}<small>${short(t.date)}</small>${notas46.has(t.clave)?'<small>'+esc(notas46.get(t.clave))+'</small>':''}`,califDe(t)?estrellas(califDe(t)):'Sin calificar')).join('')}`}
-function vHist(){
-  const h=topBar('Mi historial')+`<div class="chips mid">${[['lista','Mis tours'],['res','📊 Resumen']].map(([k,l])=>`<button class="chip ${hv===k?'on':''}" data-a="hv" data-k="${k}">${l}</button>`).join('')}</div>`;
-  if(hv==='lista')return h+listaTours()+(porBorrar?borrarHTML():'');
-  const sub=`<div class="chips mid">${[['tie','⏱ Tiempos'],['din','💵 Dinero'],['est','⭐ Estrellas']].map(([k,l])=>`<button class="chip ${rt===k?'on':''}" data-a="rt" data-k="${k}">${l}</button>`).join('')}</div>`;
-  if(rt==='tie')return h+sub+tiemposHTML();
-  if(rt==='est')return h+sub+estrellasHTML();
-  const[a,b]=range(per),o=stats(a,b,who==='taxi'),tx=who==='taxi';
-  const tabs=`<div class="three">${[['yo','🚙 Mi tour'],['jrc','🤝 Referidos'],['taxi','🚕 Taxi']].map(([k,l])=>`<button class="chip ${who===k?'on':''}" data-a="who" data-k="${k}">${l}</button>`).join('')}</div>`;
-  if(who==='jrc')return h+sub+tabs+jrcHist();
-  return h+sub+tabs+(tx?'':saldoHTML())+`<div class="chips mid">${[['dia','Día'],['sem','Semana'],['mes','Mes']].map(([k,l])=>`<button class="chip ${per===k?'on':''}" data-a="per" data-k="${k}">${l}</button>`).join('')}</div>${perNav()}
-  <div class="card"><div class="big">${o.l.length} ${o.l.length===1?'tour':'tours'} · ${o.pax} personas</div>${barsHTML(bars(o.l,a,b))}</div>
-  ${tx?'':row('🌟','Reseñas 5★',String(resDe(a,b)))}${row('💵','Saldos',showM(o.saldo))}${row('⛽','Gasolina',showM(o.gas))}${row('🅿️','Estacionam.',showM(o.est))}${row('➕','Otros gastos',showM(o.otro))}${row('🥃','Comisiones 🔒',showM(o.com))}${row('⭐','Propinas 🔒',`<span class="p">${showM(o.prop)}</span>`)}
-  ${o.l.map(t=>row('🚙',`${esc(t.client)}<small>${short(t.date)} · ${fmin(durOf(t))}</small>`,'›',`data-a="detail" data-id="${t.id}"`)).join('')}
-  ${tx?'':'<button class="btn" data-a="go" data-v="rep">📤 Enviar reporte</button>'}`;
-}
+function vHist(){return consultaHist.vista()}
 function vDetalle(){
   const t=tour(V.id),r=t.run,c=t.cierre,two_=k=>showM({USD:num(c[k+'U']),MXN:num(c[k+'M'])});
   return topBar('Detalle del tour','hist')+`<div class="card"><div class="big">${esc(t.client)}</div><div class="m">${dayName(t.date,'es')} · ${t.a+t.n} personas · ${esc(veh(t))}${t.civ?' · Civitatis':''}<br>${r&&r.end?`${clock(r.start)} – ${clock(r.end)} · <b class="g">${fmin(durOf(t))}</b>`:'Sin terminar'}</div></div>
-  ${detalle41(t)}${r?r.segs.filter(s=>s.e).map(s=>row(s.k==='s'?(ce(s.id)||'📌'):'🚙',esc(s.n),fmin(elapsed(s)))).join(''):''}
+  ${t.estado==='terminado'?'':ligasCM.ficha(t)}${detalle41(t)}${r?r.segs.filter(s=>s.e).map(s=>row(s.k==='s'?(ce(s.id)||'📌'):'🚙',esc(s.n),fmin(elapsed(s)))).join(''):''}
   ${row('💵','Saldo cobrado',two_('saldo'))}${row('⛽','Gasolina',two_('gas'))}${row('🅿️','Estacionamiento',two_('est'))}${row('⭐','Propina 🔒',`<span class="p">${two_('prop')}</span>`)}
-  <button class="btn ghost" data-a="cierre" data-id="${t.id}">${t.reporte?'✓ Revisar cierre':'Completar cierre'}</button>${postCM(t)}`;
+  ${t.estado==='terminado'?btnCM('cierre',t.reporte?'✓ Revisar cierre':'Completar cierre','data-id="'+esc(t.id)+'"','btn ghost')+postCM(t):'<div class="card">'+ESTI[estK(t)]+' · '+esc(t.hora||'Sin hora')+'<br>'+esc(t.meet?.es||'')+'<br>'+esc(guiaDe(t)||'')+'</div>'+(t.estado==='cancelado'?'':btnCM('open','Abrir en Mi panel','data-id="'+esc(t.id)+'"','btn'))}`;
 }
 /* ---------- mi pago por salida ---------- */
 const estacs=()=>[num(S.precios.est1)||20,num(S.precios.est2)||25];
@@ -85,8 +71,8 @@ function tiempos(tours){
   return {n,tot,prom:n?tot/n:0,drive:dr.n?{min:Math.round(dr.real/dr.n/60000),plan:Math.round(dr.plan/dr.n)}:null,stops};
 }
 const mins=m=>m>=60?`${Math.floor(m/60)} h ${pad(m%60)}`:`${m} min`;
-function tiemposHTML(){
-  const x=tiempos(S.tours);if(!x.n)return '<p class="m c">Aún no hay tours terminados con cronómetro.</p>';
+function tiemposHTML(l=S.tours){
+  const x=tiempos(l);if(!x.n)return '<p class="m c">Aún no hay tours terminados con cronómetro.</p>';
   const f=(i,n,s,o)=>{const d=o.min-o.plan,c=Math.abs(d)<=3?'<span class="g">a tiempo</span>':d>0?`<span class="y">+${d} min</span>`:`<span class="g">−${-d} min</span>`;return row(i,`${n}<small>${s}</small>`,`<b>${mins(o.min)}</b><br>${c}`)};
   return `<div class="card"><div class="m">TOUR COMPLETO · ${x.n} ${x.n===1?'tour':'tours'}</div><div class="big">${fmin(x.prom)} en promedio</div></div>
   ${x.drive?f('🚙','Manejo por tramo',`Planeas ${mins(x.drive.plan)}`,x.drive):''}${x.stops.map(s=>f(ce(s.id)||'📌',esc(s.n),`Planeas ${mins(s.plan)} · ${s.v} ${s.v===1?'vez':'veces'}`,s)).join('')}`;

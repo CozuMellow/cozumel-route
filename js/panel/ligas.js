@@ -74,16 +74,35 @@ function enviarLiga(t){
   }else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();open(waHref(txt),'_blank','noopener');toast('QR descargado: adjúntalo en WhatsApp')}
 }
 function sheetLiga(t){
-  const off=closedCM(t),fin=t.estado==='cancelado';
-  if(off)return vigencia(t)+memoriaPanel(t)+`<div class="card c"><div class="big">🔒 Liga cerrada</div><div class="m">El cliente ya no ve datos del tour.</div></div><button class="btn ghost" data-a="cliente">👁️ Ver lo que ve el cliente</button>${fin?'':'<button class="btn" data-a="reabrir">🔗 Activar otra vez</button>'}`;
-  return vigencia(t)+memoriaPanel(t)+`<div class="card c">${qrTag(t,200)}<p class="link">${esc(ligaDe(t))}</p><div class="m g">● Activa · ${t.enviada?'Compartida':'Generada'} ${PEDS.some(p=>p.clave===t.clave&&p.id==='_cm_abierta')?'· Abierta':''} ${PEDS.some(p=>p.clave===t.clave&&p.id==='_cm_instalada')?'· Instalada':''}</div></div>
-  <button class="btn" data-a="enviar">${ICW} Enviar liga + QR</button>${!t.enviada?btnCM('entregada','Confirmar liga entregada'):''}<button class="btn ghost" data-a="copy">📋 Copiar liga</button>
-  ${row('🔳','Mostrar QR en grande','›','data-a="qrbig"')}${row('👁️','Ver lo que ve el cliente','›','data-a="cliente"')}
-  <button class="btn ghost pk" data-a="cerrar">✕ Cerrar liga ahora</button>
-  <a class="btn ligab" href="${esc(ligaDe(t))}" target="_blank" rel="noopener">🔗 Abrir liga</a>`;
+ const off=closedCM(t),fin=t.estado==='cancelado';
+ const estado=vigencia(t);
+ const vista=btnCM('cliente','Vista del cliente','','btn ghost');
+ if(off)return estado+`<div class="card c">El cliente ya no ve datos del tour.</div>`+
+   (fin||!t.cerrada?'':btnCM('reabrir','Reactivar liga','','btn'))+vista+memoriaPanel(t);
+ return estado+`
+ <section class="card liga43">
+  <button type="button" class="qr43" data-a="qrbig" aria-label="Ampliar código QR">${qrTag(t,190)}</button>
+  <p class="link">${esc(ligaDe(t))}</p>
+  ${btnCM('enviar',ICW+' Enviar liga + QR','','btn')}
+  <div class="dosLiga43">${btnCM('copy','Copiar liga','','btn ghost')}${btnCM('qrbig','Ampliar QR','','btn ghost')}
+  ${vista}<a class="btn ghost" href="${esc(ligaDe(t))}" target="_blank" rel="noopener">Abrir liga ↗</a></div>
+  ${t.enviada?'<small class="g">✓ Entrega confirmada</small>':btnCM('entregada','Confirmar liga entregada','','btn ghost')}
+ </section>
+ ${memoriaPanel(t)}
+ <button class="btn ghost pk" data-a="cerrar">Cerrar liga ahora</button>`
 }
 function vQr(){
   const t=tour(V.id);
   return `<div class="qrbig"><div class="big">¡Hola, ${esc(first(t))}! 🌴</div><p class="m">Scan to see your tour<br>Escanea para ver tu tour</p>${qrTag(t,310)}<p class="m">${empresa(t)} · Powered by CozuMellow</p></div><button class="btn ghost end" data-a="go" data-v="dia">✕ Cerrar</button><div class="gap"></div>`;
 }
 
+// Siempre devolver una promesa, también cuando el navegador bloquea el portapapeles.
+async function copiar(texto){
+  if(navigator.clipboard?.writeText)return navigator.clipboard.writeText(texto);
+  const campo=document.createElement('textarea');
+  campo.value=texto;
+  campo.style.cssText='position:fixed;left:-9999px;top:0';
+  document.body.append(campo);
+  try{campo.select();if(!document.execCommand('copy'))throw new Error('Copia no disponible')}
+  finally{campo.remove()}
+}

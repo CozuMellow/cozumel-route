@@ -23,11 +23,18 @@ co:["Clase de cocina tradicional mexicana que empieza en el Mercado Municipal, d
 /* Tips para el cliente (los puede cambiar Fernando en Mis lugares) */
 const TIPS={ct:["Trae algo de efectivo en pesos para las tiendas.","Bring some cash (pesos) for the shops."],sg:["Zapatos cómodos, agua y bloqueador: hay poca sombra.","Comfortable shoes, water and sunscreen: there's little shade."],jd:["Traje de baño y toalla. En el cenote no se usa bloqueador ni repelente.","Swimsuit and towel. No sunscreen or bug spray in the cenote water."],pm:["Hay probaditas (tortilla, tamalito y un traguito de cacao), pero no es una comida: mejor desayuna antes.","You'll get small tastings (tortilla, a mini tamale and a sip of cacao), but it's not a meal: have breakfast first."],rb:["Zapatos cerrados para la cueva y repelente.","Closed shoes for the cave and bug spray."],ps:["Traje de baño, bloqueador biodegradable y agua.","Swimsuit, reef-safe sunscreen and water."],cm:["Pregunta por la pesca del día.","Ask for the catch of the day."],tq:["Si tú manejas, solo traguitos 😉","If you're driving, just small sips 😉"],th:["Si tú manejas, solo traguitos 😉","If you're driving, just small sips 😉"],co:["Avisa a tu guía si tienes alergias o una dieta especial.","Tell your guide about any allergies or special diet."],sn:["Bloqueador biodegradable. Si tienes tu visor, tráelo.","Reef-safe sunscreen. Bring your own mask if you have one."],bp:["Traje de baño, toalla y bloqueador biodegradable.","Swimsuit, towel and reef-safe sunscreen."]};
 /* Mis lugares: e icono, n español, en inglés, m minutos, d/de descripción, tp/tpe tip, f foto, sug = se ofrece al cliente */
+// Pin confirmado por el guía. Una edición posterior en Lugares tiene prioridad.
+const RANCHO_ALEJANDRA=[20.4748064,-86.9119007];
 const SEED=ATS.map(x=>({id:x[0],e:x[1],n:x[2],en:x[3],m:x[4],d:(ATD[x[0]]||[])[0]||'',de:(ATD[x[0]]||[])[1]||'',tp:(TIPS[x[0]]||[])[0]||'',tpe:(TIPS[x[0]]||[])[1]||'',f:'img/'+x[0]+'.webp',sug:x[0]!=='co'}));
 let LUG=[],CAT={},PERFIL={wa:'',mail:'cozumellowtours@gmail.com'};
 const YA={};
 function precarga(ids){(window.requestIdleCallback||setTimeout)(()=>LUG.filter(c=>!Array.isArray(ids)||ids.includes(c.id)).forEach(c=>{const f=c.f&&fotoDe(c.f);if(f&&!YA[f]){const i=new Image();i.decoding='async';i.src=f;if(i.decode)i.decode().catch(()=>{});YA[f]=i}}))}
-function setCat(l){l.forEach(x=>{if(x.id==='pm'&&/^Ven con hambre/.test(x.tp||'')){x.tp=TIPS.pm[0];x.tpe=TIPS.pm[1]}});LUG=l;CAT=Object.fromEntries(l.map(x=>[x.id,x]))}
+function setCat(l){l.forEach(x=>{
+ if(x.id==='tq'&&!x.ranchoCoord1){
+  if(!Array.isArray(x.g)||x.g.length!==2||(x.g[0]===20.469562&&x.g[1]===-86.905252))x.g=RANCHO_ALEJANDRA.slice();
+  x.ranchoCoord1=true
+ }
+ });LUG=l;CAT=Object.fromEntries(l.map(x=>[x.id,x]))}
 const SEED_NEW=[{id:'ce',e:'🌊',n:'Recorrido por la costa este',en:'East coast drive',m:30,d:'Manejas por el lado salvaje de Cozumel: olas del Caribe rompiendo en la roca, playas casi vacías y mucho mar abierto. Paradas para fotos y para sentir el viento.',de:"A drive along Cozumel's wild side: Caribbean waves crashing on the rocks, almost empty beaches and open sea. Stops for photos and to feel the breeze.",tp:'Trae lentes de sol y cuida tus cosas con el viento. Aquí el mar es bravo: mejor para ver que para nadar.',tpe:"Bring sunglasses and hold on to your things in the wind. The sea is rough here: great to look at, not to swim in.",f:'',sug:true}];
 SEED.push(...SEED_NEW);
 setCat(SEED);

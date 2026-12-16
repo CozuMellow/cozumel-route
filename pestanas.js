@@ -20,7 +20,7 @@ const pestanas=(()=>{
   marco=0;
   if(!par)return;
   if(fin){for(const a of fin)a.cancel();fin=null}
-  par.actual.style.removeProperty('transform');
+  par.actual.style.removeProperty('--avance23');
   par.actual.classList.remove('cm-arrastre');
   capa.hidden=true;capa.shadowRoot.getElementById('app').replaceChildren();
   par=null
@@ -30,13 +30,26 @@ const pestanas=(()=>{
   const actual=app();
   if(!capa||!actual.animate||pausa())return false;
   const caja=actual.getBoundingClientRect(),signo=Math.sign(i-clPage);
-  const vista=capa.shadowRoot.getElementById('app');
+  const raiz=capa.shadowRoot;
+  if([...raiz.querySelectorAll('link[rel="stylesheet"]')].some(link=>!link.sheet))return false;
+  const vista=raiz.getElementById('app');
   vista.className='cli '+['p0','cm-tour','p2'][i];
   vista.innerHTML=vCliente(i);
+  const tabs=actual.querySelector('.tabs13');
+  if(!tabs||!vista.querySelector('.tabs13'))return false;
+  const borde=tabs.getBoundingClientRect().bottom;
+  // Conservar el mismo flujo y los estilos :has(>.tabs13) que tendrá al entrar.
+  // La capa empieza bajo la navegación real, incluso si está pegada arriba.
+  vista.style.transform='none';
+  capa.style.top=borde+'px';
   actual.classList.remove('entra');
   actual.classList.add('cm-arrastre');
   Object.assign(capa.style,{width:caja.width+'px',left:caja.left+'px',transform:mover(signo*caja.width)});
   capa.hidden=false;
+  ajustarGracias26(raiz);
+  if(i===0)encajarInicio28(raiz);
+  const cabecera=vista.querySelector('.tabs13').getBoundingClientRect().bottom-capa.getBoundingClientRect().top;
+  vista.style.transform='translateY('+(-cabecera)+'px)';
   const hilo=vista.querySelector('.hilo');
   if(hilo){growCM(vista.querySelector('#say'));hilo.scrollTop=hilo.scrollHeight}
   if(i===1){relojRuta(vista);cmSync(vista)}
@@ -46,11 +59,11 @@ const pestanas=(()=>{
  function pintar(){
   marco=0;if(!par)return;
   const {actual,x,signo,ancho}=par;
-  actual.style.transform=mover(x);
+  actual.style.setProperty('--avance23',x+'px');
   capa.style.transform=mover(x+signo*ancho)
  }
  function activar(i){
-  A.clp({i});render()
+  A.clp({i});render();window.scrollTo(0,0)
  }
  function soltar(aceptar){
   toque=null;
@@ -63,8 +76,10 @@ const pestanas=(()=>{
    if(aceptar&&V.v==='cliente'&&V.id===p.id&&!V.expirada&&!sheet&&!fmAbierto())activar(p.i)
   };
   if(pausa()||Math.abs(destino-p.x)<1){terminar();return}
-  const opciones={duration:120+145*Math.abs(destino-p.x)/p.ancho,easing:'cubic-bezier(.22,.7,.24,1)',fill:'forwards'};
-  fin=[p.actual,capa].map((el,k)=>el.animate([{transform:mover(p.x+k*dist)},{transform:mover(destino+k*dist)}],opciones));
+  const opciones={duration:135+165*Math.abs(destino-p.x)/p.ancho,easing:'cubic-bezier(.22,.7,.24,1)',fill:'forwards'};
+  fin=[...p.actual.querySelectorAll(':scope > .tabs13 ~ *')].map(el=>
+   el.animate([{translate:p.x+'px'},{translate:destino+'px'}],opciones));
+  fin.push(capa.animate([{transform:mover(p.x+dist)},{transform:mover(destino+dist)}],opciones));
   Promise.all(fin.map(a=>a.finished)).then(terminar,()=>{if(par===p)limpiar()})
  }
  function ir(i){
@@ -72,9 +87,23 @@ const pestanas=(()=>{
   limpiar();
   if(mostrar(i))soltar(true);else activar(i)
  }
+ // En la ficha el navegador no debe escalar el documento. El SVG ampliado
+ // gestiona sus dos punteros directamente, sin cancelar su captura.
+ function protegerEscala(e){
+  if(!e.cancelable||!(fmAbierto()||V.v==='cliente'||CLIENTE))return;
+  if(e.type==='touchmove'&&(e.touches.length<2||e.target.closest?.('#fmmap')))return;
+  e.preventDefault()
+ }
+ for(const tipo of ['gesturestart','gesturechange','touchmove']){
+  document.addEventListener(tipo,protegerEscala,{passive:false,capture:true})
+ }
  function inicio(e){
   if(fin)return;
-  limpiar();ignorarHasta=0;
+  limpiar();
+  if(e.touches.length>1&&V.v==='cliente'&&!fmAbierto()){
+   ignorarHasta=Date.now()+420;return
+  }
+  ignorarHasta=0;
   if(e.touches.length!==1||V.v!=='cliente'||V.expirada||sheet||fmAbierto())return;
   const t=tour(V.id),q=e.touches[0];
   if(!t||cerrada(t)||q.clientX<28||q.clientX>innerWidth-28||

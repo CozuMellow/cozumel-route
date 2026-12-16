@@ -33,7 +33,7 @@
 .cm-tour .act:not(.fin){
  display:flex;flex-direction:column;align-items:stretch;white-space:normal;
  border-color:#c150a8;background:var(--cm-card);border-radius:16px;
- touch-action:pan-y pinch-zoom
+ touch-action:pan-y
 }
 .cm-tour .act .af{
  width:100%;aspect-ratio:8/5;overflow:hidden;
@@ -52,8 +52,8 @@
 .cm-tour .act.ya{opacity:1}
 .cm-tour .act.ya .af{filter:none}
 .cm-tour .act+.act{margin-top:5px}
-.cm-tour .camino.chico{max-height:42svh;overflow-y:auto;touch-action:pan-y pinch-zoom}
-.capver .ficha{overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom;line-height:1.5;font-size:16px}
+.cm-tour .camino.chico{max-height:42svh;overflow-y:auto;touch-action:pan-y}
+.capver .ficha{overscroll-behavior-y:contain;touch-action:pan-y;line-height:1.5;font-size:16px}
 .capver .ficha p{margin-top:10px;text-align:left;font-size:16px}
 .capver .ficha img{display:block;max-height:none;height:auto;margin-bottom:12px}
 .cm-tour .act.aqui:not(.fin){border:2px solid var(--aqua);box-shadow:0 0 11px #26fff95c}
@@ -122,3 +122,7 @@
 #app .cm-head .cm-brand button{flex-wrap:nowrap}
 
 
+
+/* Mantener la escala de la ficha sin bloquear la ampliación en el panel. */
+html:has(#app.cli),body:has(#app.cli),#app.cli,html.fmopen,html.fmopen body,#fullmap .fm-bot{touch-action:pan-x pan-y}
+#fullmap #fmmap{touch-action:none;overscroll-behavior:contain}

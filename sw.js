@@ -1,8 +1,23 @@
 // Service worker de CozuMellow Tours: permite instalar la app y abrirla aunque falle la señal.
 // Siempre intenta la red primero; si no hay red, usa la última copia guardada.
-const CACHE = 'tours-estable-20261215-a';
+const CACHE = 'tours-estable-20261216-2';
 const FOTOS = 'tours-fotos'; // las fotos casi no cambian: se guardan aparte y no se borran al actualizar
-const BASE = ['./js/cliente/calificaciones.js','./img/cliente/isla-tropical.webp','./img/cliente/pez-angel.webp','./js/cliente/temporada.js','./css/temporada.css','./js/cliente/despedida.js','./css/despedida.css','./img/cliente/playa-estrellas.webp','./css/isla41.css','./js/panel/semanal.js','./js/panel/seguimiento.js','./isla41.js','./ubicacion.js','./recorrido40.js','./css/recorrido40.css','./img/estado-tour.webp','./pestanas.js','./img/faro.webp','./img/arrecife.webp','./img/bienvenida-jrc.webp','./gestion38.js','./accesos38.js','./portal38.js','./ajustes38.js','./inicio38.js','./css/operacion.css','./img/jeep-riders.jpg','./img/jeep-riders-sello.jpg','./experiencia.js','./cuentas.js','./isla.webp','./controles.js','./img/bmc.webp','./playa.jpg','./costa.jpg', './', './index.html', './firebase.js', './config.js', './mapa.js', './estilos.css',
+const BASE = [
+  './js/interfaz/hora.js',
+  './js/interfaz/navegacion.js',
+  './js/interfaz/vistas.js',
+  './js/interfaz/recorrido.js',
+  './js/acciones/panel.js',
+  './js/acciones/reservas.js',
+  './js/acciones/lugares.js',
+  './js/acciones/recorrido.js',
+  './js/acciones/cliente.js',
+  './js/interfaz/eventos.js',
+  './js/datos/persistencia.js',
+  './js/datos/panel.js',
+  './js/datos/cliente.js',
+  './js/ayuda/ligas.js', './js/ayuda/panel.js', './js/ayuda/cliente.js', './js/ayuda/centro.js', './css/ayuda.css',
+  './js/costa8.js','./js/bitacora8.js','./css/revision8.css','./img/cliente/mantarraya.webp','./img/cliente/golondrina.webp','./img/cliente/atardecer.webp','./css/beta4.css','./js/cliente/calificaciones.js','./img/cliente/pez-angel.webp','./js/cliente/temporada.js','./css/temporada.css','./js/cliente/despedida.js','./css/despedida.css','./img/cliente/playa-estrellas.webp','./css/isla41.css','./js/panel/consulta.js','./css/historial.css','./js/panel/semanal.js','./js/panel/seguimiento.js','./isla41.js','./ubicacion.js','./recorrido40.js','./css/recorrido40.css','./img/estado-tour.webp','./pestanas.js','./img/faro.webp','./img/arrecife.webp','./img/bienvenida-jrc.webp','./gestion38.js','./accesos38.js','./portal38.js','./ajustes38.js','./inicio38.js','./css/operacion.css','./img/jeep-riders.jpg','./img/jeep-riders-sello.jpg','./experiencia.js','./cuentas.js','./img/cliente/templo.webp','./img/cliente/isla-malecon.webp','./controles.js','./img/bmc.webp','./playa.jpg','./costa.jpg', './', './index.html', './firebase.js', './config.js', './mapa.js', './estilos.css',
   './css/tema.css',
   './css/recorrido.css',
   './css/tarjetas-y-selectores.css',

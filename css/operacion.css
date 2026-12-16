@@ -69,10 +69,6 @@ html:has(#app.cm-tour),body:has(#app.cm-tour){overscroll-behavior-y:none}
 #app:is(.p0,.p2) .cm-local.guia39 p{display:block;font:500 13px/1.18 system-ui}
 #app:is(.p0,.p2) .cm-local.guia39 b{padding:6px 10px}
 
-/* Solo la tarjeta de estado del itinerario del visitante. */
-#app.cli.cm-tour .cm-status{
- background:#160b32 url('../img/estado-tour.webp') center / 100% 100% no-repeat
-}
 
 /* Capas de bienvenida. La foto, la neblina, las estrellas y el texto son independientes. */
 #app.p0 header.jrc-noche{position:relative;isolation:isolate;overflow:hidden}
