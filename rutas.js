@@ -191,22 +191,17 @@ const RT=(()=>{
   const pl=p=>p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
   const pathLen=p=>{let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L};
   function cut(p,frac){const L=pathLen(p)*frac;let a=0,out=[p[0]];for(let i=1;i<p.length;i++){const d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(a+d>=L){const t=d?(L-a)/d:0;out.push([p[i-1][0]+(p[i][0]-p[i-1][0])*t,p[i-1][1]+(p[i][1]-p[i-1][1])*t]);return out}out.push(p[i]);a+=d}return out}
-  // La ilustración original no tiene carreteras pintadas. Su encuadre
-  // deja playa a ambos lados sin alterar las coordenadas del recorrido.
   function carreteras19(){
     const eje=pl(LOOP);
-    // Omitir la vía paralela a la costa oeste que se cruza con el eje del tour.
-    const calles=MAPA.av.split('M').filter(d=>d && !d.startsWith('81.13 171.61 ') && !d.startsWith('53.10 215.28 ')).map(d=>'M'+d).join('');
     return `<g pointer-events="none" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <path d="${calles}" stroke="#403727" stroke-width="1.04" opacity=".52"/>
-      <path d="${calles}" stroke="#f3dfb7" stroke-width=".62"/>
+      <path d="M143.8 145.9 Q141.5 147.2 138 152.3 M83.7 173.2 L81.5 172.5" stroke="#edd5a6" stroke-width=".72"/>
       <path d="M${eje}Z" stroke="#433223" stroke-opacity=".55" stroke-width="1.22"/>
       <path d="M${eje}Z" stroke="#f6e3bf" stroke-width=".8"/>
     </g>`
   }
   function mar47(id){
     return `<defs>
-    <image id="isla${id}" href="isla.webp" width="430" height="473" preserveAspectRatio="none"/>
+    <image id="isla${id}" href="img/cliente/isla-malecon.webp" width="333" height="372" preserveAspectRatio="none"/>
     <pattern id="agua${id}" width="136" height="136" patternUnits="userSpaceOnUse">
       <use href="#isla${id}" transform="translate(68 68)"/>
       <use href="#isla${id}" transform="translate(68 68) scale(-1 1)"/>
@@ -215,10 +210,10 @@ const RT=(()=>{
     </pattern>
     <linearGradient id="bordeX${id}"><stop stop-color="black"/><stop offset=".106" stop-color="white"/><stop offset=".974" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>
     <linearGradient id="bordeY${id}" x2="0" y2="1"><stop stop-color="black"/><stop offset=".069" stop-color="white"/><stop offset=".94" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>
-    <mask id="marX${id}"><rect width="430" height="473" fill="url(#bordeX${id})"/></mask>
-    <mask id="marY${id}"><rect width="430" height="473" fill="url(#bordeY${id})"/></mask>
+    <mask id="marX${id}"><rect width="333" height="372" fill="url(#bordeX${id})"/></mask>
+    <mask id="marY${id}"><rect width="333" height="372" fill="url(#bordeY${id})"/></mask>
     </defs><rect x="-1400" y="-1400" width="3200" height="3200" fill="#03345e"/><rect x="-1400" y="-1400" width="3200" height="3200" opacity=".36" fill="url(#agua${id})"/>
-    <g transform="matrix(1 0 .019 1 -91.5 -30)" mask="url(#marX${id})"><use href="#isla${id}" mask="url(#marY${id})"/></g>`
+    <g transform="translate(-5 15)" mask="url(#marX${id})"><use href="#isla${id}" mask="url(#marY${id})"/></g>`
   }
   function flechas47(path,k){
     let largo=0;
