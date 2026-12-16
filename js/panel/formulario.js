@@ -1,7 +1,12 @@
 /* ---------- nuevo tour ---------- */
 /* ---------- lugares: fotos y cuadros ---------- */
 const FOTOS={};
-function fotoDe(f){if(!okImg(f))return '';if(!f.startsWith('fs:'))return f;const id=f.slice(3);
+function fotoDe(f){if(!okImg(f))return '';if(!f.startsWith('fs:')){
+    // Conserva las fotos personalizadas y reconoce las rutas guardadas en reservas anteriores.
+    const local=/^img\/([a-z0-9]+)\.webp$/.exec(f);
+    return local && Object.hasOwn(graficosCM,local[1]) ? graficosCM[local[1]] : f;
+  }
+  const id=f.slice(3);
   if(FOTOS[id]===undefined){FOTOS[id]='';API.getFoto(id).then(u=>{FOTOS[id]=u||'';if(u)repinta()},()=>{delete FOTOS[id]})}return FOTOS[id]}
 const cuadro=(c,on,attr,orden=0)=>{const f=fotoDe(c.f),marco=fotoMarco47(c,f);return `<button class="sq ${on?'on':''}" aria-pressed="${!!on}" ${attr}>${on?`<b class="check38">✓ ${orden||''}</b>`:''}<span class="ft" ${f&&!marco?`style="background-image:url('${f}')"`:''}>${f?marco:esc(c.e||'📍')}</span><span class="nm">${esc(c.n)}${c.m?`<small>🕒 ${hm(+c.m)}</small>`:''}</span></button>`};
 function vNuevo(){

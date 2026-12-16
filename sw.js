@@ -1,8 +1,27 @@
 // Service worker de CozuMellow Tours: permite instalar la app y abrirla aunque falle la señal.
 // Siempre intenta la red primero; si no hay red, usa la última copia guardada.
-const CACHE = 'tours-beta-20261216-42';
+const revisionGraficos = '595e1c1b2666f5b3';
+const CACHE = 'tours-beta-20261216-43-'+revisionGraficos;
 const FOTOS = 'tours-fotos'; // las fotos casi no cambian: se guardan aparte y no se borran al actualizar
+const compartidos = [
+  './img/bf.webp',
+  './img/bmc.webp',
+  './img/bp.webp',
+  './img/ced.webp',
+  './img/cm.webp',
+  './img/co.webp',
+  './img/ct.webp',
+  './img/jd.webp',
+  './img/mb.webp',
+  './img/pm.webp',
+  './img/ps.webp',
+  './img/rb.webp',
+  './img/sg.webp',
+  './img/th.webp',
+  './img/tq.webp',
+];
 const BASE = [
+  ...compartidos, './js/datos/graficos.js',
   './js/interfaz/hora.js',
   './js/interfaz/navegacion.js',
   './js/interfaz/vistas.js',
@@ -35,7 +54,7 @@ const BASE = [
   './js/panel/gestion.js',
   './js/panel/cruceros.js', './cronometro.js', './cliente.js', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(BASE.map(path => c.add(new Request(new URL(path,self.location.href),{cache:'reload'})).catch(error => {if (/\.(js|css|html|webp)$/.test(path)&&!path.includes('/img/')) throw error})))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(BASE.map(path => c.add(new Request(new URL(path,self.location.href),{cache:'reload'})).catch(error => {if (compartidos.includes(path) || /\.(js|css|html|webp)$/.test(path)&&!path.includes('/img/')) throw error})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('tours-') && k !== CACHE && k !== FOTOS).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -45,6 +64,10 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   // Se guardan la app y las librerías de Firebase (para abrir sin señal); los datos, fuentes y cruceros van directo
   if (r.method !== 'GET' || (u.origin !== location.origin && !u.href.startsWith('https://www.gstatic.com/firebasejs/'))) return;
+  if (u.origin === location.origin && compartidos.some(p=>new URL(p,self.location.href).pathname===u.pathname)) {
+    e.respondWith(caches.open(CACHE).then(c=>c.match(r,{ignoreSearch:true})).then(m=>m||fetch(r)));
+    return;
+  }
   // Fotos: primero la copia guardada (abren al instante) y por detrás se busca si cambió
   if (u.origin === location.origin && u.pathname.includes('/img/')) {
     const red = caches.open(FOTOS).then(c => fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; }));
