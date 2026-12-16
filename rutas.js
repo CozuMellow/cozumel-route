@@ -191,12 +191,23 @@ const RT=(()=>{
   const pl=p=>p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
   const pathLen=p=>{let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L};
   function cut(p,frac){const L=pathLen(p)*frac;let a=0,out=[p[0]];for(let i=1;i<p.length;i++){const d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(a+d>=L){const t=d?(L-a)/d:0;out.push([p[i-1][0]+(p[i][0]-p[i-1][0])*t,p[i-1][1]+(p[i][1]-p[i-1][1])*t]);return out}out.push(p[i]);a+=d}return out}
-  function carreteras19(){
+  // Los senderos son ilustrativos. El cálculo del recorrido solo usa LOOP.
+  function carreteras21(){
     const eje=pl(LOOP);
+    const norte='M202.7 208.8 C206 203 209 202 211 199 S215 194 218 193 Q224 190 226 185 T233 177 Q236 175 240 173 T246 165 Q249 161 254 158 T259 152 Q262 147 265 143 T268 137 Q272 132 273 125 T278 112 Q279 108 282 105 T286 100 Q290 95 291 91 T295 85 Q299 80 299.6 75 T301 68 Q304 62 303 54';
+    const sur='M100 332.7 Q97 333 95 335 T90 337 Q86 338 84 341 T79 345 Q76 345 75 348 L72 352';
     return `<g pointer-events="none" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M143.8 145.9 Q141.5 147.2 138 152.3 M83.7 173.2 L81.5 172.5" stroke="#edd5a6" stroke-width=".72"/>
-      <path d="M${eje}Z" stroke="#433223" stroke-opacity=".55" stroke-width="1.22"/>
-      <path d="M${eje}Z" stroke="#f6e3bf" stroke-width=".8"/>
+      <g data-capa="accesos" stroke="#edd5a6" stroke-width=".66">
+        <path d="M143.8 145.9 Q141.5 147.2 138 152.3 M83.7 173.2 L81.5 172.5"/>
+      </g>
+      <g data-capa="senderos">
+        <path d="${norte} ${sur}" stroke="#493c28" stroke-opacity=".52" stroke-width=".96"/>
+        <path d="${norte} ${sur}" stroke="#f1d8ab" stroke-width=".53"/>
+      </g>
+      <g data-capa="perimetral">
+        <path d="M${eje}Z" stroke="#433223" stroke-opacity=".55" stroke-width="1.17"/>
+        <path d="M${eje}Z" stroke="#f6e3bf" stroke-width=".73"/>
+      </g>
     </g>`
   }
   function mar47(id){
@@ -267,7 +278,7 @@ const RT=(()=>{
     if(!o.full)MREG[mid]=o;
     const R=o.R,v=o.view||[4,34,332,344];
     const k=Math.max(.14,Math.min(1,v[2]/332));
-    let vehiculo='',g=`<g class="mundo41">${mar47(mid)}${carreteras19()}`;
+    let vehiculo='',g=`<g class="mundo41">${mar47(mid)}${carreteras21()}`;
     const pueblo=posDe({id:'ced'}),jade=posDe({id:'jd'});
     g+=faros8(k)+(o.deco?nombreIsla19():"");
     if(R&&R.ok){const prog=o.prog==null?0:o.prog,lw=4.6*k;
