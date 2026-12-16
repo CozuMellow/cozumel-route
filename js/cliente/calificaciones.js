@@ -10,10 +10,10 @@ function voto46(t){
 }
 function tarjetaVoto46(t,en){
  const L=(a,b)=>en?b:a,cv=califDe(t),rs=cv||V.rsel||0;
- return `<div class="rate"><div><b>${L('Califica tu tour en la app','Rate your tour in the app')}</b>
+ return `<div class="rate"><div><b>${L('¿Qué tan útil te resultó esta app?','How useful was this app?')}</b>
  <div class="stars${cv?' hecho':''}">${[1,2,3,4,5].map(n=>`<button type="button" ${cv||V.rsending?'disabled':'data-a="rate"'} data-n="${n}" class="${rs>=n?'on':''}" aria-label="${n} ${L('de 5','of 5')}" aria-pressed="${n===rs}">★</button>`).join('')}</div></div>
  ${cv?`<b>${L('¡Gracias!','Thanks!')}</b>`:`<button class="rsend" data-a="rsend" ${!rs||V.rsending?'disabled':''}>${V.rsending?'…':L('Enviar','Send')}</button>
- ${rs&&rs<=3&&!fin46?.soloEstrellas?`<label>${L('¿Qué puedo mejorar? (opcional)','What could I improve? (optional)')}<textarea id="mejora" rows="2" maxlength="900">${esc(V.mej||'')}</textarea></label>`:''}`}</div>`
+ ${rs&&rs<=3&&!fin46?.soloEstrellas?`<label>${L('¿Qué mejorarías de la app? (opcional)','What would you improve about the app? (optional)')}<textarea id="mejora" rows="2" maxlength="900">${esc(V.mej||'')}</textarea></label>`:''}`}</div>`
 }
 function tourVoto46(){
  if(V.expirada)return fin46;

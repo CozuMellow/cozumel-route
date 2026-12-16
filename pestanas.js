@@ -20,6 +20,7 @@ const pestanas=(()=>{
   marco=0;
   if(!par)return;
   if(fin){for(const a of fin)a.cancel();fin=null}
+  par.tabs?.style.removeProperty('transform');
   par.actual.style.removeProperty('transform');
   par.actual.classList.remove('cm-arrastre');
   capa.hidden=true;capa.shadowRoot.getElementById('app').replaceChildren();
@@ -33,6 +34,9 @@ const pestanas=(()=>{
   const vista=capa.shadowRoot.getElementById('app');
   vista.className='cli '+['p0','cm-tour','p2'][i];
   vista.innerHTML=vCliente(i);
+  const tabs=actual.querySelector('.tabs13');
+  const copia=vista.querySelector('.tabs13');
+  if(copia)copia.style.visibility='hidden';
   actual.classList.remove('entra');
   actual.classList.add('cm-arrastre');
   Object.assign(capa.style,{width:caja.width+'px',left:caja.left+'px',transform:mover(signo*caja.width)});
@@ -40,17 +44,18 @@ const pestanas=(()=>{
   const hilo=vista.querySelector('.hilo');
   if(hilo){growCM(vista.querySelector('#say'));hilo.scrollTop=hilo.scrollHeight}
   if(i===1){relojRuta(vista);cmSync(vista)}
-  par={actual,i,signo,ancho:caja.width,x:0,id:V.id};
+  par={actual,tabs,i,signo,ancho:caja.width,x:0,id:V.id};
   return true
  }
  function pintar(){
   marco=0;if(!par)return;
   const {actual,x,signo,ancho}=par;
   actual.style.transform=mover(x);
+  if(par.tabs)par.tabs.style.transform=mover(-x);
   capa.style.transform=mover(x+signo*ancho)
  }
  function activar(i){
-  A.clp({i});render()
+  A.clp({i});render();window.scrollTo(0,0)
  }
  function soltar(aceptar){
   toque=null;
@@ -63,8 +68,9 @@ const pestanas=(()=>{
    if(aceptar&&V.v==='cliente'&&V.id===p.id&&!V.expirada&&!sheet&&!fmAbierto())activar(p.i)
   };
   if(pausa()||Math.abs(destino-p.x)<1){terminar();return}
-  const opciones={duration:120+145*Math.abs(destino-p.x)/p.ancho,easing:'cubic-bezier(.22,.7,.24,1)',fill:'forwards'};
+  const opciones={duration:135+165*Math.abs(destino-p.x)/p.ancho,easing:'cubic-bezier(.22,.7,.24,1)',fill:'forwards'};
   fin=[p.actual,capa].map((el,k)=>el.animate([{transform:mover(p.x+k*dist)},{transform:mover(destino+k*dist)}],opciones));
+  if(p.tabs)fin.push(p.tabs.animate([{transform:mover(-p.x)},{transform:mover(-destino)}],opciones));
   Promise.all(fin.map(a=>a.finished)).then(terminar,()=>{if(par===p)limpiar()})
  }
  function ir(i){

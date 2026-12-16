@@ -4,11 +4,15 @@
  text-shadow:0 1px 4px #130c2a
 }
 /* Mi Tour, también durante el deslizamiento. La ilustración no ocupa espacio. */
-#app .card.cm-status{position:relative;overflow:hidden;isolation:isolate;background:#261437;text-shadow:0 1px 3px #0e061f,0 0 6px #110823}
+#app .card.cm-status{aspect-ratio:3/1;min-height:min-content;box-sizing:border-box;position:relative;overflow:hidden;isolation:isolate;background:#261437;text-shadow:0 1px 3px #0e061f,0 0 6px #110823}
+#app .card.cm-status::after{
+ content:"";position:absolute;inset:-12px;z-index:-3;pointer-events:none;
+ background:center/cover url("../img/cliente/atardecer.webp");filter:blur(10px)
+}
 #app .cm-status>.estado-atardecer,#app .cm-status::before{
  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:inherit
 }
-#app .cm-status>.estado-atardecer{z-index:-2;object-fit:cover;object-position:50% 57%}
+#app .cm-status>.estado-atardecer{z-index:-2;object-fit:contain;object-position:center}
 #app .cm-status::before{content:"";z-index:-1;background:linear-gradient(180deg,#190d30ad,#24112e40 39%,#29143322 57%,#100921b8 84%)}
 #app .cm-status .ahora{color:#fff8ff}
 #app .cm-status .ahora b{color:#89ffe1}
@@ -81,3 +85,15 @@
  #app.p0 .cm-info{font-size:13px}
 }
 #app .costa42 .review42{font-family:system-ui,sans-serif}
+
+/* La barra conserva el mismo ancho y altura en las tres páginas. */
+#app.cli:has(>.tabs13){padding-top:0}
+#app.cli>.tabs13{
+ position:sticky;top:0;z-index:12;flex:none;width:100%;
+ padding:calc(5px + env(safe-area-inset-top,0px)) 0 5px;
+ background:#140b28;box-shadow:0 4px 7px -5px #090419
+}
+#app.cli>.tabs13 nav button{min-height:42px;flex-wrap:nowrap}
+#app.cli.cm-arrastre{position:relative;z-index:21}
+#app.cli.cm-arrastre>.tabs13{will-change:transform}
+@media(max-width:355px){#app.cli>.tabs13 nav button svg{display:none}}

@@ -17,11 +17,12 @@ function cmCabecera(en,tabs=true,pagina=clPage){
   const L=(es,e)=>en?e:es,icon=cmIcon;
   const t=tour(V.id),unread=t&&pagina!==2?Math.max(0,t.chat.filter(m=>m.de!=='c').length-vistos(t)):0;
   const nav=[L('Bienvenida','Welcome'),L('Mi Tour','My Tour'),L('Contacto','Contact')];
-  return `<div class="cm-head cm-welcome">
+  return `${tabs?`<div class="cm-welcome tabs13"><nav>${nav.map((n,i)=>`<button data-a="clp" data-i="${i}" ${i!==pagina?'':'aria-current="page"'}>${icon(['home','route','chat'][i])}${n}${i===2&&unread?'<em class="badgeCM">'+unread+'</em>':''}</button>`).join('')}</nav></div>`:''}
+  <div class="cm-head cm-welcome">
     ${V.own?`<button class="chip back" data-a="go" data-v="dia">‹ Volver a mi panel</button>`:''}
     <div class="cm-brand">${!tabs?"":t&&jeep(t)?(pagina===0?'<span class="jrc-gracias">'+gracias(t,en)+'</span>':firma40()):marca38(t)}
     <button data-a="lang" aria-label="${L('Cambiar a inglés','Switch to Spanish')}"><b class="${en?'sel':''}">EN</b><b class="${en?'':'sel'}">ES</b></button></div>
-    ${tabs?`<nav>${nav.map((n,i)=>`<button data-a="clp" data-i="${i}" ${i!==pagina?'':'aria-current="page"'}>${icon(['home','route','chat'][i])}${n}${i===2&&unread?'<em class="badgeCM">'+unread+'</em>':''}</button>`).join('')}</nav>`:''}
+
   </div>`;
 }
 function cmGuia(en,fondo='golondrina'){
@@ -72,8 +73,7 @@ function bienvenidaCM(t,en,L,hora,name){
   const meet=t.meet[en?'en':'es']||t.meet.es||t.meet.en||'';
   const unread=t.chat.filter(m=>m.de!=='c').length>vistos(t);
   const saved=yaInstalada();
-  return `<div class="cm-welcome" lang="${en?'en':'es'}">
-    ${cmCabecera(en,true,0)}
+  return `${cmCabecera(en,true,0)}<div class="cm-welcome" lang="${en?'en':'es'}">
     ${jeep(t)?`<header class="cm-sky jrc-noche">
       <span class="jrc-cielo" aria-hidden="true">${cielo42()}</span>
       <h1>${L('¡Hola','Hi')}${name?', '+name:''}!</h1>

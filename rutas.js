@@ -259,19 +259,39 @@ const RT=(()=>{
       <path data-eje11="isla" d="M${pl(LOOP)}Z" stroke="#ffe1a4" stroke-width="${ancho}"/>
       <path d="M${pl(LOOP)}Z" stroke="#ffedc5" stroke-width="${ancho*.65}"/></g>`
   }
+  function sanGervasio([x,y],o,k){
+    // Reservar espacio para el pin sin mover la parada ni el camino.
+    const cerca=([a,b])=>Math.hypot(a-x,b-y)<27*k;
+    const pin=o.R?.pts?.some(cerca)||o.lugares?.some(l=>cerca(l.p));
+    const escala=.25+.64*k;
+    return `<g pointer-events="none" transform="translate(${x} ${y})"><g class="recto41">
+      <g transform="translate(${pin?34*escala:0} 0) scale(${escala})">
+        <title>San Gervasio</title>
+        <ellipse rx="14" ry="2.2" fill="#133b39" opacity=".55"/>
+        <g stroke="#49322b" stroke-width=".9" stroke-linejoin="round">
+          <path fill="#dba96d" d="M-13 0v-3h3v-3h3v-3H7v3h3v3h3v3Z"/>
+          <path fill="#ffedc1" d="M-7-9v-6H7v6Z M-8-15v-2h4v-1h5v1h7v2Z"/>
+          <path fill="#49322b" d="M-2-9v-5h4v5Z"/>
+          <path fill="#ffe1a0" d="M-4 0l2-9h4l2 9Z"/>
+          <path fill="none" stroke-width=".65" d="M-10-3h20M-7-6H7M-5-15v6M5-15v6"/>
+        </g>
+        ${o.deco?`<text y="${pin?-49:-23}" text-anchor="middle" font-family="Georgia, 'Palatino Linotype', serif" font-weight="bold" font-style="italic" font-size="18" letter-spacing=".6" fill="#fff3cd" stroke="#123d34" stroke-width="2.8" stroke-linejoin="round" paint-order="stroke">Cozumel</text>`:''}
+      </g></g></g>`
+  }
   function mapa(o){
     const mid=o.full?'full':'m'+(++MREGN%40);
     if(!o.full)MREG[mid]=o;
     const R=o.R,v=o.view||[4,34,332,344];
     const k=Math.max(.14,Math.min(1,v[2]/332));
-    const labelY=R?.pts?.some(([x,y])=>Math.abs(x-203)<52&&Math.abs(y-21*k-126)<24)?94:126;let vehiculo='';let g=`<g class="mundo41">${mar47(mid)}${redVial11(mid,k)}${o.deco?'<text class="recto41" style="transform-origin:203px '+labelY+'px" x="203" y="'+labelY+'" text-anchor="middle" font-size="14" font-weight="800" fill="white" stroke="#093629" stroke-width="2.3" paint-order="stroke">Cozumel</text>':''}`;
+    const sg=o.sg9||posDe({id:'sg'});
+    let vehiculo='',g=`<g class="mundo41">${mar47(mid)}${redVial11(mid,k)}`;
     const rancho=o.rancho9||posDe({id:'tq'});
     const pueblo=posDe({id:'ced'}),jade=posDe({id:'jd'});
     g+=`<g fill="none" pointer-events="none" stroke-linecap="round">
-      <path d="M${pl(caminoSG(o.sg9||posDe({id:'sg'})))}" stroke="#f9dcaa" stroke-linejoin="round" stroke-width="${.48+2*k}"><title>San Gervasio · acceso aproximado</title></path>
+      <path d="M${pl(caminoSG(sg))}" stroke="#f9dcaa" stroke-linejoin="round" stroke-width="${.48+2*k}"><title>San Gervasio · acceso aproximado</title></path>
       <path d="M${pl(accesoRancho(rancho))}" stroke="#ffebbd" stroke-width="${.46+2.6*k}"><title>Rancho Alejandra · acceso aproximado</title></path>
       <path d="M${acceso47} L${pueblo}" stroke="#f3d098" stroke-width="${3.4*k}"/>
-      <path d="M${pl(sendero8([pueblo,jade],pueblo,jade))}" stroke="#ffebbd" stroke-width="${1.8*k}"/></g>`+faros8(k);
+      <path d="M${pl(sendero8([pueblo,jade],pueblo,jade))}" stroke="#ffebbd" stroke-width="${1.8*k}"/></g>`+faros8(k)+sanGervasio(sg,o,k);
     if(R&&R.ok){const prog=o.prog==null?0:o.prog,lw=4.6*k;
       const caminos=carriles41({legs:R.legs.map(l=>({path:sendero8(l.path,pueblo,jade)}))},k);
       caminos.forEach((total,i)=>{

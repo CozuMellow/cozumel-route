@@ -45,7 +45,7 @@ function cierre42(t,en,vencida){
  <header><strong>${marca}</strong><h1>${titulo}</h1>
  <p>${guia?L('En Cozumel siempre tendrás un amigo.','You’ll always have a friend in Cozumel.')+' <b>— '+guia+'</b>':L('Fue un gusto acompañarte. ¡Hasta pronto!','It was a pleasure to be part of your day. See you soon!')}</p></header>
  ${plazo}
- ${t&&!taxi?`<div class="opinion46"><strong>${L('¿Cómo fue tu experiencia?','How was your experience?')}</strong>
+ ${t&&!taxi?`<div class="opinion46"><strong>${L('¿Cómo estuvo tu tour?','How was your tour?')}</strong>
  <span>${L('Escanea el código o toca el botón','Scan the code or tap the button')}</span>
  ${qrFinal46||(qrFinal46=codigoResena())}${link42(en)}</div>`:''}
  ${hecho?tarjetaVoto46(t,en):''}
