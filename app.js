@@ -123,7 +123,16 @@ function render(){
   app().classList.toggle('dia',V.v==='dia');app().classList.toggle('cli',V.v==='cliente');app().classList.toggle('p0',V.v==='cliente'&&clPage===0&&!cerrada(tour(V.id)||{}));app().classList.toggle('p2',V.v==='cliente'&&clPage===2&&!cerrada(tour(V.id)||{}));MREGN=0;const html=VIEWS[V.v]()+(sheet?sheetHTML():'');if(html===lastHTML&&key===lastV){tick();return}lastHTML=html;app().innerHTML=html;
   afterCM();alinearResena34();
   document.querySelectorAll('textarea.crece').forEach(crece);
-  tick();const hl=document.querySelector('.hilo');if(hl)hl.scrollTop=hl.scrollHeight;restaurar38();flota();lastV=key;
+  tick();const hl=document.querySelector('.hilo');if(hl)hl.scrollTop=hl.scrollHeight;restaurar38();
+  if(V.v==='datos'&&sheet==='gps37')comprobar37();
+  if(V.v==='dia'){
+    const lista=document.querySelector('.reservas37'),activo=lista?.querySelector('.chip.on');
+    if(activo){
+      const r=lista.getBoundingClientRect(),c=activo.getBoundingClientRect();
+      if(c.left<r.left||c.right>r.right)lista.scrollLeft+=c.left-r.left-4
+    }
+  }
+  flota();lastV=key;
   vigilaMapas();
   if(V.v==="cliente"&&!finCliente)pestanas.preparar();
 }
@@ -379,8 +388,13 @@ const A={
   ckundo:()=>{deshacer(sel())},
   gpsok:()=>{if(!GP.prop||!gpsHaz(GP.prop))return false},
   gpsno:()=>{if(GP.prop)GP.no[GP.prop.key]=1;gpsQuita();return false},
-  gpsPermiso:()=>{permisoGPS();return false},
-  gpstog:()=>{if(!gpsOn()){permisoGPS();return false}try{localStorage.setItem('cm_gps',gpsOn()?'0':'1')}catch(e){}toast(gpsOn()?'📍 Avisos por GPS activados':'Avisos por GPS apagados')},
+  gpstog:()=>{
+    const b=document.querySelector('[data-a="gpstog"]');
+    if(!b||b.disabled)return false;
+    if(b.getAttribute('aria-checked')!=='true'){permisoGPS();return false}
+    try{localStorage.setItem('cm_gps','0')}catch{toast('No se pudo guardar la preferencia');return false}
+    toast('Avisos por GPS apagados')
+  },
   cktime:d=>{const t=sel(),r=t.run,c=t.chk||{},j=+d.j,k=d.k;const ts=k==='conf'||k==='camino'?c[k]:k==='rec'?r.start:k==='s'?r.segs[j].s:k==='e'?r.segs[j].e:r.end;if(!ts)return false;
     reloj={w:'chk',k,j,ts,m:toMin(clock(ts)),t:{conf:'Hora de confirmación',camino:'Hora de salida',rec:'Hora de recogida',s:'Hora de llegada',e:'Hora de salida',end:'Hora de término'}[k]}},
   ckt:d=>{ckT=+d.i},

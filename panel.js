@@ -1,10 +1,10 @@
 /* ===== panel ===== */
 // La versión visible y la compilación son independientes de la caché y de S.mig.
-const VERSION_APP=Object.freeze({version:'Beta 1.0',compilacion:36,fecha:'2026-12-16'});
+const VERSION_APP=Object.freeze({version:'Beta 1.0',compilacion:37,fecha:'2026-12-16'});
 function versionPanel(){
   const {version,compilacion,fecha}=VERSION_APP;
   const dia=new Date(fecha+'T12:00:00-05:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Cancun'});
-  return '<button type="button" class="btn ghost" data-bitacora>Recorridos GPS privados</button><footer class="card c"><b>CozuMellow Tour Guide · '+version+'</b><div class="m">Compilación '+compilacion+'</div><small>Actualización del '+dia+'</small></footer>'
+  return '<footer class="c version37"><b>CozuMellow Tour Guide · '+version+'</b><div class="m">Compilación '+compilacion+'</div><small>Actualización del '+dia+'</small></footer>'
 }
 const DUR=60;
 const COLS=['#ff5fc4','#8b3dff','#2fe0c8','#ffd84d','#4fd8ff','#ff8a5b','#39ff9c'];
@@ -106,6 +106,7 @@ function horario(t){
 }
 const cmLogo=`<strong><svg aria-hidden="true" viewBox="0 0 68 32"><path fill="#00f5ff" d="M0 25Q12 28 24 12Q45 -10 61 18Q41 4 27 21Q15 35 0 25"/><path fill="#ff43ce" d="M13 24Q27 6 43 17Q55 27 68 17Q59 36 40 24Q29 17 13 24"/></svg>CozuMellow</strong>`;
 const cmPaths={
+    ayuda37:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 9a3 3 0 1 1 4 2.83Q12 12.3 12 14M12 17v.2',
     settings:'M4 6h5m4 0h7M4 12h10m4 0h2M4 18h3m4 0h9M13 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
     calendar:'M3 5h18v16H3ZM3 10h18M7 2v6m10-6v6',
     id:'M2 4h20v16H2ZM12 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM5 17q4-6 8 0M15 9h4m-4 4h4',
@@ -132,7 +133,9 @@ const cmIcon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${cmPaths[
 function vDia(){
   const l=dayTours(),t=sel();
   let h=cabecera41()+relojes(t,(es,e)=>es,0)+calHTML()+`
-  <div class="chips wrap">${l.map(x=>`<button class="chip ${t&&x.id===t.id?'on':''}" data-a="sel" data-id="${x.id}">${ico(x)} ${startMin(x)!=null?fromMin(startMin(x))+' ':''}${esc((x.client||'Sin nombre').split(' ')[0])}${x.estado==='terminado'?' ✓':''}</button>`).join('')}${t?'<button class="chip" data-a="new" aria-label="Nuevo tour">＋ Nuevo</button>':''}<button class="chip" data-a="barcosv" aria-label="Barcos">🚢 Barcos</button></div>`;
+  <div class="agenda37"><div class="chips reservas37" role="group" aria-label="Reservas del día">${l.map(x=>`<button class="chip ${t&&x.id===t.id?'on':''}" data-a="sel" data-id="${x.id}">${ico(x)} ${startMin(x)!=null?fromMin(startMin(x))+' ':''}${esc((x.client||'Sin nombre').split(' ')[0])}${x.estado==='terminado'?' ✓':''}</button>`).join('')}${t?'<button class="chip" data-a="new" aria-label="Nuevo tour">＋ Nuevo</button>':''}</div>
+  ${t?`<div class="sec cliente36">${ligasCM.cliente(t)}</div>`:''}
+  <button type="button" class="chip barcos37" data-a="barcosv"><span>🚢 Barcos</span>${t&&startMin(t)!=null&&!t.run?`<small class="cd" data-cd="${dayTs(t.date,startMin(t))}"></small>`:''}</button></div>`;
   const mk=(i,n,v,s='',c='')=>`<button class="tile" data-a="go" data-v="${v}"><i>${cmIcon(i)}</i><b>${n}</b><span class="${c}">${s}</span></button>`;
   const neg=`<div class="sec mio">🔒 COZUMELLOW</div><div class="four seis">${mk('calendar','Mis tours','todos')}${mk('pin','Lugares','lugares')}${mk('chart','Historial','hist',S.tours.filter(x=>x.estado==='terminado'&&!x.reporte).length+' pendientes')}${(()=>{const c=t&&!isJ(t),ok=c&&Object.values(t.cierre).some(Boolean);return `<button class="tile" data-a="sheet" data-s="dinero"><i>${cmIcon('wallet')}</i><b>Dinero</b><span class="${c?ok?'g':'y':'g'}">${saldoPend().total?'$'+saldoPend().total:'Al día'}</span></button>`})()}${mk('star','Bonos','resenas',bonosRes().filter(x=>semanaCM(fechaBono(x))===semanaCM(today())).length+' esta semana','g')}${mk('settings','Configuración','datos')}</div>`;
   const foot=`<details class="extra48"><summary aria-label="Más opciones">•••</summary><section><button type="button" class="ay-menu" data-ayuda="">ⓘ Ayuda y glosario</button><div class="foot">${t&&t.estado!=='terminado'&&!isLive(t)?'<button data-a="cancel">✕ Cancelar tour</button>':'<span></span>'}<button data-a="logout">Cerrar sesión</button></div><div class="foot mid"><span class="ver">CozuMellow Tour Guide · ${VERSION_APP.version}</span></div>`;
@@ -141,7 +144,7 @@ function vDia(){
   const nuevos=t.chat.length?t.chat.filter((m,i)=>m.de!=='f'&&i>=leidoPanel(t)).length:0;
   const tile=(i,n,s,c,sh)=>`<button class="tile ${sh==='chat'&&nuevos?'cm-unread':''}" data-a="${sh==='cliente'?'cliente':'sheet'}" data-s="${sh}"><i>${cmIcon(i)}</i><b>${n}</b><span class="${c}">${s}</span></button>`;
   const punto=t.meet.es||t.meet.en,lista=punto&&startMin(t)!=null;
-  h+=`<div class="sec cliente36">${ligasCM.cliente(t)}${startMin(t)!=null&&!t.run?`<span class="cd" data-cd="${dayTs(t.date,startMin(t))}"></span>`:''}</div><div class="card tarjeta" data-a="ficha_t" role="button" aria-label="Abrir información del tour"><div class="big">${esc(t.client||'Sin nombre')}<span class="ir">${isLive(t)?'En curso':t.estado==='terminado'?'Terminado':t.estado==='confirmado'?'Confirmado':'Pendiente'} ›</span></div>${horario(t)}<div class="m">👥 ${t.n?paxDet(t):t.a+t.n} · ${isT(t)?'🚕 <b class="y">Taxi 31</b>':'🚙 '+esc(veh(t))}${t.ship?' · 🚢 '+esc(t.ship):''}<br>📍 <span class="dos-l">${esc(punto||'Sin punto de encuentro')}</span></div>${pasos(t,false,true)}</div>
+  h+=`<div class="card tarjeta" data-a="ficha_t" role="button" aria-label="Abrir información del tour"><div class="big">${esc(t.client||'Sin nombre')}<span class="ir">${isLive(t)?'En curso':t.estado==='terminado'?'Terminado':t.estado==='confirmado'?'Confirmado':'Pendiente'} ›</span></div>${horario(t)}<div class="m">👥 ${t.n?paxDet(t):t.a+t.n} · ${isT(t)?'🚕 <b class="y">Taxi 31</b>':'🚙 '+esc(veh(t))}${t.ship?' · 🚢 '+esc(t.ship):''}<br>📍 <span class="dos-l">${esc(punto||'Sin punto de encuentro')}</span></div>${pasos(t,false,true)}</div>
   ${recoger(t)}${!isLive(t)?pedidosCM(t):""}<div class="five">${tile('map','Paradas',t.stops.length?'✓ '+t.stops.length:'Faltan',t.stops.length?'g':'y','paradas')}${tile('pin','Punto',lista?'✓ Listo':'Falta',lista?'g':'y','encuentro')}${tile('chat','Chat',nuevos?nuevos+' nuevos':'Al día',nuevos?'p':'g','chat')}${tile('link','Liga',closedCM(t)?'Cerrada':'Con QR','','liga')}${tile('eye','Vista','Ver','','cliente')}</div>`+ubicacion.boton(t)+referencia38(t)+neg;
   h+=isLive(t)?`<button class="btn end" data-a="go" data-v="tour">⏱ VOLVER AL TOUR</button>`:t.estado==='terminado'?`<button class="btn end" data-a="detail" data-id="${t.id}">VER RESUMEN</button>`:`<div class="dos end"><button class="btn ghost" data-a="sheet" data-s="avisar">${cmIcon('bell')} Avisar</button><button class="btn" data-a="start">▶ EMPEZAR TOUR</button></div>`;
   return h+foot+postCM(t)+'</section></details>';

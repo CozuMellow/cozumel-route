@@ -31,33 +31,55 @@ function relojHTML(){
  <button class="btn" data-a="hok">Confirmar hora</button></div></div>`;
 }
 function vDatos(){
+ const item=(icon,title,hint,attrs)=>`<button type="button" class="cm-pref" ${attrs}>${cmIcon(icon)}<span>${title}<small>${esc(hint)}</small></span><b aria-hidden="true">›</b></button>`;
+ const ir=v=>`data-a="go" data-v="${v}"`,abrir=s=>`data-a="sheet" data-s="${s}" aria-haspopup="dialog"`;
+ return topBar('Configuración')+`<section class="cm-settings ajustes37"><div class="card">
+ ${item('id','Guías','Equipo Jeep Riders',ir('guias'))}
+ ${item('car','Vehículos','Jeep, buggy y otros',ir('flota'))}
+ ${item('link','Accesos y ligas',total38()+' solicitudes pendientes',ir('accesos'))}
+ ${item('chat','Respuestas rápidas',plantillas().length+' mensajes · Editar y ordenar',ir('rapidas'))}
+ ${item('bell','Notificaciones',activado()?'Activas · Elegir avisos':'Activar y elegir avisos',ir('avisos'))}
+ ${item('pin','Ubicación y GPS','Avisos de llegada y salida',abrir('gps37'))}
+ ${item('route','Recorridos GPS privados','Grabar, consultar y exportar recorridos','data-bitacora aria-haspopup="dialog"')}
+ ${item('star','Temporada',temas42[actual42]||temas42.off,abrir('tema37'))}
+ ${item('mail','Datos de contacto','WhatsApp y correo electrónico',abrir('contacto37'))}
+ ${item('calendar','Recordatorio semanal','Aviso del sábado al abrir el panel',abrir('semana37'))}
+ ${item('ayuda37','Ayuda y glosario','Funciones, colores e iconos','data-ayuda="" aria-haspopup="dialog"')}
+ </div>${versionPanel()}</section>`
+}
+function opciones37(tipo){
  const d=S.datos||{};
- const item=(icon,title,hint,target)=>`<button class="cm-pref" data-a="go" data-v="${target}">${cmIcon(icon)}<span>${title}<small>${hint}</small></span>›</button>`;
- return topBar('Configuración')+`<section class="cm-settings"><button type="button" class="ay-menu" data-ayuda="">ⓘ Ayuda y glosario</button>
- <div class="card">
- ${item('id','Guías','Equipo Jeep Riders','guias')}
- ${item('pin','Vehículos','Jeep, buggy y otros','flota')}
- ${item('link','Accesos y ligas',total38()+' solicitudes pendientes','accesos')}
- ${item('chat','Respuestas rápidas',plantillas().length+' mensajes · Editar y ordenar','rapidas')}
- ${item('bell','Notificaciones',activado()?'Activas · Elegir avisos':'Activar y elegir avisos','avisos')}
- <button class="cm-pref" data-a="gpstog" role="switch" aria-checked="${gpsOn()}">${cmIcon('pin')}<span>Ubicación y GPS<small>Avisos de llegada y salida con la app abierta</small></span><i></i></button>
- <button class="chip" data-a="gpsPermiso">Permitir o comprobar ubicación</button>
- </div>
- ${selector42()}
- <details class="card"><summary>Datos de contacto</summary><p class="m">Visibles en la liga del cliente</p>${telefono41('wa','Mi WhatsApp',d.wa||PERFIL.wa)}<label>Mi correo<input type="email" data-me="mail" value="${esc(d.mail??PERFIL.mail)}"></label>
- <p class="m">Privados · para compartir por WhatsApp</p>
+ if(tipo==='contacto37')return ['Datos de contacto',`<p>Visibles en la liga del cliente</p>${telefono41('wa','Mi WhatsApp',d.wa||PERFIL.wa)}
+ <label>Mi correo<input type="email" data-me="mail" value="${esc(d.mail??PERFIL.mail)}"></label>
+ <p>Privados · para compartir por WhatsApp</p>
  ${telefono41('waJrc','Jeep Riders',d.waJrc)}${telefono41('waTaxi','Taxi',d.waTaxi)}
- <small>Si lo dejas vacío podrás elegir el contacto al compartir.</small></details>
- <details class="card"><summary>Recordatorio semanal</summary>
- <label>Aviso del sábado al abrir el panel<input type="time" data-me="sabado" value="${esc(d.sabado==='off'?'':d.sabado||'09:00')}"></label><small>Borra la hora para desactivarlo.</small></details>
- ${versionPanel()}</section>`
+ <small>Si lo dejas vacío podrás elegir el contacto al compartir.</small>`];
+ if(tipo==='semana37')return ['Recordatorio semanal',`<label>Aviso del sábado al abrir el panel<input type="time" data-me="sabado" value="${esc(d.sabado==='off'?'':d.sabado||'09:00')}"></label><small>Borra la hora para desactivarlo.</small>`];
+ if(tipo==='tema37')return ['Temporada',selector42()];
+ if(tipo==='gps37')return ['Ubicación y GPS',`<button class="cm-pref" data-a="gpstog" role="switch" aria-checked="${gpsOn()}">${cmIcon('pin')}<span>Avisos por GPS<small>Llegadas y salidas con la app abierta</small></span><i></i></button>
+ <p role="status" id="permiso37">Al activar los avisos se comprueba la ubicación.</p>
+ <small>La grabación de recorridos privados y el envío de ubicación al cliente se controlan por separado.</small>`];
+}
+async function comprobar37(){
+ const b=document.querySelector('[data-a="gpstog"]'),p=document.getElementById('permiso37');
+ if(!b||!p)return;
+ if(!navigator.geolocation){b.disabled=true;b.setAttribute('aria-checked','false');p.textContent='Ubicación no disponible en este dispositivo.';return}
+ if(!gpsOn()){p.textContent='Activa los avisos para solicitar acceso a tu ubicación.';return}
+ try{
+  const permiso=await navigator.permissions.query({name:'geolocation'});
+  if(!b.isConnected||b.disabled)return;
+  b.setAttribute('aria-checked',String(permiso.state==='granted'));
+  p.textContent=permiso.state==='denied'?'La ubicación está bloqueada. Habilítala en los permisos del sitio y vuelve a activar los avisos.':permiso.state==='prompt'?'Activa los avisos para permitir el acceso a tu ubicación.':'Avisos activos con permiso de ubicación.'
+ }catch{}
 }
 function permisoGPS(){
- if(!navigator.geolocation){toast('Ubicación no disponible');return}
+ const b=document.querySelector('[data-a="gpstog"]'),p=document.getElementById('permiso37');
+ if(!navigator.geolocation||!b||!p||b.disabled)return;
+ b.disabled=true;p.textContent='Comprobando ubicación…';
  navigator.geolocation.getCurrentPosition(()=>{
-  try{localStorage.setItem('cm_gps','1')}catch{}
-  toast('Ubicación disponible · Avisos GPS activos');render()
- },e=>toast(e.code===1?'Permite la ubicación en los ajustes del navegador':'Revisa el GPS de tu teléfono'),{timeout:12000,maximumAge:30000})
+  try{localStorage.setItem('cm_gps','1')}catch{b.disabled=false;p.textContent='No se pudo guardar la preferencia.';return}
+  b.disabled=false;b.setAttribute('aria-checked','true');p.textContent='Avisos GPS activos.';toast('Avisos GPS activos');render()
+ },e=>{b.disabled=false;p.textContent=e.code===1?'Permite la ubicación en los ajustes del navegador y vuelve a intentarlo.':'Revisa el GPS de tu teléfono y vuelve a intentarlo.'},{timeout:12000,maximumAge:30000})
 }
 const QUIEN={yo:['🚙','Mi tour'],jrc:['🤝','Referido'],taxi:['🚕','Taxi']};
 const quienDe=t=>isJ(t)?'jrc':isT(t)?'taxi':'yo';

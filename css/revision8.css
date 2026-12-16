@@ -211,3 +211,23 @@ html:has(#calendario31[open]){overflow:hidden}
 #registro8 section button:first-child{flex:1}
 #registro8 [data-estado8]{text-align:center;color:#7cf7ea;font-weight:600}
 #registro8 .acciones34 button:first-child{background:linear-gradient(100deg,#44f8ce,#29deff);color:#160b32;font-weight:750}
+
+/* Las reservas se desplazan dentro de su columna. */
+#app.dia .agenda37{display:grid;width:100%;min-width:0;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:0 6px;flex:none}
+#app.dia .reservas37{grid-column:1;grid-row:1;display:flex;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;min-width:0;margin:0;padding:3px 2px;gap:5px}
+#app.dia .reservas37 .chip{flex:none;white-space:nowrap;padding:4px 8px;font-size:13px}
+#app.dia .agenda37 .cliente36{grid-column:1;grid-row:2;margin:0;min-width:0}
+#app.dia .agenda37 .cliente36::before{display:none}
+#app.dia .agenda37 .barcos37{grid-column:2;grid-row:1/3;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:92px;min-height:44px;border-radius:15px;padding:4px 8px;font-size:14px;line-height:1.25;white-space:nowrap}
+#app.dia .barcos37 .cd{display:block;color:#95ffed;font-size:11.5px;font-weight:650;border-top:1px solid #75ffe544;padding-top:3px;width:100%;text-align:center;font-variant-numeric:tabular-nums}
+#app .ajustes37 .card{padding-block:3px}
+#app .ajustes37 button.cm-pref{padding-block:clamp(9px,1.25dvh,14px)}
+#app .ajustes37 .cm-pref small,#app .opcion37 .cm-pref small{white-space:normal;overflow:visible}
+#app .ajustes37 .cm-pref b{font-size:20px;color:#e8d4fc}
+#app .version37{font-size:13px;color:#decaef}
+#app .opcion37{gap:12px}
+#app .opcion37 label{display:flex;flex-direction:column;gap:10px;line-height:1.4;margin:0}
+#app .opcion37 label.card{padding:15px}
+#app .opcion37 #elegir-temporada{display:block;position:static;min-height:46px;margin:0;padding:10px 32px 10px 12px;line-height:1.4}
+#app .opcion37 :is(p,small){margin:0;line-height:1.45}
+#app .opcion37 [role=status]{color:#87f8eb}

@@ -13,6 +13,10 @@ function opcionesRegreso(t,origen='panel'){
   </div>`;
 }
 function sheetHTML(){
+  if(V.v==='datos'){
+    const contenido=opciones37(sheet);
+    if(contenido)return `<div class="shade" data-a="close"></div><div class="sheet opcion37" role="dialog" aria-modal="true" aria-labelledby="titulo37"><div class="top"><span id="titulo37">${contenido[0]}</span><button class="x" data-a="close" aria-label="Cerrar">✕</button></div>${contenido[1]}<button type="button" class="btn" data-a="close">Listo</button></div>`
+  }
   if(sheet==='barcos')return barcosHTML();
   if(sheet==='bdia')return bdiaHTML();
   if(sheet==='lugar'&&PK)return `<div class="shade" data-a="close"></div><div class="sheet">${lugarHTML()}</div>`;
