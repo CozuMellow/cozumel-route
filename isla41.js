@@ -55,6 +55,7 @@ const norte41=(()=>{
    const escala=factor(v.width),giro=FZ?.manual&&el.closest('#fmmap')?FZ.manual:grados;
    el.style.transformOrigin=(v.x+v.width/2)+'px '+(v.y+v.height/2)+'px';
    el.style.transform='rotate('+(-giro)+'deg) scale('+escala+')';
+   el.style.setProperty('--ajuste-nombre',String(1/escala));
    el.style.setProperty('--recto',giro+'deg')
   })
  }
@@ -171,6 +172,7 @@ function seguir41(z){
  const ang=FZ.rumbo41=prev+((h-prev)%360+540)%360-180;
  el.style.transformOrigin=(v[0]+v[2]/2)+'px '+(v[1]+v[3]/2)+'px';
  el.style.transform='rotate('+(-ang)+'deg)';
+ el.style.removeProperty('--ajuste-nombre');
  el.style.setProperty('--recto',ang+'deg');
  document.querySelector('#fullmap .rosa41')?.style.setProperty('--giro',-ang+'deg')
 }

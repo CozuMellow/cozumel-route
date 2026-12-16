@@ -284,7 +284,13 @@ const RT=(()=>{
           <path fill="#ffe1a0" d="M-4 0l2-9h4l2 9Z"/>
           <path fill="none" stroke-width=".65" d="M-10-3h20M-7-6H7M-5-15v6M5-15v6"/>
         </g>
-        ${o.deco?`<text y="${pin?-49:-23}" text-anchor="middle" font-family="Georgia, 'Palatino Linotype', serif" font-weight="bold" font-style="italic" font-size="18" letter-spacing=".6" fill="#fff3cd" stroke="#123d34" stroke-width="2.8" stroke-linejoin="round" paint-order="stroke">Cozumel</text>`:''}
+      </g></g></g>`
+  }
+  // Punto fijo de la selva, independiente de la posición de los pines.
+  function nombreIsla17(ancho){
+    return `<g transform="translate(127 215)" pointer-events="none"><g class="recto41">
+      <g data-nombre17 transform="scale(${.89*ancho/332})" style="transform-origin:0 0">
+        <g style="transform:scale(var(--ajuste-nombre,1));transform-origin:0 0"><text y="5" text-anchor="middle" font-family="Georgia, 'Palatino Linotype', serif" font-weight="bold" font-style="italic" font-size="18" letter-spacing=".6" fill="#fff3cd" stroke="#123d34" stroke-width="2.8" stroke-linejoin="round" paint-order="stroke">Cozumel</text></g>
       </g></g></g>`
   }
   function mapa(o){
@@ -295,7 +301,7 @@ const RT=(()=>{
     const sg=o.sg9||posDe({id:'sg'});
     let vehiculo='',g=`<g class="mundo41">${mar47(mid)}${carreteras16(mid)}`;
     const pueblo=posDe({id:'ced'}),jade=posDe({id:'jd'});
-    g+=faros8(k)+sanGervasio(sg,o,k);
+    g+=faros8(k)+sanGervasio(sg,o,k)+(o.deco?nombreIsla17(v[2]):"");
     if(R&&R.ok){const prog=o.prog==null?0:o.prog,lw=4.6*k;
       const caminos=carriles41({legs:R.legs.map(l=>({path:sendero8(l.path,pueblo,jade)}))},k);
       caminos.forEach((total,i)=>{
@@ -383,17 +389,21 @@ function fzClamp(v){const v0=FZ.v0,w=Math.max(v0[2]/7,Math.min(v0[2],v[2])),h=w*
   if(!dentro&&P.length){let best=null;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1;let t=((px-a[0])*dx+(py-a[1])*dy)/L;t=t<0?0:t>1?1:t;const x=a[0]+t*dx,y=a[1]+t*dy,d=(px-x)**2+(py-y)**2;if(!best||d<best[2])best=[x,y,d]}
     const m=Math.min(w,h)*.22,dd=Math.sqrt(best[2]);if(dd>m){px=best[0]+(px-best[0])*m/dd;py=best[1]+(py-best[1])*m/dd}}
   const cx=cl(px,v0[0]+w/2,v0[0]+v0[2]-w/2),cy=cl(py,v0[1]+h/2,v0[1]+v0[3]-h/2);return[cx-w/2,cy-h/2,w,h]}
+function vista17(svg,v){
+  svg.setAttribute('viewBox',v.join(' '));
+  svg.querySelector('[data-nombre17]')?.setAttribute('transform','scale('+(.89*v[2]/332)+')');
+}
 function fzSet(v,redo){const ancho=FZ.v[2];FZ.v=fzClamp(v);const m=document.getElementById('fmmap');if(!m)return;
   requestAnimationFrame(escala47);
   if(FZ.o.lugares){
     const svg=m.querySelector('svg');if(!svg)return;
-    svg.setAttribute('viewBox',FZ.v.join(' '));
+    vista17(svg,FZ.v);
     if(ancho!==FZ.v[2])pinesRuta(FZ.o.lugares,FZ.v[2],svg.querySelector('.cm-pines'));
     norte41.revisar();
     return
   }
   if(redo){m.innerHTML=RT.mapa(Object.assign({},FZ.o,{full:true,deco:true,arrows:true,view:FZ.v}));cmSync(m);norte41.orientar();if(FZ.o.vehiculo)relojRuta(document);return}
-  const sv=m.querySelector('svg');if(sv)sv.setAttribute('viewBox',FZ.v.join(' '));norte41.revisar()}
+  const sv=m.querySelector('svg');if(sv)vista17(sv,FZ.v);norte41.revisar()}
 let fzT=0;const fzLater=()=>{clearTimeout(fzT);fzT=setTimeout(()=>{if(FZ)fzSet(FZ.v,true)},180)};
 function fzZoom(f,cx,cy){const v=FZ.v;if(cx==null){cx=v[0]+v[2]/2;cy=v[1]+v[3]/2}const w=v[2]/f,h=v[3]/f;fzSet([cx-(cx-v[0])/f,cy-(cy-v[1])/f,w,h]);fzLater()}
 function fzUnit(){const m=document.getElementById('fmmap'),r=m.getBoundingClientRect(),v=FZ.v,u=Math.max(v[2]/r.width,v[3]/r.height);return{r,u,ox:(r.width-v[2]/u)/2,oy:(r.height-v[3]/u)/2}}
