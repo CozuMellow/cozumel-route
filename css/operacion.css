@@ -16,3 +16,60 @@
 #app .cm-pref img{border:1px solid #61f0ff}
 #app .card .msg{overflow-wrap:anywhere;white-space:pre-wrap}
 @media(max-width:365px){#app .three .chip{padding-inline:4px;font-size:12px}}
+
+#app .btn .bi.wa,#app .chip .bi.wa,#app summary .bi.wa,dialog .bi.wa,.cm-modal .bi.wa{width:25px;height:25px;vertical-align:middle;flex-shrink:0;margin-inline-end:5px}
+#app .jst .ic:has(.wa){background:none;box-shadow:none}
+#app .jst .ic .wa{width:26px;height:26px}
+#app [data-a="jsend"]{margin-top:10px;border-color:#25d366;background:linear-gradient(115deg,#103c3f,#231436)}
+
+/* Bienvenida Jeep Riders. El arte queda completo y el texto es dinámico. */
+.cm-brand .jrc-gracias{flex:1;min-width:0;font-size:14px;line-height:1.2;font-weight:650;text-wrap:balance;color:#e1fbff}
+#app.p0 header.cm-sky.jrc-noche{
+ background:#10092f url(../img/bienvenida-jrc.webp) center right/100% auto no-repeat;
+ aspect-ratio:3;min-height:min-content;width:100%;box-sizing:border-box;
+ padding:8px 9px 13px;overflow-wrap:anywhere
+}
+#app.p0 header.cm-sky.jrc-noche::before,#app.p0 header.cm-sky.jrc-noche::after{content:none}
+#app.p0 header.jrc-noche :is(h1,p,small){max-width:53%;margin:0;line-height:1.12;flex-shrink:0;white-space:normal;overflow-wrap:anywhere}
+#app.p0 header.jrc-noche h1{font-size:clamp(20px,7cqw,33px);letter-spacing:-.025em;text-wrap:balance;text-shadow:0 1px 4px #110829,0 0 9px #a293ff70}
+#app.p0 header.jrc-noche p{margin:4px 0 6px;font-size:clamp(13px,4.2cqw,18px);line-height:1.2;text-shadow:0 1px 3px #0d032e,0 0 6px #6deaff40}
+#app.p0 header.jrc-noche small{font:500 clamp(11px,3.2cqw,14px)/1.2 system-ui;color:#ddd7fc}
+#app.p0 header.jrc-noche small b{color:#99faff}
+.jrc-cielo,.jrc-cielo::before,.jrc-cielo::after{position:absolute;inset:0;pointer-events:none}
+.jrc-cielo{right:46%;z-index:-1;background:linear-gradient(147deg,transparent 32%,#9185ff0c 43%,#b1abff15 48%,#90dfff0a 54%,transparent 63%)}
+.jrc-cielo::before,.jrc-cielo::after{
+ content:"";opacity:.46;
+ background:radial-gradient(circle at 11% 26%,#fff .55px,transparent 1.15px) 0 0/47px 33px,
+ radial-gradient(circle at 72% 61%,#9cefff .45px,transparent 1px) 0 0/31px 49px,
+ radial-gradient(circle at 48% 14%,#fff .8px,transparent 1.45px) 0 0/77px 62px
+}
+.jrc-cielo::after{background-size:29px 21px,39px 23px,51px 37px;mask-image:linear-gradient(147deg,transparent 28%,black 48%,transparent 65%)}
+@media(prefers-reduced-motion:no-preference){
+ .jrc-cielo::before{animation:jrc-luz 6s ease-in-out infinite alternate}
+ .jrc-cielo::after{animation:jrc-luz 8.5s ease-in-out -5s infinite alternate-reverse}
+}
+@keyframes jrc-luz{from{opacity:.17}to{opacity:.68}}
+
+/* La posición de las paradas se conserva durante el cambio de tamaño. */
+html:has(#app.cm-tour),body:has(#app.cm-tour){overscroll-behavior-y:none}
+#app.cm-tour .camino{transition:border-color .22s,box-shadow .22s}
+#app.cm-tour .camino :is(.fx,.tot,.reg b){transition:none}
+#app.cm-tour .camino .fxc>div{overflow:hidden}
+#app.cm-tour .camino .tot{font-variant-numeric:tabular-nums}
+.guia39.faro{--escena:url(../img/faro.webp)}
+.guia39.arrecife{--escena:url(../img/arrecife.webp)}
+#app:is(.p0,.p2) .cm-local.guia39{
+ background:#100827 var(--escena) right center/100% auto no-repeat;
+ width:100%;aspect-ratio:3;min-height:min-content;box-sizing:border-box;
+ padding:9px 11px 12px;gap:4px;justify-content:center;text-align:left
+}
+#app:is(.p0,.p2) .cm-local.guia39::before,#app:is(.p0,.p2) .cm-local.guia39::after{display:none}
+#app:is(.p0,.p2) .cm-local.guia39 :is(strong,p,b){max-width:62%;padding-right:0;white-space:normal;text-wrap:pretty}
+#app:is(.p0,.p2) .cm-local.guia39 strong{font-size:clamp(15px,4.4vw,18px);text-shadow:0 0 6px #9147c8}
+#app:is(.p0,.p2) .cm-local.guia39 p{display:block;font:500 13px/1.18 system-ui}
+#app:is(.p0,.p2) .cm-local.guia39 b{padding:6px 10px}
+
+/* Solo la tarjeta de estado del itinerario del visitante. */
+#app.cli.cm-tour .cm-status{
+ background:#160b32 url('../img/estado-tour.webp') center / 100% 100% no-repeat
+}

@@ -173,7 +173,7 @@ function memoriaPanel(t){
  ${btnCM('galleryAdmin','Configurar carpeta','data-id="'+t.id+'"')}
  ${driveOK(g.url)?`<a href="${esc(g.url)}" target="_blank" rel="noopener">Probar carpeta ↗</a>`:''}
  ${t.fotos?['Carpeta creada','Fotos subidas','Cliente avisado','Acceso retirado en Drive'].map((l,i)=>marcaCM(t,'foto'+i,l)).join(''):''}
- ${t.estado==='terminado'&&g.publica?btnCM('photoMsg','WhatsApp · Fotos listas','data-id="'+t.id+'"'):''}</details>`
+ ${t.estado==='terminado'&&g.publica?btnCM('photoMsg',ICW+' Fotos listas','data-id="'+t.id+'"'):''}</details>`
 }
 function marks(t){return t.tareas||{}}
 function marcaCM(t,k,l){

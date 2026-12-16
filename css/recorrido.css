@@ -13,7 +13,6 @@ html.fmopen,html.fmopen body{overflow:hidden}
 .msg.cal{background:rgba(255,216,74,.15);border:1px solid rgba(255,216,74,.5);text-align:center;font-weight:700}
 .est.star{--ec:#ffd84a;--eb:rgba(255,216,74,.12);--ef:#ffd84a;letter-spacing:1px}.est.nocal{--ec:#6a5d99;--eb:transparent;--ef:#9d92c7}
 .sbar{display:flex;align-items:center;gap:8px;margin:6px 0}.sbar b{width:30px;color:#ffd84a}.sbar span{flex:1;height:12px;border-radius:6px;background:#2a1d4d;overflow:hidden}.sbar i{display:block;height:100%;background:#ffd84a;border-radius:6px}.sbar em{font-style:normal;font-weight:800;min-width:20px;text-align:right}
-#app.sl-l{animation:slL .3s ease}#app.sl-r{animation:slR .3s ease}@keyframes slL{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}@keyframes slR{from{transform:translateX(-40px);opacity:.4}to{transform:none;opacity:1}}
 .fm-x,.fm-ctl button{width:46px;height:46px;flex:none;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(43,28,92,.85);color:#fff;font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px -6px #000}
 .fm-map{flex:1;min-height:0;touch-action:none;cursor:grab;padding:calc(84px + env(safe-area-inset-top,0px)) 0 0}.fm-map svg{display:block;width:100%;height:100%}
 .fm-ctl{position:absolute;right:12px;bottom:calc(178px + env(safe-area-inset-bottom,0px));z-index:2;display:flex;flex-direction:column;gap:10px}
@@ -76,3 +75,7 @@ html.fmopen,html.fmopen body{overflow:hidden}
 .entra{animation:entra .16s ease-out both}
 @keyframes entra{from{opacity:.35}}
 @media(prefers-reduced-motion:reduce){body::before,.btn::after,.sec::before,.pp.ya i,.entra{animation:none}}
+
+#app.cli:not(.cm-farewell){touch-action:pan-y pinch-zoom}
+#app.cli.cm-arrastre,.cm-adyacente{will-change:transform}
+.cm-adyacente{position:fixed;top:0;height:100dvh;overflow:hidden;pointer-events:none;z-index:20}

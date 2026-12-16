@@ -13,22 +13,22 @@ function quitarHTML(en){
   <button class="btn" data-a="noquitar">${L('Entendido','Got it')}</button></div>`;
 }
 // Cabecera común, acciones públicas y guía. La liga vencida no necesita datos del tour.
-function cmCabecera(en,tabs=true){
+function cmCabecera(en,tabs=true,pagina=clPage){
   const L=(es,e)=>en?e:es,icon=cmIcon;
-  const t=tour(V.id),unread=t&&clPage!==2?Math.max(0,t.chat.filter(m=>m.de!=='c').length-vistos(t)):0;
+  const t=tour(V.id),unread=t&&pagina!==2?Math.max(0,t.chat.filter(m=>m.de!=='c').length-vistos(t)):0;
   const nav=[L('Bienvenida','Welcome'),L('Mi Tour','My Tour'),L('Contacto','Contact')];
   return `<div class="cm-head cm-welcome">
     ${V.own?`<button class="chip back" data-a="go" data-v="dia">‹ Volver a mi panel</button>`:''}
-    <div class="cm-brand">${marca38(t)}
+    <div class="cm-brand">${tabs&&pagina===0&&t&&jeep(t)?'<span class="jrc-gracias">'+gracias(t,en)+'</span>':marca38(t)}
     <button data-a="lang" aria-label="${L('Cambiar a inglés','Switch to Spanish')}"><b class="${en?'sel':''}">EN</b><b class="${en?'':'sel'}">ES</b></button></div>
-    ${tabs?`<nav>${nav.map((n,i)=>`<button data-a="clp" data-i="${i}" ${i!==clPage?'':'aria-current="page"'}>${icon(['home','route','chat'][i])}${n}${i===2&&unread?'<em class="badgeCM">'+unread+'</em>':''}</button>`).join('')}</nav>`:''}
+    ${tabs?`<nav>${nav.map((n,i)=>`<button data-a="clp" data-i="${i}" ${i!==pagina?'':'aria-current="page"'}>${icon(['home','route','chat'][i])}${n}${i===2&&unread?'<em class="badgeCM">'+unread+'</em>':''}</button>`).join('')}</nav>`:''}
   </div>`;
 }
-function cmGuia(en){
- return `<a class="cm-sky cm-local" target="_blank" rel="noopener" href="${GUIA}">
- <small>${en?'100% FREE':'100% GRATIS'}</small><strong>${en?'Live the island like a local':'Vive la isla como local'} 🌴</strong>
- <p>${en?'Beaches, food, ferry and weather: my island secrets in your pocket.':'Playas, comida, ferri y clima: mis secretos de la isla en tu bolsillo.'}</p>
- <p>${en?'No ads, no sign-up, and with you even offline ✨':'Sin anuncios, sin registros y contigo aun sin señal ✨'}</p>
+function cmGuia(en,contacto=false){
+ const titulo=contacto?(en?'Explore the reef':'Explora el arrecife'):(en?'Live the island like a local':'Vive la isla como local');
+ const texto=contacto?(en?'Discover local wildlife, reefs and island history.':'Descubre la fauna, los arrecifes y la historia de Cozumel.'):(en?'Beaches, food, ferry and weather. Works offline.':'Playas, comida, ferri y clima. También sin conexión.');
+ return `<a class="cm-sky cm-local guia39 ${contacto?'arrecife':'faro'}" target="_blank" rel="noopener" href="${GUIA}">
+ <strong>${titulo}</strong><p>${texto}</p>
  <b>${en?'Open my free guide':'Abrir mi guía gratis'} ›</b></a>`
 }
 function cmResena(en,t){if(t&&isT(t))return '';
@@ -85,7 +85,7 @@ function camino(t,en){
   const spotlight=live?`<div class="cm-spot">${photo?`<img src="${esc(photo)}" alt="">`:''}<div><small>${L('Estás aquí','You are here')} · ${r.segs.slice(0,r.cur+1).filter(z=>z.k==='s').length} ${L('de','of')} ${n}</small><b>${esc(en&&place&&place.en?place.en:live.n)}</b></div></div>`:'';
   const cnow=`<div class="cnow"><span data-tm="foot"></span><b data-tm="falta"></b></div>`;
   /* el mapa va arriba; la tarjeta queda justo abajo y se pega arriba al deslizar (sin aparecer de golpe) */
-  return `${RR.ok?`<div class="cmapa"><div class="mapc" data-tm="mapa">${RT.mapa({R:RR,prog:pg,live:!!t.run,deco:true,arrows:true})}</div><div class="cmh">⤢ ${L('Toca el mapa para verlo en grande','Tap the map to see it full screen')}</div></div>`:''}<i class="centi"></i>
+  return `${RR.ok?`<div class="cmapa"><div class="mapc" data-tm="mapa">${RT.mapa({R:RR,prog:pg,live:!!t.run,deco:true,arrows:true})}</div><button type="button" class="cmh" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M4 4l6 6m10-6-6 6m6 10-6-6M4 20l6-6"/></svg>${L('Ver mapa en pantalla completa','View full-screen map')}</button></div>`:''}<i class="centi"></i>
    <div class="camino ${muchas?'muchas':''} ${RR.ok?'conmapa':''}" data-tm="box">${spotlight}<div class="cab"><div><small data-tm="head"></small><b class="tot" data-tm="cl"></b></div><div class="reg"><small>${L('REGRESO · HORA LOCAL','RETURN · LOCAL TIME')}</small><b data-tm="ret"></b>${barcoCli(t)?`<span class="retb">🚢 <b data-tm="retb" data-h="${barcoCli(t)}"></b> ${L('crucero','cruise ship')}</span>`:''}<div class="fx fxc"><div><span class="hlr">🕒 ${L('Ahora','Now')} <b data-tm="hl">${clock(Date.now())}</b></span>${barcoCli(t)?`<span class="hlr">🚢 <b data-tm="hb" data-h="${barcoCli(t)}">${clock(Date.now()+barcoCli(t)*36e5)}</b></span>`:''}</div></div></div></div>
    ${cnow}${ptsH}<div class="fx fxa"><div>${abordo(t,L)}${relojes(t,L,1)}</div></div></div>`;
 }
@@ -97,8 +97,13 @@ function bienvenidaCM(t,en,L,hora,name){
   const unread=t.chat.filter(m=>m.de!=='c').length>vistos(t);
   const saved=yaInstalada();
   return `<div class="cm-welcome" lang="${en?'en':'es'}">
-    ${cmCabecera(en)}
-    <header class="cm-sky"><h1>${L('¡Hola','Hi')}${name?', '+name:''}!</h1><p>${gracias(t,en)} ${esc(saludo38(t,en))}</p></header>
+    ${cmCabecera(en,true,0)}
+    ${jeep(t)?`<header class="cm-sky jrc-noche">
+      <span class="jrc-cielo" aria-hidden="true"></span>
+      <h1>${L('¡Hola','Hi')}${name?', '+name:''}!</h1>
+      <p>${esc(saludo38(t,en))}</p>
+      <small lang="en">Powered by <b>CozuMellow</b></small>
+    </header>`:`<header class="cm-sky"><h1>${L('¡Hola','Hi')}${name?', '+name:''}!</h1><p>${gracias(t,en)} ${esc(saludo38(t,en))}</p></header>`}
     ${avisoSaldo(t,en)}<section><div class="cm-state">${L('Estado del tour','Tour status')}<b>${ETAPAS[step-1][idx]}</b></div>
     <ol>${ETAPAS.map((s,i)=>`<li class="${i<step?'passed':''}" ${i+1===step?'aria-current="step"':''}><i>${icon(keys[i])}</i>${s[idx]}</li>`).join('')}</ol></section>
     <section class="cm-info"><b>${L('TU TOUR','YOUR TOUR')} · ${dayName(t.date,en?'en':'es')}</b>
@@ -113,14 +118,14 @@ function bienvenidaCM(t,en,L,hora,name){
     ${cmGuia(en)}
   </div>`;
 }
-function vCliente(){
+function vCliente(pagina=clPage){
   const t=tour(V.id);if(!t){V={v:'dia'};return vDia()}
   const en=(clLang||t.lang)==='en',L=(es,e)=>en?e:es,name=esc((t.client||'').split(' ')[0]);
   const hora=startMin(t)!=null?fromMin(startMin(t)):'--:--';
   if(cerrada(t))return vFin(t,en,cmCabecera(en,false))+(quitar?quitarHTML(en):'');
-  if(clPage===0)return bienvenidaCM(t,en,L,hora,name);
-  let h=cmCabecera(en);
-  if(clPage===1){
+  if(pagina===0)return bienvenidaCM(t,en,L,hora,name);
+  let h=cmCabecera(en,true,pagina);
+  if(pagina===1){
     h+=avisoSaldo(t,en);
     const r=t.run,s=r&&!r.end?curSeg(t):null,done=r?r.segs.filter(x=>x.k==='s'&&x.e).length:0;
     h+=`<div class="card cm-status">${pasos(t,en)}</div>`;
@@ -136,7 +141,7 @@ function vCliente(){
     ${chatCM(t,false,en)}
     <section class="cm-others"><small>${externo(t)?L('Reservaciones · Fernando','Bookings · Fernando'):L('Otras formas de contactarme','Other ways to reach me')}</small>
     <div class="two cm-contact"><a class="btn ghost coni" target="_blank" rel="noopener" href="${waHref(L('¡Hola Fernando!','Hi Fernando!'))}">${ICW}WhatsApp ↗</a><a class="btn ghost coni" href="mailto:${esc((S.datos||{}).mail||PERFIL.mail)}">${ICM}${L('Correo','Email')} ↗</a></div>
-    ${cmGuia(en)}</section>`;
+    ${cmGuia(en,true)}</section>`;
 }
 // La vista del guía y cada dispositivo del visitante mantienen lecturas independientes.
 const lecturasCM=new Map();
@@ -172,6 +177,20 @@ function itinerario38(t,en,L){
     let at=t.run?toMin(clock(t.run.start)):startMin(t);
     h+=`<div class="sec">🗺️ ${L('TU ITINERARIO','YOUR ITINERARY')}</div>`+t.stops.map((x,i)=>{const here=s&&s.k==='s'&&i===done,c=CAT[x.id]||{},f=fotoDe(c.f),d=en?(c.de||c.d):(c.d||c.de),tip=en?(c.tpe||c.tp):(c.tp||c.tpe),m=+x.m||+c.m||0;
       if(at!=null)at+=legMin(t,i);const hh=at!=null?fromMin(at):'';if(at!=null)at+=m;
-      return `<button class="act ${i<done?'ya':''} ${here?'aqui':''}" ${CAT[x.id]?`data-a="ficha" data-id="${x.id}"`:''}><span class="af" ${f?`style="background-image:url('${f}')"`:''}>${f?'':esc(c.e||'📌')}<b class="an">${i+1}</b>${i<done?`<b class="as">✓ ${L('Listo','Done')}</b>`:here?`<b class="as on">● ${L('Estás aquí','You are here')}</b>`:''}</span><span class="ab">${s&&i===done+(s.k==='s'?1:0)?`<small>${L('Siguiente parada','Next stop')}</small>`:''}<b>${esc(en&&c.en?c.en:x.n)}</b><small>${hh?'🕒 ≈ '+hh+' · ':''}${m?hm(m):''}</small>${d?`<span class="ad">${esc(d)}</span>`:''}${tip?`<span class="at">💡 ${esc(tip)}</span>`:''}</span></button>`}).join('')+(t.stops.length?`<div class="act fin"><span class="ab"><b>${esc(backLabel(t,en))}</b>${at!=null?`<small>🕒 ≈ ${fromMin(at+legMin(t,t.stops.length)+(+t.ajuste||0))}</small>`:''}</span></div>`:'')+`<p class="m c">${L('Horas aproximadas: pueden moverse un poco.','Approximate times: they may shift a little.')}</p>`;
+      const foto=f?`<img src="${esc(f)}" alt="" decoding="async" loading="${i?'lazy':'eager'}" draggable="false">`:'';
+      const estado=i<done?`<b class="as">✓ ${L('Listo','Done')}</b>`:here?`<b class="as on">● ${L('Estás aquí','You are here')}</b>`:'';
+      return `<button type="button" class="act ${i<done?'ya':''} ${here?'aqui':''}" ${CAT[x.id]?`data-a="ficha" data-id="${esc(x.id)}"`:''}>
+        <span class="af${okImg(c.f)?'':' sin-foto'}">
+          ${foto||esc(c.e||'📌')}<b class="an">${i+1}</b>${estado}
+        </span>
+        <span class="ab">
+          ${s&&i===done+(s.k==='s'?1:0)?`<small>${L('Siguiente parada','Next stop')}</small>`:''}
+          <b>${esc(en&&c.en?c.en:x.n)}</b>
+          <small>${[hh&&'🕒 ≈ '+hh,m&&hm(m)].filter(Boolean).join(' · ')}</small>
+          ${d?`<span class="ad">${esc(d)}</span>`:''}
+          ${tip?`<span class="at">💡 ${esc(tip)}</span>`:''}
+        </span>
+      </button>`
+    }).join('')+(t.stops.length?`<div class="act fin"><span class="ab"><b>${esc(backLabel(t,en))}</b>${at!=null?`<small>🕒 ≈ ${fromMin(at+legMin(t,t.stops.length)+(+t.ajuste||0))}</small>`:''}</span></div>`:'')+`<p class="m c">${L('Horas aproximadas: pueden moverse un poco.','Approximate times: they may shift a little.')}</p>`;
  return h
 }

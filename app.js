@@ -25,7 +25,8 @@ function pintaReloj(){
 const PADRE={rapidas:'datos',avisos:'datos',lugar:'lugares',miruta:'lugares'};
 const fmAbierto=()=>{const f=document.getElementById('fullmap');return !!(f&&f.style.display==='flex')};
 function enCasa(){if(personal38&&!fmAbierto()&&!V.id&&!V.interno)return true;if(fmAbierto()||reloj||sheet||porBorrar||quitar)return false;if(V.v==='cliente')return CLIENTE?clPage===0:false;return V.v==='dia'}
-function cierraFull(){const f=document.getElementById('fullmap');if(f){f.style.display='none';f.innerHTML=''}FZ=null;document.documentElement.classList.remove('fmopen')}
+function cierraFull(){clearTimeout(fzT);clearTimeout(FZ?.cierre);const f=document.getElementById('fullmap');if(f){f.style.display='none';f.onpointerdown=null;f.innerHTML=''}const volver=FZ?.volver;FZ=null;document.documentElement.classList.remove('fmopen');if(volver?.isConnected)volver.focus({preventScroll:true})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fmAbierto()){cierraFull();syncHist()}});
 function atras(){
   if(fmAbierto())cierraFull();
   else if(personal38)turno38({});
@@ -43,11 +44,6 @@ addEventListener('popstate',()=>{if(sinPop){sinPop=false;return}if(!enCasa())atr
 /* iPhone instalado como app: deslizar desde la orilla izquierda para regresar */
 if(navigator.standalone){let sx=null,sy=0;addEventListener('touchstart',e=>{const q=e.touches[0];sx=q.clientX<22?q.clientX:null;sy=q.clientY},{passive:true});
   addEventListener('touchend',e=>{if(sx==null)return;const q=e.changedTouches[0];if(q.clientX-sx>70&&Math.abs(q.clientY-sy)<60&&!enCasa())atras();sx=null},{passive:true})}
-/* vista del cliente: deslizar a los lados cambia de pestaña (no en la orilla, ni sobre el mapa, ni si va más vertical) */
-{let sw=null;addEventListener('touchstart',e=>{const q=e.touches[0];sw=null;if(e.touches.length>1||V.v!=='cliente'||sheet||fmAbierto())return;const t=tour(V.id);if(!t||cerrada(t))return;
-  if(q.clientX<28||q.clientX>innerWidth-28||e.target.closest('input,textarea,.chips,.pts'))return;sw={x:q.clientX,y:q.clientY,t:Date.now()}},{passive:true});
- addEventListener('touchend',e=>{if(!sw)return;const q=e.changedTouches[0],dx=q.clientX-sw.x,dy=q.clientY-sw.y;const ok=Math.abs(dx)>70&&Math.abs(dy)<Math.abs(dx)*.6&&Date.now()-sw.t<700;sw=null;if(!ok)return;
-  const n=Math.max(0,Math.min(2,clPage+(dx<0?1:-1)));if(n===clPage)return;const a=app();a.classList.remove('sl-l','sl-r');A.clp({i:String(n)});render();void a.offsetWidth;a.classList.add(dx<0?'sl-l':'sl-r');setTimeout(()=>a.classList.remove('sl-l','sl-r'),320)},{passive:true})}
 function cmSync(box){
   const now=document.timeline?.currentTime;
   if(now==null)return;
@@ -67,6 +63,7 @@ function vigilaMapas(){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(S&&document.querySelector('#say'))registrarLectura();cmSync(document);if(S&&(ready||CLIENTE))tick()}});
 function render(){
+  pestanas.validar();
   if(V.v==="acceso")return;
   if(CLIENTE&&V.expirada){pintaCerrada();return}
   syncHist();pintaReloj();if(!CLIENTE){gpsSync();gpsPinta()}
@@ -76,28 +73,48 @@ function render(){
   if(V.v==='nuevo')V.extras=document.querySelector('#opciones')?.open??V.extras;
   registrarLectura();
   recordar38();const key=V.v+clPage+(finCliente?'fin':'');
-  if(key!==lastV){const a=app();a.classList.remove('entra');void a.offsetWidth;a.classList.add('entra');clearTimeout(window.__en);window.__en=setTimeout(()=>a.classList.remove('entra'),200)}
+  if(key!==lastV&&!(V.v==="cliente"&&lastV.startsWith("cliente")&&!finCliente)){const a=app();a.classList.remove('entra');void a.offsetWidth;a.classList.add('entra');clearTimeout(window.__en);window.__en=setTimeout(()=>a.classList.remove('entra'),200)}
   app().classList.toggle('dia',V.v==='dia');app().classList.toggle('cli',V.v==='cliente');app().classList.toggle('p0',V.v==='cliente'&&clPage===0&&!cerrada(tour(V.id)||{}));app().classList.toggle('p2',V.v==='cliente'&&clPage===2&&!cerrada(tour(V.id)||{}));MREGN=0;const html=VIEWS[V.v]()+(sheet?sheetHTML():'');if(html===lastHTML&&key===lastV){tick();return}lastHTML=html;app().innerHTML=html;
   afterCM();
   document.querySelectorAll('textarea.crece').forEach(crece);
-  tick();const hl=document.querySelector('.hilo');if(hl)hl.scrollTop=hl.scrollHeight;restaurar38();lastV=key;
+  tick();const hl=document.querySelector('.hilo');if(hl)hl.scrollTop=hl.scrollHeight;restaurar38();flota();lastV=key;
   vigilaMapas();
+  if(V.v==="cliente"&&!finCliente)pestanas.preparar();
 }
 function cuenta(){document.querySelectorAll('[data-cd]').forEach(x=>{const ms=+x.dataset.cd-Date.now(),m=Math.round(ms/60000);x.textContent=ms<0?'⏱ ya es hora':m<60?`⏱ en ${m} min`:m<1440?`⏱ en ${Math.floor(m/60)} h ${pad(m%60)}`:`📅 en ${Math.round(m/1440)} días`})}
-/* el camino se hace compacto cuando queda flotando; el margen evita que brinque el contenido */
-function flota(){const c=document.querySelector('.camino'),s=document.querySelector('.centi');if(!c||!s)return;const on=s.getBoundingClientRect().top<8;if(on===c.classList.contains('chico'))return;
-  /* se mide el tamaño final sin animación y se deja ese hueco abajo: la página no cambia de alto y el scroll no brinca; la tarjeta se encoge suave */
-  if(on){const h1=c.offsetHeight;c.classList.add('notr','chico');const h2=c.offsetHeight;c.classList.remove('chico');void c.offsetHeight;c.classList.remove('notr');c.classList.add('chico');c.style.marginBottom=Math.max(0,h1-h2)+'px'}
-  else{c.classList.remove('chico');c.style.marginBottom='0px'}}
-addEventListener('scroll',()=>requestAnimationFrame(flota),{passive:true});
-function tick(){if(document.hidden)return;cuenta();flota();
+/* Mantener estable la altura total al compactar la tarjeta del recorrido. */
+let frameCamino=0;
+function flota(){
+ const c=document.querySelector('.camino'),s=document.querySelector('.centi');
+ if(!c||!s)return;
+ const compacto=c.classList.contains('chico'),y=s.getBoundingClientRect().top;
+ const on=!matchMedia('(max-height:490px)').matches&&(compacto?y<24:y<6);
+ if(on===compacto)return;
+ if(on){
+  const alto=c.getBoundingClientRect().height;
+  c.classList.add('chico');
+  c.style.marginBottom=Math.max(0,alto-c.getBoundingClientRect().height)+'px'
+ }else{
+  c.classList.remove('chico');
+  c.style.marginBottom=''
+ }
+}
+function revisarCamino(){
+ if(!frameCamino)frameCamino=requestAnimationFrame(()=>{frameCamino=0;flota()})
+}
+addEventListener('scroll',revisarCamino,{passive:true});
+function tick(){if(document.hidden)return;cuenta();
   document.querySelectorAll('[data-vence]').forEach(e=>{const v=e.querySelector('.vt'),s=faltaTxt(+e.dataset.vence-Date.now(),e.dataset.en==='1');if(v&&v.textContent!==s)v.textContent=s});
   const ahora=clock(Date.now());document.querySelectorAll('[data-tm=hl]').forEach(e=>{if(e.textContent!==ahora)e.textContent=ahora});
   document.querySelectorAll('[data-tm=hb]').forEach(e=>{const h=clock(Date.now()+e.dataset.h*36e5);if(e.textContent!==h)e.textContent=h});
   const q=k=>document.querySelector(`[data-tm=${k}]`);
   if(q('left2')){const ms=left(curSeg(sel()));q('left2').textContent=(ms<0?'+':'')+mmss(ms)}
   if(V.v==='tour'&&q('left')){const t=sel(),s=curSeg(t),ms=left(s);q('left').textContent=(ms<0?'+':'')+mmss(ms);q('left').style.color=ms<0?'var(--p)':ms<=3e5?'var(--y)':'';q('bar').style.width=Math.min(100,elapsed(s)/(s.lim*600))+'%'}
-  if((V.v==='cliente'||V.v==='equipo')&&q('cl')){
+  if(V.v==='cliente'||V.v==='equipo')relojRuta(document);
+}
+function relojRuta(raiz){
+  const q=k=>raiz.querySelector(`[data-tm=${k}]`);
+  if(q('cl')){
     const t=tour(V.id),en=V.v==='cliente'&&(clLang||t.lang)==='en',L=(es,e)=>en?e:es,r=t.run,nom=x=>en&&CAT[x.id]&&CAT[x.id].en?CAT[x.id].en:x.n;
     const plan=planMin(t),m=startMin(t),route=RT.ruta(t),RRm=route.ok?route:null,pgm=RRm&&r?progDe(t,RRm):null;
     let head,val,ret='--:--',foot='',falta='';
@@ -109,9 +126,9 @@ function tick(){if(document.hidden)return;cuenta();flota();
       else if(ms<=0){head=L('CUANDO GUSTEN','WHENEVER YOU’RE READY');val='🚙'}
       else{head=ms<=3e5?L('VAYAN REGRESANDO AL JEEP','HEAD BACK TO THE JEEP'):L('ESTÁN EN · ','YOU’RE AT · ')+nom(s).toUpperCase();val=mmss(ms)}
       falta=RRm?`🚙 ${f1(kmFalta(RRm,pgm))} km ${L('por recorrer','to go')}`:''}
-    document.querySelectorAll('[data-tm=retb]').forEach(e=>{const m=ret.match(/\d\d:\d\d/);e.textContent=m?'≈ '+fromMin(toMin(m[0])+e.dataset.h*60):'--:--'});
-    const mp=q('mapa');if(mp&&RRm&&r){RT.advance(mp,RRm,pgm);if(FZ&&FZ.o.live){FZ.o.prog=pgm;RT.advance(document.getElementById("fmmap"),RRm,pgm)}}
-    q('head').textContent=head;q('cl').textContent=val;q('cl').style.fontSize=val.length>9?'30px':'';q('ret').textContent=ret;q('foot').textContent=foot;q('falta').textContent=falta;
+    raiz.querySelectorAll('[data-tm=retb]').forEach(e=>{const m=ret.match(/\d\d:\d\d/);e.textContent=m?'≈ '+fromMin(toMin(m[0])+e.dataset.h*60):'--:--'});
+    const mp=q('mapa');if(mp&&RRm&&r){RT.advance(mp,RRm,pgm);if(raiz===document&&FZ&&FZ.o.live){FZ.o.prog=pgm;RT.advance(document.getElementById("fmmap"),RRm,pgm)}}
+    q('head').textContent=head;q('cl').textContent=val;q('cl').style.fontSize=val.length>9?'30px':'';q('ret').textContent=ret;q('foot').textContent=foot;q('falta').textContent=falta;if(raiz===document)flota();
   }
 }
 let tT=0;function toast(m){const e=document.querySelector('#toast');e.textContent=m;e.className='on';clearTimeout(tT);tT=setTimeout(()=>e.className='',2600)}
@@ -297,9 +314,9 @@ document.addEventListener('click',e=>{const pl=e.target.closest('.pinmap[data-pl
   const zb=e.target.closest('#fullmap [data-z]');if(zb){const el=document.getElementById('fullmap'),z=zb.dataset.z;if(z==='x'){cierraFull();syncHist();return}if(z==='0'){fzSet(FZ.v0,true);return}fzZoom(z==='+'?1.6:1/1.6);return}
   const fc=e.target.closest('#fullmap [data-fz],#fullmap [data-fzs]');if(fc&&FZ&&FZ.it){const n=FZ.it.length;fzSel(fc.dataset.fz!=null?+fc.dataset.fz:FZ.sel<0?(+fc.dataset.fzs>0?0:n-1):(FZ.sel+ +fc.dataset.fzs+n)%n);return}
   if(e.target.closest('#fullmap'))return;
-  const mc=e.target.closest('.mapc');if(mc&&!mc.classList.contains('pinmap')&&!e.target.closest('[data-a]')){const sv=mc.querySelector('svg');if(sv){mapaFull(sv.dataset.mid);return}}
+  const mc=e.target.closest('.mapc')||e.target.closest('.cmh')?.closest('.cmapa')?.querySelector('.mapc');if(mc&&!mc.classList.contains('pinmap')&&!e.target.closest('[data-a]')){const sv=mc.querySelector('svg');if(sv){mapaFull(sv.dataset.mid);return}}
   const pm=e.target.closest('.pinmap');if(pm&&PK){const sv=pm.querySelector('svg');if(sv&&sv.getScreenCTM){const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse()),g=RT.px2gps(q.x,q.y);if(g[0]>20.25&&g[0]<20.62&&g[1]>-87.05&&g[1]<-86.7){PK.g=g;PK.msg='✓ Pin puesto';PK.ok=true;render()}}return}
-  const b=e.target.closest('[data-a]');if(!b)return;if(A[b.dataset.a](b.dataset)===false)return;save();render()});
+  const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='clp'){pestanas.ir(+b.dataset.i);return}if(A[b.dataset.a](b.dataset)===false)return;save();render()});
 document.addEventListener('change',e=>{if(e.target.dataset.d!=='date'||!draft)return;const antes=draft.arr&&draft.ship;if(antes&&BARCOS&&typeof BARCOS==='object')ponBarco(draft,delDia(draft.date).some(x=>x[0]===draft.ship)?draft.ship:'');render()});
 document.addEventListener('input',e=>{const d=e.target.dataset,v=e.target.value;
   if(d.p&&PK){PK[d.p]=v;return}
@@ -386,6 +403,7 @@ function panel(){
   API.watchPedidos(l=>{PEDS=l;if(ready){mezcla();repinta()}},()=>{});
 }
 function pintaCerrada(){
+  pestanas.limpiar();
   const lang=clLang||tourLang(V.id);
   const a=app();
   a.className='cli cm-farewell cm-expired';

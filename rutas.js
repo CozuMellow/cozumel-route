@@ -162,8 +162,8 @@ const RT=(()=>{
        for(let it=0;it<60;it++){let mv=0;for(let a=0;a<D.length;a++)for(let b2=a+1;b2<D.length;b2++){let dx=D[b2][0]-D[a][0],dy=D[b2][1]-D[a][1],d=Math.hypot(dx,dy);const m=r*2.15;if(d<m){if(d<.01){dx=Math.cos(a*2.4);dy=Math.sin(a*2.4);d=1}const k=(m-d)/2/d;D[a][0]-=dx*k;D[a][1]-=dy*k;D[b2][0]+=dx*k;D[b2][1]+=dy*k;mv=1}}if(!mv)break}
        idx.forEach((i,j)=>{const p=R.pts[i],q=D[j],moved=Math.hypot(p[0]-q[0],p[1]-q[1])>1.2,done=o.prog!=null&&i<=o.prog,last=i===n-1,em=i===0?'⚓':last?'🏁':(CAT[ids[i-1]]&&CAT[ids[i-1]].e)||'';
         if(moved)g+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#fff" stroke-width=".8" opacity=".8"/><circle cx="${p[0]}" cy="${p[1]}" r="1.3" fill="#fff"/>`;
-        g+=`<circle cx="${q[0]}" cy="${q[1]}" r="${r}" ${i?'data-stop="'+i+'"':''} fill="${i===0?'#ffd84d':done?'#39ff9c':'#ff5fc4'}" stroke="#fff" stroke-width="1.4"/>`+(em?`<text x="${q[0]}" y="${q[1]+r*.36}" font-size="${r*1.15}" text-anchor="middle">${esc(em)}</text>`:`<text x="${q[0]}" y="${q[1]+r*.36}" font-size="${r*1.1}" font-weight="800" text-anchor="middle" fill="#190a33">${i}</text>`)
-        +(i>0&&!last?`<circle cx="${q[0]-r*.78}" cy="${q[1]-r*.78}" r="${r*.42}" fill="#190a33" stroke="#fff" stroke-width=".6"/><text x="${q[0]-r*.78}" y="${q[1]-r*.78+r*.15}" font-size="${r*.5}" font-weight="800" text-anchor="middle" fill="#fff">${i}</text>`:'')})}}
+        g+=`<g data-parada="${i}"><circle cx="${q[0]}" cy="${q[1]}" r="${r}" ${i?'data-stop="'+i+'"':''} fill="${i===0?'#ffd84d':done?'#39ff9c':'#ff5fc4'}" stroke="#fff" stroke-width="1.4"/>`+(em?`<text x="${q[0]}" y="${q[1]+r*.36}" font-size="${r*1.15}" text-anchor="middle">${esc(em)}</text>`:`<text x="${q[0]}" y="${q[1]+r*.36}" font-size="${r*1.1}" font-weight="800" text-anchor="middle" fill="#190a33">${i}</text>`)
+        +(i>0&&!last?`<circle cx="${q[0]-r*.78}" cy="${q[1]-r*.78}" r="${r*.42}" fill="#190a33" stroke="#fff" stroke-width=".6"/><text x="${q[0]-r*.78}" y="${q[1]-r*.78+r*.15}" font-size="${r*.5}" font-weight="800" text-anchor="middle" fill="#fff">${i}</text>`:'')+'</g>'})}}
     (o.extra||[]).forEach(e=>g+=e);
     if(o.lugares)g+=`<g class="cm-pines">${pinesRuta(o.lugares,v[2])}</g>`;
 
@@ -185,7 +185,8 @@ let FZ=null;
 function mapaFull(mid){
   const o=MREG[mid]||{},R=o.R&&o.R.ok?o.R:null,cli=V.v==='cliente',t=cli?tour(V.id):(typeof sel==='function'?sel():null);
   const en=cli&&t&&(clLang||t.lang)==='en',L=(es,e)=>en?e:es,v0=(o.view||[4,34,332,344]).slice();
-  FZ={o,v0,v:v0.slice(),pts:new Map(),R};
+  clearTimeout(FZ?.cierre);clearTimeout(fzT);
+  FZ={o,v0,v:v0.slice(),pts:new Map(),R,volver:FZ?.volver||document.activeElement};
   let el=document.getElementById('fullmap');if(!el){el=document.createElement('div');el.id='fullmap';el.className='fullmap';document.body.appendChild(el)}
   let tt=`🗺️ ${L('Cozumel','Cozumel')}`,sub=L('La vuelta a la isla','Around the island'),chips='';
   if(R&&t){const n=t.stops.length,man=R.legs.reduce((x,l)=>x+l.min,0);
@@ -196,11 +197,12 @@ function mapaFull(mid){
     FZ.it=it;FZ.sel=-1;FZ.hint=L('Toca un círculo o las flechas para ver cada parada','Tap a circle or the arrows to see each stop');
     chips=`<div class="fm-dots" style="--n:${it.length}"><em></em>${it.map((x,k)=>`<button class="fmd ${x.c}" data-fz="${k}" aria-label="${x.n}"><i>${x.i}</i></button>`).join('')}</div>
      <div class="fm-card"><button class="fm-ar" data-fzs="-1" aria-label="${L('Anterior','Previous')}">‹</button><div class="fm-cc" id="fmcc"><small>${FZ.hint}</small></div><button class="fm-ar" data-fzs="1" aria-label="${L('Siguiente','Next')}">›</button></div>`}
-  el.innerHTML=`<div class="fm-top"><div class="fm-tt"><b>${tt}</b><small>${sub}</small></div><button class="fm-x" data-z="x" aria-label="${L('Cerrar','Close')}">✕</button></div>
+  el.innerHTML=`<div class="fm-top"><div class="fm-tt"><b>${tt}</b><small>${sub}</small><span class="fm-tip">${L('Toca el fondo para cerrar · Doble toque para acercar','Tap background to close · Double-tap to zoom')}</span></div><button class="fm-x" data-z="x" aria-label="${L('Cerrar','Close')}">✕</button></div>
    <div class="fm-stage"><div class="fm-map" id="fmmap">${RT.mapa(Object.assign({},o,{full:true,deco:true,arrows:true,view:FZ.v}))}</div>
-   <svg class="fm-rose" viewBox="-34 -34 68 68" role="img" aria-label="${L('Brújula, norte arriba','Compass, north up')}"><circle r="33" fill="#111c49" opacity=".94"/><circle r="21" fill="#0f1a44" opacity=".55" stroke="#7fb4ff" stroke-width=".8"/><circle r="15" fill="none" stroke="#7fb4ff" stroke-width=".5" stroke-dasharray="1.5 2"/><path d="M0 -19 L4 0 L0 -3 L-4 0Z" fill="#ff5fc4"/><path d="M0 19 L3.2 0 L0 3 L-3.2 0Z" fill="#fff" opacity=".85"/><path d="M-19 0 L0 -3.2 L-3 0 L0 3.2Z" fill="#fff" opacity=".6"/><path d="M19 0 L0 -3.2 L3 0 L0 3.2Z" fill="#fff" opacity=".6"/><text y="-23.5" font-size="8" font-weight="800" text-anchor="middle" fill="#ffd84d">N</text><text y="30" font-size="6.5" text-anchor="middle" fill="#bcd4ff">S</text><text x="26" y="2.4" font-size="6.5" text-anchor="middle" fill="#bcd4ff">E</text><text x="-26" y="2.4" font-size="6.5" text-anchor="middle" fill="#bcd4ff">W</text></svg><div class="fm-ctl"><button data-z="+" aria-label="${L('Acercar','Zoom in')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-z="-" aria-label="${L('Alejar','Zoom out')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="isla" data-z="0" aria-label="${L('Toda la isla','Show entire island')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+   <span class="fm-rose" role="img" aria-label="${L('Brújula, norte arriba','Compass, north up')}">N</span><div class="fm-ctl"><button data-z="+" aria-label="${L('Acercar','Zoom in')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-z="-" aria-label="${L('Alejar','Zoom out')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="isla" data-z="0" aria-label="${L('Toda la isla','Show entire island')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
    </div>${chips?`<div class="fm-bot">${chips}</div>`:''}<div class="fm-osm">© OpenStreetMap</div>`;
-  el.style.display='flex';document.documentElement.classList.add('fmopen');fzEv();cmSync(el);syncHist()}
+  el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',tt);
+  el.style.display='flex';el.querySelector('.fm-x')?.focus({preventScroll:true});document.documentElement.classList.add('fmopen');fzEv();cmSync(el);syncHist()}
 function fzSel(k){FZ.sel=k;const x=FZ.it[k],q=FZ.R.pts[x.p];if(q){const w=FZ.v0[2]/3.2,h=w*FZ.v0[3]/FZ.v0[2];fzSet([q[0]-w/2,q[1]-h/2,w,h],true)}
   const cc=document.getElementById('fmcc');if(cc)cc.innerHTML=`<i class="${x.c}">${x.i}</i><span><b>${x.n}</b><small>${x.d}</small></span>`;
   document.querySelectorAll('#fullmap .fmd').forEach((b,j)=>{b.classList.toggle('on',j===k);b.classList.toggle('ya',j<k)})}
@@ -227,14 +229,49 @@ let fzT=0;const fzLater=()=>{clearTimeout(fzT);fzT=setTimeout(()=>{if(FZ)fzSet(F
 function fzZoom(f,cx,cy){const v=FZ.v;if(cx==null){cx=v[0]+v[2]/2;cy=v[1]+v[3]/2}const w=v[2]/f,h=v[3]/f;fzSet([cx-(cx-v[0])/f,cy-(cy-v[1])/f,w,h]);fzLater()}
 function fzUnit(){const m=document.getElementById('fmmap'),r=m.getBoundingClientRect(),v=FZ.v,u=Math.max(v[2]/r.width,v[3]/r.height);return{r,u,ox:(r.width-v[2]/u)/2,oy:(r.height-v[3]/u)/2}}
 function fzPt(x,y){const{r,u,ox,oy}=fzUnit(),v=FZ.v;return[v[0]+(x-r.left-ox)*u,v[1]+(y-r.top-oy)*u]}
-function fzEv(){const m=document.getElementById('fmmap');if(!m)return;let last=null;
-  m.addEventListener('pointerdown',e=>{m.setPointerCapture(e.pointerId);FZ.pts.set(e.pointerId,[e.clientX,e.clientY]);last=null});
-  m.addEventListener('pointermove',e=>{if(!FZ.pts.has(e.pointerId))return;const prev=FZ.pts.get(e.pointerId);FZ.pts.set(e.pointerId,[e.clientX,e.clientY]);
+function fzEv(){const m=document.getElementById('fmmap');if(!m)return;
+  const sesion=FZ;
+  let last=null,inicio=null,prevTap=null;
+  function cancelar(){clearTimeout(sesion.cierre);prevTap=null}
+  function tocar(e,pin){
+    if(pin){cancelar();if(pin.hasAttribute('data-parada')&&FZ.it)fzSel(+pin.dataset.parada);return}
+    const x=e.clientX,y=e.clientY;
+    if(prevTap&&Date.now()-prevTap.t<330&&Math.hypot(x-prevTap.x,y-prevTap.y)<38){
+      cancelar();fzZoom(2,...fzPt(x,y));return
+    }
+    prevTap={x,y,t:Date.now()};
+    sesion.cierre=setTimeout(()=>{if(FZ===sesion&&!sesion.pts.size){cierraFull();syncHist()}},330)
+  }
+  m.addEventListener('pointerdown',e=>{if(FZ!==sesion||e.button!==0)return;
+    clearTimeout(sesion.cierre);
+    inicio=FZ.pts.size?null:{x:e.clientX,y:e.clientY,t:Date.now(),pin:e.target.closest('[data-parada],.cm-pines,.cm-car')};
+    if(!inicio)cancelar();
+    m.setPointerCapture(e.pointerId);FZ.pts.set(e.pointerId,[e.clientX,e.clientY]);last=null});
+  m.addEventListener('pointermove',e=>{if(FZ!==sesion||!FZ.pts.has(e.pointerId))return;
+    if(inicio){
+      if(Math.hypot(e.clientX-inicio.x,e.clientY-inicio.y)<8)return;
+      inicio=null;cancelar()
+    }
+    const prev=FZ.pts.get(e.pointerId);FZ.pts.set(e.pointerId,[e.clientX,e.clientY]);
     if(FZ.pts.size===1){const{u}=fzUnit(),v=FZ.v;fzSet([v[0]-(e.clientX-prev[0])*u,v[1]-(e.clientY-prev[1])*u,v[2],v[3]])}
     else if(FZ.pts.size===2){const[a,b]=[...FZ.pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2];
-      if(last){const p=fzPt(c[0],c[1]),f=d/last.d,v=FZ.v;const{u}=fzUnit();let nv=[p[0]-(p[0]-v[0])/f,p[1]-(p[1]-v[1])/f,v[2]/f,v[3]/f];nv[0]-=(c[0]-last.c[0])*u;nv[1]-=(c[1]-last.c[1])*u;fzSet(nv)}
+      if(last&&d>0&&last.d>0){const p=fzPt(c[0],c[1]),f=d/last.d,v=FZ.v;const{u}=fzUnit();let nv=[p[0]-(p[0]-v[0])/f,p[1]-(p[1]-v[1])/f,v[2]/f,v[3]/f];nv[0]-=(c[0]-last.c[0])*u;nv[1]-=(c[1]-last.c[1])*u;fzSet(nv)}
       last={d,c}}});
-  const up=e=>{FZ.pts.delete(e.pointerId);last=null;if(!FZ.pts.size)fzLater()};
-  m.addEventListener('pointerup',up);m.addEventListener('pointercancel',up);
-  m.addEventListener('wheel',e=>{e.preventDefault();const p=fzPt(e.clientX,e.clientY);fzZoom(e.deltaY<0?1.25:.8,p[0],p[1])},{passive:false});
-  let tap=0;m.addEventListener('dblclick',e=>{const p=fzPt(e.clientX,e.clientY);fzZoom(2,p[0],p[1])})}
+  const up=e=>{
+    if(FZ!==sesion||!FZ.pts.delete(e.pointerId))return;
+    last=null;
+    const p=inicio;inicio=null;
+    if(!FZ.pts.size&&p&&e.type==='pointerup'&&Date.now()-p.t<450&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<8){
+      tocar(e,p.pin)
+    }else{cancelar();if(!FZ.pts.size)fzLater()}
+  };
+  for(const evento of ['pointerup','pointercancel','lostpointercapture'])m.addEventListener(evento,up);
+  m.addEventListener('wheel',e=>{
+    if(FZ!==sesion)return;
+    e.preventDefault();cancelar();inicio=null;
+    fzZoom(e.deltaY<0?1.25:.8,...fzPt(e.clientX,e.clientY))
+  },{passive:false});
+  document.getElementById('fullmap').onpointerdown=e=>{
+    if(!m.contains(e.target)){cancelar();inicio=null}
+  }
+}

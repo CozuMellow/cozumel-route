@@ -75,7 +75,15 @@ html:has(.cm-adminchat){overflow:hidden}
  #app.p2>.cm-talk{height:62dvh}
 }
 #app .mapc:not(.pinmap){position:relative}
-#app .mapc:not(.pinmap)::after{position:absolute;top:8px;left:9px;content:"N";color:white;pointer-events:none;font-weight:800;text-align:center;line-height:20px;width:42px;height:42px;border:1px solid #abf8ff88;border-radius:50%;background:conic-gradient(from 154deg at 50% 0,#ff58ac 0 26deg,#fff 26deg 52deg,transparent 52deg) center 18px/18px 17px no-repeat,#071736b0}
+#app .mapc:not(.pinmap)::after,.fullmap .fm-rose{
+ position:absolute;top:9px;left:9px;box-sizing:border-box;width:44px;height:44px;
+ pointer-events:none;border:1px solid #85f6f4b3;border-radius:50%;
+ font:800 14px/16px system-ui;text-align:center;padding-top:22px;color:#fff;
+ background:conic-gradient(from 154deg at 50% 0,#ff60be 0 26deg,#fff 26deg 52deg,transparent 52deg) center 5px/18px 16px no-repeat,#180b30db;
+ box-shadow:0 2px 8px #0c001d77
+}
+#app .mapc:not(.pinmap)::after{content:"N"}
+.fullmap .fm-rose{transform:scale(1.12);transform-origin:top left}
 
 /* Configuración y respuestas rápidas */
 #app.dia .four.seis{grid-template-columns:repeat(3,minmax(0,1fr))}

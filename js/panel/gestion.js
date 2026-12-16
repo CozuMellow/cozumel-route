@@ -43,6 +43,8 @@ function vDatos(){
  <button class="chip" data-a="gpsPermiso">Permitir o comprobar ubicación</button>
  </div>
  <details class="card"><summary>Datos de contacto</summary><p class="m">Visibles en la liga del cliente</p><label>Mi WhatsApp<input type="tel" data-me="wa" value="${esc(d.wa||PERFIL.wa||'')}"></label><label>Mi correo<input type="email" data-me="mail" value="${esc(d.mail??PERFIL.mail)}"></label></details>
+ <details class="card"><summary>${ICW} WhatsApp de Jeep Riders</summary><label>Número de la empresa<input type="tel" autocomplete="off" data-me="waJrc" placeholder="+52 y 10 dígitos" value="${esc(d.waJrc||'')}"></label>
+ <small class="m">Solo para enviar reservas a Jeep Riders. Si lo dejas vacío, podrás elegir el contacto en WhatsApp.</small></details>
  ${alertasCM()}</section>`
 }
 function permisoGPS(){

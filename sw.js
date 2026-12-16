@@ -1,8 +1,8 @@
 // Service worker de CozuMellow Tours: permite instalar la app y abrirla aunque falle la señal.
 // Siempre intenta la red primero; si no hay red, usa la última copia guardada.
-const CACHE = 'tours-v38';
+const CACHE = 'tours-v39';
 const FOTOS = 'tours-fotos'; // las fotos casi no cambian: se guardan aparte y no se borran al actualizar
-const BASE = ['./gestion38.js','./accesos38.js','./portal38.js','./ajustes38.js','./inicio38.js','./css/operacion.css','./img/jeep-riders.jpg','./img/jeep-riders-sello.jpg','./experiencia.js','./cuentas.js','./isla.webp','./controles.js','./img/bmc.webp','./playa.jpg','./costa.jpg', './', './index.html', './firebase.js', './config.js', './mapa.js', './estilos.css',
+const BASE = ['./img/estado-tour.webp','./pestanas.js','./img/faro.webp','./img/arrecife.webp','./img/bienvenida-jrc.webp','./gestion38.js','./accesos38.js','./portal38.js','./ajustes38.js','./inicio38.js','./css/operacion.css','./img/jeep-riders.jpg','./img/jeep-riders-sello.jpg','./experiencia.js','./cuentas.js','./isla.webp','./controles.js','./img/bmc.webp','./playa.jpg','./costa.jpg', './', './index.html', './firebase.js', './config.js', './mapa.js', './estilos.css',
   './css/tema.css',
   './css/recorrido.css',
   './css/tarjetas-y-selectores.css',
@@ -33,7 +33,7 @@ self.addEventListener('fetch', e => {
   // Fotos: primero la copia guardada (abren al instante) y por detrás se busca si cambió
   if (u.origin === location.origin && u.pathname.includes('/img/')) {
     const red = caches.open(FOTOS).then(c => fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; }));
-    e.respondWith(caches.open(FOTOS).then(c => c.match(r)).then(m => m || red));
+    e.respondWith(caches.open(FOTOS).then(c => c.match(r)).then(m => m || caches.match(r)).then(m => m || red));
     e.waitUntil(red.catch(() => {}));
     return;
   }
