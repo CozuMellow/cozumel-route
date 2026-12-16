@@ -88,3 +88,10 @@
 #app .cm-brand .firma40 svg{fill:initial;stroke:none}
 @media(max-width:350px){#app .cab41 strong{font-size:18px}#app .cab41 .bell41{right:3px}}
 @media(max-height:740px){#app:is(.p0,.p2) .cm-local.guia39{gap:2px;padding:7px 9px}#app:is(.p0,.p2) .cm-local.guia39 p{font-size:12px}}
+
+/* Banner del arrecife en Contacto y las pantallas finales. */
+#app:is(.p2,.cm-farewell) .cm-local.guia39.arrecife{gap:5px;padding:11px 13px;background:linear-gradient(90deg,#130729c9,transparent 78%),#100827 var(--escena) right center/cover}
+#app:is(.p2,.cm-farewell) .cm-local.guia39.arrecife strong{padding:0;max-width:calc(100% - 74px)}
+#app:is(.p2,.cm-farewell) .cm-local.guia39.arrecife p{font-style:normal;line-height:1.3;max-width:72%}
+#app:is(.p2,.cm-farewell) .cm-local.guia39.arrecife b{margin:0}
+#app:is(.p2,.cm-farewell) .cm-local.guia39.arrecife small{position:absolute;top:9px;right:9px;margin:0;padding:3px 6px;border:1px solid #ffda58;border-radius:20px;color:#ffe16b;background:#1d0935ed;font:800 9px/1.1 system-ui;letter-spacing:0;white-space:nowrap}

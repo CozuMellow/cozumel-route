@@ -44,7 +44,7 @@ function cierre42(t,en,rate=''){
  ${activa?tiempo42(t,en):'<div class="plazo42">'+L('Liga cerrada','Link closed')+'</div>'}</header>
  ${rate}${cmResena(en,t)}
  <div class="mem42">${galleryCM(t,en)}${t&&!externo(t)?`<a class="coffee42" href="${CAFE}" target="_blank" rel="noopener">☕ ${L('Invítame un café','Buy me a coffee')} ↗</a>`:''}</div>
- ${cmGuia(en)}
+ ${cmGuia(en,true)}
  <footer>Made with <span>♥</span> in Cozumel · Powered by <b>CozuMellow</b></footer></section>`
 }
 function cmCaducada(en,t=memories?.marca){return cierre42(t,en)}

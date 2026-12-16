@@ -26,8 +26,8 @@ function cmCabecera(en,tabs=true,pagina=clPage){
 }
 function cmGuia(en,contacto=false){
  return `<a class="cm-sky cm-local guia39 ${contacto?'arrecife':'faro'}" target="_blank" rel="noopener" href="${GUIA}">
- <small>100% ${en?'FREE':'GRATIS'}</small><strong>${en?'Live the island like a local':'Vive la isla como un local'} 🌴</strong>
- <p>${en?'Beaches, food, ferry and weather. My island secrets in your pocket.':'Playas, comida, ferry y clima. Mis secretos de la isla en tu bolsillo.'}<br>${en?'No ads, no sign-up, and with you even offline ✨':'Sin anuncios, sin registros y contigo incluso sin internet ✨'}</p>
+ <small>100% ${en?'FREE':'GRATIS'}</small><strong>${en?'Live the island like a local':'Vive la isla como un local'}${contacto?'':' 🌴'}</strong>
+ <p>${contacto?(en?'Beaches, food, ferry and weather.':'Playas, comida, ferry y clima.'):en?'Beaches, food, ferry and weather. My island secrets in your pocket.':'Playas, comida, ferry y clima. Mis secretos de la isla en tu bolsillo.'}<br>${contacto?(en?'No ads or sign-up.':'Sin anuncios y sin registro.'):en?'No ads, no sign-up, and with you even offline ✨':'Sin anuncios, sin registros y contigo incluso sin internet ✨'}</p>
  <b>${en?'Open my free guide':'Abrir mi guía gratis'} ›</b></a>`
 }
 function cmCafe(en,t){if(externo(t))return '';
