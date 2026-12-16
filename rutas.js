@@ -193,6 +193,34 @@ const RT=(()=>{
   function cut(p,frac){const L=pathLen(p)*frac;let a=0,out=[p[0]];for(let i=1;i<p.length;i++){const d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(a+d>=L){const t=d?(L-a)/d:0;out.push([p[i-1][0]+(p[i][0]-p[i-1][0])*t,p[i-1][1]+(p[i][1]-p[i-1][1])*t]);return out}out.push(p[i]);a+=d}return out}
   /* flechitas que marcan hacia dónde va el recorrido */
   // Un recorte de mar abierto continúa bajo la ilustración al girar la isla.
+  // Capa cartográfica en píxeles del fondo original. Las coordenadas de
+  // navegación siguen en LOOP. Solo el dibujo necesita corregir la costa.
+  function carreteras16(id){
+    const sx=1182/320,sy=1330/360;
+    const eje=LOOP.map(([x,y])=>[(x*sx-118),(y-20)*sy-345]);
+    const litoral='M398 150L622 352 Q623 356 615 365 Q595 387 582 412 C563 434 556 427 531 474 Q521 491 504 507 C481 530 480 562 447 616 Q444 620 433 620 Q408 619 384 661 L340 726 Q326 748 296 757 Q280 760 262 792 Q256 804 244 806 Q208 805 198 792 L61 586 Q45 564 46 550 L48 461 Q55 436 71 391 L94 337 Q100 322 124 306 Q148 290 154 261 Q165 230 187 201 L196 176';
+    const este='M621 349 Q632 352 626 364 L592 413 Q587 421 570 435 L538 483 Q531 495 514 511 L454 621 Q452 626 439 625 Q422 623 410 640 L348 730 Q334 756 300 763 Q287 765 268 800 Q262 811 248 812';
+    return `<g pointer-events="none" transform="translate(0 20) scale(${1/sx} ${1/sy}) translate(118 345)" fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <defs>
+        <pattern id="selva16${id}" width="170" height="190" patternUnits="userSpaceOnUse">
+          <use href="#isla${id}" transform="translate(-315 -619) scale(${sx} ${sy})"/>
+        </pattern>
+      </defs>
+      <path d="${este}" stroke="#f8daa7" stroke-width="26"/>
+      <g stroke="url(#selva16${id})">
+        <path d="${litoral}" stroke-width="29"/>
+        <path d="M623 344L613 336 M50 556 Q51 580 77 617L172 760 M62 449L89 362 Q102 333 122 319 Q145 304 158 277" stroke-width="21"/>
+        <path d="M397 150L628 353 M44 572 Q49 585 68 615 L191 799 Q197 809 222 811" stroke-width="22"/>
+        <path d="${este}" stroke-width="19"/>
+        <path d="M336 106L396 147L480 218" stroke-width="23"/>
+        <path d="M260 64L349 113" stroke-width="18"/>
+        <path d="M255 65Q239 87 202 159L196 178" stroke-width="10"/>
+      </g>
+      <path d="M253 62L344 111L388 141 M398 150L411 136 M266 66l13 -16 M275 77l13 -16 M283 85l16 -20 M294 90l15 -19 M315 101l13 -16 M327 109l17 -23 M342 115l13 -20 M353 126l14 -13 M377 149l12 -11 M185 210L197 216 M204 165l9 3" stroke="#ecd9b5" stroke-width="2.5"/>
+      <path d="M${pl(eje)}Z" stroke="#433223" stroke-opacity=".55" stroke-width="4.6"/>
+      <path d="M${pl(eje)}Z" stroke="#f6e3bf" stroke-width="3"/>
+    </g>`
+  }
   function mar47(id){
     return `<defs>
     <image id="isla${id}" href="img/cliente/isla-arena.webp" width="320" height="360" preserveAspectRatio="none"/>
@@ -265,7 +293,7 @@ const RT=(()=>{
     const R=o.R,v=o.view||[4,34,332,344];
     const k=Math.max(.14,Math.min(1,v[2]/332));
     const sg=o.sg9||posDe({id:'sg'});
-    let vehiculo='',g=`<g class="mundo41">${mar47(mid)}`;
+    let vehiculo='',g=`<g class="mundo41">${mar47(mid)}${carreteras16(mid)}`;
     const pueblo=posDe({id:'ced'}),jade=posDe({id:'jd'});
     g+=faros8(k)+sanGervasio(sg,o,k);
     if(R&&R.ok){const prog=o.prog==null?0:o.prog,lw=4.6*k;
