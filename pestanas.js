@@ -30,19 +30,26 @@ const pestanas=(()=>{
   const actual=app();
   if(!capa||!actual.animate||pausa())return false;
   const caja=actual.getBoundingClientRect(),signo=Math.sign(i-clPage);
-  const vista=capa.shadowRoot.getElementById('app');
+  const raiz=capa.shadowRoot;
+  if([...raiz.querySelectorAll('link[rel="stylesheet"]')].some(link=>!link.sheet))return false;
+  const vista=raiz.getElementById('app');
   vista.className='cli '+['p0','cm-tour','p2'][i];
   vista.innerHTML=vCliente(i);
   const tabs=actual.querySelector('.tabs13');
-  if(!tabs)return false;
+  if(!tabs||!vista.querySelector('.tabs13'))return false;
   const borde=tabs.getBoundingClientRect().bottom;
-  vista.querySelectorAll(':scope > :is(.cm-head,.tabs13)').forEach(el=>el.remove());
-  vista.style.padding='8px 10px';vista.style.setProperty('gap','8px','important');
+  // Conservar el mismo flujo y los estilos :has(>.tabs13) que tendrá al entrar.
+  // La capa empieza bajo la navegación real, incluso si está pegada arriba.
+  vista.style.transform='none';
   capa.style.top=borde+'px';
   actual.classList.remove('entra');
   actual.classList.add('cm-arrastre');
   Object.assign(capa.style,{width:caja.width+'px',left:caja.left+'px',transform:mover(signo*caja.width)});
   capa.hidden=false;
+  ajustarGracias26(raiz);
+  if(i===0)encajarInicio28(raiz);
+  const cabecera=vista.querySelector('.tabs13').getBoundingClientRect().bottom-capa.getBoundingClientRect().top;
+  vista.style.transform='translateY('+(-cabecera)+'px)';
   const hilo=vista.querySelector('.hilo');
   if(hilo){growCM(vista.querySelector('#say'));hilo.scrollTop=hilo.scrollHeight}
   if(i===1){relojRuta(vista);cmSync(vista)}

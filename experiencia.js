@@ -128,8 +128,8 @@ function chatSize(){
  document.documentElement.classList.toggle('typingCM',document.activeElement?.id==='say'&&innerHeight-h>90)
 }
 if(window.visualViewport){visualViewport.addEventListener('resize',chatSize);visualViewport.addEventListener('scroll',chatSize);chatSize()}
-function ajustarGracias26(){
- const el=document.querySelector('#app .cm-brand .jrc-gracias');
+function ajustarGracias26(raiz=document){
+ const el=raiz.querySelector('#app .cm-brand .jrc-gracias');
  if(!el||!el.clientWidth)return;
  const linea=document.createRange();
  linea.selectNodeContents(el);
@@ -137,10 +137,10 @@ function ajustarGracias26(){
  const ancho=linea.getBoundingClientRect().width;
  if(ancho>el.clientWidth-3)el.style.fontSize=Math.floor(140*(el.clientWidth-3)/ancho)/10+'px'
 }
-window.addEventListener('resize',ajustarGracias26);
+window.addEventListener('resize',()=>ajustarGracias26());
 // Reducir el aire entre tarjetas solo cuando exceden la altura disponible.
-function encajarInicio28(){
- const vista=document.querySelector('#app.cli.p0:has(>.tabs13)');
+function encajarInicio28(raiz=document){
+ const vista=raiz.querySelector('#app.cli.p0:has(>.tabs13)');
  const cuerpo=vista?.querySelector(':scope > .cm-welcome[lang]');
  if(!cuerpo||vista.classList.contains('cm-arrastre'))return;
  const alto=Math.floor(window.visualViewport?.height||innerHeight);
