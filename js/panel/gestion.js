@@ -33,7 +33,7 @@ function relojHTML(){
 function vDatos(){
  const d=S.datos||{};
  const item=(icon,title,hint,target)=>`<button class="cm-pref" data-a="go" data-v="${target}">${cmIcon(icon)}<span>${title}<small>${hint}</small></span>›</button>`;
- return topBar('Configuración')+`<section class="cm-settings">
+ return topBar('Configuración')+`<section class="cm-settings"><button type="button" class="ay-menu" data-ayuda="">ⓘ Ayuda y glosario</button>
  <div class="card">
  ${item('id','Guías','Equipo Jeep Riders','guias')}
  ${item('pin','Vehículos','Jeep, buggy y otros','flota')}
@@ -67,7 +67,7 @@ function listaTours(){
   const l=[...S.tours].sort((a,b)=>a.date<b.date?1:-1).filter(t=>(fq==='todos'||quienDe(t)===fq)&&(fe==='todos'||(fe==='term'?t.estado==='terminado':t.estado!=='terminado'&&t.estado!=='cancelado')));
   return `<div class="cuatro">${[['todos','📋','Todos'],...Object.entries(QUIEN).map(([k,v])=>[k,...v])].map(([k,i,n])=>`<button class="chip ${fq===k?'on':''}" data-a="fq" data-k="${k}"><i>${i}</i>${n}</button>`).join('')}</div>
   <div class="chips mid">${[['todos','Cualquiera'],['prox','Próximos'],['term','Terminados']].map(([k,n])=>`<button class="chip ${fe===k?'on':''}" data-a="fe" data-k="${k}">${n}</button>`).join('')}</div>
-  ${l.map(t=>{const q=quienDe(t),m=startMin(t);return `<div class="li tl e-${estK(t)}" data-a="open" data-id="${t.id}"><div class="ic">${QUIEN[q][0]}</div><div class="gr">${esc(t.client||'Sin nombre')}<small>${short(t.date)}${m!=null?' · '+fromMin(m):''}</small><em class="est ${estK(t)}">${ESTI[estK(t)]}</em>${quienDe(t)==='yo'&&t.estado==='terminado'&&!t.pagado&&liquidacion(semanaCM(t.date)).pendiente>0?' <em class="est cobrar">💰 Por cobrar</em>':''}${t.estado==='terminado'?(califDe(t)?` <em class="est star">${estrellas(califDe(t))}</em>`:' <em class="est nocal">Sin calificar</em>'):''} <em class="q ${q}">${QUIEN[q][1]}</em>${q==='taxi'?'':` <em class="q v">${esc(veh(t))}</em>`}${t.civ&&q==='yo'?' <em class="q civ">Civitatis</em>':''}${fichaResumen(t)}</div><button class="chip" data-a="editar" data-id="${t.id}" aria-label="Editar">✏️</button><button class="chip" data-a="borrar" data-id="${t.id}" aria-label="Borrar">🗑️</button></div>`}).join('')||'<p class="m c">No hay tours aquí.</p>'}`;
+  ${l.map(t=>{const q=quienDe(t),m=startMin(t);return `<div class="li tl e-${estK(t)}" data-a="open" data-id="${t.id}"><div class="ic">${QUIEN[q][0]}</div><div class="gr">${esc(t.client||'Sin nombre')}<small>${short(t.date)}${m!=null?' · '+fromMin(m):''}</small><em class="est ${estK(t)}">${ESTI[estK(t)]}</em>${quienDe(t)==='yo'&&t.estado==='terminado'&&!t.pagado&&liquidacion(semanaCM(t.date)).pendiente>0?' <em class="est cobrar">💰 Por cobrar</em>':''}${t.estado==='terminado'?(califDe(t)?` <em class="est star">${estrellas(califDe(t))}</em>`:' <em class="est nocal">Sin calificar</em>'):''} <em class="q ${q}">${QUIEN[q][1]}</em>${q==='taxi'?'':` <em class="q v">${esc(veh(t))}</em>`}${t.civ&&q==='yo'?' <em class="q civ">Civitatis</em>':''}${fichaResumen(t)}${ligasCM.ficha(t)}</div><button class="chip" data-a="editar" data-id="${t.id}" aria-label="Editar">✏️</button><button class="chip" data-a="borrar" data-id="${t.id}" aria-label="Borrar">🗑️</button></div>`}).join('')||'<p class="m c">No hay tours aquí.</p>'}`;
 }
 function vTodos(){return topBar('Mis tours')+listaTours()+(porBorrar?borrarHTML():'')}
 function borrarHTML(){

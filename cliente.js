@@ -20,7 +20,7 @@ function cmCabecera(en,tabs=true,pagina=clPage){
   return `  <div class="cm-head cm-welcome">
     ${V.own?`<button class="chip back" data-a="go" data-v="dia">‹ Volver a mi panel</button>`:''}
     <div class="cm-brand">${!tabs?"":t&&jeep(t)?'<span class="jrc-gracias">'+gracias(t,en)+'</span>':marca38(t)}
-    <button data-a="lang" aria-label="${L('Cambiar a inglés','Switch to Spanish')}"><b class="${en?'sel':''}">EN</b><b class="${en?'':'sel'}">ES</b></button></div>
+    <span class="ay-idioma"><button type="button" class="ay-publico" data-ayuda="" data-publico="${en?'en':'es'}" aria-label="${L('Ayuda del tour','Tour help')}">?</button><button data-a="lang" aria-label="${L('Cambiar a inglés','Switch to Spanish')}"><b class="${en?'sel':''}">EN</b><b class="${en?'':'sel'}">ES</b></button></span></div>
 
   </div>${tabs?`<div class="cm-welcome tabs13"><nav>${nav.map((n,i)=>`<button data-a="clp" data-i="${i}" ${i!==pagina?'':'aria-current="page"'}>${icon(['home','route','chat'][i])}${n}${i===2&&unread?'<em class="badgeCM">'+unread+'</em>':''}</button>`).join('')}</nav></div>`:''}`;
 }

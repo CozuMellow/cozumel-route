@@ -46,7 +46,7 @@ function estrellasHTML(){const l=S.tours.filter(t=>t.estado==='terminado'),c=cal
   <div class="card">${[5,4,3,2,1].map(e=>{const n=c.por[e]||0;return `<div class="sbar"><b>${e}★</b><span><i style="width:${c.n?n/c.n*100:0}%"></i></span><em>${n}</em></div>`}).join('')}</div>
   ${l.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,15).map(t=>row(califDe(t)?'⭐':'·',`${esc(t.client||'Sin nombre')}<small>${short(t.date)}</small>${notas46.has(t.clave)?'<small>'+esc(notas46.get(t.clave))+'</small>':''}`,califDe(t)?estrellas(califDe(t)):'Sin calificar')).join('')}`}
 function vHist(){
-  const h=topBar('Mi historial')+`<div class="chips mid">${[['lista','Mis tours'],['res','📊 Resumen']].map(([k,l])=>`<button class="chip ${hv===k?'on':''}" data-a="hv" data-k="${k}">${l}</button>`).join('')}</div>`;
+  const h=topBar('Mi historial')+ayudaCM.info('historial','Cómo leer el historial')+`<div class="chips mid">${[['lista','Mis tours'],['res','📊 Resumen']].map(([k,l])=>`<button class="chip ${hv===k?'on':''}" data-a="hv" data-k="${k}">${l}</button>`).join('')}</div>`;
   if(hv==='lista')return h+listaTours()+(porBorrar?borrarHTML():'');
   const sub=`<div class="chips mid">${[['tie','⏱ Tiempos'],['din','💵 Dinero'],['est','⭐ Estrellas']].map(([k,l])=>`<button class="chip ${rt===k?'on':''}" data-a="rt" data-k="${k}">${l}</button>`).join('')}</div>`;
   if(rt==='tie')return h+sub+tiemposHTML();
@@ -57,13 +57,13 @@ function vHist(){
   return h+sub+tabs+(tx?'':saldoHTML())+`<div class="chips mid">${[['dia','Día'],['sem','Semana'],['mes','Mes']].map(([k,l])=>`<button class="chip ${per===k?'on':''}" data-a="per" data-k="${k}">${l}</button>`).join('')}</div>${perNav()}
   <div class="card"><div class="big">${o.l.length} ${o.l.length===1?'tour':'tours'} · ${o.pax} personas</div>${barsHTML(bars(o.l,a,b))}</div>
   ${tx?'':row('🌟','Reseñas 5★',String(resDe(a,b)))}${row('💵','Saldos',showM(o.saldo))}${row('⛽','Gasolina',showM(o.gas))}${row('🅿️','Estacionam.',showM(o.est))}${row('➕','Otros gastos',showM(o.otro))}${row('🥃','Comisiones 🔒',showM(o.com))}${row('⭐','Propinas 🔒',`<span class="p">${showM(o.prop)}</span>`)}
-  ${o.l.map(t=>row('🚙',`${esc(t.client)}<small>${short(t.date)} · ${fmin(durOf(t))}</small>`,'›',`data-a="detail" data-id="${t.id}"`)).join('')}
+  ${o.l.map(t=>row('🚙',`${esc(t.client)}<small>${short(t.date)} · ${fmin(durOf(t))}</small>${ligasCM.ficha(t)}`,'›',`data-a="detail" data-id="${t.id}"`)).join('')}
   ${tx?'':'<button class="btn" data-a="go" data-v="rep">📤 Enviar reporte</button>'}`;
 }
 function vDetalle(){
   const t=tour(V.id),r=t.run,c=t.cierre,two_=k=>showM({USD:num(c[k+'U']),MXN:num(c[k+'M'])});
   return topBar('Detalle del tour','hist')+`<div class="card"><div class="big">${esc(t.client)}</div><div class="m">${dayName(t.date,'es')} · ${t.a+t.n} personas · ${esc(veh(t))}${t.civ?' · Civitatis':''}<br>${r&&r.end?`${clock(r.start)} – ${clock(r.end)} · <b class="g">${fmin(durOf(t))}</b>`:'Sin terminar'}</div></div>
-  ${detalle41(t)}${r?r.segs.filter(s=>s.e).map(s=>row(s.k==='s'?(ce(s.id)||'📌'):'🚙',esc(s.n),fmin(elapsed(s)))).join(''):''}
+  ${t.estado==='terminado'?'':ligasCM.ficha(t)}${detalle41(t)}${r?r.segs.filter(s=>s.e).map(s=>row(s.k==='s'?(ce(s.id)||'📌'):'🚙',esc(s.n),fmin(elapsed(s)))).join(''):''}
   ${row('💵','Saldo cobrado',two_('saldo'))}${row('⛽','Gasolina',two_('gas'))}${row('🅿️','Estacionamiento',two_('est'))}${row('⭐','Propina 🔒',`<span class="p">${two_('prop')}</span>`)}
   <button class="btn ghost" data-a="cierre" data-id="${t.id}">${t.reporte?'✓ Revisar cierre':'Completar cierre'}</button>${postCM(t)}`;
 }

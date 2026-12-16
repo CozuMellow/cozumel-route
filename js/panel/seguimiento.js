@@ -48,7 +48,7 @@ function carpeta41(t){
 }
 function memoriaPanel(t){
  const e=estadoFotos(t);
- return `<section class="card"><b>CozuMellow Memories</b>${resumenFotos(t)}
+ return `<section class="card"><b>CozuMellow Memories</b> ${ayudaCM.info('fotos','Ayuda sobre las fotos')}${resumenFotos(t)}
  ${btnCM('galleryAdmin',e==='off'?'Agregar carpeta':'Gestionar carpeta','data-id="'+esc(t.id)+'"')}
  ${e==='live'?`<a class="chip" href="${esc(t.galeria.url)}" target="_blank" rel="noopener noreferrer">Abrir ↗</a>`+btnCM('photoMsg',ICW+' Avisar al cliente','data-id="'+esc(t.id)+'"'):''}
  ${e==='expired'?marcaCM(t,'foto3','Acceso retirado en Drive'):''}</section>`

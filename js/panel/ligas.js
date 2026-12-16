@@ -75,8 +75,8 @@ function enviarLiga(t){
 }
 function sheetLiga(t){
   const off=closedCM(t),fin=t.estado==='cancelado';
-  if(off)return vigencia(t)+memoriaPanel(t)+`<div class="card c"><div class="big">🔒 Liga cerrada</div><div class="m">El cliente ya no ve datos del tour.</div></div><button class="btn ghost" data-a="cliente">👁️ Ver lo que ve el cliente</button>${fin?'':'<button class="btn" data-a="reabrir">🔗 Activar otra vez</button>'}`;
-  return vigencia(t)+memoriaPanel(t)+`<div class="card c">${qrTag(t,200)}<p class="link">${esc(ligaDe(t))}</p><div class="m g">● Activa · ${t.enviada?'Compartida':'Generada'} ${PEDS.some(p=>p.clave===t.clave&&p.id==='_cm_abierta')?'· Abierta':''} ${PEDS.some(p=>p.clave===t.clave&&p.id==='_cm_instalada')?'· Instalada':''}</div></div>
+  if(off)return vigencia(t)+memoriaPanel(t)+`<div class="card c"><div class="big">🔒 Liga cerrada</div><div class="m">El cliente ya no ve datos del tour.</div></div><button class="btn ghost" data-a="cliente">👁️ Ver lo que ve el cliente</button>${fin||!t.cerrada?'':'<button class="btn" data-a="reabrir">🔗 Activar otra vez</button>'}`;
+  return vigencia(t)+memoriaPanel(t)+`<div class="card c">${qrTag(t,200)}<p class="link">${esc(ligaDe(t))}</p></div>
   <button class="btn" data-a="enviar">${ICW} Enviar liga + QR</button>${!t.enviada?btnCM('entregada','Confirmar liga entregada'):''}<button class="btn ghost" data-a="copy">📋 Copiar liga</button>
   ${row('🔳','Mostrar QR en grande','›','data-a="qrbig"')}${row('👁️','Ver lo que ve el cliente','›','data-a="cliente"')}
   <button class="btn ghost pk" data-a="cerrar">✕ Cerrar liga ahora</button>

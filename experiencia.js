@@ -227,7 +227,7 @@ function postCM(t){
 }
 function vigencia(t){
  const v=venceDe(t);
- return `<div class="card"><b>${closedCM(t)?'Liga cerrada':v?'Vigente hasta '+new Date(v-1).toLocaleString('es-MX',{timeZone:'America/Cancun'}):'Sin límite'}</b>${btnCM('plazo','Cambiar vigencia','data-id="'+t.id+'"')}</div>`
+ return `<div class="card">${ligasCM.ficha(t)}<b>${closedCM(t)?'Liga cerrada':v?'Vigente hasta '+new Date(v-1).toLocaleString('es-MX',{timeZone:'America/Cancun'}):'Sin límite'}</b>${btnCM('plazo','Cambiar vigencia','data-id="'+t.id+'"')}</div>`
 }
 function registrarEntrega(t){
  if(!t.run){t.estado='confirmado';t.etapa=Math.max(2,t.etapa||0);(t.chk??={}).conf??=Date.now()}
