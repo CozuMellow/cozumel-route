@@ -3,7 +3,10 @@
 const ubicacion=(()=>{
  let emisor=null,lector=null;
  const ahora=()=>Date.now();
- const viva=t=>!!(isLive(t)&&!closedCM(t)&&t.estado!=='terminado'&&t.run.start<=ahora()&&ahora()<t.run.start+12*3600000);
+ const camino=t=>!t.run&&!externo(t)&&t.etapa===3&&t.estado==='confirmado';
+ // La recogida conserva el canal autorizado y su límite original de doce horas.
+ const inicio=t=>t.gps40?.previo?t.gps40.inicio:(t.run?.start??ahora());
+ const viva=t=>!!(t&&(isLive(t)||camino(t))&&!closedCM(t)&&t.estado!=='terminado'&&inicio(t)<=ahora()&&ahora()<inicio(t)+12*3600000);
  const canal=t=>viva(t)&&t.gps40?.hasta>ahora()?t.gps40:null;
  const misma=(s,t)=>s&&t&&s.id===t.id&&canal(t)?.k===s.k;
  function cerrarCanal(t){
@@ -14,10 +17,10 @@ const ubicacion=(()=>{
  }
  function preparar(t){
   const sala=externo(t)?t.sala38?.id:'propio';
-  if(t.gps40&&(!viva(t)||!sala||t.gps40.hasta>Math.min(t.run.start+12*3600000,venceDe(t)||Infinity)||t.gps40.sala!==sala||t.gps40.inicio!==t.run.start))cerrarCanal(t);
+  if(t.gps40&&(!canal(t)||!sala||t.gps40.hasta>Math.min(inicio(t)+12*3600000,venceDe(t)||Infinity)||t.gps40.sala!==sala||t.gps40.inicio!==inicio(t)||(!t.run&&!t.gps40.previo)))cerrarCanal(t);
   if(!viva(t)||!sala||t.gps40||(!externo(t)&&emisor?.id!==t.id))return;
-  const hasta=Math.min(t.run.start+12*3600000,venceDe(t)||Infinity);
-  const g=t.gps40={k:'gps40_'+rnd()+rnd(),sala,hasta,inicio:t.run.start};
+  const desde=inicio(t),hasta=Math.min(desde+12*3600000,venceDe(t)||Infinity);
+  const g=t.gps40={k:'gps40_'+rnd()+rnd(),sala,hasta,inicio:desde,previo:!t.run};
   if(externo(t))g.llave=b6438(crypto.getRandomValues(new Uint8Array(32)));
   else emisor.k=g.k;
   API.savePub(g.k,{activo:true,t:{vence:hasta,canalGPS:true}}).catch(()=>toast('No se pudo abrir el GPS'))
@@ -90,7 +93,8 @@ const ubicacion=(()=>{
   if(CLIENTE&&(!personal38||!externo(t)||!canal(t)?.llave))return;
   if(!CLIENTE&&externo(t))return;
   if(emisor&&emisor.id!==t.id){toast('Detén primero la ubicación de la otra salida');return}
-  if(!confirm('¿Compartir la ubicación de este teléfono con quienes tienen la liga de '+first(t)+' durante este tour? Mantén la app abierta. Puedes detenerlo en cualquier momento.'))return;
+  if(misma(emisor,t))return;
+  if(!confirm('¿Compartir la ubicación de este teléfono con quienes tienen la liga de '+first(t)+(camino(t)?' desde ahora y durante el tour':' durante este tour')+'? Mantén la app abierta. Puedes detenerlo en cualquier momento.'))return;
   const s=emisor={id:t.id,equipo:!!personal38,firma:personal38&&{key:personal38.key,priv:personal38.priv},ultimo:0};
   if(!CLIENTE)preparar(t);
   s.g=canal(t);if(!s.g){parar(false);return}
@@ -152,10 +156,10 @@ const ubicacion=(()=>{
  function actualizar(){
   validar();
   const t=(V.v==='cliente'&&clPage===1&&!V.expirada||V.v==='equipo'&&V.id)&&S?tour(V.id):null;
-  if(t&&isLive(t)&&!document.hidden)escuchar(t);else desconectar()
+  if(canal(t)&&!document.hidden)escuchar(t);else desconectar()
  }
  for(const evento of ['online','offline','pageshow'])addEventListener(evento,actualizar);
  document.addEventListener('visibilitychange',actualizar);
  addEventListener('pagehide',()=>{detenerSensor(emisor);desconectar()});
- return {preparar,cerrarCanal,activar,boton,actualizar,punto,validar}
+ return {canal,preparar,cerrarCanal,activar,boton,actualizar,punto,validar}
 })();

@@ -122,3 +122,44 @@ ejecutar(`
  verificar(campo43.value.startsWith('Mi borrador\\n'));verificar.equal(t43.chat.length,0);
 `);
 console.log('Portapapeles, vigencia personalizada y selección de plantilla correctos.');
+
+ejecutar(`
+{
+ const t=Object.assign(blank(),{client:'Test GPS',date:today(),dura:'no',estado:'confirmado',etapa:2,enc:'fe',stops:[{id:'ced',n:'Cedral',m:30}],ventas:[],cierre:{},chat:[],pedidos:[]});
+ S.tours=[t];S.sel=t.id;S.day=t.date;V={v:'dia'};sheet=null;
+ let aceptar=false,preguntas=0,vigilancias=0,lectura;
+ const docs=new Map();
+ API={savePub:async(k,o)=>docs.set(k,o),delPub:async k=>docs.delete(k)};
+ ready=true;navigator.onLine=true;toast=()=>{};
+ confirm=msg=>{if(!msg.includes('Compartir'))return true;preguntas++;return aceptar};
+ navigator.geolocation={watchPosition:f=>{lectura=f;return ++vigilancias},clearWatch:()=>{lectura=null}};
+ verificar(RT.ruta(t).ok);
+ A.ckyn({k:'camino',v:'1'});verificar.equal(preguntas,1);verificar(!t.gps40&&!lectura);
+ marca('camino');aceptar=true;marca('camino');
+ verificar(!t.run&&lectura);const k=t.gps40.k;
+ const cliente=pubDe(t).t;
+ verificar.equal(cliente.gps40.k,k);verificar(!cliente.run);
+ verificar(camino(cliente,false).includes('movil40'));
+ verificar(!calculo40(cliente,RT.ruta(cliente)).q);
+ const pos=()=>({timestamp:Date.now(),coords:{latitude:20.5,longitude:-86.95,accuracy:9}});
+ lectura(pos());verificar(docs.get(k).t.p);
+ verificar(calculo40(cliente,RT.ruta(cliente)).q);
+ const otro=Object.assign({},t,{id:'otro',clave:'otro',gps40:null});
+ verificar(!pubDe(otro).t.gps40&&!ubicacion.punto(otro));
+ const campos={};
+ pintar40(cliente,RT.ruta(cliente),{querySelectorAll:key=>[campos[key]={}]},null,false);
+ verificar(campos['[data-gps-dest]'].textContent.includes('Palmeras'));
+ verificar(campos['[data-gps-eta]'].textContent.includes('línea recta'));
+ document.hidden=true;ubicacion.validar();verificar(!lectura);
+ document.hidden=false;ubicacion.validar();verificar(lectura);
+ start(t);ubicacion.preparar(t);
+ verificar(t.run);verificar.equal(t.gps40.k,k);verificar.equal(preguntas,2);verificar.equal(vigilancias,2);
+ t.run.end=Date.now();ubicacion.preparar(t);verificar(!lectura&&!docs.has(k)&&!t.gps40);
+ delete t.run;t.etapa=2;marca('camino');verificar(lectura);
+ A.compartirGPS({id:t.id});verificar(!lectura&&!t.gps40);
+ ubicacion.activar(t);marca('camino');verificar(!lectura&&!t.gps40);
+ marca('camino');verificar(lectura);t.estado='cancelado';ubicacion.preparar(t);
+ verificar(!lectura&&!t.gps40&&!docs.size);
+}
+`);
+console.log('GPS simulado desde el camino, consentimiento, aislamiento, recogida y cierre correctos.');

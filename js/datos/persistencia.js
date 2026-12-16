@@ -6,7 +6,7 @@ const sinLocal=t=>{const o=limpio(t);delete o.chat;delete o.pedidos;return o};
 function pubDe(t){
   const d=S.datos||{},base={id:t.clave,clave:t.clave,client:first(t),lang:t.lang,date:t.date,estado:t.estado,cerrada:!!t.cerrada,etapa:t.etapa||0,a:t.a,n:t.n,v:t.v,p:t.p,ship:t.ship||'',unidad:t.unidad||'',dep:t.dep||'',drive:+t.drive||0,rt:t.rt?1:0,rev:!!t.rev,man:!!t.man,vueltaCompleta:RT.vueltaCompleta(t),enc:t.enc||'',encN:t.encN||'',encG:gOk(t.encG)?t.encG:null,fin:t.fin||'',finN:t.finN||'',finG:gOk(t.finG)?t.finG:null,mas:+t.mas||0,ajuste:+t.ajuste||0,barco:+t.barco||0,ind:t.ind||'',vence:venceDe(t),hora:t.hora,arr:t.arr,pier:t.pier,place:t.place,meet:t.meet,stops:[],run:null};
   if(t.cerrada||t.estado==='cancelado')return {activo:false,t:{vence:1}};
-  Object.assign(base,{gps40:isLive(t)?t.gps40||null:null,colorMapa:color40(t),quien:quienDe(t),guiaNombre:guiaDe(t),sala38:t.sala38||null,porTour:true,operador:operador(t),saldoCliente:restoCM(t),divisa:divCM(t),fotos:!!t.fotos,pideReview:t.soloMarca?0:t.pideReview||0});
+  Object.assign(base,{gps40:ubicacion.canal(t),colorMapa:color40(t),quien:quienDe(t),guiaNombre:guiaDe(t),sala38:t.sala38||null,porTour:true,operador:operador(t),saldoCliente:restoCM(t),divisa:divCM(t),fotos:!!t.fotos,pideReview:t.soloMarca?0:t.pideReview||0});
   const fin=!!(t.run&&t.run.end)&&!t.cerrada;
   if(fin||!cerrada(t))Object.assign(base,{stops:t.stops,run:t.run});
   const sug=cerrada(t)?[]:sugeridas(t).map(c=>c.id),lug={};

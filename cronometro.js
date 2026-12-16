@@ -15,7 +15,6 @@ function start(t){
   const other=S.tours.find(x=>x.id!==t.id&&isLive(x)&&!externo(x)&&!externo(t));if(other){toast('Termina primero el tour de '+other.client);return}
   const segs=segsOf(t).map(s=>Object.assign(s,{lim:s.k==='s'?s.plan||DUR:s.plan}));
   segs[0].s=Date.now();t.run={segs,cur:0,start:Date.now()};if(typeof bitacora8!=='undefined')bitacora8.iniciar(t);t.estado='confirmado';V={v:'tour'};
-  if(!externo(t)&&gpsOn()&&ready&&navigator.geolocation)ubicacion.activar(t);
 }
 function step(t){
   const r=t.run,s=curSeg(t),now=Date.now();
@@ -135,7 +134,7 @@ function deshacer(t){const r=t.run;if(!r)return toast('No hay nada que deshacer'
   if(r.end){delete r.end;const s=r.segs[r.cur];delete s.e;t.estado='confirmado';toast('↩ Tour reabierto');return}
   if(r.cur>0){const s=r.segs[r.cur];s.s=0;delete s.e;delete s.pausedAt;s.p=0;r.cur--;const p=r.segs[r.cur];delete p.e;toast('↩ Listo, se deshizo');return}
   if(armed!=='undo'+t.id){armed='undo'+t.id;setTimeout(()=>armed=0,4000);return toast('Toca otra vez para quitar "Cliente recogido"')}
-  armed=0;delete t.run;t.etapa=3;t.estado='confirmado';toast('↩ Cronómetro quitado')}
+  armed=0;ubicacion.cerrarCanal(t);delete t.run;t.etapa=3;t.estado='confirmado';toast('↩ Cronómetro quitado')}
 /* cambiar una hora del checklist con el selector de hora */
 function ckHoraOk(m){const t=sel(),r=t.run,c=t.chk||(t.chk={}),k=reloj.k,j=reloj.j,ts0=reloj.ts,dm=((m-toMin(clock(ts0)))%1440+2160)%1440-720,T=ts0+dm*6e4; /* cerca de medianoche no da la vuelta de día */
   const mal=()=>{toast('Esa hora no cuadra con las paradas de antes y después');return false};
@@ -152,6 +151,8 @@ function marca(k,j){
     const n=k==='conf'?2:3,pon=e<n;
     t.etapa=pon?n:n-1;t.estado=t.etapa>1?'confirmado':'pendiente';
     if(pon){c[k]=Date.now();if(n===3&&!c.conf)c.conf=c[k];toast('✓ '+ETAPAS[n-1][1]+': tu cliente ya lo ve')}else{delete c[k];if(k==='conf')delete c.camino}
+    if(!pon)ubicacion.cerrarCanal(t);
+    else if(k==='camino'&&!externo(t)&&gpsOn()&&ready&&navigator.geolocation)ubicacion.activar(t);
     return;
   }
   if(k==='recogido'){

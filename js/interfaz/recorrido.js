@@ -60,10 +60,13 @@ function relojRuta(raiz){
       else{head=ms<=3e5?L('PREPÁRENSE PARA SALIR','GET READY TO LEAVE'):L('ESTÁN EN · ','YOU’RE AT · ')+nom(s).toUpperCase();val=mmss(ms)}
       falta=RRm?`🚙 ${f1(kmFalta(RRm,pgm))} km ${L('por recorrer','to go')}`:''}
     raiz.querySelectorAll('[data-tm=retb]').forEach(e=>{const m=ret.match(/\d\d:\d\d/);e.textContent=m?'≈ '+fromMin(toMin(m[0])+e.dataset.h*60):'--:--'});
-    let z;const mp=q('mapa');if(mp&&RRm&&isLive(t)){
+    let z;const mp=q('mapa');if(mp&&RRm&&(isLive(t)||ubicacion.canal(t))){
       z=pintar40(t,RRm,raiz,mp,en);
       if(z.actual&&!z.fuera&&curSeg(t).k==='d')val=z.min<=0?L('Llegando','Arriving'):z.min+' min';
       if(z.actual&&!z.fuera)falta='🚙 '+f1(kmFalta(RRm,z.pg))+' km '+L('por recorrer','to go')
+    }else if(mp&&!r&&mp.querySelector('.movil40')){
+      // El canal puede caducar sin recibir otro evento de red.
+      raiz.querySelectorAll('.movil40,.gps40,[data-a="centrar40"]').forEach(el=>el.style.display='none')
     }else if(mp&&RRm&&r){RT.advance(mp,RRm,pgm);if(raiz===document&&FZ&&FZ.o.live){FZ.o.prog=pgm;RT.advance(document.getElementById("fmmap"),RRm,pgm)}}
     if(!r&&m!=null&&t.date===today()){head=L('TU TOUR COMIENZA','YOUR TOUR STARTS');val=L('Hoy · ','Today · ')+fromMin(m)}
     if(plan&&!r?.end){

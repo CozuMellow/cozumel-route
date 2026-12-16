@@ -39,6 +39,7 @@ function proyeccion40(path,q){
 }
 function calculo40(t,R){
  const p=ubicacion.punto(t),actual=!!p&&Date.now()-p.ts<45000&&navigator.onLine!==false;
+ if(!t.run)return {p,actual,pg:0,q:p?RT.gps2px(p.lat,p.lon):null,fuera:true};
  let pg=progDe(t,R);
  const i=t.run.segs.slice(0,t.run.cur).filter(s=>s.k==='d').length,s=curSeg(t);
  const q=p?RT.gps2px(p.lat,p.lon):null;
@@ -54,15 +55,24 @@ function calculo40(t,R){
 }
 function pintar40(t,R,raiz,mp,en){
  const z=calculo40(t,R),L=(a,b)=>en?b:a;
- const estado=z.actual?L('GPS en vivo','Live GPS'):z.p?L('Última señal','Last signal')+' · '+clock(z.p.ts):L('Avance estimado','Estimated progress');
- const nombre=z.destino?(en&&z.lugar?.en||z.destino.n):backLabel(t,en);
- const detalle=z.fuera?L('Fuera del trazado · distancia pendiente','Off route · distance unavailable'):
-   '≈ '+f1(z.km)+' km · '+z.min+' min';
+ const visible=!!(t.run||z.q);
+ let estado,destino,detalle;
+ if(!t.run){
+  const g=encG(t),nombre=t.encN||ENC[t.enc]?.[en?'en':'n']||t.meet?.[en?'en':'es'];
+  estado=z.p?(z.actual?L('GPS en vivo','Live GPS'):L('Última señal','Last signal'))+' · '+clock(z.p.ts):L('Esperando señal GPS','Waiting for GPS');
+  destino=L('Tu guía va en camino','Your guide is on the way')+(nombre?' · '+nombre:'');
+  detalle=z.actual&&gOk(g)?'≈ '+f1(gDist([z.p.lat,z.p.lon],g)/1000)+L(' km en línea recta',' km straight-line distance'):''
+ }else{
+  estado=z.actual?L('GPS en vivo','Live GPS'):z.p?L('Última señal','Last signal')+' · '+clock(z.p.ts):L('Avance estimado','Estimated progress');
+  destino=L('Siguiente · ','Next · ')+(z.destino?(en&&z.lugar?.en||z.destino.n):backLabel(t,en));
+  detalle=z.fuera?L('Fuera del trazado · distancia pendiente','Off route · distance unavailable'):'≈ '+f1(z.km)+' km · '+z.min+' min'
+ }
  const pintar=box=>{
   if(!box)return;
   RT.advance(box,R,z.pg,z.q);
   const el=box.querySelector('.movil40');
   if(!el)return;
+  el.style.visibility=visible?'':'hidden';
   el.classList.toggle('vivo',z.actual);
   const giro=el.querySelector('.rumbo40');
   if(giro&&Number.isFinite(z.p?.rumbo)){
@@ -72,16 +82,17 @@ function pintar40(t,R,raiz,mp,en){
   }
  };
  pintar(mp);
+ raiz.querySelectorAll('[data-a="centrar40"]').forEach(b=>b.disabled=!visible);
  if(raiz===document&&FZ?.o.live){
   const boton=document.querySelector('#fullmap [data-a="centrar40"]');
   if(boton){boton.setAttribute("aria-pressed",String(!!FZ.seguir));const texto=textoSeguir(en,FZ.seguir);if(boton.textContent!==texto)boton.textContent=texto}
-  if(FZ.seguir&&!FZ.pts.size){
+  if(visible&&FZ.seguir&&!FZ.pts.size){
    const pin=mp.querySelector('.movil40'),q=z.q||pin?.style.transform.match(/-?[\d.]+/g)?.map(Number);
    if(q){const [,,w,h]=FZ.v;fzSet([q[0]-w/2,q[1]-h/2,w,h])}
   }
   seguir41(z);FZ.o.prog=z.pg;FZ.o.posicion40=z.q;pintar(document.getElementById('fmmap'))}
  const escribe=(sel,v)=>raiz.querySelectorAll(sel).forEach(el=>{if(el.textContent!==v)el.textContent=v});
- escribe('[data-gps-label]',estado);escribe('[data-gps-dest]',L('Siguiente · ','Next · ')+nombre);
+ escribe('[data-gps-label]',estado);escribe('[data-gps-dest]',destino);
  escribe('[data-gps-eta]',detalle);
  return z
 }
@@ -89,8 +100,8 @@ function textoSeguir(en,activo=false){
  return activo?(en?'Stop following':'Dejar de seguir'):(en?'Follow my route':'Seguir mi recorrido')
 }
 function tarjeta40(t,en,ampliado=false){
- if(!isLive(t))return '';
- return `<div class="gps40">${ampliado?'':'<button type="button" data-a="centrar40">'+textoSeguir(en)+'</button>'}<b data-gps-label>${en?'Estimated progress':'Avance estimado'}</b><span data-gps-dest></span><small data-gps-eta></small></div>`
+ if(!isLive(t)&&!ubicacion.canal(t))return '';
+ return `<div class="gps40">${ampliado?'':'<button type="button" data-a="centrar40">'+textoSeguir(en)+'</button>'}<b data-gps-label>${!t.run?(en?'Waiting for GPS':'Esperando señal GPS'):(en?'Estimated progress':'Avance estimado')}</b><span data-gps-dest></span><small data-gps-eta></small></div>`
 }
 function centrar40(){
  const box=document.getElementById('fmmap'),pin=box?.querySelector('.movil40');
@@ -116,7 +127,7 @@ function firma40(){
 }
 const ola40='<svg class="ola40" viewBox="0 0 320 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0 13 Q46 -3 115 16 T240 13 T330 11 V32H0Z" fill="currentColor" opacity=".15"/><path d="M0 12 C97 -12 109 40 217 17 Q280 2 330 14M-5 23 Q57 10 133 22 T320 9" stroke="currentColor" fill="none" stroke-width="1.3"/></svg>';
 function info40(){
- const t=tour(V.id);if(!isLive(t))return;
+ const t=tour(V.id);if(!isLive(t)&&!ubicacion.canal(t))return;
  const en=V.v==='cliente'&&(clLang||t.lang)==='en';
  modalCM(isT(t)?'Taxi':veh(t)||'GPS', '<div class="gps40"><b data-gps-label></b><span data-gps-dest></span><small data-gps-eta></small></div>',null);
  relojRuta(document)
