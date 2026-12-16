@@ -15,7 +15,7 @@ function calendario38(){
   const msgs=personal38?personal38.mensajes:tour(t.id).chat;
   return h+`<div class="card">${msgs.map(m=>`<p class="msg ${m.de==='g'?'me':''}"><small>${m.de==='c'?'Cliente':m.de==='g'?esc(m.autor):'Fernando'} · ${clock(m.t)}</small>${esc(m.txt)}</p>`).join('')||'Sin mensajes'}</div>`+(personal38&&t.sala38?btnCM('mensaje38','Responder al cliente','','btn'):personal38?'<p>Chat no disponible</p>':'')
  }
- return h+camino(t,false)+pasos(t,false)+itinerario38(t,false,(a,b)=>a)
+ return h+(personal38?ubicacion.boton(t):"")+camino(t,false)+pasos(t,false)+itinerario38(t,false,(a,b)=>a)
 }
 function notaEquipo38(sol){
  const t=tour(V.id),id=t?.id;
@@ -60,7 +60,7 @@ async function portal38(api,token){
  function bloquear(msg){
   evento=false;
   unsub?.();priv?.();stopSala38?.();seqSala38++;
-  personal38=null;S.tours=[];V={v:'acceso'};lastHTML='';lastV='';
+  personal38=null;S.tours=[];ubicacion.validar();V={v:'acceso'};lastHTML='';lastV='';
   if(fmAbierto())cierraFull();
   document.querySelectorAll('dialog,.capver').forEach(x=>x.remove());
   app().innerHTML=`<form class="card" id="puerta"><h2>Mis salidas</h2><p>${esc(msg)}</p><label>PIN personal<input type="password" name="pin" inputmode="numeric" pattern="[0-9]{8}" required></label><label><input type="checkbox" name="recordar" style="width:auto"> Recordar en este dispositivo</label><button class="btn">Entrar</button></form>`;

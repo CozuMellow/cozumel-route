@@ -15,6 +15,7 @@ function start(t){
   const other=S.tours.find(x=>x.id!==t.id&&isLive(x)&&!externo(x)&&!externo(t));if(other){toast('Termina primero el tour de '+other.client);return}
   const segs=segsOf(t).map(s=>Object.assign(s,{lim:s.k==='s'?s.plan||DUR:s.plan}));
   segs[0].s=Date.now();t.run={segs,cur:0,start:Date.now()};t.estado='confirmado';V={v:'tour'};
+  if(!externo(t)&&gpsOn()&&ready&&navigator.geolocation)ubicacion.activar(t);
 }
 function step(t){
   const r=t.run,s=curSeg(t),now=Date.now();
@@ -71,7 +72,7 @@ function vTour(){
   <div class="chips mid"><input id="mins" type="number" inputmode="numeric" min="1" placeholder="Minutos: ${s.lim}" aria-label="Minutos de la parada"><button class="chip on" data-a="setmin">Cambiar</button></div>`:''}</div>
   <div class="card"><div class="m g">AHORA</div><div class="big">${stop?ce(s.id):'🚙 '}${esc(s.n)}</div></div>
   ${next?`<div class="card"><div class="m">SIGUE</div><div class="big">${ce(next.id)}${esc(next.n)}</div></div>`:''}${peds}
-  ${recoger(t)}${stop&&tequilaCM(s.id)?visitaBtn(t,s.id):''}${reviewTools(t)}
+  ${recoger(t)}${ubicacion.boton(t)}${stop&&tequilaCM(s.id)?visitaBtn(t,s.id):''}${reviewTools(t)}
   <button class="btn ghost end pk" data-a="sheet" data-s="avisar">📣 Avisar al cliente</button>
   <button class="btn" data-a="step">${stop?'🚗 SALIMOS':s.last?'🏁 TERMINAR TOUR':'📍 LLEGAMOS'}</button>
   <button class="btn ghost" data-a="pause">${s.pausedAt?'▶ Seguir':'⏸ Pausa'}</button>`;

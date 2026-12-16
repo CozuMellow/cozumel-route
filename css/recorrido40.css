@@ -1,0 +1,46 @@
+/* Firma y relieves de la ruta */
+.firma40{display:inline-flex;align-items:center;gap:8px;font:700 19px/1.05 system-ui;color:white}
+#app .firma40 svg{width:42px;height:26px}
+.firma40 small,.cm-chat-title small{display:block;font:500 12px/1.35 system-ui;color:#bcf8ff}
+.cm-status{position:relative;isolation:isolate;overflow:hidden}
+.isla40{position:absolute;height:100%;right:7%;top:0;color:#95ffde;opacity:.15;pointer-events:none;z-index:-1}
+.ola40{display:block;width:100%;height:25px;pointer-events:none;color:var(--luz,#53faeb);opacity:.58;position:absolute;bottom:0;left:0}
+#app .cm-others:has(.ola40){position:relative;border:0;padding-top:12px}
+.cm-others .ola40{top:-3px;height:13px}
+[data-tema=ambiente0]{--tinta:#442069;--luz:#ce98ff}
+[data-tema=ambiente1]{--tinta:#083e5b;--luz:#47f3ff}
+[data-tema=ambiente2]{--tinta:#11483f;--luz:#93ffc0}
+[data-tema=ambiente3]{--tinta:#60204a;--luz:#ff97ba}
+[data-tema=ambiente4]{--tinta:#4d2c3e;--luz:#ffc48a}
+[data-tema=ambiente5]{--tinta:#282967;--luz:#92cfff}
+[data-tema=ambiente6]{--tinta:#562459;--luz:#fbabff}
+#app .act[data-tema] .ab{position:relative;padding-bottom:32px;overflow-wrap:anywhere;background:radial-gradient(ellipse at 100% 115%,var(--tinta),transparent 61%),linear-gradient(150deg,var(--tinta),#170a2c 70%)}
+#app .act[data-tema]:nth-of-type(even) .ola40{transform:scaleX(-1)}
+#app .act.fin{position:relative;overflow:hidden;isolation:isolate;--luz:#ffdb81;background:radial-gradient(circle at 87% 68%,#ffde83 0 15px,#f39662aa 16px,transparent 50px),linear-gradient(165deg,#25123c 32%,#802e52 75%,#ed9054);padding-right:21%;border-color:#ffda7b}
+.act.fin .ola40{background:linear-gradient(transparent 35%,#431745 46%);opacity:.93;z-index:-1}
+.rail40{min-width:0;width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;touch-action:pan-x pan-y}
+.rail40 .fm-dots{min-width:calc(var(--n)*50px);padding:5px 0}
+.rail40 .pts{min-width:calc(var(--n)*44px)}
+#app .mapc svg .movil40,#app .mapc svg .movil40 *{pointer-events:visiblePainted;cursor:pointer}
+.movil40{transition:transform 1.25s ease-in-out}
+.rumbo40{transition:transform .8s ease;transform-origin:0 0}
+.pulso40{opacity:0}
+.movil40:not(.vivo) .aro40{stroke:#ffda91;stroke-dasharray:4 2}
+@media(prefers-reduced-motion:no-preference){
+ .vivo .pulso40{animation:pulso40 2.6s infinite ease-out}
+}
+@keyframes pulso40{from{opacity:.47;transform:scale(.96)}to{opacity:0;transform:scale(1.45)}}
+.gps40,.gps-emite{padding:10px 13px;border:1px solid #68f6eb70;background:linear-gradient(120deg,#102a42,#250c38);color:white;border-radius:16px;text-align:left;font:600 14px/1.35 system-ui;overflow-wrap:anywhere}
+.gps-emite{text-align:center;margin-block:8px}
+.gps40 b,.gps40 span,.gps40 small,.gps-emite small{display:block}
+.gps40 b,.gps-emite small{color:#78ffe0}
+.gps40 small{color:#ffdf90;font-size:13px}
+.gps40 button{float:right;margin-left:6px;padding:9px 12px;background:#5effea;color:#16072c;border-radius:24px;font:700 14px system-ui}
+.fm-bot .gps40{padding:5px 11px}
+.fm-bot .gps40 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-height:600px){
+ .fm-bot .gps40 span,.fm-bot .gps40 small{display:none}
+ .fm-bot .gps40 b{line-height:32px}
+ .fm-bot .gps40 button{padding:6px 9px}
+}
+@media(prefers-reduced-motion:reduce){.movil40,.rumbo40{transition:none}}

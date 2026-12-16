@@ -1,8 +1,8 @@
 // Service worker de CozuMellow Tours: permite instalar la app y abrirla aunque falle la señal.
 // Siempre intenta la red primero; si no hay red, usa la última copia guardada.
-const CACHE = 'tours-v39';
+const CACHE = 'tours-v40';
 const FOTOS = 'tours-fotos'; // las fotos casi no cambian: se guardan aparte y no se borran al actualizar
-const BASE = ['./img/estado-tour.webp','./pestanas.js','./img/faro.webp','./img/arrecife.webp','./img/bienvenida-jrc.webp','./gestion38.js','./accesos38.js','./portal38.js','./ajustes38.js','./inicio38.js','./css/operacion.css','./img/jeep-riders.jpg','./img/jeep-riders-sello.jpg','./experiencia.js','./cuentas.js','./isla.webp','./controles.js','./img/bmc.webp','./playa.jpg','./costa.jpg', './', './index.html', './firebase.js', './config.js', './mapa.js', './estilos.css',
+const BASE = ['./ubicacion.js','./recorrido40.js','./css/recorrido40.css','./img/estado-tour.webp','./pestanas.js','./img/faro.webp','./img/arrecife.webp','./img/bienvenida-jrc.webp','./gestion38.js','./accesos38.js','./portal38.js','./ajustes38.js','./inicio38.js','./css/operacion.css','./img/jeep-riders.jpg','./img/jeep-riders-sello.jpg','./experiencia.js','./cuentas.js','./isla.webp','./controles.js','./img/bmc.webp','./playa.jpg','./costa.jpg', './', './index.html', './firebase.js', './config.js', './mapa.js', './estilos.css',
   './css/tema.css',
   './css/recorrido.css',
   './css/tarjetas-y-selectores.css',

@@ -64,7 +64,7 @@ function vigilaMapas(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(S&&document.querySelector('#say'))registrarLectura();cmSync(document);if(S&&(ready||CLIENTE))tick()}});
 function render(){
   pestanas.validar();
-  if(V.v==="acceso")return;
+  ubicacion.actualizar();if(V.v==="acceso")return;
   if(CLIENTE&&V.expirada){pintaCerrada();return}
   syncHist();pintaReloj();if(!CLIENTE){gpsSync();gpsPinta()}
   const finCliente=V.v==='cliente'&&cerrada(tour(V.id)||{});
@@ -103,7 +103,7 @@ function revisarCamino(){
  if(!frameCamino)frameCamino=requestAnimationFrame(()=>{frameCamino=0;flota()})
 }
 addEventListener('scroll',revisarCamino,{passive:true});
-function tick(){if(document.hidden)return;cuenta();
+function tick(){if(document.hidden)return;ubicacion.actualizar();cuenta();
   document.querySelectorAll('[data-vence]').forEach(e=>{const v=e.querySelector('.vt'),s=faltaTxt(+e.dataset.vence-Date.now(),e.dataset.en==='1');if(v&&v.textContent!==s)v.textContent=s});
   const ahora=clock(Date.now());document.querySelectorAll('[data-tm=hl]').forEach(e=>{if(e.textContent!==ahora)e.textContent=ahora});
   document.querySelectorAll('[data-tm=hb]').forEach(e=>{const h=clock(Date.now()+e.dataset.h*36e5);if(e.textContent!==h)e.textContent=h});
@@ -127,7 +127,10 @@ function relojRuta(raiz){
       else{head=ms<=3e5?L('VAYAN REGRESANDO AL JEEP','HEAD BACK TO THE JEEP'):L('ESTÁN EN · ','YOU’RE AT · ')+nom(s).toUpperCase();val=mmss(ms)}
       falta=RRm?`🚙 ${f1(kmFalta(RRm,pgm))} km ${L('por recorrer','to go')}`:''}
     raiz.querySelectorAll('[data-tm=retb]').forEach(e=>{const m=ret.match(/\d\d:\d\d/);e.textContent=m?'≈ '+fromMin(toMin(m[0])+e.dataset.h*60):'--:--'});
-    const mp=q('mapa');if(mp&&RRm&&r){RT.advance(mp,RRm,pgm);if(raiz===document&&FZ&&FZ.o.live){FZ.o.prog=pgm;RT.advance(document.getElementById("fmmap"),RRm,pgm)}}
+    const mp=q('mapa');if(mp&&RRm&&isLive(t)){
+      const z=pintar40(t,RRm,raiz,mp,en);
+      if(z.actual&&!z.fuera)falta='🚙 '+f1(kmFalta(RRm,z.pg))+' km '+L('por recorrer','to go')
+    }else if(mp&&RRm&&r){RT.advance(mp,RRm,pgm);if(raiz===document&&FZ&&FZ.o.live){FZ.o.prog=pgm;RT.advance(document.getElementById("fmmap"),RRm,pgm)}}
     q('head').textContent=head;q('cl').textContent=val;q('cl').style.fontSize=val.length>9?'30px':'';q('ret').textContent=ret;q('foot').textContent=foot;q('falta').textContent=falta;if(raiz===document)flota();
   }
 }
@@ -154,7 +157,7 @@ const A={
   editar:d=>{const t=tour(d.id);if(isLive(t)){toast('Termina el tour antes de editarlo');return false}sheet=null;draft=Object.assign({meet:{es:'',en:''}},limpio(t),{editar:t.id,vuelve:V.v});mode='man';V={v:'nuevo'}},
   borrar:d=>{if(isLive(tour(d.id))){toast('Termina el tour antes de borrarlo');return false}porBorrar=d.id},
   noborrar:()=>{porBorrar=null},
-  siborrar:()=>{const t=tour(porBorrar);porBorrar=null;if(!t)return;S.tours=S.tours.filter(x=>x!==t);if(S.sel===t.id)S.sel=null;delete lastT[t.id];
+  siborrar:()=>{const t=tour(porBorrar);porBorrar=null;if(!t)return;ubicacion.cerrarCanal(t);S.tours=S.tours.filter(x=>x!==t);if(S.sel===t.id)S.sel=null;delete lastT[t.id];
     const no=()=>toast('No se pudo borrar. Revisa la conexión');API.delTour(t.id).catch(no);if(t.sala38)API.delPub(t.sala38.id).catch(no);if(t.clave){delete lastPub[t.clave];API.delPub(t.clave).catch(no);API.delPub(galleryKey(t)).catch(no);t.pedidos.forEach(p=>API.delPedido(t.clave+'_'+p).catch(()=>{}))}toast('Tour borrado')},
   lugedit:d=>{LD=Object.assign({},CAT[d.id],{volver:V.v==='miruta'?'miruta':'lugares'});V={v:'lugar'}},
   lugnuevo:()=>{LD={id:'u'+uid(),e:'📍',n:'',en:'',m:60,d:'',de:'',tp:'',tpe:'',f:'',sug:false,esNuevo:true,volver:V.v};V={v:'lugar'};sheet=null},
@@ -311,6 +314,8 @@ function addStop(t,id){if(t.stops.some(s=>s.id===id))return;const s={id,n:CAT[id
   if(isLive(t)){const r=t.run,back=r.segs[r.segs.length-1],add=segsOf(Object.assign({},t,{stops:[s]})).slice(0,2);add.forEach(x=>x.lim=x.k==='s'?x.plan||DUR:x.plan);
     if(r.cur===r.segs.length-1){ /* ya de regreso */ Object.assign(add[0],{s:Date.now()});back.e=Date.now();r.segs.push(...add,Object.assign({},back,{s:0,e:0,p:0}));r.cur++}else r.segs.splice(r.segs.length-1,0,...add)}}
 document.addEventListener('click',e=>{const pl=e.target.closest('.pinmap[data-pl]');if(pl&&LD){const sv=pl.querySelector('svg');if(sv&&sv.getScreenCTM){const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse()),g=RT.px2gps(q.x,q.y);if(g[0]>20.25&&g[0]<20.62&&g[1]>-87.05&&g[1]<-86.7){LD.g=g;LD.liga='';render()}}return}
+  if(e.target.closest('#fullmap [data-a="centrar40"]')){centrar40();return}
+  if(e.target.closest('.mapc .movil40')){info40();return}
   const zb=e.target.closest('#fullmap [data-z]');if(zb){const el=document.getElementById('fullmap'),z=zb.dataset.z;if(z==='x'){cierraFull();syncHist();return}if(z==='0'){fzSet(FZ.v0,true);return}fzZoom(z==='+'?1.6:1/1.6);return}
   const fc=e.target.closest('#fullmap [data-fz],#fullmap [data-fzs]');if(fc&&FZ&&FZ.it){const n=FZ.it.length;fzSel(fc.dataset.fz!=null?+fc.dataset.fz:FZ.sel<0?(+fc.dataset.fzs>0?0:n-1):(FZ.sel+ +fc.dataset.fzs+n)%n);return}
   if(e.target.closest('#fullmap'))return;
@@ -346,7 +351,7 @@ const sinLocal=t=>{const o=limpio(t);delete o.chat;delete o.pedidos;return o};
 function pubDe(t){
   const d=S.datos||{},base={id:t.clave,clave:t.clave,client:first(t),lang:t.lang,date:t.date,estado:t.estado,cerrada:!!t.cerrada,etapa:t.etapa||0,a:t.a,n:t.n,v:t.v,p:t.p,ship:t.ship||'',unidad:t.unidad||'',dep:t.dep||'',drive:+t.drive||0,rt:t.rt?1:0,rev:!!t.rev,man:!!t.man,vueltaCompleta:RT.vueltaCompleta(t),enc:t.enc||'',encN:t.encN||'',encG:gOk(t.encG)?t.encG:null,fin:t.fin||'',finN:t.finN||'',finG:gOk(t.finG)?t.finG:null,mas:+t.mas||0,ajuste:+t.ajuste||0,barco:+t.barco||0,ind:t.ind||'',vence:venceDe(t),hora:t.hora,arr:t.arr,pier:t.pier,place:t.place,meet:t.meet,stops:[],run:null};
   if(t.cerrada||t.estado==='cancelado')return {activo:false,t:{vence:1}};
-  Object.assign(base,{quien:quienDe(t),guiaNombre:guiaDe(t),sala38:t.sala38||null,porTour:true,operador:operador(t),saldoCliente:restoCM(t),divisa:divCM(t),fotos:!!t.fotos,pideReview:t.soloMarca?0:t.pideReview||0});
+  Object.assign(base,{gps40:isLive(t)?t.gps40||null:null,colorMapa:color40(t),quien:quienDe(t),guiaNombre:guiaDe(t),sala38:t.sala38||null,porTour:true,operador:operador(t),saldoCliente:restoCM(t),divisa:divCM(t),fotos:!!t.fotos,pideReview:t.soloMarca?0:t.pideReview||0});
   const fin=!!(t.run&&t.run.end)&&!t.cerrada;
   if(fin||!cerrada(t))Object.assign(base,{stops:t.stops,run:t.run});
   const sug=cerrada(t)?[]:sugeridas(t).map(c=>c.id),lug={};
@@ -358,7 +363,7 @@ const extra=()=>limpio({precios:S.precios,datos:S.datos||{},resenas:S.resenas||[
 function save(){
   if(CLIENTE||!ready)return;
   const fail=()=>toast('No se pudo guardar. Revisa la conexión');
-  for(const t of S.tours){prepararSala38(t);const o=sinLocal(t),j=JSON.stringify(o);if(lastT[t.id]!==j){lastT[t.id]=j;API.saveTour(o).catch(()=>{if(lastT[t.id]===j)delete lastT[t.id];fail()})}publicar(t)}
+  for(const t of S.tours){prepararSala38(t);ubicacion.preparar(t);const o=sinLocal(t),j=JSON.stringify(o);if(lastT[t.id]!==j){lastT[t.id]=j;API.saveTour(o).catch(()=>{if(lastT[t.id]===j)delete lastT[t.id];fail()})}publicar(t)}
   publicarEquipo38();
   const e=extra(),j=JSON.stringify(e);if(j!==lastExtra){lastExtra=j;API.saveExtra(e).catch(()=>{if(lastExtra===j)lastExtra=null;fail()})}
 }
@@ -402,7 +407,7 @@ function panel(){
   API.watchAllChats(l=>{CHATS=l;if(ready){mezcla();repinta()}},()=>{});
   API.watchPedidos(l=>{PEDS=l;if(ready){mezcla();repinta()}},()=>{});
 }
-function pintaCerrada(){
+function pintaCerrada(){ubicacion.actualizar();
   pestanas.limpiar();
   const lang=clLang||tourLang(V.id);
   const a=app();
@@ -427,7 +432,7 @@ function cliente(clave){
     lastHTML='';lastV='';pintaCerrada();scrollTo(0,0);if(API.pedir)watchMemory(clave)
   };
   API.watchPub(clave,o=>{
-    if(!o||!o.t||o.t.equipo38||clave.startsWith('chat_')||clave.endsWith("_mem")||o.activo===false||o.t.cerrada||(o.t.vence&&Date.now()>o.t.vence))return cerradaYa();
+    if(!o||!o.t||o.t.equipo38||o.t.canalGPS||clave.startsWith("gps40_")||clave.startsWith('chat_')||clave.endsWith("_mem")||o.activo===false||o.t.cerrada||(o.t.vence&&Date.now()>o.t.vence))return cerradaYa();
     if(V.expirada){V={v:'cliente',id:clave};app().classList.remove('cm-expired')}
     if(document.documentElement.lang!==clLang)setAppLang(clLang);
     escucha(o.t.sala38);

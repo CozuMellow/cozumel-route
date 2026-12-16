@@ -119,7 +119,7 @@ const RT=(()=>{
   /* flechitas que marcan hacia dónde va el recorrido */
   function flechas(R){let o='';R.legs.forEach(l=>{const a=l.path;let acc=0,next=14;for(let i=1;i<a.length;i++){const dx=a[i][0]-a[i-1][0],dy=a[i][1]-a[i-1][1],d=Math.hypot(dx,dy);while(acc+d>=next){const k=(next-acc)/d;o+=`<path d="M-2.6,-2.4 L2.8,0 L-2.6,2.4 L-1.2,0Z" transform="translate(${(a[i-1][0]+dx*k).toFixed(1)},${(a[i-1][1]+dy*k).toFixed(1)}) rotate(${(Math.atan2(dy,dx)*180/Math.PI).toFixed(0)})" fill="#fff" stroke="#190a33" stroke-width=".5"/>`;next+=22}acc+=d}});return o}
   /* el mapa: o = {R:ruta, prog:0..legs (null = sin avance), view, deco, arrows, extra:[svg], lw, r, mk} */
-  function advance(box,R,pg){
+  function advance(box,R,pg,real){
     if(!box||pg==null||!R.legs.length)return;
     const svg=box.querySelector('svg[data-mid]');
     if(!svg)return;
@@ -135,7 +135,7 @@ const RT=(()=>{
     });
     const car=svg.querySelector('.cm-car'),i=Math.min(R.legs.length-1,Math.max(0,Math.floor(pg)));
     if(car){
-      const q=cut(R.legs[i].path,Math.max(0,Math.min(1,pg-i))).at(-1);
+      const q=real||cut(R.legs[i].path,Math.max(0,Math.min(1,pg-i))).at(-1);
       car.style.transform='translate('+q[0]+'px,'+q[1]+'px)';
     }
   }
@@ -144,7 +144,7 @@ const RT=(()=>{
     if(!o.full)MREG[mid]=o;
     const R=o.R,v=o.view||[4,34,332,344];
     const k=o.full?Math.max(.18,Math.min(1,v[2]/332)):1;
-    let g=`<defs><filter id="glw${mid}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${2*k}"/></filter></defs>
+    let vehiculo='';let g=`<defs><filter id="glw${mid}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${2*k}"/></filter></defs>
       <rect x="-500" y="-500" width="1400" height="1500" fill="#04214f"/>
       <image href="isla.webp" x="-70" y="-20" width="400" height="450" preserveAspectRatio="none"/>
       ${o.deco?'<text x="203" y="126" text-anchor="middle" font-size="14" font-weight="800" fill="white" stroke="#093629" stroke-width="2.3" paint-order="stroke">Cozumel</text>':''}`;
@@ -155,7 +155,7 @@ const RT=(()=>{
         if(o.prog!=null)g+=`<polyline class="cm-leg" pathLength="1" stroke-dasharray="1 1" style="stroke-dashoffset:${1-t}" points="${pl(l.path)}" fill="none" stroke="#39ff9c" stroke-width="${lw+1.4*k}" stroke-linecap="butt" stroke-linejoin="round"/>`;
         if(o.full||o.flow!==false){const P=7*k;g+=`<polyline points="${pl(l.path)}" fill="none" stroke="#fff" stroke-width="${lw*.42}" stroke-linecap="round" stroke-dasharray="${1.4*k} ${P-1.4*k}" opacity=".9" class="cm-flow" style="--shift:${-P}px"/>`}});
       if(o.arrows)g+=flechas(R);
-      if(o.prog!=null){const i=Math.min(R.legs.length-1,Math.floor(o.prog)),t=Math.min(1,o.prog-i),c=cut(R.legs[i].path,t),q=c[c.length-1];g+=`<g class="cm-car" style="transform:translate(${q[0]}px,${q[1]}px)"><circle r="${9*k}" fill="#39ff9c" opacity=".25"/><text y="${5*k}" font-size="${(o.mk||13)*k}" text-anchor="middle">🚙</text></g>`}
+      if(o.prog!=null){const i=Math.min(R.legs.length-1,Math.floor(o.prog)),t=Math.min(1,o.prog-i),c=cut(R.legs[i].path,t),q=c[c.length-1];vehiculo=o.vehiculo?coche40(o.vehiculo,k,o.posicion40||q):`<g class="cm-car" style="transform:translate(${q[0]}px,${q[1]}px)"><circle r="${9*k}" fill="#39ff9c" opacity=".25"/><text y="${5*k}" font-size="${(o.mk||13)*k}" text-anchor="middle">🚙</text></g>`}
       {const n=R.pts.length,r=(o.r||10)*(o.full?k:Math.max(.5,Math.min(1,v[2]/332))),ids=R.ids||[],idx=[];
        for(let i=0;i<n;i++)if(!(i===n-1&&R.pts[i]===R.pts[0]))idx.push(i);
        const D=idx.map(i=>R.pts[i].slice());
@@ -164,6 +164,7 @@ const RT=(()=>{
         if(moved)g+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#fff" stroke-width=".8" opacity=".8"/><circle cx="${p[0]}" cy="${p[1]}" r="1.3" fill="#fff"/>`;
         g+=`<g data-parada="${i}"><circle cx="${q[0]}" cy="${q[1]}" r="${r}" ${i?'data-stop="'+i+'"':''} fill="${i===0?'#ffd84d':done?'#39ff9c':'#ff5fc4'}" stroke="#fff" stroke-width="1.4"/>`+(em?`<text x="${q[0]}" y="${q[1]+r*.36}" font-size="${r*1.15}" text-anchor="middle">${esc(em)}</text>`:`<text x="${q[0]}" y="${q[1]+r*.36}" font-size="${r*1.1}" font-weight="800" text-anchor="middle" fill="#190a33">${i}</text>`)
         +(i>0&&!last?`<circle cx="${q[0]-r*.78}" cy="${q[1]-r*.78}" r="${r*.42}" fill="#190a33" stroke="#fff" stroke-width=".6"/><text x="${q[0]-r*.78}" y="${q[1]-r*.78+r*.15}" font-size="${r*.5}" font-weight="800" text-anchor="middle" fill="#fff">${i}</text>`:'')+'</g>'})}}
+    g+=vehiculo;
     (o.extra||[]).forEach(e=>g+=e);
     if(o.lugares)g+=`<g class="cm-pines">${pinesRuta(o.lugares,v[2])}</g>`;
 
@@ -183,7 +184,7 @@ const CRU_URL='https://raw.githubusercontent.com/CozuMellow/Cozumel-cruceros/mai
 /* ---- mapa a pantalla completa: zoom con dos dedos, arrastrar, tarjetas de paradas ---- */
 let FZ=null;
 function mapaFull(mid){
-  const o=MREG[mid]||{},R=o.R&&o.R.ok?o.R:null,cli=V.v==='cliente',t=cli?tour(V.id):(typeof sel==='function'?sel():null);
+  const o=MREG[mid]||{},R=o.R&&o.R.ok?o.R:null,cli=V.v==='cliente',t=(cli||V.v==='equipo')?tour(V.id):(typeof sel==='function'?sel():null);
   const en=cli&&t&&(clLang||t.lang)==='en',L=(es,e)=>en?e:es,v0=(o.view||[4,34,332,344]).slice();
   clearTimeout(FZ?.cierre);clearTimeout(fzT);
   FZ={o,v0,v:v0.slice(),pts:new Map(),R,volver:FZ?.volver||document.activeElement};
@@ -195,17 +196,18 @@ function mapaFull(mid){
     const sal=t.enc==='ho'?(t.encN||L('Hotel','Hotel')):ENC[t.enc]?ENC[t.enc].n:(t.pier||L('Salida','Start'));
     const it=[{p:0,i:'⚓',n:L('Salida','Start'),d:esc(sal),c:'ini'}].concat(t.stops.map((x,i)=>{const c=CAT[x.id]||{};return{p:i+1,i:c.e||'📍',n:`${i+1}. ${esc(en&&c.en?c.en:x.n)}`,d:`⏱️ ${hm(+x.m||c.m||60)} · 🚙 ${f1(R.legs[i].km)} km`,c:''}}),[{p:R.pts.length-1,i:'🏁',n:esc(backLabel(t,en)),d:`🚙 ${f1(R.legs[R.legs.length-1].km)} km`,c:'fin'}]);
     FZ.it=it;FZ.sel=-1;FZ.hint=L('Toca un círculo o las flechas para ver cada parada','Tap a circle or the arrows to see each stop');
-    chips=`<div class="fm-dots" style="--n:${it.length}"><em></em>${it.map((x,k)=>`<button class="fmd ${x.c}" data-fz="${k}" aria-label="${x.n}"><i>${x.i}</i></button>`).join('')}</div>
-     <div class="fm-card"><button class="fm-ar" data-fzs="-1" aria-label="${L('Anterior','Previous')}">‹</button><div class="fm-cc" id="fmcc"><small>${FZ.hint}</small></div><button class="fm-ar" data-fzs="1" aria-label="${L('Siguiente','Next')}">›</button></div>`}
+    chips=`${o.vehiculo&&t?tarjeta40(t,en):''}<div class="rail40"><div class="fm-dots"  style="--n:${it.length}"><em></em>${it.map((x,k)=>`<button class="fmd ${x.c}" data-fz="${k}" aria-label="${x.n}"><i>${x.i}</i></button>`).join('')}</div>
+     </div><div class="fm-card"><button class="fm-ar" data-fzs="-1" aria-label="${L('Anterior','Previous')}">‹</button><div class="fm-cc" id="fmcc"><small>${FZ.hint}</small></div><button class="fm-ar" data-fzs="1" aria-label="${L('Siguiente','Next')}">›</button></div>`}
   el.innerHTML=`<div class="fm-top"><div class="fm-tt"><b>${tt}</b><small>${sub}</small><span class="fm-tip">${L('Toca el fondo para cerrar · Doble toque para acercar','Tap background to close · Double-tap to zoom')}</span></div><button class="fm-x" data-z="x" aria-label="${L('Cerrar','Close')}">✕</button></div>
    <div class="fm-stage"><div class="fm-map" id="fmmap">${RT.mapa(Object.assign({},o,{full:true,deco:true,arrows:true,view:FZ.v}))}</div>
    <span class="fm-rose" role="img" aria-label="${L('Brújula, norte arriba','Compass, north up')}">N</span><div class="fm-ctl"><button data-z="+" aria-label="${L('Acercar','Zoom in')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-z="-" aria-label="${L('Alejar','Zoom out')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="isla" data-z="0" aria-label="${L('Toda la isla','Show entire island')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
    </div>${chips?`<div class="fm-bot">${chips}</div>`:''}<div class="fm-osm">© OpenStreetMap</div>`;
   el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',tt);
-  el.style.display='flex';el.querySelector('.fm-x')?.focus({preventScroll:true});document.documentElement.classList.add('fmopen');fzEv();cmSync(el);syncHist()}
+  el.style.display='flex';el.querySelector('.fm-x')?.focus({preventScroll:true});document.documentElement.classList.add('fmopen');fzEv();cmSync(el);if(o.vehiculo)relojRuta(document);syncHist()}
 function fzSel(k){FZ.sel=k;const x=FZ.it[k],q=FZ.R.pts[x.p];if(q){const w=FZ.v0[2]/3.2,h=w*FZ.v0[3]/FZ.v0[2];fzSet([q[0]-w/2,q[1]-h/2,w,h],true)}
   const cc=document.getElementById('fmcc');if(cc)cc.innerHTML=`<i class="${x.c}">${x.i}</i><span><b>${x.n}</b><small>${x.d}</small></span>`;
-  document.querySelectorAll('#fullmap .fmd').forEach((b,j)=>{b.classList.toggle('on',j===k);b.classList.toggle('ya',j<k)})}
+  document.querySelectorAll('#fullmap .fmd').forEach((b,j)=>{b.classList.toggle('on',j===k);b.classList.toggle('ya',j<k);
+    if(j===k){const rail=b.closest?.('.rail40');if(rail)rail.scrollTo({left:b.getBoundingClientRect().left-rail.getBoundingClientRect().left+rail.scrollLeft+(b.offsetWidth-rail.clientWidth)/2,behavior:'smooth'})}})}
 /* nunca más lejos que "toda la isla" y la vista no se sale del área de la isla */
 let ISBB=null;const islaBB=()=>ISBB||(ISBB=MAPA.isl.reduce((b,q)=>[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[0]),Math.max(b[3],q[1])],[1e9,1e9,-1e9,-1e9]));
 function fzClamp(v){const v0=FZ.v0,w=Math.max(v0[2]/7,Math.min(v0[2],v[2])),h=w*v0[3]/v0[2],B=islaBB(),cl=(c,a,b)=>a>b?(a+b)/2:Math.max(a,Math.min(b,c));
@@ -223,7 +225,7 @@ function fzSet(v,redo){const ancho=FZ.v[2];FZ.v=fzClamp(v);const m=document.getE
     if(ancho!==FZ.v[2])pinesRuta(FZ.o.lugares,FZ.v[2],svg.querySelector('.cm-pines'));
     return
   }
-  if(redo){m.innerHTML=RT.mapa(Object.assign({},FZ.o,{full:true,deco:true,arrows:true,view:FZ.v}));cmSync(m);return}
+  if(redo){m.innerHTML=RT.mapa(Object.assign({},FZ.o,{full:true,deco:true,arrows:true,view:FZ.v}));cmSync(m);if(FZ.o.vehiculo)relojRuta(document);return}
   const sv=m.querySelector('svg');if(sv)sv.setAttribute('viewBox',FZ.v.join(' '))}
 let fzT=0;const fzLater=()=>{clearTimeout(fzT);fzT=setTimeout(()=>{if(FZ)fzSet(FZ.v,true)},180)};
 function fzZoom(f,cx,cy){const v=FZ.v;if(cx==null){cx=v[0]+v[2]/2;cy=v[1]+v[3]/2}const w=v[2]/f,h=v[3]/f;fzSet([cx-(cx-v[0])/f,cy-(cy-v[1])/f,w,h]);fzLater()}
@@ -234,7 +236,7 @@ function fzEv(){const m=document.getElementById('fmmap');if(!m)return;
   let last=null,inicio=null,prevTap=null;
   function cancelar(){clearTimeout(sesion.cierre);prevTap=null}
   function tocar(e,pin){
-    if(pin){cancelar();if(pin.hasAttribute('data-parada')&&FZ.it)fzSel(+pin.dataset.parada);return}
+    if(pin){cancelar();if(pin.classList?.contains('movil40')){info40();return}if(pin.hasAttribute('data-parada')&&FZ.it)fzSel(+pin.dataset.parada);return}
     const x=e.clientX,y=e.clientY;
     if(prevTap&&Date.now()-prevTap.t<330&&Math.hypot(x-prevTap.x,y-prevTap.y)<38){
       cancelar();fzZoom(2,...fzPt(x,y));return
