@@ -49,7 +49,7 @@ function progDe(t,R){const r=t.run;if(!R.ok||!r)return null;const n=R.legs.lengt
   let p=r.segs.slice(0,r.cur).filter(x=>x.k==='d').length;const c=r.segs[r.cur];if(c&&c.k==='d'&&c.lim)p+=Math.max(0,Math.min(1,elapsed(c)/(c.lim*60000)));return Math.min(n,p)}
 const kmFalta=(R,p)=>{const i=Math.min(R.legs.length-1,Math.floor(p));return R.legs.slice(i).reduce((x,l)=>x+l.km,0)-(p-i)*R.legs[i].km};
 /* ¿cabe una parada más? el límite son 5 h (más el extra que acordaste tú, t.mas) */
-function costoAgregar(t,c){const t2=Object.assign({},t,{stops:t.stops.concat([{id:c.id,n:c.n,m:+c.m||DUR}])});if(!isLive(t))RT.ordena(t2);return planMin(t2)-planMin(t)}
+function costoAgregar(t,c){const t2={...t,stops:t.stops.slice()};actividades.incluir(t2,c);return planMin(t2)-planMin(t)}
 const cupoDe=t=>Math.max(0,MAXT+(+t.mas||0)-planMin(t));
 function plegable44(html){
  return html?`<div class="plegar44"><div>${html}</div></div>`:''

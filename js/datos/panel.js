@@ -42,7 +42,7 @@ function panel(){
   avisosVoto46();
   API.watchExtra(x=>{if(x){S.precios=x.precios||S.precios;S.datos=x.datos||{};S.resenas=x.resenas||[];S.hot=x.hoteles||[];S.mig=x.mig|0;lastExtra=JSON.stringify(extra())}hayExtra=true;listo()},sinPermiso);
   // Mis lugares
-  const usa=(l,guardado=true)=>{catalogoGuardado=guardado;setCat(l.map(c=>guardado?{...c}:completar38(c)));hayLug=true;migra();if(ready){S.tours.forEach(publicar);publicarEquipo38();if(V.v!=='lugar'&&V.v!=='nuevo')repinta()}};
+  const usa=(l,guardado=true)=>{catalogoGuardado=guardado;setCat(actividades.cargar(l.map(c=>guardado?{...c}:completar38(c))));hayLug=true;migra();if(ready){S.tours.forEach(publicar);publicarEquipo38();if(V.v!=='lugar'&&V.v!=='nuevo')repinta()}};
   let copiado=false;
   setTimeout(()=>precarga(),1500);
   API.watchLug(l=>{if(l){usa(l);precarga();return}if(copiado)return;copiado=true;API.watchCat(r=>{if(r&&r.length)usa(r.map(c=>Object.assign({},c)),false);else{hayLug=true;migra()}},()=>{hayLug=true;migra()})},()=>{});

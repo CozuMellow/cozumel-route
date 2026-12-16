@@ -68,7 +68,7 @@ function proyectar38(t){
 function datosEquipo38(persona){
  const tours=S.tours.filter(t=>asignado(t)===persona.id&&abierto38(t)&&!t.cerrada).map(proyectar38);
  const lugares={};
- for(const t of tours)for(const s of t.stops){const c=CAT[s.id];if(c)lugares[s.id]=c}
+ for(const t of tours)for(const s of t.stops){const c=CAT[s.id];if(c){const {secuencia,...lugar}=actividades.publico(c);lugares[s.id]=lugar}}
  return {nombre:persona.n,tours,lugares}
 }
 function publicarEquipo38(){

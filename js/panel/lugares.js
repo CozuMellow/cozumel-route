@@ -1,7 +1,7 @@
 let LD=null;
 function moverPin9(g){
  if(!LD)return;
- LD.g=g;LD.pendiente9=true;LD.liga='';
+ delete LD.verificadoGPS;LD.g=g;LD.pendiente9=true;LD.liga='';
  if(LD.id==='tq')LD.ranchoCoord1=true
 }
 function vistaPin9(d,p){
@@ -12,10 +12,10 @@ function vistaPin9(d,p){
 /* los lugares en el orden de la vuelta a la isla (sentido del reloj); los que no tienen ubicación van al final */
 function lugOrden(){const k=c=>{const p=RT.posDe({id:c.id});return p?RT.enRuta(p).s:1e9};return LUG.map((c,i)=>[c,i]).sort((a,b)=>k(a[0])-k(b[0])||a[1]-b[1]).map(a=>a[0])}
 function vLugares(){
-  return topBar('Mis lugares')+`<button class="btn ghost cm-route" data-a="go" data-v="miruta">🗺️ Mi ruta · la vuelta a la isla</button><p class="m">Toca un lugar para editarlo.</p><div class="sqs">${lugOrden().map(c=>cuadro(c,false,`data-a="lugedit" data-id="${c.id}"`)).join('')}<button class="sq" data-a="lugnuevo"><span class="ft">＋</span><span class="nm">Nuevo lugar</span></button></div>`;
+  return topBar('Mis lugares')+`<button class="btn ghost cm-route" data-a="go" data-v="miruta">🗺️ Mi ruta · la vuelta a la isla</button>${actividades.resumen()}<p class="m">Toca un lugar para editarlo.</p><div class="sqs">${lugOrden().map(c=>cuadro(c,false,`data-a="lugedit" data-id="${c.id}"`)).join('')}<button class="sq" data-a="lugnuevo"><span class="ft">＋</span><span class="nm">Nuevo lugar</span></button></div>`;
 }
 function ubicacionLugar(d){
-  const coords=d.g?.length===2?d.g:(d.id==='jd'?JADE47:d.id==='tq'?RANCHO_ALEJANDRA:null);
+  const coords=d.g?.length===2?d.g:d.baseGPS||(d.id==='jd'?JADE47:d.id==='tq'?RANCHO_ALEJANDRA:null);
   const p=coords?RT.gps2px(...coords):RT.POS0[d.id],e=p?RT.enRuta(p):null;
   const vista=p?vistaPin9(d,p):null;
   const escala=(vista?.[2]||332)/200;
@@ -97,10 +97,12 @@ function vLugar(){
     ${fotoMarco47(d,f)||`<img src="${esc(f)}" alt="">`}<span>✥ Reubicar foto</span></button>
     <div class="two"><button type="button" class="btn ghost" data-a="elegirFoto47">Cambiar foto</button><button type="button" class="btn ghost" data-a="sinfoto">Quitar foto</button></div>`:
     `<button type="button" class="fotobox reubicar47" data-a="elegirFoto47"><span>📷 ${d.f?'Cambiar':'Agregar'} foto</span></button>`}
-  <div class="two">${c('e','Ícono (emoji)','📍')}<label>Minutos<input type="number" inputmode="numeric" min="5" data-lg="m" value="${esc(d.m)}"></label></div>
+  <div class="two">${c('e','Ícono (emoji)','📍')}<label>${d.secuencia?.length?'Minutos totales':'Minutos'}<input type="number" inputmode="numeric" min="5" data-lg="m" ${d.secuencia?.length?'readonly aria-label="Total de minutos. Editar en Recorrido"':''} value="${esc(d.m)}"></label></div>
   ${c('n','Nombre en español')}${c('en','Nombre en inglés','Lo lee tu cliente')}
   ${area('d','Descripción en español')}${area('de','Descripción en inglés')}${c('tp','Consejo en español')}${c('tpe','Consejo en inglés')}
+  ${actividades.editor(d)}
   ${ubicacionLugar(d)}
+  <div id="controlGPS">${actividades.controlGPS(d)}</div>
 
   <button class="btn" data-a="lugsave">GUARDAR LUGAR</button>${d.id==='tq'?'<button class="chip" data-a="rancho9">Restablecer coordenadas de Rancho Alejandra</button>':''}${d.esNuevo?'':'<button class="btn ghost pk" data-a="lugdel">🗑️ Quitar lugar</button>'}<div class="gap"></div>`;
 }

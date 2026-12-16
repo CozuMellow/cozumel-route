@@ -23,7 +23,7 @@ const accionesRecorrido = {
     t.vueltaCompleta=d.modo==='vuelta';
     requestAnimationFrame(()=>{const el=document.querySelector('#app .sheet');if(el&&sheet==='paradas')el.scrollTop=y});
   },
-  rev:d=>{const t=sel();if(isLive(t)){toast('Termina el tour antes de cambiar el sentido');return false}t.rt=1;t.rev=d.r==='1';t.man=false;RT.ordena(t)},
+  rev:d=>{const t=sel();if(isLive(t)){toast('Termina el tour antes de cambiar el sentido');return false}t.rt=1;t.rev=d.r==='1';t.man=t.stops.some(x=>x.actividad);RT.ordena(t)},
 
   ck:d=>marca(d.k,+d.j),
   ckyn:d=>{const t=sel(),on=etapa(t)>=(d.k==='conf'?2:3);if((d.v==='1')!==on)return marca(d.k)},
@@ -77,6 +77,7 @@ function editarParada(t,i,paso){
  }
  t.vueltaCompleta=plan.vueltaCompleta;t.man=true;t.stops=stops
 }
-function addStop(t,id){if(t.run?.end||['terminado','cancelado'].includes(t.estado)||t.stops.some(s=>s.id===id))return;const s={id,n:CAT[id].n,m:+CAT[id].m||DUR};t.stops.push(s);if(!isLive(t))RT.ordena(t);
-  if(isLive(t)){const r=t.run,back=r.segs[r.segs.length-1],add=segsOf(t).slice(-3,-1);add.forEach(x=>x.lim=x.k==='s'?x.plan||DUR:x.plan);
+function addStop(t,id){if(t.run?.end||['terminado','cancelado'].includes(t.estado)||t.stops.some(s=>s.id===id))return;const c=CAT[id];if(!actividades.posible(t,c)){toast('Revisa el guía o las paradas repetidas');return false}
+  const cantidad=actividades.incluir(t,c);
+  if(isLive(t)){const r=t.run,back=r.segs[r.segs.length-1],add=segsOf(t).slice(-2*cantidad-1,-1);add.forEach(x=>x.lim=x.k==='s'?x.plan||DUR:x.plan);
     if(r.cur===r.segs.length-1){ /* ya de regreso */ Object.assign(add[0],{s:Date.now()});back.e=Date.now();r.segs.push(...add,Object.assign({},back,{s:0,e:0,p:0}));r.cur++}else r.segs.splice(r.segs.length-1,0,...add);const fin=r.segs.at(-1);fin.lim=fin.plan=legMin(t,t.stops.length)}}

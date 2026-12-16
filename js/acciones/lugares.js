@@ -1,6 +1,6 @@
 // Catálogo, fotos de lugares y punto de encuentro.
 const accionesLugares = {
-  lugedit:d=>{LD=Object.assign({},CAT[d.id],{volver:V.v==='miruta'?'miruta':'lugares'});V={v:'lugar'}},
+  lugedit:d=>{LD=Object.assign({},limpio(CAT[d.id]),{volver:V.v==='miruta'?'miruta':'lugares'});V={v:'lugar'}},
   lugnuevo:()=>{LD={id:'u'+uid(),e:'📍',n:'',en:'',m:60,d:'',de:'',tp:'',tpe:'',f:'',sug:false,esNuevo:true,volver:V.v};V={v:'lugar'};sheet=null},
 
   enc:d=>{const o=d.k==='e'?sel():draft;o.enc=o.enc===d.v?'':d.v;if(o.enc)encMeet(o);if(!isLive(o))RT.ordena(o)},
@@ -31,6 +31,7 @@ const accionesLugares = {
     if(LD.guardando9)return false;
     const ficha=LD,{volver,esNuevo,nueva,liga,verLiga,z,centro9,pendiente9,guardando9,...o}=LD;
     if(liga?.trim())o.g=leeGPS(liga);
+    const problema=actividades.validar(o);if(problema){toast(problema);return false}
     if(o.id==='tq')o.ranchoCoord1=true;
     o.m=num(o.m)||60;o.e=o.e.trim()||'📍';
     let foto;
@@ -45,13 +46,13 @@ const accionesLugares = {
      }catch(err){ficha.guardando9=false;toast(err?.name==='QuotaExceededError'?'Sin espacio. No se guardaron los cambios':'No se guardó el lugar. Intenta de nuevo');return}
      setCat(lista);
      if(ficha===LD&&V.v==='lugar'){
-      if(volver==='nuevo'&&draft&&esNuevo)draft.stops.push({id:o.id,n:o.n,m:DUR});
+      if(volver==='nuevo'&&draft&&esNuevo&&actividades.posible(draft,o))actividades.incluir(draft,o);
       V={v:volver};LD=null
      }
      save();render();toast('✓ Lugar guardado'+(o.g?' · '+o.g.join(', '):''))
     };
     guardar();return false},
-  lugdel:()=>{if(armed!=='lug'+LD.id){armed='lug'+LD.id;setTimeout(()=>armed=0,4000);toast('Toca otra vez para quitarlo');return false}armed=0;setCat(LUG.filter(c=>c.id!==LD.id));guardaLugares();V={v:'lugares'};LD=null;toast('Lugar quitado')},
+  lugdel:()=>{if(LUG.some(c=>c.id!==LD.id&&c.secuencia?.some(p=>p.id===LD.id))){toast('Quita primero este lugar del recorrido vinculado');return false}if(armed!=='lug'+LD.id){armed='lug'+LD.id;setTimeout(()=>armed=0,4000);toast('Toca otra vez para quitarlo');return false}armed=0;setCat(LUG.filter(c=>c.id!==LD.id));guardaLugares();V={v:'lugares'};LD=null;toast('Lugar quitado')},
   mapaParadas33:()=>{document.querySelector(".mapaParadas33")?.scrollIntoView({block:"nearest"});return false},
   ficha:d=>{verFicha(d.id,V.v!=='equipo'&&(clLang||tour(V.id)?.lang)==='en');return false},
 };

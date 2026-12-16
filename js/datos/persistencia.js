@@ -10,7 +10,9 @@ function pubDe(t){
   const fin=!!(t.run&&t.run.end)&&!t.cerrada;
   if(fin||!cerrada(t))Object.assign(base,{stops:t.stops,run:t.run});
   const sug=cerrada(t)?[]:sugeridas(t).map(c=>c.id),lug={};
-  [...base.stops.map(s=>s.id),...sug].forEach(id=>{if(CAT[id]){const {sug:old,...c}=CAT[id];lug[id]=c}});
+  [...base.stops.map(s=>s.id),...sug].forEach(id=>{if(CAT[id]){const {sug:old,...c}=actividades.publico(CAT[id]);lug[id]=c;
+    if(!sug.includes(id))delete c.secuencia;
+    if(sug.includes(id))for(const p of c.secuencia||[])if(CAT[p.id])lug[p.id]=actividades.publico(CAT[p.id])}});
   return limpio({activo:true,t:base,sug,lug,wa:d.wa||PERFIL.wa||'',mail:d.mail||PERFIL.mail});
 }
 function publicar(t){publicarFin46(t);publicGallery(t);const o=pubDe(t),j=JSON.stringify(o);if(lastPub[t.clave]===j)return;lastPub[t.clave]=j;API.savePub(t.clave,o).catch(()=>{delete lastPub[t.clave];toast('No se pudo actualizar la liga')})}

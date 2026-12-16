@@ -20,9 +20,9 @@ function modalCM(title,body,submit,label='Guardar'){
  d.showModal();return d
 }
 function ordenCM(t){
- const a=lugOrden();return t.rev?a.filter(RT.posDe).reverse().concat(a.filter(x=>!RT.posDe(x))):a
+ const a=lugOrden().filter(c=>actividades.disponible(t,c));return t.rev?a.filter(RT.posDe).reverse().concat(a.filter(x=>!RT.posDe(x))):a
 }
-const opcionesCM=t=>ordenCM(t).filter(c=>!t.stops.some(x=>x.id===c.id));
+const opcionesCM=t=>ordenCM(t).filter(c=>actividades.posible(t,c));
 const cabeCM=(t,c)=>!!c&&costoAgregar(t,c)<=cupoDe(t);
 function sugeridas(t){
  if(!t.stops.length||cerrada(t)||(t.run?.segs&&t.run.cur===t.run.segs.length-1))return [];

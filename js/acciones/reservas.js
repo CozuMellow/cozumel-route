@@ -16,10 +16,16 @@ const accionesReservas = {
 
   new:()=>{V={v:'nuevo'};mode='msg';draft=null},
   mode:d=>{mode=d.m;draft=d.m==='man'?Object.assign(blank(),{date:S.day,stops:[]}):null},
-  read:()=>{const x=document.querySelector('#msg').value.trim();if(!x){toast('Pega primero el mensaje');return false}draft=auto38(x);draft.stops.forEach(s=>s.m=DUR)},
+  read:()=>{const x=document.querySelector('#msg').value.trim();if(!x){toast('Pega primero el mensaje');return false}draft=auto38(x);const leidas=draft.stops;draft.stops=[];
+    for(const s of leidas){
+      const c=CAT[s.id];
+      if(c?.secuencia?.length)actividades.incluir(draft,c);
+      else if(!s.id||!draft.stops.some(x=>x.id===s.id))draft.stops.push({...s,m:DUR})
+    }},
   mas:d=>{(d.w==='draft'?draft:sel()).mas=+d.m},
-  dstop:d=>{const i=draft.stops.findIndex(s=>s.id===d.id);i<0?draft.stops.push({id:d.id,n:CAT[d.id].n,m:+CAT[d.id].m||DUR}):draft.stops.splice(i,1);RT.ordena(draft)},
+  dstop:d=>actividades.elegir(draft,d.id),
   savenew:d=>{
+    if(actividades.incompatibles(draft).length){toast('Revisa las paradas para el guía elegido');return false}
     draft.sugeridas=sugeridas(draft).map(x=>x.id);
     if(!preparar38(draft))return false;draft.operador=operador(draft);
     if(!draft.editar||tour(draft.editar)?.civ!==draft.civ)draft.tarifa=draft.civ?pagoCiv():pagoBase();

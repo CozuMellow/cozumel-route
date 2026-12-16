@@ -75,7 +75,7 @@ function contenidoReferido34(t){
 A.reasignar38=()=>{
  const t=sel();
  modalCM('Asignar guía',selCM('guia','Guía',[['','Por confirmar'],...guias38().filter(x=>x.activo&&!x.yo).map(x=>[x.id,x.n])],t.guiaId),v=>{
-  const tmp={...t,guiaId:v.guia};if(!preparar38(tmp))return 'Comprueba el horario';
+  const tmp={...t,guiaId:v.guia};if(actividades.incompatibles(tmp).length)return 'Hay actividades no disponibles para este guía. Revisa Paradas.';if(!preparar38(tmp))return 'Comprueba el horario';
   t.guiaId=tmp.guiaId;t.guiaNombre=tmp.guiaNombre;(t.cambiosGuia??=[]).push({fecha:today(),nombre:t.guiaNombre||'Por confirmar'})
  });return false
 };
