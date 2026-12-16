@@ -1,9 +1,17 @@
 .guia39.golondrina{--escena:url(../img/cliente/golondrina.webp)}
-#app.cli.cm-tour .cm-status,#app .cm-welcome section:has(>.cm-state){
+#app .cm-welcome section:has(>.cm-state){
  background:linear-gradient(#210d31a8,#30112b69 43%,#150e29cc),url(../img/cliente/atardecer.webp) center/cover;
  text-shadow:0 1px 4px #130c2a
 }
-#app .cm-status>svg{display:none}
+/* Mi Tour, también durante el deslizamiento. La ilustración no ocupa espacio. */
+#app .card.cm-status{position:relative;overflow:hidden;isolation:isolate;background:#261437;text-shadow:0 1px 3px #0e061f,0 0 6px #110823}
+#app .cm-status>.estado-atardecer,#app .cm-status::before{
+ position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:inherit
+}
+#app .cm-status>.estado-atardecer{z-index:-2;object-fit:cover;object-position:50% 57%}
+#app .cm-status::before{content:"";z-index:-1;background:linear-gradient(180deg,#190d30ad,#24112e40 39%,#29143322 57%,#100921b8 84%)}
+#app .cm-status .ahora{color:#fff8ff}
+#app .cm-status .ahora b{color:#89ffe1}
 #fullmap.fullmap{animation:none;isolation:isolate;background:#04355c}
 #fullmap .fm-stage{isolation:isolate;contain:paint}
 #fullmap .mundo41,#fullmap .recto41,#fullmap .fm-map>svg{transition:none}

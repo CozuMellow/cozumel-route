@@ -104,7 +104,7 @@ function vCliente(pagina=clPage){
   if(pagina===1){
     h+=avisoSaldo(t,en);
     const r=t.run,s=r&&!r.end?curSeg(t):null,done=r?r.segs.filter(x=>x.k==='s'&&x.e).length:0;
-    h+=`<div class="card cm-status">${jeep(t)?isla40():""}${pasos(t,en)}</div>`;
+    h+=`<div class="card cm-status"><img class="estado-atardecer" src="img/cliente/atardecer.webp" alt="" aria-hidden="true">${pasos(t,en)}</div>`;
     h+=camino(t,en);
     h+=itinerario38(t,en,L);
 
