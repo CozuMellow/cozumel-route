@@ -1,6 +1,6 @@
 // Service worker de CozuMellow Tours: permite instalar la app y abrirla aunque falle la señal.
-// Siempre intenta la red primero; si no hay red, usa la última copia guardada.
-const CACHE = 'tours-final-100-20261216-actividades';
+// Arranque con recursos de la versión instalada.
+const CACHE = 'tours-final-100-20261216-arranque1';
 const FOTOS = 'tours-fotos'; // las fotos casi no cambian: se guardan aparte y no se borran al actualizar
 const BASE = [
   './js/panel/actividades.js',
@@ -39,7 +39,14 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(BASE.map(path => c.add(new Request(new URL(path,self.location.href),{cache:'reload'})).catch(error => {if (/\.(js|css|html|webp)$/.test(path)&&!path.includes('/img/')) throw error})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('tours-') && k !== CACHE && k !== FOTOS).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.open(CACHE).then(async next=>{
+    for(const name of await caches.keys())if(name.startsWith('tours-')&&name!==CACHE&&name!==FOTOS){
+      const old=await caches.open(name);
+      for(const req of await old.keys())if(req.url.startsWith('https://www.gstatic.com/firebasejs/10.12.2/')){
+        const hit=await old.match(req);if(hit)await next.put(req,hit).catch(()=>{});
+      }
+    }
+  }).then(()=>caches.keys()).then(ks => Promise.all(ks.filter(k => k.startsWith('tours-') && k !== CACHE && k !== FOTOS).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const r = e.request;
@@ -53,10 +60,21 @@ self.addEventListener('fetch', e => {
     e.waitUntil(red.catch(() => {}));
     return;
   }
-  e.respondWith(fetch(r).then(res => {
-    if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); }
-    return res;
-  }).catch(() => caches.match(r, {ignoreSearch: true}).then(m => m || (r.mode === 'navigate' ? caches.match('./index.html') : Response.error()))));
+  const inicio=r.mode==='navigate' && [new URL('./',self.location.href).pathname,new URL('./index.html',self.location.href).pathname].includes(u.pathname);
+  const fijo=u.origin!==location.origin || BASE.some(path=>new URL(path,self.location.href).pathname===u.pathname);
+  if(!inicio&&!fijo)return;
+  e.respondWith((async()=>{
+    const cache=await caches.open(CACHE);
+    const key=inicio?'./index.html':r;
+    const hit=await cache.match(key,{ignoreSearch:true});
+    if(hit && r.cache!=='reload')return hit;
+    try{
+      const res=await fetch(r,{signal:AbortSignal.timeout(7000)});
+      if(!res.ok)return hit||res;
+      if(!inicio)await cache.put(key,res.clone()).catch(()=>{});
+      return res;
+    }catch{return hit||Response.error()}
+  })());
 });
 // Avisos push (los manda avisos/worker.js)
 self.addEventListener('push', e => {

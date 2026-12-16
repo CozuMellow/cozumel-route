@@ -41,6 +41,25 @@ addEventListener('appinstalled',function(){window.__bip=null;try{localStorage.se
 </script>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex">
+</head>
+<body><div id="status" class="card c" hidden style="margin-top:40px"></div><div id="app"></div><div id="toast" role="status"></div><div id="cmInicio" style="position:fixed;inset:0;z-index:2147483646;background:#120a2e;color:white;display:grid;place-content:center;text-align:center;font:600 18px system-ui;padding:20px">
+ <div role="status" id="cmCarga">Abriendo CozuMellow…</div>
+ <button hidden id="cmReintento" style="margin:20px auto;padding:14px 28px;background:#35efe0;color:#120a2e;border:0;border-radius:24px;font:inherit">Reintentar</button>
+</div>
+<script>
+(()=>{
+ const el=id=>document.getElementById(id),box=el('cmInicio'),btn=el('cmReintento'),label=el('cmCarga');
+ const clave=new URLSearchParams(location.search).get('t'),en=clave&&window.tourLang?.(clave)==='en';
+ if(en){label.textContent='Opening CozuMellow…';btn.textContent='Retry'}
+ btn.onclick=()=>location.reload();
+ const slow=setTimeout(()=>{label.textContent=en?'Still connecting. Check your connection.':'Seguimos conectando. Revisa tu conexión.';btn.hidden=false},8000);
+ const observer=new MutationObserver(()=>{
+  if(!el('app').firstElementChild && (el('status').hidden||!el('status').textContent.trim()))return;
+  observer.disconnect();clearTimeout(slow);box.remove()
+ });
+ observer.observe(el('app'),{childList:true});observer.observe(el('status'),{attributes:true,childList:true,subtree:true});
+})();
+</script>
 <link rel="stylesheet" href="estilos.css?v=final-100-actividades">
 <link rel="stylesheet" href="css/tema.css?v=final-100-actividades">
 <link rel="stylesheet" href="css/recorrido.css?v=final-100-actividades">
@@ -56,60 +75,59 @@ addEventListener('appinstalled',function(){window.__bip=null;try{localStorage.se
 <link rel="stylesheet" href="css/despedida.css?v=final-100-actividades">
 <link rel="stylesheet" href="css/temporada.css?v=final-100-actividades">
 <link rel="stylesheet" href="css/beta4.css?v=final-100-actividades">
-<link rel="preload" as="image" href="img/cliente/isla-malecon.webp"><link rel="stylesheet" href="css/revision8.css?v=final-100-actividades"><link rel="stylesheet" href="css/ayuda.css?v=final-100-actividades"><link rel="stylesheet" href="css/historial.css?v=final-100-actividades"></head>
-<body><div id="status" class="card c" hidden style="margin-top:40px"></div><div id="app"></div><div id="toast" role="status"></div>
-<script src="mapa.js?v=final-100-actividades"></script>
-<script src="utiles.js?v=final-100-actividades"></script>
-<script src="datos.js?v=final-100-actividades"></script>
-<script src="js/costa8.js?v=final-100-actividades"></script>
-<script src="rutas.js?v=final-100-actividades"></script>
-<script src="qr.js?v=final-100-actividades"></script>
-<script src="js/panel/reservas.js?v=final-100-actividades"></script>
-<script src="js/ayuda/ligas.js?v=final-100-actividades"></script>
-<script src="js/ayuda/panel.js?v=final-100-actividades"></script>
-<script src="js/ayuda/cliente.js?v=final-100-actividades"></script>
-<script src="js/ayuda/centro.js?v=final-100-actividades"></script>
-<script src="panel.js?v=final-100-20261216"></script>
-<script src="js/panel/formulario.js?v=final-100-actividades"></script>
-<script src="js/panel/historial.js?v=final-100-actividades"></script>
-<script src="js/panel/ligas.js?v=final-100-actividades"></script>
-<script src="js/panel/ventanas.js?v=final-100-actividades"></script>
-<script src="js/panel/lugares.js?v=final-100-actividades"></script>
-<script src="js/panel/gestion.js?v=final-100-actividades"></script>
-<script src="js/panel/cruceros.js?v=final-100-actividades"></script>
-<script src="cronometro.js?v=final-100-actividades"></script>
-<script src="cliente.js?v=final-100-actividades"></script>
-<script src="controles.js?v=final-100-actividades"></script>
-<script src="pestanas.js?v=final-100-45"></script>
-<script src="js/panel/consulta.js?v=final-100-actividades"></script>
-<script src="js/panel/semanal.js?v=final-100-actividades"></script>
-<script src="js/interfaz/hora.js?v=final-100-actividades"></script>
-<script src="js/interfaz/navegacion.js?v=final-100-actividades"></script>
-<script src="js/interfaz/vistas.js?v=final-100-actividades"></script>
-<script src="js/interfaz/recorrido.js?v=final-100-actividades"></script>
-<script src="js/acciones/panel.js?v=final-100-actividades"></script>
-<script src="js/acciones/reservas.js?v=final-100-actividades"></script>
-<script src="js/acciones/lugares.js?v=final-100-actividades"></script>
-<script src="js/acciones/recorrido.js?v=final-100-actividades"></script>
-<script src="js/acciones/cliente.js?v=final-100-actividades"></script>
-<script src="js/interfaz/eventos.js?v=final-100-actividades"></script>
-<script src="js/datos/persistencia.js?v=final-100-actividades"></script>
-<script src="js/datos/panel.js?v=final-100-actividades"></script>
-<script src="js/datos/cliente.js?v=final-100-actividades"></script>
-<script src="app.js?v=final-100-actividades"></script>
-<script src="experiencia.js?v=final-100-actividades"></script>
-<script src="cuentas.js?v=final-100-actividades"></script>
-<script src="gestion38.js?v=final-100-actividades"></script>
-<script src="accesos38.js?v=final-100-actividades"></script>
-<script src="portal38.js?v=final-100-actividades"></script>
-<script src="ajustes38.js?v=final-100-actividades"></script>
-<script src="ubicacion.js?v=final-100-actividades"></script>
-<script src="recorrido40.js?v=final-100-actividades"></script>
-<script src="js/panel/seguimiento.js?v=final-100-actividades"></script>
-<script src="isla41.js?v=final-100-actividades"></script>
-<script src="js/cliente/temporada.js?v=final-100-actividades"></script>
-<script src="js/cliente/calificaciones.js?v=final-100-actividades"></script>
-<script src="js/bitacora8.js?v=final-100-actividades"></script>
-<script src="js/cliente/despedida.js?v=final-100-actividades"></script>
-<script src="js/panel/actividades.js?v=final-100-actividades"></script>
+<link rel="preload" as="image" href="img/cliente/isla-malecon.webp"><link rel="stylesheet" href="css/revision8.css?v=final-100-actividades"><link rel="stylesheet" href="css/ayuda.css?v=final-100-actividades"><link rel="stylesheet" href="css/historial.css?v=final-100-actividades">
+<script defer src="mapa.js?v=final-100-actividades"></script>
+<script defer src="utiles.js?v=final-100-actividades"></script>
+<script defer src="datos.js?v=final-100-actividades"></script>
+<script defer src="js/costa8.js?v=final-100-actividades"></script>
+<script defer src="rutas.js?v=final-100-actividades"></script>
+<script defer src="qr.js?v=final-100-actividades"></script>
+<script defer src="js/panel/reservas.js?v=final-100-actividades"></script>
+<script defer src="js/ayuda/ligas.js?v=final-100-actividades"></script>
+<script defer src="js/ayuda/panel.js?v=final-100-actividades"></script>
+<script defer src="js/ayuda/cliente.js?v=final-100-actividades"></script>
+<script defer src="js/ayuda/centro.js?v=final-100-actividades"></script>
+<script defer src="panel.js?v=final-100-20261216"></script>
+<script defer src="js/panel/formulario.js?v=final-100-actividades"></script>
+<script defer src="js/panel/historial.js?v=final-100-actividades"></script>
+<script defer src="js/panel/ligas.js?v=final-100-actividades"></script>
+<script defer src="js/panel/ventanas.js?v=final-100-actividades"></script>
+<script defer src="js/panel/lugares.js?v=final-100-actividades"></script>
+<script defer src="js/panel/gestion.js?v=final-100-actividades"></script>
+<script defer src="js/panel/cruceros.js?v=final-100-actividades"></script>
+<script defer src="cronometro.js?v=final-100-actividades"></script>
+<script defer src="cliente.js?v=final-100-actividades"></script>
+<script defer src="controles.js?v=final-100-actividades"></script>
+<script defer src="pestanas.js?v=final-100-45"></script>
+<script defer src="js/panel/consulta.js?v=final-100-actividades"></script>
+<script defer src="js/panel/semanal.js?v=final-100-actividades"></script>
+<script defer src="js/interfaz/hora.js?v=final-100-actividades"></script>
+<script defer src="js/interfaz/navegacion.js?v=final-100-actividades"></script>
+<script defer src="js/interfaz/vistas.js?v=final-100-actividades"></script>
+<script defer src="js/interfaz/recorrido.js?v=final-100-actividades"></script>
+<script defer src="js/acciones/panel.js?v=final-100-actividades"></script>
+<script defer src="js/acciones/reservas.js?v=final-100-actividades"></script>
+<script defer src="js/acciones/lugares.js?v=final-100-actividades"></script>
+<script defer src="js/acciones/recorrido.js?v=final-100-actividades"></script>
+<script defer src="js/acciones/cliente.js?v=final-100-actividades"></script>
+<script defer src="js/interfaz/eventos.js?v=final-100-actividades"></script>
+<script defer src="js/datos/persistencia.js?v=final-100-actividades"></script>
+<script defer src="js/datos/panel.js?v=final-100-actividades"></script>
+<script defer src="js/datos/cliente.js?v=final-100-actividades"></script>
+<script defer src="app.js?v=final-100-actividades"></script>
+<script defer src="experiencia.js?v=final-100-actividades"></script>
+<script defer src="cuentas.js?v=final-100-actividades"></script>
+<script defer src="gestion38.js?v=final-100-actividades"></script>
+<script defer src="accesos38.js?v=final-100-actividades"></script>
+<script defer src="portal38.js?v=final-100-actividades"></script>
+<script defer src="ajustes38.js?v=final-100-actividades"></script>
+<script defer src="ubicacion.js?v=final-100-actividades"></script>
+<script defer src="recorrido40.js?v=final-100-actividades"></script>
+<script defer src="js/panel/seguimiento.js?v=final-100-actividades"></script>
+<script defer src="isla41.js?v=final-100-actividades"></script>
+<script defer src="js/cliente/temporada.js?v=final-100-actividades"></script>
+<script defer src="js/cliente/calificaciones.js?v=final-100-actividades"></script>
+<script defer src="js/bitacora8.js?v=final-100-actividades"></script>
+<script defer src="js/cliente/despedida.js?v=final-100-actividades"></script>
+<script defer src="js/panel/actividades.js?v=final-100-actividades"></script>
 <script type="module" src="inicio38.js?v=final-100-actividades"></script></body></html>
