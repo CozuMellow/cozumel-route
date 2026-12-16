@@ -67,12 +67,32 @@ const RT=(()=>{
   const gps2px=(la,lo)=>{const e=lo*GT[6]-GT[4],n=-la-GT[5];return[GT[0]+GT[2]*e-GT[3]*n,GT[1]+GT[3]*e+GT[2]*n]};
   const px2gps=(x,y)=>{const dx=x-GT[0],dy=y-GT[1],k=GT[2]*GT[2]+GT[3]*GT[3],e=(GT[2]*dx+GT[3]*dy)/k,n=(-GT[3]*dx+GT[2]*dy)/k;return[+(-(n+GT[5])).toFixed(6),+((e+GT[4])/GT[6]).toFixed(6)]};
   const KMPX=111.19/948.414,SPUR=1.1,LOOPKM=71;
-  const PIERS={pm:[78.5,158.5],ssa:[82.5,153.5],pl:[100.6,132.2],fe:[101.7,130.3]};
+  const PIERS={pm:[78.5,158.5],ssa:[82.5,153.5],pl:gps2px(...ENC.pl.g),fe:gps2px(...ENC.fe.g)};
   /* lugares de Arma tu tour (posición en píxeles del mapa; si das una ubicación en Mis lugares, esa manda) */
   const POS0={ct:[101.7,128.9],co:[103,126.5],sg:gps2px(20.50166,-86.8476),pm:[140,134.5],jd:gps2px(...JADE47),ced:[61.9,260.1],rb:[132.4,285.7],ps:[74.8,350.3],cm:[137.4,294.6],tq:gps2px(...RANCHO_ALEJANDRA),mz:[202.7,208.8],cl:[193.6,221.6],cr:[179.8,239.1],sm:[166.4,258.7],mi:[124.9,311.7],mo:[105.6,326.5],ch:[49.3,230.9],tg:[63.9,199.1],mb:[77.9,178.8],bf:[198.8,205.4],th:[122,214],sn:[61.8,185.1],bp:[66,172.5],ce:[188,226]};
-  const TOWN=[101.7,130];
-  /* la vuelta a la isla: del centro por la transversal, costa este al sur y regreso por la zona hotelera */
-  const LOOP=[TOWN,[110,135.5],[125,144.7],...MAPA.roads[0].split(' ').map(s=>s.split(',').map(Number)).slice(0,-3),[83.6,165],[86,157],[89.5,149],[94.6,139.5],TOWN];
+  // Ejes de OSM ya proyectados en mapa.js (MAPA.av y roads). Sentido horario.
+  // SICT Datos Viales Quintana Roo 2025, vías 32 y 19. Promedio de ambos
+  // sentidos cuando hay dos aforos. Son controles puntuales, no un levantamiento.
+  const aforo=(lat,lon)=>gps2px(lat,lon);
+  const TOWN=[107.81,126.14];
+  const transversal=[TOWN,[109.38,127.50],[112.27,130.03],[117.30,134.38],
+    [118.71,135.58],[122.35,138.75],[126.48,142.32],[139.81,153.87],
+    aforo(20.4805955,-86.9121995)];
+  const costa=MAPA.roads[0].split(' ').map(s=>s.split(',').map(Number));
+  const malecon=[[92.70,146],[94.03,143.6],[95.04,142.1],[99.55,134.37],
+    [101.12,131.95],[102.72,129.79],[103.29,129.41],[105.17,128.63],
+    [106.47,127.64],TOWN];
+  const LOOP=[...transversal,...costa.slice(1,-1).flatMap(p=>{
+    const [x,y]=p;
+    if(x===100&&y===332.7)return [p,aforo(20.294386,-86.965919)];
+    if(x===47.4&&y===267)return [p,aforo(20.362961,-87.018042),aforo(20.3852645,-87.018396)];
+    if(x===77.6&&y===179.5)return [p,aforo(20.461140,-86.980546)];
+    return [p]
+  }),[88.18,154.29],...malecon];
+  const norte=[TOWN,[109.14,124.68],[110.52,122.89],[111.56,120.89],
+    [112.82,118.38],[114,116.33],[115.43,112.62],[117.77,110.88],[118.21,109.65],
+    [117.11,107.52],[119.24,101.92],[121.16,99.14],[123.5,97.04],[126.74,92.47],
+    [129.22,89.05],[130.7,87.9],[132.8,87.8],[136.3,87.8],[141.4,89.9]];
   const LOOPS=(()=>{let s=0;return LOOP.map((p,i)=>(i&&(s+=Math.hypot(p[0]-LOOP[i-1][0],p[1]-LOOP[i-1][1])*KMPX),s))})();
   const F=LOOPKM/LOOPS[LOOPS.length-1]; /* el trazo simplificado se ajusta a ~71 km reales */
   function enRuta(p){let best=null;for(let i=1;i<LOOP.length;i++){const a=LOOP[i-1],b=LOOP[i],dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy||1;let t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2;t=t<0?0:t>1?1:t;const x=a[0]+t*dx,y=a[1]+t*dy,d=Math.hypot(p[0]-x,p[1]-y);if(!best||d<best.d)best={d,x,y,i,s:LOOPS[i-1]+Math.hypot(x-a[0],y-a[1])*KMPX}}return{s:best.s*F,d:best.d*KMPX*SPUR,x:best.x,y:best.y,i:best.i}}
@@ -107,7 +127,24 @@ const RT=(()=>{
     const [x,y]=entradaSG,dx=fin[0]-x,dy=fin[1]-y;
     return [entradaSG,...[[.14,-.025],[.28,-.027],[.43,.009],[.6,.012],[.71,-.015],[.86,-.012],[.94,.014]].map(([t,h])=>[x+dx*t-dy*h,y+dy*t+dx*h]),fin]
   }
+  // Ramal orientativo de Rancho Alejandra. La misma polilínea sirve para el
+  // fondo, el trayecto en ambos sentidos y la interpolación del vehículo.
+  function accesoRancho(p){
+    const {x,y}=enRuta(p),dx=p[0]-x,dy=p[1]-y;
+    return [[x,y],...[ [.61,.035],[.69,-.055],[.91,-.055] ].map(([u,v])=>
+      [x+dx*u-dy*v,y+dy*u+dx*v]),p]
+  }
   function viaCedral47(a,b,ida,idb,s,ced){
+    if(ida==='tq'||idb==='tq'){
+      const sale=ida==='tq',entra=idb==='tq';
+      if(sale&&entra)return {path:[a,b],km:0,min:0};
+      const rama=accesoRancho(sale?a:b);
+      const r=viaCedral47(sale?rama[0]:a,entra?rama[0]:b,sale?null:ida,entra?null:idb,s,ced);
+      r.path=sale?rama.slice().reverse().concat(r.path.slice(1)):r.path.slice(0,-1).concat(rama);
+      const km=pathLen(rama)*KMPX;
+      r.km+=km;r.min+=Math.round(km*2);
+      return r
+    }
     if(ida==='sg'||idb==='sg'){
       const sale=ida==='sg',entra=idb==='sg';
       if(sale&&entra)return {path:[a,b],km:0,min:0};
@@ -207,21 +244,36 @@ const RT=(()=>{
       car.style.transform='translate('+q[0]+'px,'+q[1]+'px)';
     }
   }
+  // El WebP histórico conserva la playa y el mar. Cubrir la franja pintada
+  // con una muestra del bosque y dibujar una calzada que se afina al ampliar.
+  function redVial11(id,k){
+    const ancho=1.05+5.55*k;
+    return `<defs>
+      <clipPath id="franja11${id}"><path d="M100.4 132.6 L103.4 127.6 L141.7 151.9 L204.2 206.5 L200.1 211.5 L137.6 156.7Z"/></clipPath>
+      </defs>
+      <g fill="none" pointer-events="none" stroke-linecap="round" stroke-linejoin="round">
+      <g clip-path="url(#franja11${id})"><use href="#isla${id}" x="4.9" y="14.2"/></g>
+      <path d="M${pl(norte)}" stroke="#765f38" stroke-width="${ancho*.48+.45}"/>
+      <path d="M${pl(norte)}" stroke="#ffe5ac" stroke-width="${ancho*.48}"/>
+      <path d="M${pl(LOOP)}Z" stroke="#735332" stroke-opacity=".68" stroke-width="${ancho+.48}"/>
+      <path data-eje11="isla" d="M${pl(LOOP)}Z" stroke="#ffe1a4" stroke-width="${ancho}"/>
+      <path d="M${pl(LOOP)}Z" stroke="#ffedc5" stroke-width="${ancho*.65}"/></g>`
+  }
   function mapa(o){
     const mid=o.full?'full':'m'+(++MREGN%40);
     if(!o.full)MREG[mid]=o;
     const R=o.R,v=o.view||[4,34,332,344];
-    const k=o.full?Math.max(.18,Math.min(1,v[2]/332)):1;
-    const labelY=R?.pts?.some(([x,y])=>Math.abs(x-203)<52&&Math.abs(y-21*k-126)<24)?94:126;let vehiculo='';let g=`<g class="mundo41">${mar47(mid)}${o.deco?'<text class="recto41" style="transform-origin:203px '+labelY+'px" x="203" y="'+labelY+'" text-anchor="middle" font-size="14" font-weight="800" fill="white" stroke="#093629" stroke-width="2.3" paint-order="stroke">Cozumel</text>':''}`;
-    const rancho=o.rancho9||posDe({id:'tq'}),cruce=enRuta(rancho);
+    const k=Math.max(.14,Math.min(1,v[2]/332));
+    const labelY=R?.pts?.some(([x,y])=>Math.abs(x-203)<52&&Math.abs(y-21*k-126)<24)?94:126;let vehiculo='';let g=`<g class="mundo41">${mar47(mid)}${redVial11(mid,k)}${o.deco?'<text class="recto41" style="transform-origin:203px '+labelY+'px" x="203" y="'+labelY+'" text-anchor="middle" font-size="14" font-weight="800" fill="white" stroke="#093629" stroke-width="2.3" paint-order="stroke">Cozumel</text>':''}`;
+    const rancho=o.rancho9||posDe({id:'tq'});
     const pueblo=posDe({id:'ced'}),jade=posDe({id:'jd'});
     g+=`<g fill="none" pointer-events="none" stroke-linecap="round">
-      <path d="M${pl(caminoSG(o.sg9||posDe({id:'sg'})))}" stroke="#f9dcaa" stroke-linejoin="round" stroke-width="2.5"><title>San Gervasio · acceso aproximado</title></path>
-      <path d="M${pl(sendero8([[cruce.x,cruce.y],rancho],pueblo,jade,rancho))}" stroke="#ffebbd" stroke-width="${2*k}"><title>Rancho Alejandra · acceso aproximado</title></path>
+      <path d="M${pl(caminoSG(o.sg9||posDe({id:'sg'})))}" stroke="#f9dcaa" stroke-linejoin="round" stroke-width="${.48+2*k}"><title>San Gervasio · acceso aproximado</title></path>
+      <path d="M${pl(accesoRancho(rancho))}" stroke="#ffebbd" stroke-width="${.46+2.6*k}"><title>Rancho Alejandra · acceso aproximado</title></path>
       <path d="M${acceso47} L${pueblo}" stroke="#f3d098" stroke-width="${3.4*k}"/>
-      <path d="M${pl(sendero8([pueblo,jade],pueblo,jade,rancho))}" stroke="#ffebbd" stroke-width="${1.8*k}"/></g>`+faros8(k);
+      <path d="M${pl(sendero8([pueblo,jade],pueblo,jade))}" stroke="#ffebbd" stroke-width="${1.8*k}"/></g>`+faros8(k);
     if(R&&R.ok){const prog=o.prog==null?0:o.prog,lw=4.6*k;
-      const caminos=carriles41({legs:R.legs.map(l=>({path:sendero8(l.path,pueblo,jade,rancho)}))},k);
+      const caminos=carriles41({legs:R.legs.map(l=>({path:sendero8(l.path,pueblo,jade)}))},k);
       caminos.forEach((total,i)=>{
         const from=0,to=total.length;
         const path=total.slice(from,to);

@@ -11,12 +11,15 @@ function carriles41(R,k){
    const a=p[i],b=p[i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!d)continue;
    dx-=(b[1]-a[1])/d;dy+=(b[0]-a[0])/d;n++
   }
-  return n?[x+dx*3.1*k/n,y+dy*3.1*k/n]:[x,y]
+  // Un tramo compartido converge en la parada, sin mover el punto GPS.
+  if(!n||!j||j===p.length-1)return [x,y];
+  const offset=Math.min(2.75*k,...[p[j-1],p[j+1]].map(a=>.26*Math.hypot(a[0]-x,a[1]-y)));
+  return [x+dx*offset/n,y+dy*offset/n]
  }))
 }
 function gotas41(R,v,k,pg){
  const ids=R.ids||[],last=R.pts.length-1;
- const l=R.pts.map((p,i)=>({p:ids[i-1]==='tq'?[p[0]-21*k,p[1]-4*k]:[p[0],p[1]-21*k],i}));
+ const l=R.pts.map((p,i)=>({p:ids[i-1]==='tq'?[p[0]-28*k,p[1]+8*k]:[p[0],p[1]-21*k],i}));
  if(last>0&&Math.hypot(R.pts[0][0]-R.pts[last][0],R.pts[0][1]-R.pts[last][1])<.01)l.pop();
  const {puntos}=posicionesRuta(l,332*k,41);
  for(const q of puntos)if(Math.hypot(q[0]-72,q[1]-346)<22*k)q[0]=72+23*k;

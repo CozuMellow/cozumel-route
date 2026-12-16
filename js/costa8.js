@@ -1,13 +1,13 @@
 // Caminos ilustrados. Nunca se usan para calcular distancia ni tiempos.
-function sendero8(path,pueblo,jade,rancho){
+function sendero8(path,pueblo,jade){
  const igual=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<.01;
  const out=[path[0]];
  for(let i=1;i<path.length;i++){
-  let a=path[i-1],b=path[i],rev=igual(a,jade)||igual(a,rancho);
+  let a=path[i-1],b=path[i],rev=igual(a,jade);
   if(rev)[a,b]=[b,a];
   const monte=igual(a,pueblo)&&igual(b,jade);
   const curva=monte?[[.10,-.025],[.18,-.04],[.26,-.037],[.4,.01],[.48,.015],[.57,-.01],[.64,-.01],[.77,.036],[.88,.04]]:
-    igual(b,rancho)?[[.6,0],[.66,-.085],[.93,-.085]]:[];
+    [];
   const x=b[0]-a[0],y=b[1]-a[1];
   for(const [u,v] of rev?curva.reverse():curva)out.push([a[0]+x*u-y*v,a[1]+y*u+x*v]);
   out.push(path[i])
