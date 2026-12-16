@@ -1,4 +1,11 @@
 /* ===== panel ===== */
+// La versión visible y la compilación son independientes de la caché y de S.mig.
+const VERSION_APP=Object.freeze({version:'1.1 Beta',compilacion:2,fecha:'2026-12-15'});
+function versionPanel(){
+  const {version,compilacion,fecha}=VERSION_APP;
+  const dia=new Date(fecha+'T12:00:00-05:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Cancun'});
+  return '<footer class="card c"><b>CozuMellow Tour Guide · v'+version+'</b><div class="m">Compilación '+compilacion+'</div><small>Actualización del '+dia+'</small></footer>'
+}
 const DUR=60;
 const COLS=['#ff5fc4','#8b3dff','#2fe0c8','#ffd84d','#4fd8ff','#ff8a5b','#39ff9c'];
 function barra(t,ctl,en){
@@ -85,7 +92,7 @@ function vDia(){
   <div class="chips wrap">${l.map(x=>`<button class="chip ${t&&x.id===t.id?'on':''}" data-a="sel" data-id="${x.id}">${ico(x)} ${startMin(x)!=null?fromMin(startMin(x))+' ':''}${esc((x.client||'Sin nombre').split(' ')[0])}${x.estado==='terminado'?' ✓':''}</button>`).join('')}${t?'<button class="chip" data-a="new">＋ Nuevo tour</button>':''}<button class="chip" data-a="barcosv">🚢 Barcos</button></div>`;
   const mk=(i,n,v,s='',c='')=>`<button class="tile" data-a="go" data-v="${v}"><i>${cmIcon(i)}</i><b>${n}</b><span class="${c}">${s}</span></button>`;
   const neg=`<div class="sec mio">🔒 COZUMELLOW</div><div class="four seis">${mk('calendar','Mis tours','todos')}${mk('pin','Lugares','lugares')}${mk('chart','Historial','hist',S.tours.filter(x=>x.estado==='terminado'&&!x.reporte).length+' pendientes')}${(()=>{const c=t&&!isJ(t),ok=c&&Object.values(t.cierre).some(Boolean);return `<button class="tile" data-a="sheet" data-s="dinero"><i>${cmIcon('wallet')}</i><b>Dinero</b><span class="${c?ok?'g':'y':'g'}">${saldoPend().total?'$'+saldoPend().total:'Al día'}</span></button>`})()}${mk('star','Bonos','resenas',bonosRes().filter(x=>semanaCM(fechaBono(x))===semanaCM(today())).length+' esta semana','g')}${mk('settings','Configuración','datos')}</div>`;
-  const foot=`<div class="foot">${t&&t.estado!=='terminado'&&!isLive(t)?'<button data-a="cancel">✕ Cancelar tour</button>':'<span></span>'}<button data-a="logout">Cerrar sesión</button></div><div class="foot mid"><span class="ver">Ruta CozuMellow · v1.0</span></div>`;
+  const foot=`<div class="foot">${t&&t.estado!=='terminado'&&!isLive(t)?'<button data-a="cancel">✕ Cancelar tour</button>':'<span></span>'}<button data-a="logout">Cerrar sesión</button></div><div class="foot mid"><span class="ver">CozuMellow Tour Guide · v${VERSION_APP.version}</span></div>`;
   if(!t)return h+`<div class="card c">No hay tours este día.<button class="btn cm-add" data-a="new">＋ Agregar tour</button></div>`+neg+foot;
 
   const nuevos=t.chat.length?t.chat.filter((m,i)=>m.de!=='f'&&i>=leidoPanel(t)).length:0;
