@@ -131,3 +131,52 @@
 #app.cli.p0>.cm-welcome[data-ajuste="2"] .cm-save{min-height:38px;padding-block:4px}
 #app.cli.p0>.cm-welcome[data-ajuste="2"] .cm-tools>*{min-height:44px;padding-block:3px}
 #app.cli.p0>.cm-welcome[data-ajuste="2"] .cm-state{font-size:15px}
+
+/* Semana estable. El mes se abre fuera del flujo del panel. */
+html:has(#calendario31[open]){overflow:hidden}
+#calendario31{width:min(94vw,424px);max-height:94dvh;overscroll-behavior:contain;padding:10px;margin:auto;border-radius:22px;border:1px solid #bc67d3;background:linear-gradient(145deg,#49165c,#190626);color:white;box-shadow:0 10px 40px #08001299}
+#calendario31::backdrop{background:#080315bc}
+#calendario31 .cal{padding:0;background:none;border:none;box-shadow:none}
+#calendario31 :is(.mes31,.pie31){display:grid;align-items:center;text-align:center;gap:4px;grid-template-columns:repeat(2,1fr);margin-top:10px}
+#calendario31 .mes31{grid-template-columns:repeat(2,12%) 1fr repeat(2,12%);margin:0 0 12px}
+#calendario31 :is(.mes31,.pie31) button{border-radius:13px;border:1px solid #9751b2;background:#230c35;min-height:44px;font-weight:700;padding:0}
+#calendario31 .mes31 button{font-size:24px}
+#calendario31 .calgrid button{height:clamp(36px,6dvh,49px);padding:0}
+#calendario31 .calgrid .sel{background:var(--aqua);color:#141127}
+#calendario31 .sel i{border:1px solid #241737}
+#calendario31 [data-hoy]{color:var(--aqua)}
+
+/* Las tres filas comparten el alto libre después de medir la tarjeta. */
+#app.dia>.cab41{order:-1}
+#app.dia>.end{margin-top:auto}
+#app.dia:has(>.tarjeta)>.five{flex:1 0 auto!important}
+#app.dia:has(>.tarjeta)>.four.seis{flex:2 0 auto!important;grid-auto-rows:1fr}
+#app.dia>.gps-emite{display:flex;flex-direction:column;justify-content:center;align-items:center;flex:0.35 0 auto;gap:3px}
+#app.dia>.gps-emite .chip{flex:1 0 auto;max-height:50px}
+#app.dia:has(>.tarjeta)>.cal{display:flex;flex-direction:column;flex:0.4 0 auto}
+#app.dia>.cal .calgrid{flex:1 0 auto;grid-template-rows:auto 1fr}
+@media(min-height:780px){
+ #app.dia>.cal .calhead button{height:39px}
+ #app.dia :is(.five,.four.seis) .tile i,#app.dia :is(.five,.four.seis) .tile i svg{width:clamp(22px,2.85dvh,27px);height:clamp(22px,2.85dvh,27px)}
+}
+
+/* Despedida y liga cerrada. El contenido recibe el espacio libre. */
+#app.cm-farewell,#app.cm-farewell .costa42{gap:clamp(5px,1dvh,10px)}
+#app.cm-farewell .costa42{display:flex;flex-direction:column;align-items:stretch;flex:1 0 auto;justify-content:flex-start}
+#app.cm-farewell .costa42>:is(header,.cm-local.guia39,.rate,.opinion46,.plazo42,.coffee42){flex:1 0 auto;margin:0}
+#app.cm-farewell .costa42>.opinion46{flex-grow:1.5;grid-template-columns:auto minmax(0,1fr)}
+#app.cm-farewell .costa42 :is(.plazo42,.coffee42){min-height:clamp(42px,6dvh,56px);font-size:clamp(15px,1.95dvh,18px);padding:6px 8px;line-height:1.25}
+#app.cm-farewell .costa42 .plazo42{align-content:center}
+#app.cm-farewell .costa42 .coffee42 svg{width:29px;height:29px}
+#app.cm-farewell .opinion46 .review42{min-height:clamp(42px,6.2dvh,57px);font-size:clamp(14px,3.65vw,16px);align-self:stretch}
+#app.cm-farewell .costa42 footer{margin:0;padding:3px 0}
+@media(min-height:741px){
+ #app.cm-farewell .opinion46>svg{width:min(35vw,18.5dvh,155px)}
+ #app.cm-farewell .opinion46 strong{font-size:clamp(16px,4.4vw,19px)}
+ #app.cm-farewell .opinion46 span{font-size:13px}
+}
+@media(max-height:810px){
+ #app.cm-farewell .costa42:has(.fotos42){gap:5px}
+ #app.cm-farewell .costa42:has(.fotos42) .opinion46>svg{width:min(29vw,14dvh)}
+ #app.cm-farewell .costa42:has(.fotos42) header{min-height:0;padding-block:8px}
+}

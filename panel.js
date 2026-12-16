@@ -1,6 +1,6 @@
 /* ===== panel ===== */
 // La versión visible y la compilación son independientes de la caché y de S.mig.
-const VERSION_APP=Object.freeze({version:'Beta 1.0',compilacion:29,fecha:'2026-12-16'});
+const VERSION_APP=Object.freeze({version:'Beta 1.0',compilacion:31,fecha:'2026-12-16'});
 function versionPanel(){
   const {version,compilacion,fecha}=VERSION_APP;
   const dia=new Date(fecha+'T12:00:00-05:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Cancun'});
@@ -40,18 +40,60 @@ const dayTours=()=>S.tours.filter(t=>t.date===S.day&&t.estado!=='cancelado').sor
 const sel=()=>{const l=dayTours();let t=l.find(t=>t.id===S.sel);if(!t){t=l.find(isLive)||l[0];S.sel=t&&t.id}return t};
 
 /* ---------- vistas ---------- */
-let V={v:'dia'},sheet=null,draft=null,mode='msg',per='sem',rt='din',repMode='sem',clPage=0,clLang=null,sale=null,wk=0,ckT=0,who='yo',hv='lista',fq='todos',fe='todos',porBorrar=null,calOpen=false,calM=0,quitar=false;
+let V={v:'dia'},sheet=null,draft=null,mode='msg',per='sem',rt='din',repMode='sem',clPage=0,clLang=null,sale=null,wk=0,ckT=0,who='yo',hv='lista',fq='todos',fe='todos',porBorrar=null,quitar=false;
 const app=()=>document.querySelector('#app');
 const topBar=(t,back='dia')=>`<div class="top"><span>${t}</span><button class="x" data-a="go" data-v="${back}" aria-label="Cerrar">✕</button></div>`;
 const row=(i,t,v='',attr='')=>`<div class="li" ${attr}><div class="ic">${i}</div><div class="gr">${t}</div><div class="val">${v}</div></div>`;
 
-function calHTML(){
+
+// El desplazamiento mensual solo vive mientras está abierto el diálogo.
+function abrirCalendario31(){
+  const dlg=document.createElement('dialog');
+  dlg.id='calendario31';
+  dlg.setAttribute('aria-label','Elegir fecha del tour');
+  dlg.innerHTML='<div class="fechas31"></div><div class="pie31"><button data-hoy>Hoy</button><button data-cerrar>Cerrar</button></div>';
+  let offset=0;
+  const pintar=()=>{dlg.querySelector('.fechas31').innerHTML=calHTML(true,offset)};
+  pintar();
+  dlg.addEventListener('close',()=>dlg.remove(),{once:true});
+  dlg.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(e.target===dlg){
+      const r=dlg.getBoundingClientRect();
+      if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close();
+      return;
+    }
+    const b=e.target.closest('button');
+    if(!b)return;
+    if(b.dataset.n){
+      offset+=Number(b.dataset.n);
+      pintar();
+      dlg.querySelector('[data-n="'+b.dataset.n+'"]').focus();
+      return;
+    }
+    dlg.close();
+    if(b.hasAttribute('data-cerrar'))return;
+    if(b.hasAttribute('data-hoy'))A.caltoggle();
+    else A.pick(b.dataset);
+    save();
+    render();
+  });
+  document.body.append(dlg);
+  dlg.showModal();
+  dlg.querySelector('.sel, [data-hoy]').focus();
+}
+function calHTML(calOpen=false,calM=0){
   const[y,m]=S.day.split('-').map(Number),base=new Date(y,m-1+(calOpen?calM:0),1);
   let days=[];
   if(calOpen){const first=addDays(ymd(base),-base.getDay()),n=Math.ceil((base.getDay()+new Date(base.getFullYear(),base.getMonth()+1,0).getDate())/7)*7;for(let i=0;i<n;i++)days.push(addDays(first,i))}
   else{const first=addDays(S.day,-new Date(dayTs(S.day,0)).getDay());for(let i=0;i<7;i++)days.push(addDays(first,i))}
-  const name=base.toLocaleDateString('es-MX',{month:'long'}),title=name[0].toUpperCase()+name.slice(1)+(base.getFullYear()!==new Date().getFullYear()?' '+base.getFullYear():'');
-  return `<div class="cal"><div class="calhead"><button data-a="calnav" data-n="-1" aria-label="Anterior">‹</button><button data-a="calexpand" aria-expanded="${calOpen}" aria-label="${title}, ver ${calOpen?'semana':'mes'}">${title} ${calOpen?'▴':'▾'}</button><button data-a="caltoggle">Hoy</button><button data-a="calnav" data-n="1" aria-label="Siguiente">›</button></div>
+  const name=base.toLocaleDateString('es-MX',{month:'long'}),title=name[0].toUpperCase()+name.slice(1)+(calOpen||base.getFullYear()!==new Date().getFullYear()?' '+base.getFullYear():'');
+  const head=calOpen?`<div class="mes31">
+    <button data-n="-12" aria-label="Año anterior">«</button><button data-n="-1" aria-label="Mes anterior">‹</button>
+    <strong aria-live="polite">${title}</strong>
+    <button data-n="1" aria-label="Mes siguiente">›</button><button data-n="12" aria-label="Año siguiente">»</button>
+  </div>`:`<div class="calhead"><button data-a="calnav" data-n="-1" aria-label="Semana anterior">‹</button><button data-a="calexpand" aria-haspopup="dialog" aria-label="${title}, ver mes">${title} ▾</button><button data-a="caltoggle">Hoy</button><button data-a="calnav" data-n="1" aria-label="Semana siguiente">›</button></div>`;
+  return `<div class="cal">${head}
   <div class="calgrid ${days.length>35?'r6':''}">${[...'DLMMJVS'].map(d=>`<span>${d}</span>`).join('')}${days.map(d=>{const dots=S.tours.filter(t=>t.date===d&&t.estado!=='cancelado').slice(0,3).map(t=>`<i class="${isJ(t)?'j':isT(t)?'tx':''}"></i>`).join(''),out=calOpen&&+d.slice(5,7)!==base.getMonth()+1;return `<button class="${d===S.day?'sel':''} ${d===today()?'hoy':''} ${out?'out':''}" data-a="pick" data-d="${d}" aria-label="${dayName(d,'es')}">${+d.slice(8)}<b>${dots}</b></button>`}).join('')}</div></div>`;
 }
 /* hora en que empieza y en que debe terminar (sin paradas se cuentan 5 h) */
