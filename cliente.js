@@ -19,7 +19,7 @@ function cmCabecera(en,tabs=true,pagina=clPage){
   const nav=[L('Bienvenida','Welcome'),L('Mi Tour','My Tour'),L('Contacto','Contact')];
   return `<div class="cm-head cm-welcome">
     ${V.own?`<button class="chip back" data-a="go" data-v="dia">‹ Volver a mi panel</button>`:''}
-    <div class="cm-brand">${tabs&&t&&jeep(t)?(pagina===0?'<span class="jrc-gracias">'+gracias(t,en)+'</span>':firma40()):marca38(t)}
+    <div class="cm-brand">${!tabs?"":t&&jeep(t)?(pagina===0?'<span class="jrc-gracias">'+gracias(t,en)+'</span>':firma40()):marca38(t)}
     <button data-a="lang" aria-label="${L('Cambiar a inglés','Switch to Spanish')}"><b class="${en?'sel':''}">EN</b><b class="${en?'':'sel'}">ES</b></button></div>
     ${tabs?`<nav>${nav.map((n,i)=>`<button data-a="clp" data-i="${i}" ${i!==pagina?'':'aria-current="page"'}>${icon(['home','route','chat'][i])}${n}${i===2&&unread?'<em class="badgeCM">'+unread+'</em>':''}</button>`).join('')}</nav>`:''}
   </div>`;
@@ -30,33 +30,17 @@ function cmGuia(en,contacto=false){
  <p>${en?'Beaches, food, ferry and weather. My island secrets in your pocket.':'Playas, comida, ferry y clima. Mis secretos de la isla en tu bolsillo.'}<br>${en?'No ads, no sign-up, and with you even offline ✨':'Sin anuncios, sin registros y contigo incluso sin internet ✨'}</p>
  <b>${en?'Open my free guide':'Abrir mi guía gratis'} ›</b></a>`
 }
-function cmResena(en,t){if(t&&isT(t))return '';
-  return `<a class="trip" href="https://www.tripadvisor.${en?'com':'com.mx'}${TRIP}" target="_blank" rel="noopener"><span class="tbtn">${t&&jeep(t)?sello38:cmIcon('star')} ${en?'Leave a review on TripAdvisor':'Dejar reseña en TripAdvisor'}</span></a>`;
-}
 function cmCafe(en,t){if(externo(t))return '';
   return `<a class="btn ghost cafe coni" href="${CAFE}" target="_blank" rel="noopener">${ICB}${en?'Buy me a coffee':'Invítame un café'}</a>`;
 }
-const cmPalma='<div aria-hidden="true" class="cm-palm">🌴</div>';
-function cmCaducada(en,t=memories?.marca){
-  return `<div class="cm-brand">${marca38(t)}</div><section class="card c cm-ended">${cmPalma}
-    <h1>${en?'Link closed':'Liga cerrada'}</h1>
-    <p>${en?'Thanks for your visit.':'Gracias por tu visita.'}</p>
-    ${CLIENTE?galleryCM(t,en):"<!--gallery-->"}${t?cmResena(en,t)+cmCafe(en,t):''}${guiaFinal(en)}
-  </section>`;
-}
 function vFin(t,en,head){
   const L=(es,e)=>en?e:es,r=t.run,hecho=!!(r&&r.end)&&!t.cerrada;
-  if(!hecho||closedCM(t)||V.own&&V.after)return (V.own?head+btnCM('after','Ver despedida'):'')+cmCaducada(en,t).replace('<!--gallery-->',galleryCM(t,en));
-  const cv=califDe(t),ve=t.vence!=null?t.vence:venceDe(t),vence=ve?`<div class="vence" data-vence="${ve}" data-en="${en?1:0}"><div class="vk">⏳ ${L('ESTA LIGA CADUCA EN','THIS LINK EXPIRES IN')}</div><div class="vt">${faltaTxt(ve-Date.now(),en)}</div><div class="vs">${L('Déjame tu reseña antes de que se cierre 🙏','Leave me your review before it closes 🙏')}</div></div>`:'';
+  if(!hecho||closedCM(t)||V.own&&V.after)return (V.own?head+btnCM('after','Ver despedida'):'')+cmCaducada(en,t);
+  const cv=califDe(t);
   const rs=cv?cv:(V.rsel||0),mt=V.mej||'';
-  const rate=`<div class="card c rate"><div class="big">${L('¿Cómo estuvo tu día?','How was your day?')}</div><div class="stars${cv?' hecho':''}">${[1,2,3,4,5].map(n=>`<button ${cv?'disabled':'data-a="rate"'} data-n="${n}" class="${rs>=n?'on':''}" aria-label="${n}">★</button>`).join('')}</div>${cv?`<p class="m g">${L('¡Gracias por calificar!','Thanks for rating!')} 💛</p>`:`<p class="m">${rs?L('Toca la misma estrella para quitarla','Tap the same star to clear it'):L('Toca una estrella','Tap a star')}</p>${rs&&rs<=3?`<label>${L('¿Qué puedo mejorar? (opcional)','What can I improve? (optional)')}<textarea id="mejora" rows="3" maxlength="900" placeholder="${L('Me lo envías solo a mí','It goes only to me')}">${esc(mt)}</textarea></label>`:''}<button class="btn rsend" data-a="rsend" ${rs?'':'disabled'}>${L('Enviar calificación','Submit rating')}</button>`}</div>`;
-  const trip=rate+vence+cmResena(en,t),cafe=cmCafe(en,t);
+  const rate=`<div class="c rate"><div class="big">${L('¿Cómo estuvo tu día?','How was your day?')}</div><div class="stars${cv?' hecho':''}">${[1,2,3,4,5].map(n=>`<button ${cv?'disabled':'data-a="rate"'} data-n="${n}" class="${rs>=n?'on':''}" aria-label="${n}">★</button>`).join('')}</div>${cv?`<p class="m g">${L('¡Gracias por calificar!','Thanks for rating!')} 💛</p>`:`<p class="m">${rs?L('Toca la misma estrella para quitarla','Tap the same star to clear it'):L('Toca una estrella','Tap a star')}</p>${rs&&rs<=3?`<label>${L('¿Qué puedo mejorar? (opcional)','What can I improve? (optional)')}<textarea id="mejora" rows="3" maxlength="900" placeholder="${L('Me lo envías solo a mí','It goes only to me')}">${esc(mt)}</textarea></label>`:''}<button class="btn rsend" data-a="rsend" ${rs?'':'disabled'}>${L('Enviar calificación','Submit rating')}</button>`}</div>`;
   const ver=V.own&&hecho?`<button class="chip back" data-a="after">${V.after?L('Ver la despedida','See the farewell'):L('Ver si la abre después','See it opened later')}</button>`:'';
-  const stops=r.segs.filter(x=>x.k==='s'&&x.e);
-  return head+ver+`<div class="hero cm-thanks"><div class="em">${jeep(t)?sello38:"🌅🚕"}</div><div class="big">${L('¡Gracias','Thank you')}, ${esc(first(t))}!</div><div>${L('Fue un gusto recorrer Cozumel contigo.','It was a pleasure exploring Cozumel with you.')}</div></div>
-  <div class="card cm-summary"><div class="m">${L('TU DÍA','YOUR DAY')} · ${dayName(t.date,en?'en':'es')}</div><div class="big">⏱️ ${fmin(durOf(t))} ${L('juntos','together')}</div><div class="m">${clock(r.start)} – ${clock(r.end)} · ${stops.length} ${stops.length===1?L('parada','stop'):L('paradas','stops')}</div>
-  ${stops.map(x=>`<div class="stop"><span>${CAT[x.id]?CAT[x.id].e:'📌'}</span><span class="gr">${esc(en&&CAT[x.id]?CAT[x.id].en:x.n)}</span><span class="m">${clock(x.s)} · ${fmin(elapsed(x))}</span></div>`).join('')}</div>
-  <p class="c">${gracias(t,en)}</p>${trip}${galleryCM(t,en)}${cafe}${guiaFinal(en)}
+  return head+ver+cierre42(t,en,rate)+`
   ${!V.own?chatCM(t,false,en):''}
   ${row(ICW,`${L('Mándame un WhatsApp','Send me a WhatsApp')}<small>${L('Comentarios, fotos o tu próximo tour','Comments, photos or your next tour')}</small>`,'›',`data-a="wa"`)}
   ${instalada()||V.own?`<button class="btn ghost" data-a="quitar">🗑️ ${L('Quitar la app','Remove the app')}</button>`:''}<p class="m c">${L('¡Buen viaje!','Safe travels!')} ⚓</p><div class="gap"></div>`;
@@ -95,7 +79,7 @@ function bienvenidaCM(t,en,L,hora,name){
   return `<div class="cm-welcome" lang="${en?'en':'es'}">
     ${cmCabecera(en,true,0)}
     ${jeep(t)?`<header class="cm-sky jrc-noche">
-      <span class="jrc-cielo" aria-hidden="true"></span>
+      <span class="jrc-cielo" aria-hidden="true">${cielo42()}</span>
       <h1>${L('¡Hola','Hi')}${name?', '+name:''}!</h1>
       <p>${esc(saludo38(t,en))}</p>
       <small lang="en">Powered by <b>CozuMellow</b></small>
@@ -190,4 +174,13 @@ function itinerario38(t,en,L){
       </button>`
     }).join('')+(t.stops.length?`<div class="act fin">${ola40}<span class="ab"><b>${esc(backLabel(t,en))}</b>${at!=null?`<small>🕒 ≈ ${fromMin(at+legMin(t,t.stops.length)+(+t.ajuste||0))}</small>`:''}</span></div>`:'')+`<p class="m c">${L('Horas aproximadas: pueden moverse un poco.','Approximate times: they may shift a little.')}</p>`;
  return h
+}
+
+function cielo42(){
+ const grupos=[
+ [[9,10],[47,86],[75,9],[88,67],[56,41],[28,58],[97,29]],
+ [[19,33],[60,94],[41,7],[91,48],[69,61],[81,81],[3,73]],
+ [[8,94],[30,18],[52,63],[95,92],[73,33],[32,78],[85,15]]
+ ];
+ return `<svg class="luceros42" viewBox="0 0 100 60" preserveAspectRatio="none">${grupos.map(g=>`<g>${g.map(([x,y],i)=>`<circle cx="${x}" cy="${y*.6}" r="${i%3===0?.91:.56}"/>`).join('')}</g>`).join('')}</svg>`
 }

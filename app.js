@@ -104,7 +104,7 @@ function revisarCamino(){
  if(!frameCamino)frameCamino=requestAnimationFrame(()=>{frameCamino=0;flota()})
 }
 addEventListener('scroll',revisarCamino,{passive:true});
-function tick(){if(document.hidden)return;ubicacion.actualizar();revisarSabado41();avisoConexion41();cuenta();
+function tick(){if(document.hidden)return;temporada42();ubicacion.actualizar();revisarSabado41();avisoConexion41();cuenta();
   document.querySelectorAll('[data-vence]').forEach(e=>{const v=e.querySelector('.vt'),s=faltaTxt(+e.dataset.vence-Date.now(),e.dataset.en==='1');if(v&&v.textContent!==s)v.textContent=s});
   const ahora=clock(Date.now());document.querySelectorAll('[data-tm=hl]').forEach(e=>{if(e.textContent!==ahora)e.textContent=ahora});
   document.querySelectorAll('[data-tm=hb]').forEach(e=>{const h=clock(Date.now()+e.dataset.h*36e5);if(e.textContent!==h)e.textContent=h});
@@ -397,6 +397,7 @@ function panel(){
     const ch=l.find(x=>x.id==='ch');if(ch){ch.d=(ch.d||'').replace('ubicado en la costa este de Cozumel','ubicado en la costa oeste de Cozumel');ch.de=(ch.de||'').replace("located on Cozumel's eastern coast","located on Cozumel's western coast")}
     Object.entries(ICO4).forEach(([id,[a,b]])=>{const c=l.find(x=>x.id===id);if(c&&c.e===a)c.e=b});
     setCat(l.map(completar38));guardaLugares();save()};
+  escucharTema42();
   const listo=()=>{if(!hayTours||!hayExtra)return;ready=true;migra();if(JSON.stringify(extra())!==lastExtra)save();mezcla();repinta()};
   API.watchExtra(x=>{if(x){S.precios=x.precios||S.precios;S.datos=x.datos||{};S.resenas=x.resenas||[];S.hot=x.hoteles||[];S.mig=x.mig|0;lastExtra=JSON.stringify(extra())}hayExtra=true;listo()},sinPermiso);
   // Mis lugares
@@ -417,10 +418,11 @@ function pintaCerrada(){ubicacion.actualizar();
   const a=app();
   a.className='cli cm-farewell cm-expired';
   a.innerHTML=cmCaducada(lang==='en');
-  document.documentElement.lang=lang
+  document.documentElement.lang=lang;temporada42()
 }
 function cliente(clave){
   CLIENTE=true;S={tours:[],datos:{},day:today()};
+  escucharTema42();
   let chat=[],directos=[],extras=[],privSala,canal='',ped=[];
   function juntar(){chat=directos.concat(extras).sort((a,b)=>a.t-b.t);if(S.tours[0]){S.tours[0].chat=chat;repinta()}}
   function escucha(sala){
@@ -436,7 +438,7 @@ function cliente(clave){
     lastHTML='';lastV='';pintaCerrada();scrollTo(0,0);if(API.pedir)watchMemory(clave)
   };
   API.watchPub(clave,o=>{
-    if(!o||!o.t||o.t.equipo38||o.t.canalGPS||clave.startsWith("gps40_")||clave.startsWith('chat_')||clave.endsWith("_mem")||o.activo===false||o.t.cerrada||(o.t.vence&&Date.now()>o.t.vence))return cerradaYa();
+    if(clave===claveTema42||!o||!o.t||o.t.equipo38||o.t.canalGPS||clave.startsWith("gps40_")||clave.startsWith('chat_')||clave.endsWith("_mem")||o.activo===false||o.t.cerrada||(o.t.vence&&Date.now()>o.t.vence))return cerradaYa();
     if(V.expirada){V={v:'cliente',id:clave};app().classList.remove('cm-expired')}
     if(document.documentElement.lang!==clLang)setAppLang(clLang);
     escucha(o.t.sala38);

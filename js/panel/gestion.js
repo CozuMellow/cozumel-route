@@ -42,6 +42,7 @@ function vDatos(){
  <button class="cm-pref" data-a="gpstog" role="switch" aria-checked="${gpsOn()}">${cmIcon('pin')}<span>Ubicación y GPS<small>Avisos de llegada y salida con la app abierta</small></span><i></i></button>
  <button class="chip" data-a="gpsPermiso">Permitir o comprobar ubicación</button>
  </div>
+ ${selector42()}
  <details class="card"><summary>Datos de contacto</summary><p class="m">Visibles en la liga del cliente</p>${telefono41('wa','Mi WhatsApp',d.wa||PERFIL.wa)}<label>Mi correo<input type="email" data-me="mail" value="${esc(d.mail??PERFIL.mail)}"></label>
  <p class="m">Privados · para compartir por WhatsApp</p>
  ${telefono41('waJrc','Jeep Riders',d.waJrc)}${telefono41('waTaxi','Taxi',d.waTaxi)}

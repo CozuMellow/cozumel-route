@@ -80,7 +80,7 @@ function reviewTools(t){
  ${t.pideReview?'':btnCM('requestCM','Avisar al cliente')}${btnCM('showQR','Mostrar QR')}${btnCM('copyReview','Compartir enlace')}
  ${btnCM('autoReview','Automática · 15 min','',t.autoReview?'chip on':'chip')}${btnCM('markReview',t.pideReview?'Desmarcar':'Marcar solicitada')}</div>${cmResena(false,t)}</div>`
 }
-function enlaceReview(en){return 'https://www.tripadvisor.'+(en?'com':'com.mx')+TRIP}
+function enlaceReview(en){return 'https://www.tripadvisor.com.mx'+TRIP}
 async function comparteCM(url){
  try{if(navigator.share)await navigator.share({url});else{await copiar(url);toast('✓ Enlace copiado')}}catch(e){if(e.name!=='AbortError')prompt('Enlace',url)}
 }
@@ -142,7 +142,7 @@ function watchMemory(key){
 }
 function publicGallery(t){
  const g=t.galeria||{hasta:addDays(t.date||today(),29)};
- const datos={vence:endOfDay(g.hasta),url:g.url||"",marca:{quien:quienDe(t)}};
+ const datos={vence:endOfDay(g.hasta),url:g.url||"",marca:{quien:quienDe(t),guiaNombre:guiaDe(t).trim().split(/\s+/)[0]}};
  const visible=estadoFotos(t)==='live';
  datos.estado=estadoFotos(t);
  const pending=visible||estadoFotos(t)==='wait'&&t.estado==='terminado'&&datos.vence>Date.now();
@@ -160,14 +160,7 @@ function galleryCM(t,en){
  if(CLIENTE&&g?.estado==='error')return t?.fotos?'<div class="card">'+L('No se pudo consultar la galería. Vuelve a abrir la liga.','Gallery unavailable. Please reopen the link.')+'</div>':'';
  if(CLIENTE&&!g&&t?.fotos)return '<div class="card">'+L('Consultando disponibilidad de fotos…','Checking photo availability…')+'</div>';
  if(!g||!driveOK(g.url))return (g?.estado==='wait'||t?.fotos&&finVista(t)&&!closedCM(t))?`<div class="card">📸 CozuMellow Memories · ${L('Preparando tus recuerdos gratuitos','Preparing your free photos and videos')}</div>`:'';
- return `<details class="card cm-mem"><summary>📸 ${L('Ver mis fotos y videos','View my photos & videos')}</summary><h3>CozuMellow Memories</h3>
- <p>${externo(t)?L('Tus fotos y videos son gratis.','Your photos and videos are free.'):L('Un regalo de tu guía. Tus fotos y videos son gratis. Si quieres agradecer este detalle, puedes invitarme un café.','A gift from your guide. Your photos and videos are free. If you’d like to say thanks, you can buy me a coffee.')}</p>
- ${cmCafe(en,t)}<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(g.url)}">${L('Abrir mis recuerdos','Open my memories')} ↗</a><small>${L('Disponible hasta','Available through')} ${new Date(g.vence-1).toLocaleDateString(en?'en-US':'es-MX',{timeZone:'America/Cancun'})}</small></details>`
-}
-function guiaFinal(en){
- return `<div class="card cm-final"><h3>🌴 ${en?'Take a little piece of Cozumel with you':'Llévate un pedacito de Cozumel'}</h3><p>${en?'Explore our history, wildlife, plants, reefs and landmarks from anywhere. Share this free guide with friends and family planning a visit.':'Descubre nuestra historia, fauna, flora, arrecifes y lugares icónicos desde donde estés. Comparte esta guía gratuita con familiares y amigos que planean visitarnos.'}</p>
- <small>${en?'100% free · No ads · No sign-up':'100% gratis · Sin anuncios · Sin registro'}</small>
- <a class="btn" href="${GUIA}" target="_blank" rel="noopener">${en?'Explore Cozumel':'Explorar Cozumel'}</a>${btnCM('guiaShare',en?'Share guide':'Compartir guía','','btn ghost')}</div>`
+ return `<a class="fotos42" target="_blank" rel="noopener noreferrer" href="${esc(g.url)}">${L('Ver mis fotos y videos','View my photos & videos')} ↗</a><small>CozuMellow Memories · ${L('Gratis hasta','Free through')} ${new Date(g.vence-1).toLocaleDateString(en?'en-US':'es-MX',{timeZone:'America/Cancun'})}</small>`
 }
 const finVista=t=>t.estado==='terminado'||t.run?.end||closedCM(t);
 function marks(t){return t.tareas||{}}
@@ -243,7 +236,7 @@ Object.assign(A,{
  return false},
  guiaShare:()=>{comparteCM(GUIA);return false},
  requestCM:()=>{const t=sel();if(!t.pideReview&&confirm('¿Mostrar la solicitud en la liga del grupo?'))t.pideReview=Date.now()},
- showQR:()=>{modalCM('TripAdvisor',`<img style="width:100%" alt="QR" src="${qrImg(enlaceReview(sel().lang==='en'))}">`+cmResena(false,sel()));return false},
+ showQR:()=>{abrirResena42(sel().lang==='en');return false},
  copyReview:()=>{comparteCM(enlaceReview(sel().lang==='en'));return false},
  markReview:()=>{const t=sel();t.pideReview=t.pideReview?0:Date.now();t.soloMarca=!!t.pideReview},
  autoReview:()=>{const t=sel();t.autoReview=!t.autoReview},

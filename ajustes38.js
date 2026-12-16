@@ -57,9 +57,8 @@ function completar38(c){
  if(!o.tpe)o.tpe='Ask me what we can explore here during your '+(o.m||DUR)+'-minute visit.';
  return o
 }
-const sello38='<img class="sello38" src="img/jeep-riders-sello.jpg" alt="Jeep Riders Cozumel Tours">';
 function marca38(t){
- return t&&jeep(t)?'<div class="marca38"><img src="img/jeep-riders.jpg" alt="Jeep Riders Cozumel Tours"><small>Powered by CozuMellow</small></div>':'<div class="marca38">'+cmLogo+'<small>Tour Guide</small></div>'
+ return t&&jeep(t)?firma40():'<div class="marca38">'+cmLogo+'<small>Tour Guide</small></div>'
 }
 function referencia38(t){
  if(!isJ(t))return '';

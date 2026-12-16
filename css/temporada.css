@@ -1,0 +1,11 @@
+.costa42,.cm-welcome header.cm-sky{position:relative}
+#app #temporada42{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;max-width:none;text-shadow:0 1px 4px #11062c}
+#temporada42>span{position:absolute;right:4px;top:1px;font-size:19px}
+#app #temporada42>button{position:absolute;right:0;bottom:0;width:44px;height:44px;pointer-events:auto;font-size:18px;background:radial-gradient(circle,#210d39bd 46%,transparent 50%);padding:0;box-shadow:none;border:0}
+#app .costa42 #temporada42>button{top:3px;bottom:auto;left:0}
+#temporada42 output{position:absolute;right:4px;bottom:3px;font:700 clamp(10px,3vw,14px) monospace;background:#170929e6;color:#fff1ac;border-radius:10px;padding:4px 6px}
+#temporada42>i{display:none}
+@media(prefers-reduced-motion:no-preference){
+ #temporada42>i{display:block;position:absolute;font:16px system-ui;top:0;left:100%;white-space:nowrap;animation:trineo42 52s linear 4s infinite}
+}
+@keyframes trineo42{0%{left:100%}14%,100%{left:-95px}}

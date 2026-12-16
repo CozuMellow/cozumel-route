@@ -1,5 +1,5 @@
 /* ---------- liga y QR ---------- */
-const TRIP='/UserReviewEdit-g150809-d12845134-Jeep_Riders_Cozumel_Tours-Cozumel_Yucatan_Peninsula.html';
+const TRIP='/UserReviewEdit-g150809-d12845134-Jeep_Riders_Cozumel-Cozumel_Yucatan_Peninsula.html';
 const CAFE='https://buymeacoffee.com/cozumellow';
 /* iconos oficiales: el vaso es el mismo de la guía; el de WhatsApp viene del paquete simple-icons */
 const ICM='<svg class="bi ml" viewBox="-4 -4 32 32" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="M3 7l9 6.5L21 7"/></svg>';
