@@ -97,3 +97,11 @@
 #app.cli.cm-arrastre{position:relative;z-index:21}
 #app.cli.cm-arrastre>.tabs13{will-change:transform}
 @media(max-width:355px){#app.cli>.tabs13 nav button svg{display:none}}
+
+#app.p2 .cm-local.guia39.mantarraya{
+ --escena:url(../img/cliente/mantarraya.webp);
+ background:linear-gradient(90deg,#100827b0,#10082780 44%,transparent 66%),#03194b var(--escena) right center/100% auto no-repeat;
+ aspect-ratio:3/1;min-height:min-content;flex-shrink:0
+}
+#app.p2 .cm-local.guia39.mantarraya :is(strong,p,b){max-width:58%;text-wrap:pretty}
+#app.p2 .cm-local.guia39.mantarraya small{top:5px;right:8px}

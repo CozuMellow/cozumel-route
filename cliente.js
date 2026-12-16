@@ -117,7 +117,7 @@ function vCliente(pagina=clPage){
     ${chatCM(t,false,en)}
     <section class="cm-others">${jeep(t)?ola40:""}<small>${externo(t)?L('Reservaciones · Fernando','Bookings · Fernando'):L('Otras formas de contactarme','Other ways to reach me')}</small>
     <div class="two cm-contact"><a class="btn ghost coni" target="_blank" rel="noopener" href="${waHref(L('¡Hola Fernando!','Hi Fernando!'))}">${ICW}WhatsApp ↗</a><a class="btn ghost coni" href="mailto:${esc((S.datos||{}).mail||PERFIL.mail)}">${ICM}${L('Correo','Email')} ↗</a></div>
-    ${cmGuia(en,'arrecife')}</section>`;
+    ${cmGuia(en,'mantarraya')}</section>`;
 }
 // La vista del guía y cada dispositivo del visitante mantienen lecturas independientes.
 const lecturasCM=new Map();
