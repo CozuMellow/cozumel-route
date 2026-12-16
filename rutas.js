@@ -192,15 +192,30 @@ const RT=(()=>{
   const pathLen=p=>{let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L};
   function cut(p,frac){const L=pathLen(p)*frac;let a=0,out=[p[0]];for(let i=1;i<p.length;i++){const d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(a+d>=L){const t=d?(L-a)/d:0;out.push([p[i-1][0]+(p[i][0]-p[i-1][0])*t,p[i-1][1]+(p[i][1]-p[i-1][1])*t]);return out}out.push(p[i]);a+=d}return out}
   // Los senderos son ilustrativos. El cálculo del recorrido solo usa LOOP.
+  const giro24=[104.7,123.55];
+  const esMuelle24=([x,y])=>Math.hypot(x-TOWN[0],y-TOWN[1])<.2;
+  // La vía de fondo, ambos sentidos del tour y el vehículo usan los mismos vértices.
+  let ultimoSG24;
+  function viaSG24(){
+    const finSG24=posDe({id:'sg'});
+    const [sx24,sy24]=finSG24;
+    if(ultimoSG24?.x===sx24&&ultimoSG24.y===sy24)return ultimoSG24;
+    const puntos=[entradaSG,[sx24+.5,sy24+7],[sx24+.88,sy24+6.65],
+      [sx24+.94,sy24+6.25],[sx24+.72,sy24+5.84],[sx24-.52,sy24+4.23],
+      [sx24-.72,sy24+3.74],[sx24-.71,sy24+3.19],finSG24];
+    const trazo=new Map(caminoSG(finSG24).map((p,i)=>[p.join(','),puntos[i]]));
+    return ultimoSG24={x:sx24,y:sy24,puntos,trazo}
+  }
   const costaDibujo22=[
     [77.6,179.5],[76.7,174.2],[77.1,170.2],[79.6,166.4],[82,162.6],
     [84.4,157.3],[87.5,151.9],[89.6,148.9],[92.1,144.9],[94.7,140.5],
-    [96.4,136.3],[98.1,133.4],[99.6,131.3],[102.2,129.6],[104.1,128.4],TOWN
+    [96.4,136.3],[98.1,133.4],[99.1,131.1],[100.8,129.3],[102.7,127.1],giro24
   ];
   // Proyectar únicamente el tramo urbano sobre el malecón de la ilustración.
   // LOOP, los puntos GPS y los cálculos de distancia conservan su geometría.
   const inicioCosta22=LOOP.length-costaDibujo22.length;
   function dibujo22(p){
+    if(esMuelle24(p))return giro24;
     const [x,y]=p;
     if(x<77||x>108||y<126||y>180)return p;
     for(let j=inicioCosta22;j<LOOP.length-1;j++){
@@ -213,24 +228,29 @@ const RT=(()=>{
     return p
   }
   function camino22(path){
-    const salida=[];
+    const salida=[],{trazo}=viaSG24();
     path.forEach((p,i)=>{
       if(i){
         const [x,y]=path[i-1], acceso=[[87.1,333],[85.3,337.8],[82.5,341.4],[78,346.1]];
         if(x===87.9&&y===329.6&&p[0]===74.8&&p[1]===350.3)salida.push(...acceso);
         if(x===74.8&&y===350.3&&p[0]===87.9&&p[1]===329.6)salida.push(...acceso.reverse())
       }
-      salida.push(i&&i<path.length-1?dibujo22(p):p)
+      salida.push(trazo.get(p.join(',')) || (esMuelle24(p)||i&&i<path.length-1?dibujo22(p):p))
     });
     return salida
   }
   function carreteras21(){
-    const eje=pl(LOOP.map(dibujo22));
+    const eje=pl(LOOP.map(dibujo22)),accesoSG24=viaSG24().puntos;
     const norte='M202.7 208.8 Q205 203 209 200 T215 194 Q218 191 224 189 T230 185 Q231 180 235 177 T242 171 Q247 169 249 165 L253 161 Q258 157 260 152 T265 144 L269 138 Q273 132 274 126 T277 115 Q278 110 283 105 T290 98 Q293 92 295 90 T299 84 Q300 79 302 76 T305 69 L308 64 Q310 61 311 55 L313.3 49.5';
     const sur='M87.9 329.6 L87.1 333 85.3 337.8 82.5 341.4 78 346.1 74.8 350.3 Q72.5 353.8 69.9 359.1';
     return `<g pointer-events="none" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <g data-capa="accesos" stroke="#edd5a6" stroke-width=".66">
-        <path d="M143.8 145.9 Q141.5 147.2 138 152.3 M83.7 173.2 Q80 172 76.9 172.2"/>
+      <g data-capa="accesos" stroke="#f2daac">
+        <path d="M138 152.3 Q140.6 147.95 144.7 145.35 M76.85 172.2 C79.3 171.95 81.5 173.8 83.15 173.18" stroke-width="1.04" opacity=".25"/>
+        <path d="M138 152.3 Q140.6 147.95 144.7 145.35 M76.85 172.2 C79.3 171.95 81.5 173.8 83.15 173.18" stroke-width=".64" opacity=".88"/>
+      </g>
+      <g data-capa="san-gervasio">
+        <path d="M${pl(accesoSG24)}" stroke="#45351e" stroke-width="1.08" opacity=".48"/>
+        <path d="M${pl(accesoSG24)}" stroke="#f4dcb3" stroke-width=".66"/>
       </g>
       <g data-capa="senderos">
         <path d="${norte} ${sur}" stroke="#493c28" stroke-opacity=".52" stroke-width=".96"/>
@@ -294,7 +314,7 @@ const RT=(()=>{
     const piedra='piedra'+mid,relieve='relieve'+mid;
     const texto='text-anchor="middle" font-family="Palatino Linotype, Book Antiqua, Georgia, serif" font-weight="bold" font-size="18" textLength="76" lengthAdjust="spacingAndGlyphs" stroke-linejoin="round" paint-order="stroke"';
     return `<g transform="translate(127 215) scale(.89)" pointer-events="none">
-      <g class="recto41">
+      <g data-capa="rotulo-isla">
         <defs>
           <linearGradient id="${relieve}" x2=".16" y2="1">
             <stop stop-color="#fff6d6"/><stop offset=".38" stop-color="#fce7ba"/>
@@ -336,7 +356,7 @@ const RT=(()=>{
         g+='</g>'
       });
       if(o.prog!=null){const i=Math.min(R.legs.length-1,Math.floor(o.prog)),t=Math.min(1,o.prog-i),c=cut(camino22(R.legs[i].path),t),q=c[c.length-1];vehiculo=o.vehiculo?coche40(o.vehiculo,k,o.posicion40||q):`<g class="cm-car" style="transform:translate(${q[0]}px,${q[1]}px)"><circle r="${9*k}" fill="#39ff9c" opacity=".25"/><text y="${5*k}" font-size="${(o.mk||13)*k}" text-anchor="middle">🚙</text></g>`}
-      g+=gotas41(R,v,k,o.prog);
+      g+=gotas41({...R,pts:R.pts.map(p=>esMuelle24(p)?giro24:p)},v,k,o.prog);
     }
     g+=vehiculo;
     (o.extra||[]).forEach(e=>g+=e);
