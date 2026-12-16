@@ -39,6 +39,7 @@ function posicionesRuta(lugares,ancho,separacion=33){
   return {puntos,escala}
 }
 function pinesRuta(lugares,ancho,capa){
+  lugares=lugares.map(l=>l.c.id==='sg'?{...l,p:RT.punto26(l.p)}:l);
   const {puntos,escala}=posicionesRuta(lugares,ancho);
   const lineas=[],marcas=[];
   lugares.forEach(({c,p},i)=>{
@@ -200,9 +201,12 @@ const RT=(()=>{
     const finSG24=posDe({id:'sg'});
     const [sx24,sy24]=finSG24;
     if(ultimoSG24?.x===sx24&&ultimoSG24.y===sy24)return ultimoSG24;
-    const puntos=[entradaSG,[sx24+.5,sy24+7],[sx24+.88,sy24+6.65],
-      [sx24+.94,sy24+6.25],[sx24+.72,sy24+5.84],[sx24-.52,sy24+4.23],
-      [sx24-.72,sy24+3.74],[sx24-.71,sy24+3.19],finSG24];
+    // Referencia con la Transversal horizontal. Solo cambia la proyección ilustrada.
+    const [x,y]=entradaSG,ang=Math.atan2(bSG[1]-aSG[1],bSG[0]-aSG[0]);
+    const escala=Math.hypot(sx24-x,sy24-y)/Math.hypot(24,737);
+    const c=Math.cos(ang)*escala,s=Math.sin(ang)*escala;
+    const puntos=[entradaSG,...[[54.5,-332],[109,-664],[109,-671],[104,-675],[80,-679],[74,-682],[49,-720],[24,-737]]
+      .map(([u,v])=>[x+c*u-s*v,y+s*u+c*v])];
     const trazo=new Map(caminoSG(finSG24).map((p,i)=>[p.join(','),puntos[i]]));
     return ultimoSG24={x:sx24,y:sy24,puntos,trazo}
   }
@@ -214,6 +218,7 @@ const RT=(()=>{
   // Proyectar únicamente el tramo urbano sobre el malecón de la ilustración.
   // LOOP, los puntos GPS y los cálculos de distancia conservan su geometría.
   const inicioCosta22=LOOP.length-costaDibujo22.length;
+  function punto26(p){return esMuelle24(p)?giro24:viaSG24().trazo.get(p.join(','))||p}
   function dibujo22(p){
     if(esMuelle24(p))return giro24;
     const [x,y]=p;
@@ -239,14 +244,42 @@ const RT=(()=>{
     });
     return sendero8(salida,posDe({id:'ced'}),posDe({id:'jd'}),acceso47)
   }
+  // Miniatura cartográfica de El Cedral. Calles, viviendas y arbolado ilustrativos.
+  function poblado26(){
+    const tejas=['#dd7545','#f0c48a','#d6e2de','#c65d35','#e5dbb8','#86b6b7'];
+    const casas=[[-4.4,-1.55,1,0],[-3.25,-1.44,.85,2],[-2.05,-1.57,1,3],[-.97,-1.53,.72,1],
+      [.64,-1.46,.92,4],[1.86,-1.36,.84,0],[3.32,-1.27,1,2],[4.61,-1.18,.85,3],
+      [-2.09,-2.98,.91,4],[-.82,-3.17,1.12,0],[.81,-2.92,.78,1],[2.07,-2.9,1,5],
+      [-4.5,.83,.88,2],[-3.34,1.05,.93,1],[-2.04,.94,.91,0],[-.87,1.05,.78,4],
+      [3.43,1.08,.96,3],[4.63,1.21,.81,1],[-3.28,2.64,.79,3],[-1.93,2.74,.95,2],[-.91,2.66,.75,1],
+      [.74,2.82,1,0],[1.95,2.83,.82,4],[3.59,2.88,.99,2],[.9,3.97,.78,5],[-1.49,3.88,.91,3]];
+    const arboles=[[-4.88,-.83],[-3.81,-2.08],[-2.31,-2.55],[.14,-2.79],[1.41,-1.14],[4.07,-1.72],[-4,1.26],[-1.6,.56],[.68,.62],[2.06,1.44],[-3.82,2.36],[-.58,3.37],[1.39,3.34],[4.18,2.69]];
+    return `<g transform="rotate(8)" stroke="none">
+      <path fill="#9b934d" opacity=".35" d="M-5 -.3L-4.6 -2.2 -2.8 -2.4 -2.4 -3.6 2.4 -3.4 3 -2 5 -1.6 5.3 1.6 3.9 3.2 1.3 3.6 -2.4 4 -2.8 3.1 -4 2.9Z"/>
+      <g fill="none" stroke="#ecd4a4" stroke-width=".24" opacity=".88">
+        <path d="M-4.6 -2.17H2.8L4.7 -2 M-4.7 1.87L4.95 2.06 M-2.63 -3.18V3.48L3.65 3.66 M-.21 -3.62V4.13 M2.78 -2.9V3.62 M-3.94 -.7V1.91 M4.06 -.1V2.05"/>
+      </g>
+      <path fill="#d9bc86" d="M.04 .35H2.57V1.77H.04Z"/>
+      <path fill="#789239" d="M.18 .49H1.1V1.6H.18Z"/>
+      <path fill="#fff0c6" d="M1.27 .52H2.21V1.55H1.27Z"/>
+      <path fill="#be5732" d="M1.35 .45H2.11V1.37H1.35Z"/>
+      <path fill="#ffe3ad" d="M1.23 .42H1.67V.86H1.23Z"/>
+      ${casas.map(([x,y,s,c],i)=>`<g transform="translate(${x} ${y}) rotate(${i%3*6-6}) scale(${s})">
+        <path fill="#232819" opacity=".7" d="M-.38 -.26H.58V.55H-.38Z"/>
+        <path fill="#ffe3b6" d="M-.46 -.31H.46V.4H-.46Z"/>
+        <path fill="${tejas[c]}" d="M-.49 -.37H.47V.22H-.49Z"/>
+        <path fill="#753925" opacity=".38" d="M-.49 .22L-.27 -.1H.25L.47 .22Z"/>
+        <path fill="#fff8db" opacity=".54" d="M-.49 -.37H.47L.25 -.1H-.27Z"/>
+      </g>`).join('')}
+      ${arboles.map(([x,y])=>`<g transform="translate(${x} ${y})"><circle r=".38" fill="#193c19"/><circle cx="-.08" cy="-.09" r=".3" fill="#548322"/><circle cx="-.16" cy="-.17" r=".15" fill="#9aad32"/></g>`).join('')}
+    </g>`
+  }
   function cedral25(){
     const pueblo=posDe({id:'ced'}),jade=posDe({id:'jd'});
     const acceso=pl(sendero8([acceso47,pueblo],pueblo,jade,acceso47));
     const sendero=pl(sendero8([pueblo,jade],pueblo,jade,acceso47));
     return `<g data-capa="el-cedral">
-      <g transform="translate(${pueblo.join(' ')}) rotate(7)" stroke="#edd6ae" stroke-width=".36" opacity=".9">
-        <path d="M-2.1 -.3 V-1.65 H1.65 V0 M-2.1 -.3 V1.7 H2.5 M-1 -1.65 V1.7 M.3 -1.65 V1.7 M1.65 0 V1.7 M-2.1 -1 H1.65 M-2.1 .82 H1.65"/>
-      </g>
+      <g transform="translate(${pueblo.join(' ')})">${poblado26()}</g>
       <path d="M${acceso}" stroke="#45351e" stroke-width="1.08" opacity=".48"/>
       <path d="M${acceso}" stroke="#f4dcb3" stroke-width=".66"/>
     </g>
@@ -372,7 +405,7 @@ const RT=(()=>{
         g+='</g>'
       });
       if(o.prog!=null){const i=Math.min(R.legs.length-1,Math.floor(o.prog)),t=Math.min(1,o.prog-i),c=cut(camino22(R.legs[i].path),t),q=c[c.length-1];vehiculo=o.vehiculo?coche40(o.vehiculo,k,o.posicion40||q):`<g class="cm-car" style="transform:translate(${q[0]}px,${q[1]}px)"><circle r="${9*k}" fill="#39ff9c" opacity=".25"/><text y="${5*k}" font-size="${(o.mk||13)*k}" text-anchor="middle">🚙</text></g>`}
-      g+=gotas41({...R,pts:R.pts.map(p=>esMuelle24(p)?giro24:p)},v,k,o.prog);
+      g+=gotas41({...R,pts:R.pts.map(punto26)},v,k,o.prog);
     }
     g+=vehiculo;
     (o.extra||[]).forEach(e=>g+=e);
@@ -380,7 +413,7 @@ const RT=(()=>{
 
     return `<svg viewBox="${v.join(' ')}" data-mid="${mid}" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;${o.full?'height:100%':'border-radius:14px;background:#043661'}" role="img" aria-label="${V.v==='cliente'&&(clLang||tour(V.id)?.lang)==='en'?'Map of Cozumel':'Mapa de Cozumel'}">${g}</g>${o.full?'':`<text x="${v[0]+v[2]-3}" y="${v[1]+v[3]-3}" font-size="5.5" text-anchor="end" fill="#9fb4d6" opacity=".8">© OpenStreetMap</text>`}</svg>`}
   function vuelta(){let t=0;for(let k=0;k<LOOPKM;k+=.5){const s=k+.25;let i=1;while(i<LOOPS.length-1&&LOOPS[i]*F<s)i++;const q=LOOP[i];t+=.5/(enCiudad(q[0],q[1])?40:70)*60}return{km:LOOPKM,min:Math.round(t)}}
-  return{vuelta,vueltaCompleta,gps2px,px2gps,enRuta,tramo,posDe,inicio,ordena,ruta,mapa,advance,LOOP,LOOPKM,F,enCiudad,POS0,KMPX,TOWN}
+  return{punto26,vuelta,vueltaCompleta,gps2px,px2gps,enRuta,tramo,posDe,inicio,ordena,ruta,mapa,advance,LOOP,LOOPKM,F,enCiudad,POS0,KMPX,TOWN}
 })();
 /* coordenadas de una liga larga de Google Maps o escritas a mano ("20.42, -86.97") */
 function leeGPS(t){try{t=decodeURIComponent(String(t||'').trim())}catch{return null}const ok=(a,o)=>Math.abs(a)<=90&&Math.abs(o)<=180&&a>19&&a<22&&o>-88&&o<-85?[+(+a).toFixed(7),+(+o).toFixed(7)]:null;
@@ -432,7 +465,7 @@ function escala47(){
   bar.style.width=(km*px)+'px';bar.textContent=km>=1?km+' km':Math.round(km*1000)+' m'
 }
 addEventListener('resize',()=>{if(FZ)requestAnimationFrame(escala47)});
-function fzSel(k){FZ.seguir=false;FZ.sel=k;const x=FZ.it[k],q=FZ.R.pts[x.p];if(q){const w=FZ.v0[2]/3.2,h=w*FZ.v0[3]/FZ.v0[2];fzSet([q[0]-w/2,q[1]-h/2,w,h],true)}
+function fzSel(k){FZ.seguir=false;FZ.sel=k;const x=FZ.it[k],p=FZ.R.pts[x.p];if(p){const q=RT.punto26(p);const w=FZ.v0[2]/3.2,h=w*FZ.v0[3]/FZ.v0[2];fzSet([q[0]-w/2,q[1]-h/2,w,h],true)}
   const cc=document.getElementById('fmcc');if(cc)cc.innerHTML=`<i class="${x.c}">${x.i}</i><span><b>${x.n}</b><small>${x.d}</small></span>`;
   document.querySelectorAll('#fullmap .fmd').forEach((b,j)=>{b.classList.toggle('on',j===k);b.classList.toggle('ya',j<k);
     if(j===k){const rail=b.closest?.('.rail40');if(rail)rail.scrollTo({left:b.getBoundingClientRect().left-rail.getBoundingClientRect().left+rail.scrollLeft+(b.offsetWidth-rail.clientWidth)/2,behavior:'smooth'})}})}

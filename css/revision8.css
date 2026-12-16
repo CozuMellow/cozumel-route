@@ -98,7 +98,7 @@
 #app.cli:has(>.tabs13) .cm-brand{grid-column:1/-1;gap:10px;flex-wrap:nowrap}
 #app.cli:has(>.tabs13) .cm-brand button{flex:none}
 #app.cli:has(>.tabs13) .cm-brand .jrc-gracias{
- text-align:center;font-size:clamp(16px,4.5vw,19px);font-weight:750;line-height:1.18
+ text-align:center;white-space:nowrap;text-wrap:nowrap;font-size:14px;font-weight:500;line-height:1.25
 }
 #app.cli>.tabs13{
  position:sticky;top:0;z-index:22;flex:none;width:calc(100% + 20px);

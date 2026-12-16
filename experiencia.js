@@ -128,7 +128,18 @@ function chatSize(){
  document.documentElement.classList.toggle('typingCM',document.activeElement?.id==='say'&&innerHeight-h>90)
 }
 if(window.visualViewport){visualViewport.addEventListener('resize',chatSize);visualViewport.addEventListener('scroll',chatSize);chatSize()}
+function ajustarGracias26(){
+ const el=document.querySelector('#app .cm-brand .jrc-gracias');
+ if(!el||!el.clientWidth)return;
+ const linea=document.createRange();
+ linea.selectNodeContents(el);
+ el.style.fontSize='14px';
+ const ancho=linea.getBoundingClientRect().width;
+ if(ancho>el.clientWidth-3)el.style.fontSize=Math.floor(140*(el.clientWidth-3)/ancho)/10+'px'
+}
+window.addEventListener('resize',ajustarGracias26);
 function afterCM(){
+ ajustarGracias26();
  const x=document.querySelector('#say');if(x)growCM(x);
  if(window.visualViewport)chatSize()
 }
