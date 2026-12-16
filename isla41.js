@@ -15,13 +15,7 @@ function carriles41(R,k){
  }))
 }
 function selva41(mid){
- const contorno=MAPA.isl.join(' '),id='selva'+mid;
- return `<defs><pattern id="${id}" width="41" height="35" patternUnits="userSpaceOnUse" patternTransform="rotate(21)">
- ${Array.from({length:28},(_,i)=>`<circle cx="${(17*i+i*i)%41}" cy="${(13*i+3*i*i)%35}" r="${1.5+i%4}" fill="${['#183619','#cdf656','#285400','#8ed034'][i%4]}"/>`).join('')}</pattern></defs>
- <polygon points="${contorno}" fill="none" stroke="#26ffff" stroke-width="13" opacity=".16" stroke-linejoin="round"/>
- <polygon points="${contorno}" fill="none" stroke="#b2fffe" stroke-width="7" stroke-dasharray="2 1 4 2 1 3" stroke-linecap="round" opacity=".36"/>
- <polygon points="${contorno}" fill="url(#${id})" fill-opacity=".14" stroke="#fffbea" stroke-width="1.7" stroke-linejoin="round"/>
- <polygon points="${contorno}" fill="none" stroke="white" stroke-width="3.1" stroke-dasharray=".2 3 .5 1 2 4" stroke-linecap="round" opacity=".68"/>`
+ return `<polygon points="${MAPA.isl.join(' ')}" fill="none" stroke="#fff6c9" stroke-width=".7" stroke-linejoin="round"/>`
 }
 function gotas41(R,v,k,pg){
  const ids=R.ids||[],last=R.pts.length-1;

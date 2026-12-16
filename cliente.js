@@ -34,16 +34,9 @@ function cmCafe(en,t){if(externo(t))return '';
   return `<a class="btn ghost cafe coni" href="${CAFE}" target="_blank" rel="noopener">${ICB}${en?'Buy me a coffee':'Invítame un café'}</a>`;
 }
 function vFin(t,en,head){
-  const L=(es,e)=>en?e:es,r=t.run,hecho=!!(r&&r.end)&&!t.cerrada;
-  if(!hecho||closedCM(t)||V.own&&V.after)return (V.own?head+btnCM('after','Ver despedida'):'')+cmCaducada(en,t);
-  const cv=califDe(t);
-  const rs=cv?cv:(V.rsel||0),mt=V.mej||'';
-  const rate=`<div class="c rate"><div class="big">${L('¿Cómo estuvo tu día?','How was your day?')}</div><div class="stars${cv?' hecho':''}">${[1,2,3,4,5].map(n=>`<button ${cv?'disabled':'data-a="rate"'} data-n="${n}" class="${rs>=n?'on':''}" aria-label="${n}">★</button>`).join('')}</div>${cv?`<p class="m g">${L('¡Gracias por calificar!','Thanks for rating!')} 💛</p>`:`<p class="m">${rs?L('Toca la misma estrella para quitarla','Tap the same star to clear it'):L('Toca una estrella','Tap a star')}</p>${rs&&rs<=3?`<label>${L('¿Qué puedo mejorar? (opcional)','What can I improve? (optional)')}<textarea id="mejora" rows="3" maxlength="900" placeholder="${L('Me lo envías solo a mí','It goes only to me')}">${esc(mt)}</textarea></label>`:''}<button class="btn rsend" data-a="rsend" ${rs?'':'disabled'}>${L('Enviar calificación','Submit rating')}</button>`}</div>`;
-  const ver=V.own&&hecho?`<button class="chip back" data-a="after">${V.after?L('Ver la despedida','See the farewell'):L('Ver si la abre después','See it opened later')}</button>`:'';
-  return head+ver+cierre42(t,en,rate)+`
-  ${!V.own?chatCM(t,false,en):''}
-  ${row(ICW,`${L('Mándame un WhatsApp','Send me a WhatsApp')}<small>${L('Comentarios, fotos o tu próximo tour','Comments, photos or your next tour')}</small>`,'›',`data-a="wa"`)}
-  ${instalada()||V.own?`<button class="btn ghost" data-a="quitar">🗑️ ${L('Quitar la app','Remove the app')}</button>`:''}<p class="m c">${L('¡Buen viaje!','Safe travels!')} ⚓</p><div class="gap"></div>`;
+ const vencida=closedCM(t)||!!(V.own&&V.after);
+ const ver=V.own?btnCM('after',V.after?'Ver despedida':'Ver al vencer la liga'):'';
+ return head+ver+cierre42(t,en,vencida)
 }
 /* ---------- vista del cliente ---------- */
 /* crucero: hora de estar a bordo (30 min antes de que salga) en hora local y del barco */

@@ -147,7 +147,7 @@ const RT=(()=>{
     const k=o.full?Math.max(.18,Math.min(1,v[2]/332)):1;
     let vehiculo='';let g=`<g class="mundo41"><defs><filter id="glw${mid}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${2*k}"/></filter></defs>
       <rect x="-500" y="-500" width="1400" height="1500" fill="#04214f"/>
-      <image href="isla.webp" x="-70" y="-20" width="400" height="450" preserveAspectRatio="none"/>
+      <image href="img/cliente/isla-tropical.webp" x="-70" y="-20" width="400" height="450" preserveAspectRatio="none"/>
       ${selva41(mid)}${o.deco?'<text class="recto41" style="transform-origin:203px 126px" x="203" y="126" text-anchor="middle" font-size="14" font-weight="800" fill="white" stroke="#093629" stroke-width="2.3" paint-order="stroke">Cozumel</text>':''}`;
     g+=`<path d="${MAPA.av}" fill="none" stroke="#6e8f7d" stroke-width=".7"/>`+MAPA.roads.map(r=>`<polyline points="${r}" fill="none" stroke="#ede1a9" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`).join('');
     if(R&&R.ok){const prog=o.prog==null?0:o.prog,lw=(o.lw||2.2)*k;

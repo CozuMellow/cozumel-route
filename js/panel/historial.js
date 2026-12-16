@@ -44,7 +44,7 @@ function estrellasHTML(){const l=S.tours.filter(t=>t.estado==='terminado'),c=cal
   if(!l.length)return '<div class="card c">Aún no hay tours terminados.</div>';
   return `<div class="card c"><div class="m">PROMEDIO TOTAL</div><div class="big y" style="font-size:44px">${c.n?c.prom.toFixed(1):'–'} ★</div><div class="m">${c.n} de ${l.length} tours calificados · ${c.sin} sin calificar (${pc} %)</div></div>
   <div class="card">${[5,4,3,2,1].map(e=>{const n=c.por[e]||0;return `<div class="sbar"><b>${e}★</b><span><i style="width:${c.n?n/c.n*100:0}%"></i></span><em>${n}</em></div>`}).join('')}</div>
-  ${l.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,15).map(t=>row(califDe(t)?'⭐':'·',`${esc(t.client||'Sin nombre')}<small>${short(t.date)}</small>`,califDe(t)?estrellas(califDe(t)):'Sin calificar')).join('')}`}
+  ${l.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,15).map(t=>row(califDe(t)?'⭐':'·',`${esc(t.client||'Sin nombre')}<small>${short(t.date)}</small>${notas46.has(t.clave)?'<small>'+esc(notas46.get(t.clave))+'</small>':''}`,califDe(t)?estrellas(califDe(t)):'Sin calificar')).join('')}`}
 function vHist(){
   const h=topBar('Mi historial')+`<div class="chips mid">${[['lista','Mis tours'],['res','📊 Resumen']].map(([k,l])=>`<button class="chip ${hv===k?'on':''}" data-a="hv" data-k="${k}">${l}</button>`).join('')}</div>`;
   if(hv==='lista')return h+listaTours()+(porBorrar?borrarHTML():'');

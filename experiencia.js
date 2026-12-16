@@ -136,8 +136,21 @@ const galleryKey=t=>t.clave+'_mem';
 const endOfDay=d=>d?Date.parse(d+'T00:00:00-05:00')+86400000:0;
 const closedCM=t=>{const v=t.vence??venceDe(t);return !!(t.cerrada||t.estado==='cancelado'||(v&&Date.now()>=v))};
 const driveOK=s=>/^https:\/\/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/[\w-]+(?:[?#][^\s]*)?$/.test(s||'');
-let memories=null,stopMemory;
+let memories=null,stopMemory,fin46=null,stopFin46;
+function publicarFin46(t){
+ if(!t.clave||!API.savePub)return;
+ const key=t.clave+'_fin',ok=t.estado!=='cancelado'&&!!(t.run?.end||t.estado==='terminado');
+ const data=ok?{activo:true,t:{finalizado:true,quien:quienDe(t),guiaNombre:guiaDe(t).trim().split(/\s+/)[0],anterior:califDe(t)||0}}:{activo:false,t:{}};
+ const val=JSON.stringify(data);
+ if(lastPub[key]===val)return;
+ lastPub[key]=val;API.savePub(key,data).catch(()=>{delete lastPub[key];toast('No se pudo guardar la despedida')})
+}
 function watchMemory(key){
+ if(!stopFin46)stopFin46=API.watchPub(key+'_fin',o=>{
+  fin46=o?.t?.finalizado?o.t:null;
+  if(fin46?.anterior)votos46.set(key,fin46.anterior);else if(fin46)observarVoto46(key);
+  if(V.expirada)pintaCerrada();else if(S.tours.length)repinta()
+ },()=>{fin46=null;stopFin46=null;if(V.expirada)pintaCerrada()});
  if(typeof stopMemory==='function')stopMemory();stopMemory=API.watchPub(key+'_mem',o=>{memories=o?.t||null;if(V.expirada)pintaCerrada();else if(S.tours.length)repinta()},()=>{memories={estado:'error'};stopMemory=null;if(V.expirada)pintaCerrada();else if(S.tours.length)repinta()})
 }
 function publicGallery(t){
@@ -156,11 +169,11 @@ function publicGallery(t){
 function galleryCM(t,en){
  const g=CLIENTE?memories:t?.galeria?.publica&&t.fotos?{url:t.galeria.url,vence:endOfDay(t.galeria.hasta)}:null;
  const L=(a,b)=>en?b:a;
- if(g?.estado==='expired'||g?.url&&Date.now()>=g.vence||!CLIENTE&&t&&estadoFotos(t)==='expired')return '<div class="card">'+L('Disponibilidad finalizada','Photo access has ended')+'</div>';
+ if(g?.estado==='expired'||g?.url&&Date.now()>=g.vence||!CLIENTE&&t&&estadoFotos(t)==='expired')return '';
  if(CLIENTE&&g?.estado==='error')return t?.fotos?'<div class="card">'+L('No se pudo consultar la galería. Vuelve a abrir la liga.','Gallery unavailable. Please reopen the link.')+'</div>':'';
  if(CLIENTE&&!g&&t?.fotos)return '<div class="card">'+L('Consultando disponibilidad de fotos…','Checking photo availability…')+'</div>';
  if(!g||!driveOK(g.url))return (g?.estado==='wait'||t?.fotos&&finVista(t)&&!closedCM(t))?`<div class="card">📸 CozuMellow Memories · ${L('Preparando tus recuerdos gratuitos','Preparing your free photos and videos')}</div>`:'';
- return `<a class="fotos42" target="_blank" rel="noopener noreferrer" href="${esc(g.url)}">${L('Ver mis fotos y videos','View my photos & videos')} ↗</a><small>CozuMellow Memories · ${L('Gratis hasta','Free through')} ${new Date(g.vence-1).toLocaleDateString(en?'en-US':'es-MX',{timeZone:'America/Cancun'})}</small>`
+ return `<a class="fotos42" target="_blank" rel="noopener noreferrer" href="${esc(g.url)}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 8H9L12 4H20L23 8H30V28H2Z"/><circle cx="16" cy="18" r="7"/></svg><span>CozuMellow Memories<b>${L('Ver mis fotos y videos','View my photos & videos')}</b><small>${L('Gratis hasta el','Free through')} ${new Date(g.vence-1).toLocaleDateString(en?'en-US':'es-MX',{timeZone:'America/Cancun'})}</small></span>›</a>`
 }
 const finVista=t=>t.estado==='terminado'||t.run?.end||closedCM(t);
 function marks(t){return t.tareas||{}}

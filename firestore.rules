@@ -67,6 +67,30 @@ service cloud.firestore {
       allow read, update, delete: if isOwner();
     }
 
+    // Solo el guía publica el cierre. No se necesita acceso al tour ni al chat.
+    function terminado(clave) {
+      let fin = /databases/$(database)/documents/publico/$(clave + '_fin');
+      return exists(fin) && get(fin).data.activo == true
+        && get(fin).data.t.finalizado == true;
+    }
+    match /calificaciones/{clave} {
+      allow get: if terminado(clave);
+      allow create: if terminado(clave)
+        && get(/databases/$(database)/documents/publico/$(clave + '_fin')).data.t.anterior == 0
+        && request.resource.data.keys().hasOnly(['n','t'])
+        && request.resource.data.n is int
+        && request.resource.data.n >= 1 && request.resource.data.n <= 5
+        && request.resource.data.t == request.time;
+    }
+    match /comentariosTour/{clave} {
+      allow create: if terminado(clave)
+        && !exists(/databases/$(database)/documents/calificaciones/$(clave))
+        && getAfter(/databases/$(database)/documents/calificaciones/$(clave)).data.n <= 3
+        && request.resource.data.keys().hasOnly(['nota','t'])
+        && request.resource.data.nota is string && request.resource.data.nota.size() <= 900
+        && request.resource.data.t == request.time;
+    }
+
     // Chat del tour.
     match /chats/{clave}/msgs/{id} {
 

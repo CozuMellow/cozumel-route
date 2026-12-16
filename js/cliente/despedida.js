@@ -32,19 +32,26 @@ function tiempo42(t,en){
  const fecha=new Date(v-1).toLocaleDateString(en?'en-US':'es-MX',{day:'numeric',month:'short',timeZone:'America/Cancun'});
  return `<div class="plazo42" data-vence="${v}" data-en="${+!!en}">◷ ${en?'Link expires in':'La liga vence en'} <b class="vt">${faltaTxt(v-Date.now(),en)}</b> · ${fecha}</div>`
 }
-function cierre42(t,en,rate=''){
- const L=(a,b)=>en?b:a,activa=!!rate,taxi=t&&isT(t);
+let qrFinal46='';
+function cierre42(t,en,vencida){
+ const L=(a,b)=>en?b:a,taxi=t&&isT(t);
  const guia=t&&!taxi?esc(guiaDe(t).trim().split(/\s+/)[0]):'';
- const nombre=activa?esc(first(t)):'';
+ const nombre=!vencida&&t?esc(first(t)):'';
  const titulo=nombre?L('¡Gracias, '+nombre+'!','Thank you, '+nombre+'!'):L('¡Gracias por visitarnos!','Thank you for visiting!');
  const marca=t?(taxi?'Taxi 31':'Jeep Riders Cozumel'):'Cozumel';
+ const hecho=t&&(t.finalizado||t.estado==='terminado'||t.run?.end)&&t.estado!=='cancelado';
+ const plazo=vencida?btnCM('quitar',L('Cómo quitar la aplicación','How to remove the app'),'','plazo42'):tiempo42(t,en);
  return `<section class="costa42">
  <header><strong>${marca}</strong><h1>${titulo}</h1>
- <p>${guia?L('En Cozumel siempre tendrás un amigo.','You’ll always have a friend in Cozumel.')+' <b>— '+guia+'</b>':L('Fue un gusto acompañarte. ¡Hasta pronto!','It was a pleasure to be part of your day. See you soon!')}</p>
- ${activa?tiempo42(t,en):'<div class="plazo42">'+L('Liga cerrada','Link closed')+'</div>'}</header>
- ${rate}${cmResena(en,t)}
- <div class="mem42">${galleryCM(t,en)}${t&&!externo(t)?`<a class="coffee42" href="${CAFE}" target="_blank" rel="noopener">☕ ${L('Invítame un café','Buy me a coffee')} ↗</a>`:''}</div>
+ <p>${guia?L('En Cozumel siempre tendrás un amigo.','You’ll always have a friend in Cozumel.')+' <b>— '+guia+'</b>':L('Fue un gusto acompañarte. ¡Hasta pronto!','It was a pleasure to be part of your day. See you soon!')}</p></header>
+ ${plazo}
+ ${t&&!taxi?`<div class="opinion46"><strong>${L('¿Cómo fue tu experiencia?','How was your experience?')}</strong>
+ <span>${L('Escanea el código o toca el botón','Scan the code or tap the button')}</span>
+ ${qrFinal46||(qrFinal46=codigoResena())}${link42(en)}</div>`:''}
+ ${hecho?tarjetaVoto46(t,en):''}
+ ${galleryCM(t,en)}
+ ${t&&!externo(t)?`<a class="coffee42" href="${CAFE}" target="_blank" rel="noopener">${ICB} ${L('Invítame un café','Buy me a coffee')}</a>`:''}
  ${cmGuia(en,'arrecife')}
  <footer>Made with <span>♥</span> in Cozumel · Powered by <b>CozuMellow</b></footer></section>`
 }
-function cmCaducada(en,t=memories?.marca){return cierre42(t,en)}
+function cmCaducada(en,t=fin46||memories?.marca){return cierre42(t,en,true)}

@@ -23,11 +23,12 @@ let reloj=null; // {w:'draft'|'enc', m: minutos desde medianoche}
 const hora12=m=>`${Math.floor(m/60)%12||12}:${pad(m%60)}`,ampm=m=>m<720?'AM':'PM';
 const btnHora=(w,v)=>`<button type="button" class="chip hbtn" data-a="hora" data-w="${w}" data-v="${v}">${toMin(v)==null?'Escoger hora':hora12(toMin(v))+' '+ampm(toMin(v))} 🕒</button>`;
 function relojHTML(){
-  const m=reloj.m,h=Math.floor(m/60),b=(txt,a,n,on)=>`<button type="button" class="chip${on?' on':''}" data-a="${a}" data-n="${n}">${txt}</button>`;
+  const m=reloj.m,b=(txt,a,n,on)=>`<button type="button" class="chip${on?' on':''}" data-a="${a}" data-n="${n}" aria-label="${a==='hmas'?(n<0?'Restar ':'Sumar ')+Math.abs(n)+' minutos':n+' minutos'}">${txt}</button>`;
   return `<div class="relojbg"><div class="sheet reloj"><div class="top"><span>${reloj.t||'Hora de encuentro'}</span><button class="x" data-a="hno" aria-label="Cerrar">✕</button></div>
-  <div class="rbig"><input class="rin" type="text" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="Escribe la hora" value="${hora12(m)}"><span class="rap">${['AM','PM'].map(x=>`<button type="button" data-a="hapv" data-v="${x}" class="${ampm(m)===x?'on':''}">${x}</button>`).join('')}</span></div><p class="m c rtip">✎ Toca la hora para escribirla</p><p class="m">Hora</p><div class="g4">${[7,8,9,10,11,12,13,14,15,16,17,18].map(x=>b(`${x%12||12} ${x<12?'am':'pm'}`,'hh',x,x===h)).join('')}</div>
-  <p class="m">Minutos</p><div class="g4">${[0,15,30,45].map(x=>b(':'+pad(x),'hm',x,x===m%60)).join('')}</div>
-  <div class="g2">${b('−5 min','hmas',-5)}${b('+5 min','hmas',5)}</div><button class="btn" data-a="hok">LISTO</button></div></div>`;
+  <div class="rbig"><input class="rin" type="text" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="Escribe la hora" value="${hora12(m)}"><span class="rap">${['AM','PM'].map(x=>`<button type="button" data-a="hapv" data-v="${x}" class="${ampm(m)===x?'on':''}">${x}</button>`).join('')}</span></div><p class="m c rtip">Toca la hora para escribirla o ajústala aquí</p>
+ <div class="ajustesHora46"><div>${b('−','hmas',-60)}<b>Hora</b>${b('+','hmas',60)}</div><div>${b('−','hmas',-5)}<b>5 min</b>${b('+','hmas',5)}</div></div>
+ <div class="g4">${[0,15,30,45].map(x=>b(':'+pad(x),'hm',x,x===m%60)).join('')}</div>
+ <button class="btn" data-a="hok">Confirmar hora</button></div></div>`;
 }
 function vDatos(){
  const d=S.datos||{};

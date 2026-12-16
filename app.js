@@ -7,11 +7,14 @@ function leeHora(v){const d=String(v).replace(/[^\d:]/g,'');let h,mi;
   if(d.includes(':')){const[a,b]=d.split(':');h=+a;mi=+(b||0)}else if(d.length<=2){h=+d;mi=0}else{h=+d.slice(0,-2);mi=+d.slice(-2)}
   if(!d||isNaN(h)||isNaN(mi)||h>23||mi>59)return null;if(h<13){h=h%12;if(h>=1&&h<=6||h===0&&/^0?12/.test(d))h+=12}return h*60+mi}
 /* 9 → "9:" · 915 → "9:15" · 1030 → "10:30" (al borrar no se agregan los dos puntos) */
-function fmtHora(raw,del){const d=raw.replace(/\D/g,'').slice(0,4);if(!d)return '';const h1=+d[0],hl=h1>1?1:d.length>=2&&+d.slice(0,2)<=12?2:1;
+function fmtHora(raw,del){const d=raw.replace(/\D/g,'').slice(0,4);if(!d)return '';const h1=+d[0],hl=d.length===4?2:h1>1?1:d.length>=2&&+d.slice(0,2)<=12?2:1;
   if(d.length<=hl)return d+(!del&&d.length===hl&&(hl===2||h1>1)?':':'');return d.slice(0,hl)+':'+d.slice(hl,hl+2)}
 document.addEventListener('input',e=>{if(!e.target.classList.contains('rin')||!reloj)return;
   {const x=e.target,f=fmtHora(x.value,/^delete/.test(e.inputType||''));if(f!==x.value){x.value=f;try{x.setSelectionRange(f.length,f.length)}catch(_){}}}
-  const m=leeHora(e.target.value);e.target.classList.toggle('mal',m==null&&e.target.value!=='');if(m==null)return;reloj.m=m;
+  let m=leeHora(e.target.value);
+  const h=Number(e.target.value.split(':')[0]);
+  if(m!==null&&h>=1&&h<=12)m=m%720+(reloj.m>=720?720:0);
+  e.target.classList.toggle('mal',m==null&&e.target.value!=='');if(m==null)return;reloj.m=m;
   const r=e.target.closest('.reloj');r.querySelectorAll('.rap button').forEach(b=>b.classList.toggle('on',b.dataset.v===ampm(m)));r.querySelectorAll('[data-a=hh]').forEach(b=>b.classList.toggle('on',+b.dataset.n===Math.floor(m/60)));r.querySelectorAll('[data-a=hm]').forEach(b=>b.classList.toggle('on',+b.dataset.n===m%60))});
 document.addEventListener('focusin',e=>{const x=e.target;if(!x.classList.contains('rin'))return;x.select();setTimeout(()=>{if(x.value===x.defaultValue)x.select()},0)});
 document.addEventListener('focusout',e=>{if(e.target.classList.contains('rin')&&reloj){e.target.value=hora12(reloj.m);e.target.classList.remove('mal')}});
@@ -174,7 +177,7 @@ const A={
   borrar:d=>{if(isLive(tour(d.id))){toast('Termina el tour antes de borrarlo');return false}porBorrar=d.id},
   noborrar:()=>{porBorrar=null},
   siborrar:()=>{const t=tour(porBorrar);porBorrar=null;if(!t)return;ubicacion.cerrarCanal(t);S.tours=S.tours.filter(x=>x!==t);if(S.sel===t.id)S.sel=null;delete lastT[t.id];
-    const no=()=>toast('No se pudo borrar. Revisa la conexión');API.delTour(t.id).catch(no);if(t.sala38)API.delPub(t.sala38.id).catch(no);if(t.clave){delete lastPub[t.clave];API.delPub(t.clave).catch(no);API.delPub(galleryKey(t)).catch(no);t.pedidos.forEach(p=>API.delPedido(t.clave+'_'+p).catch(()=>{}))}toast('Tour borrado')},
+    const no=()=>toast('No se pudo borrar. Revisa la conexión');API.delTour(t.id).catch(no);if(t.sala38)API.delPub(t.sala38.id).catch(no);if(t.clave){delete lastPub[t.clave];API.delPub(t.clave).catch(no);API.delPub(galleryKey(t)).catch(no);API.delPub(t.clave+'_fin').catch(no);API.borrarVoto?.(t.clave).catch(no);t.pedidos.forEach(p=>API.delPedido(t.clave+'_'+p).catch(()=>{}))}toast('Tour borrado')},
   lugedit:d=>{LD=Object.assign({},CAT[d.id],{volver:V.v==='miruta'?'miruta':'lugares'});V={v:'lugar'}},
   lugnuevo:()=>{LD={id:'u'+uid(),e:'📍',n:'',en:'',m:60,d:'',de:'',tp:'',tpe:'',f:'',sug:false,esNuevo:true,volver:V.v};V={v:'lugar'};sheet=null},
 
@@ -182,8 +185,8 @@ const A={
   fin:d=>{const o=d.k==='e'?sel():draft;o.fin=d.v},
   pk:d=>{pkAbre(d)},
   indab:d=>{GV['ind'+d.k]=1},
-  rate:d=>{const t=tour(V.id),n=+d.n;if(!t||califDe(t))return false;const x=document.querySelector('#mejora');if(x)V.mej=x.value;V.rsel=V.rsel===n?0:n},
-  rsend:()=>{if(V.own){toast('Vista previa');return false}const t=tour(V.id),n=V.rsel;if(!t||!n||califDe(t)||V.rsending)return false;const x=document.querySelector('#mejora'),v=n<=3&&x?x.value.trim().slice(0,900):'';const en=(clLang||t.lang)==='en';V.rsending=1;API.sendMsg(t.clave,'c',`★${n} ${'⭐'.repeat(n)} ${en?'Rating':'Calificación'}${v?'\n💬 '+v:''}`).then(()=>{t.myRate=n;V.rsending=0;V.mej='';render()}).catch(()=>{V.rsending=0;toast(en?'Could not send':'No se pudo enviar')});return false},
+  rate:d=>{const t=tourVoto46(),n=+d.n;if(!t||califDe(t))return false;const x=document.querySelector('#mejora');if(x)V.mej=x.value;V.rsel=V.rsel===n?0:n},
+  rsend:()=>{enviarVoto46();return false},
   dura:d=>{const o=d.k==='e'?sel():draft;o.hasta='';o.dura=d.v},
   pktab:d=>{PK.tab=d.v},
   pkhot:d=>{const g=hotG(d.n);PK.mode='pin';PK.n=d.n;PK.g=g;PK.txt='';PK.z='isla';PK.msg=g?'✓ Ubicación guardada. Confirma o mueve el pin.':'Pon el pin de este hotel en el mapa (solo esta vez; ya queda guardado).';PK.ok=!!g},
@@ -207,7 +210,7 @@ const A={
     const i=LUG.findIndex(c=>c.id===o.id);setCat(i<0?[...LUG,o]:LUG.map(c=>c.id===o.id?o:c));guardaLugares();
     if(volver==='nuevo'&&draft&&esNuevo)draft.stops.push({id:o.id,n:o.n,m:DUR});V={v:volver};LD=null;toast('✓ Lugar guardado')},
   lugdel:()=>{if(armed!=='lug'+LD.id){armed='lug'+LD.id;setTimeout(()=>armed=0,4000);toast('Toca otra vez para quitarlo');return false}armed=0;setCat(LUG.filter(c=>c.id!==LD.id));guardaLugares();V={v:'lugares'};LD=null;toast('Lugar quitado')},
-  ficha:d=>{verFicha(d.id,V.v!=='equipo'&&(clLang||tour(V.id).lang)==='en');return false},
+  ficha:d=>{verFicha(d.id,V.v!=='equipo'&&(clLang||tour(V.id)?.lang)==='en');return false},
   open:d=>{const t=tour(d.id);if(t.estado==='terminado')V={v:'detalle',id:t.id};else if(t.estado==='cancelado'){toast('Ese tour está cancelado');return false}else{S.day=t.date;S.sel=t.id;V={v:'dia'}}},
   cancel:()=>{const t=sel();if(armed!==t.id){armed=t.id;toast('Toca otra vez para cancelar el tour de '+t.client);setTimeout(()=>armed=0,4000);return false}armed=0;t.estado='cancelado';S.sel=null;toast('Tour cancelado')},
   logout:()=>{API.signOut();return false},
@@ -270,7 +273,7 @@ const A={
   mbar:d=>{miBarco=+d.h;barcoAbre=false;if(!V.own)try{localStorage.setItem('tc-barco:'+V.id,d.h)}catch(e){}},
   clp:d=>{clPage=+d.i;if(!V.own)try{localStorage.setItem('tc-pag:'+V.id,d.i)}catch(e){}},
   lang:()=>{
-    clLang=(clLang||tour(V.id).lang)==='en'?'es':'en';
+    clLang=(clLang||tour(V.id)?.lang)==='en'?'es':'en';
     if(CLIENTE){
       try{localStorage.setItem('tc-lang:'+V.id,clLang)}catch(e){}
       setAppLang(clLang)
@@ -376,7 +379,7 @@ function pubDe(t){
   [...base.stops.map(s=>s.id),...sug].forEach(id=>{if(CAT[id]){const {sug:old,...c}=CAT[id];lug[id]=c}});
   return limpio({activo:true,t:base,sug,lug,wa:d.wa||PERFIL.wa||'',mail:d.mail||PERFIL.mail});
 }
-function publicar(t){publicGallery(t);const o=pubDe(t),j=JSON.stringify(o);if(lastPub[t.clave]===j)return;lastPub[t.clave]=j;API.savePub(t.clave,o).catch(()=>{delete lastPub[t.clave];toast('No se pudo actualizar la liga')})}
+function publicar(t){publicarFin46(t);publicGallery(t);const o=pubDe(t),j=JSON.stringify(o);if(lastPub[t.clave]===j)return;lastPub[t.clave]=j;API.savePub(t.clave,o).catch(()=>{delete lastPub[t.clave];toast('No se pudo actualizar la liga')})}
 const extra=()=>limpio({precios:S.precios,datos:S.datos||{},resenas:S.resenas||[],hoteles:S.hot||[],mig:S.mig|0});
 function save(){
   if(CLIENTE||!ready)return;
@@ -412,7 +415,8 @@ function panel(){
     Object.entries(ICO4).forEach(([id,[a,b]])=>{const c=l.find(x=>x.id===id);if(c&&c.e===a)c.e=b});
     setCat(l.map(completar38));guardaLugares();save()};
   escucharTema42();
-  const listo=()=>{if(!hayTours||!hayExtra)return;ready=true;migra();if(JSON.stringify(extra())!==lastExtra)save();mezcla();repinta()};
+  const listo=()=>{if(!hayTours||!hayExtra)return;ready=true;migra();if(JSON.stringify(extra())!==lastExtra)save();mezcla();S.tours.forEach(publicarFin46);procesarVotos46();repinta()};
+  avisosVoto46();
   API.watchExtra(x=>{if(x){S.precios=x.precios||S.precios;S.datos=x.datos||{};S.resenas=x.resenas||[];S.hot=x.hoteles||[];S.mig=x.mig|0;lastExtra=JSON.stringify(extra())}hayExtra=true;listo()},sinPermiso);
   // Mis lugares
   const usa=l=>{setCat(l.map(completar38));hayLug=true;migra();if(ready){S.tours.forEach(publicar);publicarEquipo38();if(V.v!=='lugar'&&V.v!=='nuevo')repinta()}};
@@ -423,15 +427,15 @@ function panel(){
   API.watchTours(l=>{lastT={};l.forEach(t=>lastT[t.id]=JSON.stringify(t));S.tours=l.map(t=>Object.assign({stops:[],ventas:[],cierre:{},no:[],chat:[],pedidos:[]},t));hayTours=true;listo()},sinPermiso);
   API.watchPush(o=>{PUSH=Object.assign({subs:[],off:[]},o||{});if(ready)repinta()},()=>{});
   if(puedeAvisos())navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(s=>{miSub=s?s.endpoint:'';if(ready)repinta()}).catch(()=>{});
-  API.watchAllChats(l=>{CHATS=l;if(ready){mezcla();repinta()}},()=>{});
-  API.watchPedidos(l=>{PEDS=l;if(ready){mezcla();repinta()}},()=>{});
+  API.watchAllChats(l=>{CHATS=l;if(ready){mezcla();S.tours.forEach(publicarFin46);procesarVotos46();repinta()}},()=>{});
+  API.watchPedidos(l=>{PEDS=l;if(ready){mezcla();procesarVotos46();repinta()}},()=>{});
 }
 function pintaCerrada(){ubicacion.actualizar();
   pestanas.limpiar();
-  const lang=clLang||tourLang(V.id);
+  const lang=clLang||tourLang(V.id);clLang=lang;
   const a=app();
   a.className='cli cm-farewell cm-expired';
-  a.innerHTML=cmCaducada(lang==='en');
+  a.innerHTML=cmCabecera(lang==='en',false)+cmCaducada(lang==='en')+(quitar?quitarHTML(lang==='en'):'');
   document.documentElement.lang=lang;temporada42()
 }
 function cliente(clave){
@@ -444,15 +448,15 @@ function cliente(clave){
     privSala?.();extras=[];canal=sala?.id||'';chat=directos.slice();
     if(sala)privSala=API.watchChat(canal,async l=>{const ms=await mensajes38(l,sala);if(canal===sala.id){extras=ms;juntar()}},()=>{})
   }try{ped=JSON.parse(localStorage.getItem('cm_ped_'+clave))||[]}catch(e){}
-  clLang=tourLang(clave);memories=null;
+  clLang=tourLang(clave);memories=null;fin46=null;stopMemory?.();stopMemory=null;stopFin46?.();stopFin46=null;
   const cerradaYa=()=>{
     escucha(null);S.tours=[];S.datos={};chat=[];sheet=null;quitar=false;clPage=0;
     V={v:'cliente',id:clave,expirada:true};
     clearTimeout(fzT);cierraFull();document.querySelectorAll('.capver').forEach(el=>el.remove());
-    lastHTML='';lastV='';pintaCerrada();scrollTo(0,0);if(API.pedir)watchMemory(clave)
+    lastHTML='';lastV='';pintaCerrada();scrollTo(0,0);if(API.pedir&&(!stopMemory||!stopFin46))watchMemory(clave)
   };
   API.watchPub(clave,o=>{
-    if(clave===claveTema42||!o||!o.t||o.t.equipo38||o.t.canalGPS||clave.startsWith("gps40_")||clave.startsWith('chat_')||clave.endsWith("_mem")||o.activo===false||o.t.cerrada||(o.t.vence&&Date.now()>o.t.vence))return cerradaYa();
+    if(clave.endsWith("_fin")||clave===claveTema42||!o||!o.t||o.t.equipo38||o.t.canalGPS||clave.startsWith("gps40_")||clave.startsWith('chat_')||clave.endsWith("_mem")||o.activo===false||o.t.cerrada||(o.t.vence&&Date.now()>o.t.vence))return cerradaYa();
     if(V.expirada){V={v:'cliente',id:clave};app().classList.remove('cm-expired')}
     if(document.documentElement.lang!==clLang)setAppLang(clLang);
     escucha(o.t.sala38);
@@ -475,6 +479,8 @@ function cliente(clave){
   API.watchChat(clave,l=>{directos=l;juntar()},()=>{});
 }
 window.__tc=x=>{API=x.api;x.mode==='client'?cliente(x.clave):panel()};
-setInterval(()=>{if(S&&!document.hidden){relojCM();if(CLIENTE?S.tours.length:ready)tick()}const t=CLIENTE&&!personal38&&S&&S.tours[0];if(t&&t.vence&&Date.now()>t.vence)location.reload()},1000);
+setInterval(()=>{if(S&&!document.hidden){
+ if(CLIENTE&&memories?.url&&memories.vence<=Date.now()){memories={...memories,url:'',estado:'expired'};render()}
+ relojCM();if(CLIENTE?S.tours.length:ready)tick()}const t=CLIENTE&&!personal38&&S&&S.tours[0];if(t&&t.vence&&Date.now()>t.vence)location.reload()},1000);
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const q=e.data&&e.data.gps;if(q&&!CLIENTE&&ready&&gpsHaz(q)){save();render()}});
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

@@ -29,7 +29,7 @@ function meetDefault(p){
 }
 /* calificación del cliente: viaja como mensaje del chat que empieza con ★N (no hace falta cambiar reglas) */
 const CALRE=/^★([1-5])\b/;
-function califDe(t){let v=null;(t.chat||[]).forEach(m=>{if(m.de==='c'){const x=CALRE.exec(m.txt||'');if(x)v=+x[1]}});return t.myRate||v}
+function califDe(t){let v=null;(t.chat||[]).forEach(m=>{if(m.de==='c'){const x=CALRE.exec(m.txt||'');if(x)v=+x[1]}});return voto46(t)||t.myRate||v}
 const estrellas=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 /* la liga del cliente caduca sola: fin del día del tour + N días (dura: 'dia' | '1' | '3' | '7' | 'no') */
 const DURA=[['dia','Hasta el fin del día del tour'],['1','1 día después del tour'],['3','3 días después'],['7','1 semana después'],['no','Sin límite']];
