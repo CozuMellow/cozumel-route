@@ -11,6 +11,7 @@ function marcaVehiculo40(t){
  return {color:color40(t),tipo:isT(t)?'taxi':t.v,jrc:jeep(t)}
 }
 function coche40(m,k,q){
+ if(m.jrc)return `<g class="cm-car movil40" style="transform:translate(${q[0]}px,${q[1]}px)"><g transform="scale(${k})"><circle class="pulso40" r="18" fill="#6dffe4"/><circle class="aro40" r="17" stroke="#ffe5a0" stroke-width="1.6" fill="white"/><g class="recto41"><title>JRC · Jeep Riders Cozumel</title><image href="img/jeep-riders-sello.jpg" x="-16" y="-16" width="32" height="32" style="clip-path:circle(49% at center);transform-box:fill-box"/></g></g></g>`;
  const color=/^#[a-f0-9]{6}$/i.test(m.color)?m.color:'#319aff';
  const buggy=m.tipo==='buggy',taxi=m.tipo==='taxi',otro=m.tipo==='otro';
  return `<g class="cm-car movil40" style="transform:translate(${q[0]}px,${q[1]}px)">

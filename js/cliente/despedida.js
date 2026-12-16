@@ -20,7 +20,7 @@ document.addEventListener('click',e=>{
  if(b){e.preventDefault();e.stopPropagation();abrirResena42(b.dataset.tripqr==='en')}
 },true);
 function link42(en){
- return `<a href="${enlaceReview()}" class="review42" target="_blank" rel="noopener noreferrer">${en?'Review on TripAdvisor':'Dejar reseña en TripAdvisor'} ↗</a>`
+ return `<a href="${enlaceReview()}" class="review42" target="_blank" rel="noopener noreferrer">${en?'Review on TripAdvisor':'Dejar reseña en TripAdvisor'}</a>`
 }
 function cmResena(en,t){
  if(!t||isT(t))return '';

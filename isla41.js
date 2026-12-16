@@ -19,6 +19,7 @@ function gotas41(R,v,k,pg){
  const l=R.pts.map((p,i)=>({p:[p[0],p[1]-21*k],i}));
  if(last>0&&Math.hypot(R.pts[0][0]-R.pts[last][0],R.pts[0][1]-R.pts[last][1])<.01)l.pop();
  const {puntos}=posicionesRuta(l,332*k,41);
+ for(const q of puntos)if(Math.hypot(q[0]-72,q[1]-346)<22*k)q[0]=72+23*k;
  const lines=[],pins=[];
  l.forEach(({i},j)=>{
   const p=R.pts[i],[x,y]=puntos[j],fin=i===last,stop=i&&!fin;
@@ -42,16 +43,16 @@ const norte41=(()=>{
   if(typeof escala47==='function'&&FZ)requestAnimationFrame(escala47);
   const grados=activo?angulo:0;
   document.querySelectorAll('.rosa41').forEach(el=>{
-   const dir=FZ?.seguir&&el.closest?.('#fullmap')?FZ.rumbo41||0:grados;
+   const dir=FZ&&el.closest?.('#fullmap')?(FZ.seguir?FZ.rumbo41||0:FZ.manual||grados):grados;
    el.style.setProperty('--giro',-dir+'deg');el.setAttribute('aria-pressed',String(activo))
   });
   document.querySelectorAll('.mapc:has(.rosa41) .mundo41,#fmmap .mundo41').forEach(el=>{
    if(!activo&&FZ?.seguir&&el.closest('#fmmap'))return;
    const v=el.ownerSVGElement.viewBox.baseVal;
-   const escala=factor(v.width);
+   const escala=factor(v.width),giro=FZ?.manual&&el.closest('#fmmap')?FZ.manual:grados;
    el.style.transformOrigin=(v.x+v.width/2)+'px '+(v.y+v.height/2)+'px';
-   el.style.transform='rotate('+(-grados)+'deg) scale('+escala+')';
-   el.style.setProperty('--recto',grados+'deg')
+   el.style.transform='rotate('+(-giro)+'deg) scale('+escala+')';
+   el.style.setProperty('--recto',giro+'deg')
   })
  }
  function detener(){
@@ -84,6 +85,7 @@ const norte41=(()=>{
   if(!pendiente)pendiente=requestAnimationFrame(()=>{pendiente=0;orientar()})
  }
  async function cambiar(){
+  if(FZ)FZ.manual=0;
   if(activo){detener();return}
   const n=++token,en=V.v==='cliente'&&(clLang||tour(V.id)?.lang)==='en';
   const error=()=>{if(n!==token)return;detener();toast(en?'Compass unavailable · north up':'Brújula no disponible · norte fijo')};
@@ -100,18 +102,22 @@ const norte41=(()=>{
   }catch{error()}
  }
  function vector(x,y){
-  if(!activo&&!FZ?.seguir)return [x,y];
-  const a=(activo?angulo:FZ.rumbo41||0)*Math.PI/180,k=factor(FZ?.v[2]||0);
+  if(!activo&&!FZ?.seguir&&!FZ?.manual)return [x,y];
+  const a=(activo?angulo:FZ.seguir?FZ.rumbo41||0:FZ.manual||0)*Math.PI/180,k=factor(FZ?.v[2]||0);
   return [(x*Math.cos(a)-y*Math.sin(a))/k,(x*Math.sin(a)+y*Math.cos(a))/k]
  }
  function revisar(){
-  if(!activo)return;
+  if(!activo){if(FZ?.manual)orientar();return}
   const mapa=document.querySelector('.mapc:has(.rosa41)');
   if(document.hidden||(!FZ&&(!mapa||mapa.getBoundingClientRect().bottom<=0||mapa.getBoundingClientRect().top>=innerHeight)))detener();
   else orientar()
  }
  document.addEventListener('visibilitychange',revisar);addEventListener('pagehide',detener);
- return {cambiar,detener,revisar,vector,orientar}
+ function girar(delta){
+  FZ.manual=((activo?angulo:FZ.manual||0)-delta)%360;
+  if(activo||temporizador){detener();temporizador=0}else orientar()
+ }
+ return {cambiar,detener,revisar,vector,orientar,girar}
 })();
 function barra41(t,en,R){
  const l=(a,b)=>en?b:a;
@@ -134,6 +140,7 @@ function actualizar41(t,R,pg,z,raiz,en){
  box.dataset.fase=phase;
  const pct=Math.min(100,Math.max(0,100*pos/(n+1)));
  pts.style.setProperty('--avance',pct+'%');
+ if(FZ&&raiz===document)document.querySelector('#fullmap .fm-dots')?.style.setProperty('--avance',pct+'%');
  if(pts.dataset.actual!==String(actual)){
   pts.dataset.actual=String(actual);
   pts.querySelectorAll('.pt').forEach((b,i)=>{

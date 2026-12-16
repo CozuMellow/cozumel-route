@@ -66,6 +66,7 @@ function vigilaMapas(){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(S&&document.querySelector('#say'))registrarLectura();cmSync(document);if(S&&(ready||CLIENTE))tick()}});
 function render(){
+  if(!CLIENTE&&typeof bitacora8!=="undefined")bitacora8.revisar();
   pestanas.validar();
   ubicacion.actualizar();if(V.v==="acceso")return;
   if(CLIENTE&&V.expirada){pintaCerrada();return}
@@ -340,10 +341,10 @@ function addStop(t,id){if(t.stops.some(s=>s.id===id))return;const s={id,n:CAT[id
     if(r.cur===r.segs.length-1){ /* ya de regreso */ Object.assign(add[0],{s:Date.now()});back.e=Date.now();r.segs.push(...add,Object.assign({},back,{s:0,e:0,p:0}));r.cur++}else r.segs.splice(r.segs.length-1,0,...add)}}
 document.addEventListener('click',e=>{const pl=e.target.closest('.pinmap[data-pl]');if(pl&&LD){const sv=pl.querySelector('svg');if(sv&&sv.getScreenCTM){const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse()),g=RT.px2gps(q.x,q.y);if(g[0]>20.25&&g[0]<20.62&&g[1]>-87.05&&g[1]<-86.7){LD.g=g;LD.liga='';render()}}return}
   if(e.target.closest('.rosa41')){A.rumbo41();return}
-  if(e.target.closest('#fullmap [data-a="centrar40"]')){FZ.seguir=!FZ.seguir;if(FZ.seguir){norte41.detener();centrar40()}relojRuta(document);return}
+  if(e.target.closest('#fullmap [data-a="centrar40"]')){FZ.seguir=!FZ.seguir;if(FZ.seguir){FZ.manual=0;norte41.detener();centrar40()}relojRuta(document);return}
   if(e.target.closest('.camino[data-plegado=listo]')&&!e.target.closest('[data-a]')){A.volverMapa41();return}
   if(e.target.closest('.mapc .movil40')){info40();return}
-  const zb=e.target.closest('#fullmap [data-z]');if(zb){const el=document.getElementById('fullmap'),z=zb.dataset.z;if(z==='x'){cierraFull();syncHist();return}if(z==='0'){FZ.seguir=false;norte41.detener();fzSet(FZ.v0,true);return}fzZoom(z==='+'?1.6:1/1.6);return}
+  const zb=e.target.closest('#fullmap [data-z]');if(zb){const el=document.getElementById('fullmap'),z=zb.dataset.z;if(z==='x'){cierraFull();syncHist();return}if(z==='0'){FZ.manual=0;FZ.seguir=false;norte41.detener();fzSet(FZ.v0,true);return}fzZoom(z==='+'?1.6:1/1.6);return}
   const fc=e.target.closest('#fullmap [data-fz],#fullmap [data-fzs]');if(fc&&FZ&&FZ.it){const n=FZ.it.length;fzSel(fc.dataset.fz!=null?+fc.dataset.fz:FZ.sel<0?(+fc.dataset.fzs>0?0:n-1):(FZ.sel+ +fc.dataset.fzs+n)%n);return}
   if(e.target.closest('#fullmap'))return;
   const mc=e.target.closest('.mapc')||e.target.closest('.cmh')?.closest('.cmapa')?.querySelector('.mapc');if(mc&&!mc.classList.contains('pinmap')&&!e.target.closest('[data-a]')){const sv=mc.querySelector('svg');if(sv){mapaFull(sv.dataset.mid);const pin=e.target.closest('[data-parada]');if(pin&&FZ?.it)fzSel(+pin.dataset.parada);return}}

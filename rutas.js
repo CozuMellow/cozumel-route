@@ -72,7 +72,7 @@ const RT=(()=>{
   const POS0={ct:[101.7,128.9],co:[103,126.5],sg:[221.7,137.8],pm:[140,134.5],jd:gps2px(...JADE47),ced:[61.9,260.1],rb:[132.4,285.7],ps:[74.8,350.3],cm:[137.4,294.6],tq:gps2px(...RANCHO_ALEJANDRA),mz:[202.7,208.8],cl:[193.6,221.6],cr:[179.8,239.1],sm:[166.4,258.7],mi:[124.9,311.7],mo:[105.6,326.5],ch:[49.3,230.9],tg:[63.9,199.1],mb:[77.9,178.8],bf:[198.8,205.4],th:[122,214],sn:[61.8,185.1],bp:[66,172.5],ce:[188,226]};
   const TOWN=[101.7,130];
   /* la vuelta a la isla: del centro por la transversal, costa este al sur y regreso por la zona hotelera */
-  const LOOP=[TOWN].concat(MAPA.roads[0].split(' ').map(s=>s.split(',').map(Number)));
+  const LOOP=[TOWN,[110,135.5],[125,144.7],...MAPA.roads[0].split(' ').map(s=>s.split(',').map(Number)).slice(0,-3),[83.6,165],[86,157],[89.5,149],[94.6,139.5],TOWN];
   const LOOPS=(()=>{let s=0;return LOOP.map((p,i)=>(i&&(s+=Math.hypot(p[0]-LOOP[i-1][0],p[1]-LOOP[i-1][1])*KMPX),s))})();
   const F=LOOPKM/LOOPS[LOOPS.length-1]; /* el trazo simplificado se ajusta a ~71 km reales */
   function enRuta(p){let best=null;for(let i=1;i<LOOP.length;i++){const a=LOOP[i-1],b=LOOP[i],dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy||1;let t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2;t=t<0?0:t>1?1:t;const x=a[0]+t*dx,y=a[1]+t*dy,d=Math.hypot(p[0]-x,p[1]-y);if(!best||d<best.d)best={d,x,y,i,s:LOOPS[i-1]+Math.hypot(x-a[0],y-a[1])*KMPX}}return{s:best.s*F,d:best.d*KMPX*SPUR,x:best.x,y:best.y,i:best.i}}
@@ -173,6 +173,7 @@ const RT=(()=>{
     if(!svg)return;
     const entry=MREG[svg.dataset.mid];
     if(entry)entry.prog=pg;
+    if(box.id==='fmmap')document.querySelector('#fullmap .fm-dots')?.style.setProperty('--avance',100*pg/R.legs.length+'%');
     svg.querySelectorAll('[data-leg41]').forEach(el=>el.classList.toggle('activo41',+el.dataset.leg41===Math.floor(pg)));
     svg.querySelectorAll('.cm-leg').forEach((el,i)=>{
       const offset=String(1-Math.min(1,Math.max(0,pg-i)));
@@ -193,21 +194,21 @@ const RT=(()=>{
     if(!o.full)MREG[mid]=o;
     const R=o.R,v=o.view||[4,34,332,344];
     const k=o.full?Math.max(.18,Math.min(1,v[2]/332)):1;
-    let vehiculo='';let g=`<g class="mundo41">${mar47(mid)}${o.deco?'<text class="recto41" style="transform-origin:203px 126px" x="203" y="126" text-anchor="middle" font-size="14" font-weight="800" fill="white" stroke="#093629" stroke-width="2.3" paint-order="stroke">Cozumel</text>':''}`;
+    const labelY=R?.pts?.some(([x,y])=>Math.abs(x-203)<52&&Math.abs(y-21*k-126)<24)?94:126;let vehiculo='';let g=`<g class="mundo41">${mar47(mid)}${o.deco?'<text class="recto41" style="transform-origin:203px '+labelY+'px" x="203" y="'+labelY+'" text-anchor="middle" font-size="14" font-weight="800" fill="white" stroke="#093629" stroke-width="2.3" paint-order="stroke">Cozumel</text>':''}`;
     const rancho=posDe({id:'tq'}),cruce=enRuta(rancho);
     const pueblo=posDe({id:'ced'}),jade=posDe({id:'jd'});
     g+=`<g fill="none" pointer-events="none" stroke-linecap="round">
-      <path d="M${cruce.x} ${cruce.y} L${rancho}" stroke="#ffebbd" stroke-width="${2*k}" stroke-dasharray="${1.1*k} ${1.4*k}"><title>Rancho Alejandra · acceso aproximado</title></path>
+      <path d="M${pl(sendero8([[cruce.x,cruce.y],rancho],pueblo,jade,rancho))}" stroke="#ffebbd" stroke-width="${2*k}"><title>Rancho Alejandra · acceso aproximado</title></path>
       <path d="M${acceso47} L${pueblo}" stroke="#f3d098" stroke-width="${3.4*k}"/>
-      <path d="M${pueblo} L${jade}" stroke="#ffebbd" stroke-width="${1.8*k}" stroke-dasharray="${3*k} ${3*k}"/></g>`;
+      <path d="M${pl(sendero8([pueblo,jade],pueblo,jade,rancho))}" stroke="#ffebbd" stroke-width="${1.8*k}"/></g>`+faros8(k);
     if(R&&R.ok){const prog=o.prog==null?0:o.prog,lw=4.6*k;
-      const caminos=carriles41(R,k);
+      const caminos=carriles41({legs:R.legs.map(l=>({path:sendero8(l.path,pueblo,jade,rancho)}))},k);
       caminos.forEach((total,i)=>{
-        const leg=R.legs[i],from=leg.inicioJade?1:0,to=total.length-(leg.finJade?1:0);
+        const from=0,to=total.length;
         const path=total.slice(from,to);
         if(path.length<2){g+='<g data-leg41="'+i+'"><path class="cm-leg" fill="none"/></g>';return}
         const t=Math.max(0,Math.min(1,prog-i)),p=pl(path);
-        g+=`<g data-leg41="${i}" class="${o.live&&Math.floor(prog)===i?'activo41':''}"><polyline points="${p}" fill="none" stroke="#ffe7b6" stroke-width="${lw+1.8*k}" stroke-linejoin="round" stroke-linecap="round"/>${degradado48(path,i,caminos.length,lw)}`;
+        g+=`<g data-leg41="${i}" class="${o.live&&Math.floor(prog)===i?'activo41':''}"><polyline points="${p}" fill="none" stroke="#ffe7b6" stroke-width="${lw+1.05*k}" stroke-linejoin="round" stroke-linecap="round"/>${degradado48(path,i,caminos.length,lw)}`;
         if(o.prog!=null)g+=`<polyline class="cm-leg" pathLength="1" stroke-dasharray="1 1" style="stroke-dashoffset:${1-t}" points="${p}" fill="none" stroke="#ffffff" opacity=".28" stroke-width="${lw}" stroke-linejoin="round"/>`;
         if(o.arrows||o.full||o.flow!==false)g+=flechas47(path,k);
         g+='</g>'
@@ -247,19 +248,19 @@ function mapaFull(mid){
     const sal=t.enc==='ho'?(t.encN||L('Hotel','Hotel')):ENC[t.enc]?ENC[t.enc].n:(t.pier||L('Salida','Start'));
     const it=[{p:0,i:'⚓',n:L('Salida','Start'),d:esc(sal),c:'ini'}].concat(t.stops.map((x,i)=>{const c=CAT[x.id]||{};return{p:i+1,i:c.e||'📍',n:`${i+1}. ${esc(en&&c.en?c.en:x.n)}`,d:`⏱️ ${hm(+x.m||c.m||60)} · 🚙 ${f1(R.legs[i].km)} km`,c:''}}),[{p:R.pts.length-1,i:'🏁',n:esc(backLabel(t,en)),d:`🚙 ${f1(R.legs[R.legs.length-1].km)} km`,c:'fin'}]);
     FZ.it=it;FZ.sel=-1;FZ.hint=L('Toca un círculo o las flechas para ver cada parada','Tap a circle or the arrows to see each stop');
-    chips=`${o.vehiculo&&t?tarjeta40(t,en,true):''}<div class="rail40"><div class="fm-dots"  style="--n:${it.length}"><em></em>${it.map((x,k)=>`<button class="fmd ${x.c}" style="--colorRuta:${tono48(k,it.length-1)}" data-fz="${k}" aria-label="${x.n}"><i>${x.i}</i></button>`).join('')}</div>
+    chips=`${o.vehiculo&&t?tarjeta40(t,en,true):''}<div class="rail40"><div class="fm-dots"  style="--n:${it.length};--avance:${100*(o.prog||0)/(it.length-1)}%"><em></em>${it.map((x,k)=>`<button class="fmd ${x.c}" style="--colorRuta:${tono48(k,it.length-1)}" data-fz="${k}" aria-label="${x.n}"><i>${x.i}</i></button>`).join('')}</div>
      </div><div class="fm-card"><button class="fm-ar" data-fzs="-1" aria-label="${L('Anterior','Previous')}">‹</button><div class="fm-cc" id="fmcc"><small>${FZ.hint}</small></div><button class="fm-ar" data-fzs="1" aria-label="${L('Siguiente','Next')}">›</button></div>`}
   const sendero=R?.ids?.includes('jd')||o.lugares;
-  el.innerHTML=`<div class="fm-stage"><div class="fm-map" id="fmmap">${RT.mapa(Object.assign({},o,{full:true,deco:true,arrows:true,view:FZ.v}))}</div></div>
+  el.innerHTML=`<div class="fm-stage"><div class="escala47" aria-hidden="true"></div><div class="fm-map" id="fmmap">${RT.mapa(Object.assign({},o,{full:true,deco:true,arrows:true,view:FZ.v}))}</div></div>
    <section class="fm-bot" aria-label="${L('Controles del mapa','Map controls')}">
     <div class="fm-ctl">${rosa41(en)}<button data-z="+" aria-label="${L('Acercar','Zoom in')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-z="-" aria-label="${L('Alejar','Zoom out')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="isla" data-z="0" aria-label="${L('Toda la isla','Show entire island')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>${o.vehiculo&&isLive(t)?'<button type="button" class="seguirRuta" data-a="centrar40" aria-pressed="false">'+textoSeguir(en)+'</button>':''}</div>
     <button type="button" class="fm-tip" data-z="x">${L('Toca el mapa para cerrar','Tap the map to close')}</button>
     <div class="fm-info47">
       <div class="fm-tt"><b>${tt}</b><small>${sub}</small></div>
-      <div class="escala47" aria-hidden="true"></div>
+
     </div>
     ${chips}
-    <div class="credito47">${sendero?L('– – Jade · trazo aproximado','– – Jade · approximate trail'):''}<span>© OpenStreetMap</span></div>
+    <div class="credito47">${sendero?L('Jade · trazo aproximado','Jade · approximate trail'):''}<span>© OpenStreetMap</span></div>
    </section>`;
   el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',tt);
   el.style.display='flex';el.querySelector('.fm-tip')?.focus({preventScroll:true});document.documentElement.classList.add('fmopen');fzEv();cmSync(el);norte41.orientar();escala47();if(o.vehiculo)relojRuta(document);syncHist()}
@@ -304,12 +305,12 @@ function fzUnit(){const m=document.getElementById('fmmap'),r=m.getBoundingClient
 function fzPt(x,y){const{r,u,ox,oy}=fzUnit(),v=FZ.v;const [dx,dy]=norte41.vector((x-r.left-ox)*u-v[2]/2,(y-r.top-oy)*u-v[3]/2);return[v[0]+v[2]/2+dx,v[1]+v[3]/2+dy]}
 function fzEv(){const m=document.getElementById('fmmap');if(!m)return;
   const sesion=FZ;
-  let last=null,inicio=null,prevTap=null;
+  let last=null,inicio=null,prevTap=null,giro=0,rotando=false;
   function cancelar(){clearTimeout(sesion.cierre);prevTap=null}
   function pellizco(){
     if(sesion.pts.size!==2)return null;
     const [a,b]=sesion.pts.values();
-    return {d:Math.hypot(a[0]-b[0],a[1]-b[1]),c:[(a[0]+b[0])/2,(a[1]+b[1])/2]}
+    return {ang:Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,d:Math.hypot(a[0]-b[0],a[1]-b[1]),c:[(a[0]+b[0])/2,(a[1]+b[1])/2]}
   }
   function tocar(e,pin){
     if(pin){cancelar();if(pin.classList?.contains('movil40')){info40();return}if(pin.hasAttribute('data-parada')&&FZ.it)fzSel(+pin.dataset.parada);return}
@@ -323,24 +324,26 @@ function fzEv(){const m=document.getElementById('fmmap');if(!m)return;
   m.addEventListener('pointerdown',e=>{if(FZ!==sesion||e.button!==0)return;
     clearTimeout(sesion.cierre);
     inicio=FZ.pts.size?null:{x:e.clientX,y:e.clientY,t:Date.now(),pin:e.target.closest('[data-parada],.cm-pines,.cm-car')};
-    if(!inicio)cancelar();
+    if(!inicio){cancelar();giro=0;rotando=false}
     m.setPointerCapture(e.pointerId);FZ.pts.set(e.pointerId,[e.clientX,e.clientY]);last=pellizco()});
   m.addEventListener('pointermove',e=>{if(FZ!==sesion||!FZ.pts.has(e.pointerId))return;
     if(inicio){
       if(Math.hypot(e.clientX-inicio.x,e.clientY-inicio.y)<8)return;
       inicio=null;cancelar()
     }
-    if(FZ.seguir){FZ.seguir=false;norte41.orientar()}const prev=FZ.pts.get(e.pointerId);FZ.pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(FZ.seguir){FZ.manual=FZ.rumbo41||0;FZ.seguir=false;norte41.orientar()}const prev=FZ.pts.get(e.pointerId);FZ.pts.set(e.pointerId,[e.clientX,e.clientY]);
     if(FZ.pts.size===1){const{u}=fzUnit(),v=FZ.v;const [dx,dy]=norte41.vector(e.clientX-prev[0],e.clientY-prev[1]);fzSet([v[0]-dx*u,v[1]-dy*u,v[2],v[3]])}
     else if(FZ.pts.size===2){
-      const {d,c}=pellizco();
+      const {d,c,ang}=pellizco();
       if(last&&d>0&&last.d>0){
         const v=FZ.v,p=fzPt(...last.c),u=fzUnit().u;
         const factor=Math.min(FZ.v0[2],Math.max(FZ.v0[2]/7,v[2]*last.d/d))/v[2];
-        const [dx,dy]=norte41.vector(c[0]-last.c[0],c[1]-last.c[1]);
+        giro+=(ang-last.ang+540)%360-180;
+        if(d>22&&(rotando||Math.abs(giro)>3)){rotando=true;norte41.girar(giro);giro=0}
+        const destino=fzPt(...c),dx=(destino[0]-p[0])/u,dy=(destino[1]-p[1])/u;
         fzSet([p[0]-(p[0]-v[0]+dx*u)*factor,p[1]-(p[1]-v[1]+dy*u)*factor,v[2]*factor,v[3]*factor])
       }
-      last={d,c}}});
+      last={d,c,ang}}});
   const up=e=>{
     if(FZ!==sesion||!FZ.pts.delete(e.pointerId))return;
     last=pellizco();

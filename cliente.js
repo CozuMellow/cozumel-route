@@ -24,7 +24,7 @@ function cmCabecera(en,tabs=true,pagina=clPage){
     ${tabs?`<nav>${nav.map((n,i)=>`<button data-a="clp" data-i="${i}" ${i!==pagina?'':'aria-current="page"'}>${icon(['home','route','chat'][i])}${n}${i===2&&unread?'<em class="badgeCM">'+unread+'</em>':''}</button>`).join('')}</nav>`:''}
   </div>`;
 }
-function cmGuia(en,fondo='faro'){
+function cmGuia(en,fondo='golondrina'){
  return `<a class="cm-sky cm-local guia39 ${fondo}" target="_blank" rel="noopener" href="${GUIA}">
  <small>100% ${en?'FREE':'GRATIS'}</small><strong>${en?'Live the island like a local':'Vive la isla como un local'}</strong>
  <p>${en?'Beaches, food, ferry and weather.':'Playas, comida, ferry y clima.'}<br>${en?'No ads or sign-up.':'Sin anuncios y sin registro.'}</p>
