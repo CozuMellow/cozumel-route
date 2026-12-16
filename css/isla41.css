@@ -107,6 +107,9 @@
 .rosa41 span i{position:absolute;left:17px;top:15px;margin:0;width:14px;height:27px;background:conic-gradient(#ff7761 25%,#ecd9ac 25% 50%,#fff9df 50% 75%,#d1443e 75%);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .rosa41 span:after{content:"";position:absolute;left:22px;top:26.5px;width:4px;height:4px;background:#193847;border-radius:50%}
 .mundo41 .rumbo47{animation:none}
+.pendiente29 .rumbo47{fill:#101b46;stroke:#fff}
+.activo41 .rumbo47{fill:#f5ff00;stroke:#101b46}
+.completo29 .rumbo47{fill:#c0c6cf;stroke:#303749}
 .rumbo47>g{offset-path:var(--via47);offset-anchor:0 0;animation:avance47 var(--dur47) linear infinite}
 @keyframes avance47{from{offset-distance:0%}to{offset-distance:100%}}
 .cm-paused .rumbo47>g{animation-play-state:paused}

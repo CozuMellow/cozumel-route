@@ -328,12 +328,16 @@ const RT=(()=>{
     </defs><rect x="-1400" y="-1400" width="3200" height="3200" fill="#03345e"/><rect x="-1400" y="-1400" width="3200" height="3200" opacity=".36" fill="url(#agua${id})"/>
     <g transform="translate(-5 15)" mask="url(#marX${id})"><use href="#isla${id}" mask="url(#marY${id})"/></g>`
   }
+  function estadoFlecha29(i,pg){
+    if(pg==null||!Number.isFinite(pg))return 'pendiente29';
+    return i<Math.floor(pg)?'completo29':i===Math.floor(pg)?'activo41':'pendiente29'
+  }
   function flechas47(path,k){
     let largo=0;
     for(let i=1;i<path.length;i++)largo+=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);
     if(largo<5*k)return '';
     const n=Math.min(64,Math.max(1,Math.round(largo/(19*k)))),dur=largo/(8*k);
-    return `<g class="cm-flow rumbo47" pointer-events="none" fill="white" stroke="#331a50" stroke-width=".44" style="--dur47:${dur}s;--via47:path('M${pl(path)}')">${Array.from({length:n},(_,j)=>`<g style="animation-delay:-${dur*(j+.5)/n}s"><path transform="scale(${k})" d="M-2 -1.6L.1 -1.6L2 0 .1 1.6H-2L-.2 0Z"/></g>`).join('')}</g>`
+    return `<g class="cm-flow rumbo47" pointer-events="none" fill="#101b46" stroke="#ffffff" paint-order="stroke fill" stroke-width=".44" style="--dur47:${dur}s;--via47:path('M${pl(path)}')">${Array.from({length:n},(_,j)=>`<g style="animation-delay:-${dur*(j+.5)/n}s"><path transform="scale(${k})" d="M-2 -1.6L.1 -1.6L2 0 .1 1.6H-2L-.2 0Z"/></g>`).join('')}</g>`
   }
   /* el mapa: o = {R:ruta, prog:0..legs (null = sin avance), view, deco, arrows, extra:[svg], lw, r, mk} */
   function advance(box,R,pg,real){
@@ -343,7 +347,10 @@ const RT=(()=>{
     const entry=MREG[svg.dataset.mid];
     if(entry)entry.prog=pg;
     if(box.id==='fmmap')document.querySelector('#fullmap .fm-dots')?.style.setProperty('--avance',100*pg/R.legs.length+'%');
-    svg.querySelectorAll('[data-leg41]').forEach(el=>el.classList.toggle('activo41',+el.dataset.leg41===Math.floor(pg)));
+    svg.querySelectorAll('[data-leg41]').forEach(el=>{
+      const estado=estadoFlecha29(+el.dataset.leg41,pg);
+      if(el.getAttribute('class')!==estado)el.setAttribute('class',estado)
+    });
     svg.querySelectorAll('.cm-leg').forEach((el,i)=>{
       const offset=String(1-Math.min(1,Math.max(0,pg-i)));
       if(el.style.strokeDashoffset!==offset)el.style.strokeDashoffset=offset;
@@ -400,7 +407,7 @@ const RT=(()=>{
         const path=total.slice(from,to);
         if(path.length<2){g+='<g data-leg41="'+i+'"><path class="cm-leg" fill="none"/></g>';return}
         const t=Math.max(0,Math.min(1,prog-i)),p=pl(path);
-        g+=`<g data-leg41="${i}" class="${o.live&&Math.floor(prog)===i?'activo41':''}">${degradado48(path,i,caminos.length,lw)}`;
+        g+=`<g data-leg41="${i}" class="${estadoFlecha29(i,o.prog)}">${degradado48(path,i,caminos.length,lw)}`;
         if(o.prog!=null)g+=`<polyline class="cm-leg" pathLength="1" stroke-dasharray="1 1" style="stroke-dashoffset:${1-t}" points="${p}" fill="none" stroke="#ffffff" opacity=".28" stroke-width="${lw}" stroke-linejoin="round"/>`;
         if(o.arrows||o.full||o.flow!==false)g+=flechas47(path,k);
         g+='</g>'
