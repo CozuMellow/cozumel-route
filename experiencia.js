@@ -112,9 +112,38 @@ function listaPlantillas(){
  <div class="card">${plantillas().map((p,i)=>`<button class="cm-pref" data-a="editarRapida" data-i="${i}"><i>${esc(p.icon)}</i><span>${esc(p.n)}<small>${esc(p.es)}</small></span>›</button>`).join('')}</div></section>`
 }
 function rapidList(){const cfg=S.datos??={};return cfg.respuestas??=plantillaBase()}
+function elegirRapida43(){
+ const t=sel(),lang=tempCM[t.id]||t.lang||'en';
+ const opciones=plantillas().map((p,i)=>{
+  if(externo(t)&&/cafe|café|coffee/i.test(p.n+p.es+p.en))return '';
+  return `<button type="button" data-plantilla="${i}"><span aria-hidden="true">${esc(p.icon)}</span>${esc(p.n)}</button>`
+ }).join('');
+ const dlg=modalCM('Respuestas rápidas · '+lang.toUpperCase(),`<div class="respuestas43">${opciones}<button type="button" data-plantilla="nueva"><span>＋</span>Nueva</button></div>`);
+ dlg.classList.add('selector43');
+ dlg.addEventListener('click',e=>{
+  const b=e.target.closest('[data-plantilla]');if(!b)return;
+  const i=b.dataset.plantilla;dlg.close();
+  if(sheet!=='chat'||sel()?.id!==t.id)return;
+  if(i==='nueva')A.editarRapida({});
+  else A.rapid({i})
+ });
+ return false
+}
+function elegirVigencia43(t){
+ const actual=t.hasta?'fecha':t.dura||'1';
+ const filas=[...DURA,['fecha','Fecha personalizada']].map(([k,n])=>
+   `<label><input type="radio" name="dur" value="${k}" ${actual===k?'checked':''}>${esc(n)}</label>`).join('');
+ const dlg=modalCM('Vigencia de la liga','<div class="plazos43">'+filas+'</div>'+fld('hasta','Fecha de vencimiento en Cozumel',t.hasta||t.date||today(),'date'),v=>{
+   if(v.dur==='fecha'&&!v.hasta)return 'Selecciona una fecha';
+   t.hasta=v.dur==='fecha'?v.hasta:'';t.dura=v.dur==='fecha'?'1':v.dur
+ });
+ const fecha=dlg.querySelector('[name=hasta]');
+ function mostrar(){fecha.closest('label').hidden=fecha.disabled=dlg.querySelector('[name=dur]:checked').value!=='fecha'}
+ dlg.addEventListener('change',mostrar);mostrar();return false
+}
 function chatCM(t,admin,en=false){
  const lang=tempCM[t.id]||t.lang||'en',key=(admin?'f':'c')+t.id;
- const quick=admin?`<div class="cm-quick">${btnCM('chatLang',lang.toUpperCase(),'','chip on')}${plantillas().map((p,i)=>externo(t)&&/cafe|café|coffee/i.test(p.n+p.es+p.en)?'':btnCM('rapid',esc(p.icon+' '+p.n),'data-i="'+i+'"')).join('')}${btnCM('editarRapida','＋')}</div>`:'';
+ const quick=admin?`<div class="barraRapida43">${btnCM('chatLang',lang.toUpperCase(),'aria-label="Cambiar idioma de las respuestas"','chip on')}${btnCM('rapidas43','Respuestas rápidas','aria-haspopup="dialog"')}${btnCM('editarRapida','＋','aria-label="Nueva respuesta"')}</div>`:'';
  const hi=admin?'':`<div class="msg hola">${en?'Hi':'¡Hola'}, ${esc(first(t))}! 👋 ${gracias(t,en)} ${externo(t)?esc(saludo38(t,en)):""} ${en?'How can I help?':'¿Cómo te puedo ayudar?'}</div>`;
  return `<div class="chatbox cm-talk"><div class="hilo">${hi}${thread(t,admin?'f':'c',en)}</div>${quick}
  <div class="cm-write"><textarea id="say" rows="1" data-chatkey="${esc(key)}" maxlength="1000" placeholder="${en?'Type a message…':'Escribe un mensaje…'}">${esc(draftChat[key]||'')}</textarea>${btnCM('say','➤',`aria-label="${en?'Send':'Enviar'}" data-de="${admin?'f':'c'}"`,'chip on')}</div></div>`
@@ -227,7 +256,7 @@ function postCM(t){
 }
 function vigencia(t){
  const v=venceDe(t);
- return `<div class="card">${ligasCM.ficha(t)}<b>${closedCM(t)?'Liga cerrada':v?'Vigente hasta '+new Date(v-1).toLocaleString('es-MX',{timeZone:'America/Cancun'}):'Sin límite'}</b>${btnCM('plazo','Cambiar vigencia','data-id="'+t.id+'"')}</div>`
+ return `<div class="card vigencia43">${ligasCM.ficha(t)}<b>${closedCM(t)?'Liga cerrada':v?'Vigente hasta '+new Date(v-1).toLocaleString('es-MX',{timeZone:'America/Cancun',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'Sin límite'}</b>${btnCM('plazo','Cambiar vigencia','data-id="'+t.id+'"')}</div>`
 }
 function registrarEntrega(t){
  if(!t.run){t.estado='confirmado';t.etapa=Math.max(2,t.etapa||0);(t.chk??={}).conf??=Date.now()}
@@ -263,6 +292,7 @@ Object.assign(A,{
  sugerir:d=>{const target=sheet==='paradas'?sel():draft;if(!target)return false;V.extras=true;const ids=new Set(target.sugeridas||[]);if(ids.has(d.id))ids.delete(d.id);else if(cabeCM(target,CAT[d.id]))ids.add(d.id);target.sugeridas=[...ids]},
 
  fotoCM:()=>{draft.fotos=!draft.fotos},divCM:d=>draft.divisa=d.m,porCM:()=>{draft.porPersona=!draft.porPersona},
+ rapidas43:elegirRapida43,
  chatLang:()=>{const t=sel();tempCM[t.id]=(tempCM[t.id]||t.lang)==='en'?'es':'en'},
  rapid:d=>{const t=sel(),x=document.querySelector('#say'),s=personaliza(t,plantillas()[+d.i],tempCM[t.id]||t.lang||'en');
  if(x.value.length+s.length+Number(!!x.value)>1000){toast('El mensaje excede 1000 caracteres');return false}
@@ -284,8 +314,7 @@ Object.assign(A,{
  autoReview:()=>{const t=sel();t.autoReview=!t.autoReview},
  galleryAdmin:d=>{carpeta41(tour(d.id));return false},
  photoMsg:d=>{const t=tour(d.id);if(endOfDay(t.galeria.hasta)>Date.now())open('https://wa.me/?text='+encodeURIComponent(personaliza(t,plantillaBase().at(-1),t.lang||'en')),'_blank','noopener');return false},
- plazo:d=>{const t=tour(d.id);modalCM('Vigencia',selCM('dur','Desde el día del tour',[...DURA,['fecha','Fecha personalizada']],t.hasta?'fecha':t.dura||'1')+fld('hasta','Fecha personalizada (hora de Cozumel)',t.hasta||today(),'date'),v=>{
- if(v.dur==='fecha'&&!v.hasta)return 'Selecciona una fecha';t.hasta=v.dur==='fecha'?v.hasta:'';t.dura=v.dur==='fecha'?'1':v.dur});return false},
+ plazo:d=>elegirVigencia43(tour(d.id)),
  finLiga:d=>{const t=tour(d.id);if(confirm(t.cerrada?'¿Reactivar la liga?':'¿Cerrar el acceso al tour y al chat?')){t.cerrada=!t.cerrada;(t.chk??={}).liga=t.cerrada?Date.now():0}},
  marca:d=>{const t=tour(d.id),m=t.tareas??={};m[d.k]=m[d.k]?0:Date.now()},
  cobrar:d=>{const t=tour(d.id);if(confirm('¿Recibiste '+money(restoCM(t),divCM(t))+'?')){t.cierre[divCM(t)==='MXN'?'saldoM':'saldoU']=adeudo(t);(t.tareas??={}).efectivo=0;t.cobro=Date.now()}},

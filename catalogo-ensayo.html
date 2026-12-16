@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>CozuMellow · Copiar lugares</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#3a1047,#120521 70%);min-height:100svh;color:#fff;font:16px/1.5 system-ui;padding:24px 16px}main{max-width:440px;margin:6vh auto}small{color:#70f8e6;letter-spacing:2px;font-weight:bold}h1{font-size:30px;line-height:1.15}p{color:#e5d9ee}section{border:1px solid #995292;border-radius:20px;padding:18px;background:#230d36}button{display:block;color:#102437;background:#56f6de;font:700 16px system-ui;padding:14px 10px;border:0;border-radius:16px;width:100%;margin:12px 0 0}button[hidden]{display:none}button:disabled{opacity:.55}#archivo{background:#482052;color:white;border:1px solid #b572ba}output{display:block;color:#ffdf91}a{color:#6effed}
+</style></head>
+<body><main><small>COZUMELLOW · SOLO LECTURA</small><h1>Copiar mis lugares al ensayo</h1>
+<p>Incluye fotos, encuadres, íconos, textos, tiempos y ubicaciones. Tu catálogo original queda intacto. Los tours y los datos de clientes se quedan fuera.</p>
+<section><output id="estado" role="status">Comprobando tu sesión…</output>
+<button hidden id="acceso">Entrar con Google</button>
+<button hidden id="copiar">Copiar al ensayo privado</button>
+<button hidden id="archivo">Descargar respaldo de lugares</button></section>
+<p id="nota">Abre esta página desde Lugares en el ensayo para hacer la copia directa. También puedes descargar un respaldo privado y abrirlo en el ensayo.</p>
+<a href="https://cozumellow-pruebas.beefystork5.chatgpt.site/?lugares" rel="noopener" target="_blank">Abrir ensayo privado</a>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id),estado=$('estado'),acceso=$('acceso'),copiar=$('copiar'),archivo=$('archivo');
+const ensayo='https://cozumellow-pruebas.beefystork5.chatgpt.site';
+const nonce=location.hash.slice(1);
+let enlazado=false,listo=false,ocupado=false,cache=new Map(),existentes=new Set();
+function controles(){
+ copiar.hidden=!listo||!enlazado;archivo.hidden=!listo;
+ copiar.disabled=archivo.disabled=ocupado
+}
+function enviar(tipo,datos={}){
+ if(window.opener&&!window.opener.closed)window.opener.postMessage({tipo,nonce,...datos},ensayo)
+}
+addEventListener('message',e=>{
+ if(e.origin!==ensayo||!window.opener||e.source!==window.opener||e.data?.nonce!==nonce)return;
+ if(e.data.tipo==='listo10'){
+  enlazado=true;existentes=new Set(e.data.ids||[]);controles();
+  $('nota').textContent='La copia se guardará en este navegador. Puedes restaurar el catálogo anterior desde el ensayo.'
+ }
+ if(e.data.tipo==='recibido10'){estado.textContent='Copia guardada en ensayo. Ya puedes volver a la otra ventana.';window.close()}
+ if(e.data.tipo==='fallo10')estado.textContent='No se actualizó el ensayo. Revisa la otra ventana.'
+});
+if(/^[a-f0-9-]{36}$/.test(nonce))enviar('hola10');
+try{
+ const [{initializeApp},{getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged},{getFirestore,doc,getDocFromServer},{firebaseConfig,OWNER_UID}]=await Promise.all([
+  import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+  import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
+  import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'),
+  import('./config.js?v=19f27de')]);
+ const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+ const propietario=()=>!!OWNER_UID&&auth.currentUser?.uid===OWNER_UID;
+ onAuthStateChanged(auth,u=>{
+  listo=propietario();acceso.hidden=listo;controles();
+  if(!listo)cache.clear();
+  estado.textContent=listo?'Tu cuenta de propietario está lista.':u?'Esta cuenta no administra los lugares. Usa la cuenta de propietario.':'Entra con la cuenta que usas para administrar tus tours.'
+ });
+ acceso.onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch{estado.textContent='No se pudo abrir Google. Abre esta página en tu navegador habitual y vuelve a intentarlo.'}};
+ async function obtener(descargar){
+  if(ocupado||!propietario())return;
+  ocupado=true;controles();
+  try{
+   estado.textContent='Leyendo tus lugares…';
+   const items=(await getDocFromServer(doc(db,'ajustes','lugares'))).data()?.items;
+   if(!Array.isArray(items)||!items.length)throw Error();
+   const campos=['id','n','en','d','de','tp','tpe','e','m','sug','f','g','marco47','ranchoCoord1'];
+   const lugares=items.map(c=>Object.fromEntries(campos.filter(k=>Object.hasOwn(c,k)).map(k=>[k,c[k]])));
+   const ids=[...new Set(lugares.filter(c=>/^fs:[\w-]+$/.test(c.f)).map(c=>c.f.slice(3)))],fotos={};
+   for(const [i,id] of ids.entries()){
+    if(!descargar&&existentes.has(id))continue;
+    estado.textContent='Revisando foto '+(i+1)+' de '+ids.length+'…';
+    if(!cache.has(id)){
+     const foto=(await getDocFromServer(doc(db,'fotos',id))).data()?.d;
+     if(!foto)throw Error();cache.set(id,foto)
+    }
+    fotos[id]=cache.get(id)
+   }
+   if(!propietario())throw Error();
+   const paquete={formato:'cozumellow-lugares-1',lugares,fotos};
+   if(descargar){
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(paquete)],{type:'application/json'}));
+    a.download='CozuMellow-lugares-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    estado.textContent='Respaldo listo. En ensayo abre Lugares y elige «Abrir respaldo».'
+   }else{
+    estado.textContent='Esperando confirmación del ensayo. Si no llega, descarga el respaldo.';
+    enviar('catalogo10',{paquete})
+   }
+  }catch{estado.textContent='No se pudo completar la lectura. Revisa la conexión y tu sesión. No se sustituyó el catálogo.'}
+  finally{ocupado=false;controles()}
+ }
+ copiar.onclick=()=>obtener(false);archivo.onclick=()=>obtener(true)
+}catch{estado.textContent='No se pudo conectar con Firebase. Comprueba tu conexión y vuelve a abrir la página.'}
+</script></body></html>

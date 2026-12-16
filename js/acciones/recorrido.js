@@ -7,9 +7,9 @@ const accionesRecorrido = {
   setmin:()=>{const n=Math.round(num(document.querySelector('#mins').value));if(n<1||n>600){toast('Escribe los minutos (1 a 600)');return false}ponMin(sel(),paradaDe(sel()),n)},
   ped:d=>{const t=sel();if(d.ok==='1'&&!sugeridas(t).some(x=>x.id===d.id)){toast('Ya no cabe en el tour');return false}t.sugeridas=(t.sugeridas||[]).filter(id=>id!==d.id);API.delPedido(t.clave+'_'+d.id).catch(()=>{});t.pedidos=t.pedidos.filter(x=>x!==d.id);if(d.ok==='1')addStop(t,d.id)},
   add:d=>addStop(sel(),d.id),
-  del:d=>{const t=sel();if(!confirm("¿Quitar "+t.stops[+d.i].n+" de este tour?"))return false;t.stops.splice(+d.i,1);RT.ordena(t)},
-  up:d=>{const t=sel(),s=t.stops,i=+d.i;if(i){[s[i-1],s[i]]=[s[i],s[i-1]];t.man=true}},
-  dn:d=>{const t=sel(),s=t.stops,i=+d.i;if(i<s.length-1){[s[i+1],s[i]]=[s[i],s[i+1]];t.man=true}},
+  del:d=>editarParada(sel(),+d.i,0),
+  up:d=>editarParada(sel(),+d.i,-1),
+  dn:d=>editarParada(sel(),+d.i,1),
   regreso:d=>{
     if(d.origen==='draft'){
       if(!draft||draft.run||draft.estado==='terminado')return false;
@@ -49,6 +49,34 @@ const accionesRecorrido = {
   tmin:d=>{const t=sel(),i=+d.i,s=t.run&&t.run.segs.filter(s=>s.k==='s')[i],v=(s?s.lim:+t.stops[i].m||DUR)+ +d.n;if(v<5)return false;ponMin(t,i,v)},
 };
 
-function addStop(t,id){if(t.stops.some(s=>s.id===id))return;const s={id,n:CAT[id].n,m:+CAT[id].m||DUR};t.stops.push(s);if(!isLive(t))RT.ordena(t);
-  if(isLive(t)){const r=t.run,back=r.segs[r.segs.length-1],add=segsOf(Object.assign({},t,{stops:[s]})).slice(0,2);add.forEach(x=>x.lim=x.k==='s'?x.plan||DUR:x.plan);
-    if(r.cur===r.segs.length-1){ /* ya de regreso */ Object.assign(add[0],{s:Date.now()});back.e=Date.now();r.segs.push(...add,Object.assign({},back,{s:0,e:0,p:0}));r.cur++}else r.segs.splice(r.segs.length-1,0,...add)}}
+// Una visita que ya comenzó queda en la bitácora. El destino de un manejo sí puede cambiar.
+function primeraEditable(t){
+ if(t.run?.end||['terminado','cancelado'].includes(t.estado))return t.stops.length;
+ return t.run?t.run.segs.slice(0,t.run.cur+1).filter(x=>x.k==='s').length:0
+}
+function editarParada(t,i,paso){
+ const inicio=primeraEditable(t),j=i+paso,n=t.stops.length;
+ if(!Number.isInteger(i)||i<inicio||j<inicio||i>=n||j>=n)return false;
+ if(!paso&&!confirm('¿Quitar '+t.stops[i].n+' de este tour?'))return false;
+ const stops=t.stops.slice();
+ if(paso)[stops[i],stops[j]]=[stops[j],stops[i]];
+ else stops.splice(i,1);
+ const plan={...t,stops,man:true,vueltaCompleta:RT.vueltaCompleta(t)};
+ if(isLive(t)){
+   const r=t.run,c=curSeg(t),andar=c.k==='d';
+   const pendientes=segsOf(plan).slice(inicio*2);
+   if(!stops.length)pendientes.push({k:'d',last:1,n:backLabel(t),en:backLabel(t,true),plan:+t.drive||0});
+   for(const x of pendientes)x.lim=x.k==='s'?x.plan||DUR:x.plan;
+   // Preserva inicio, pausas y duración consumida aunque cambie el siguiente destino.
+   if(andar){
+     const actual=pendientes[0];
+     for(const k of ['s','p','pausedAt'])if(c[k]!=null)actual[k]=c[k];
+     if(c.to===actual.to&&c.n===actual.n)actual.lim=c.lim
+   }
+   r.segs.splice(r.cur+(andar?0:1),Infinity,...pendientes)
+ }
+ t.vueltaCompleta=plan.vueltaCompleta;t.man=true;t.stops=stops
+}
+function addStop(t,id){if(t.run?.end||['terminado','cancelado'].includes(t.estado)||t.stops.some(s=>s.id===id))return;const s={id,n:CAT[id].n,m:+CAT[id].m||DUR};t.stops.push(s);if(!isLive(t))RT.ordena(t);
+  if(isLive(t)){const r=t.run,back=r.segs[r.segs.length-1],add=segsOf(t).slice(-3,-1);add.forEach(x=>x.lim=x.k==='s'?x.plan||DUR:x.plan);
+    if(r.cur===r.segs.length-1){ /* ya de regreso */ Object.assign(add[0],{s:Date.now()});back.e=Date.now();r.segs.push(...add,Object.assign({},back,{s:0,e:0,p:0}));r.cur++}else r.segs.splice(r.segs.length-1,0,...add);const fin=r.segs.at(-1);fin.lim=fin.plan=legMin(t,t.stops.length)}}

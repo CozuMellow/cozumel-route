@@ -26,13 +26,13 @@ function sheetHTML(){
    <div class="two"><button class="btn ghost" data-a="dun" data-n="">Sin asignar</button><button class="btn" data-a="close">LISTO</button></div></div>`}
   const t=sel();let h='',title='';
   if(sheet==='referido'&&isJ(t)){title='Referido';h=contenidoReferido34(t)}
-  if(sheet==='paradas'){title='Paradas';const RR=RT.ruta(t),live=isLive(t),n=t.stops.length,sm=startMin(t);
+  if(sheet==='paradas'){title='Paradas';const RR=RT.ruta(t),live=isLive(t),inicio=primeraEditable(t),n=t.stops.length,sm=startMin(t);
     const reg=n?`<div class="li"><div class="ic">🏁</div><div class="gr">${esc(backLabel(t))}<small>🚙 ${RR.ok?f1(RR.legs[n].km)+' km · ':''}${legMin(t,n)} min${sm!=null?' · ≈ '+fromMin(sm+planMin(t)):''}</small></div><div class="val"></div></div>`:'';
     h=pedidosCM(t)+barra(t,'sel')+opcionesExtra(t)+(live?'':`<div class="chips mid"><button class="chip ${t.rt&&!t.rev?'on':''}" data-a="rev" data-r="0">↻ Ruta normal</button><button class="chip ${t.rt&&t.rev?'on':''}" data-a="rev" data-r="1">↺ Al revés</button></div>`)
       +(RR.ok?`<div class="mapc mapaParadas33">${rosa41(false)}${RT.mapa({R:RR,editor33:true,prog:progDe(t,RR),live:!!t.run,arrows:true,deco:true})}</div>`:t.rt&&n?`<p class="m">Algún lugar no tiene ubicación: en Mis lugares dale “Estoy aquí” o pega una liga de Maps para verlo en el mapa.</p>`:'')
-      +t.stops.map((s,i)=>row(ce(s.id)||'📌',`${RR.ok?(i+1)+'. ':''}${esc(s.n)}<small>🕒 ${hm(+s.m||0)} · 🚙 ${RR.ok?f1(RR.legs[i].km)+' km · '+RR.legs[i].min:legMin(t,i)} min de manejo</small>`,`${live?'':`${cmStopControls(i,n)}`}`)).join('')+reg+(RR.ok&&!live&&!t.run&&t.estado!=='terminado'?opcionesRegreso(t):'')
-      +(live?'<p class="m">Puedes agregar paradas; se ponen al final.</p>':t.stops.length>1?'<p class="m">Se acomodan solas según tu vuelta. Si mueves una con ↑↓, se respeta.</p>':'')+`<p class="m">Toca para agregar</p><div class="sqs">${opcionesCM(t).map(c=>cuadro(c,false,`data-a="add" data-id="${c.id}"`)).join('')}</div>`}
-  if(sheet==='encuentro'){title='Encuentro';h=`<label>Hora${btnHora('enc',startMin(t)!=null?fromMin(startMin(t)):'')}</label>${encSel(t,'e')}${indCampo(t,'e')}${duraCampo(t,'e')}${barcoCampo(t,'e')}<button class="btn" data-a="close">LISTO</button>`}
+      +t.stops.map((s,i)=>row(ce(s.id)||'📌',`${RR.ok?(i+1)+'. ':''}${esc(s.n)}<small>🕒 ${hm(+s.m||0)} · 🚙 ${RR.ok?f1(RR.legs[i].km)+' km · '+RR.legs[i].min:legMin(t,i)} min de manejo</small>`,i<inicio?'<small>'+(live&&curSeg(t).k==='s'&&i===inicio-1?'En curso':'Registrada')+'</small>':cmStopControls(i,n,inicio))).join('')+reg+(RR.ok&&!live&&!t.run&&t.estado!=='terminado'?opcionesRegreso(t):'')
+      +(t.run?.end||['terminado','cancelado'].includes(t.estado)?'':(live?'<p class="m">Puedes mover o quitar las paradas pendientes. El regreso queda al final.</p>':t.stops.length>1?'<p class="m">Se acomodan solas según tu vuelta. Si mueves una con ↑↓, se respeta.</p>':'')+`<p class="m">Toca para agregar</p><div class="sqs">${opcionesCM(t).map(c=>cuadro(c,false,`data-a="add" data-id="${c.id}"`)).join('')}</div>`)}
+  if(sheet==='encuentro'){title='Encuentro';h=`<label>Hora${btnHora('enc',startMin(t)!=null?fromMin(startMin(t)):'')}</label>${encSel(t,'e')}${indCampo(t,'e')}${barcoCampo(t,'e')}<button class="btn" data-a="close">LISTO</button>`}
   if(sheet==='chat')return `<section class="cm-adminchat"><div class="top"><button class="chip" data-a="close">‹ Volver</button><span>${esc(t.client)}</span>${ayudaCM.info('chat')}</div>${chatCM(t,true)}</section>`;
   if(sheet==='check'){title=esc(t.client||'Sin nombre');h=ligasCM.ficha(t)+`<div class="chips mid tres">${['☑️ Checklist','⏱ Tiempos','ℹ️ Info'].map((l,i)=>`<button class="chip ${ckT===i?'on':''}" data-a="ckt" data-i="${i}">${l}</button>`).join('')}</div>`+[checkHTML,tiemposCtl,infoTour][ckT](t)}
   if(sheet==='dinero'){title='Dinero';h=finanzasCM(t)}
@@ -43,4 +43,3 @@ function sheetHTML(){
   const temaAyuda={liga:'ligas',check:'tiempo',paradas:'ruta',encuentro:'ruta',dinero:'dinero',referido:'equipo',avisar:'chat'}[sheet];
   return `<div class="shade" data-a="close"></div><div class="sheet"><div class="top"><span>${title}</span>${temaAyuda?ayudaCM.info(temaAyuda):''}<button class="x" data-a="close" aria-label="Cerrar">✕</button></div>${h}</div>`;
 }
-

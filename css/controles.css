@@ -89,3 +89,34 @@ dialog.cm-crop{
 .ficha .foto47{display:block;width:100%;aspect-ratio:8/5;margin-bottom:12px;border-radius:14px}
 .cm-spot .foto47{display:block;width:100%;height:118px}
 .cm-spot .foto47+div{position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#130323f5);padding-top:34px}
+
+/* Herramientas del guía */
+#app .sheet .li:has(.cm-move){display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px;padding:8px}
+#app .sheet .li:has(.cm-move) .val{display:flex;min-width:0}
+.cm-move{display:flex;align-items:center;gap:3px}
+@media(max-width:360px){
+ #app .sheet .li:has(.cm-move){grid-template-columns:minmax(0,1fr) auto}
+ #app .sheet .li:has(.cm-move) .ic{display:none}
+}
+#app .vigencia43,#app .liga43{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#app .vigencia43 .liga-ayuda{margin:0}
+#app .vigencia43>button,#app .liga43 .btn{margin:0;width:100%;min-height:44px}
+#app .liga43 .link{margin:0;font-size:13px;overflow-wrap:anywhere;user-select:text}
+#app .liga43 .qr43{display:block;justify-self:center;max-width:100%;background:white;border:0;border-radius:15px;padding:0}
+#app .qr43 img{display:block;max-width:100%;margin:0}
+#app .dosLiga43{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#app .dosLiga43 .btn{display:grid;place-items:center;font-size:14px;padding:6px}
+.plazos43{display:grid;gap:7px}
+.cm-box form .plazos43 label{flex-direction:row;align-items:center;min-height:46px;padding:8px 12px;border:1px solid #9653ac;border-radius:14px;color:white;font-size:15px}
+.cm-box .plazos43 input[type=radio]{width:20px;height:20px;min-height:0;flex:none;accent-color:#23f6e1}
+.plazos43 label:has(:checked){background:#123348;border-color:#2cfff2;color:#79fff8}
+.cm-box form label[hidden]{display:none}
+#app .barraRapida43{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;flex:none}
+#app .barraRapida43 button{min-height:44px;padding:6px 10px;font-size:14px}
+.cm-box.selector43{width:min(95vw,520px);padding:0 12px 12px;max-height:90dvh}
+.selector43 .top{flex-wrap:nowrap;font-size:16px}
+.respuestas43{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.respuestas43 button{display:flex;flex-direction:column;gap:6px;justify-content:center;align-items:center;width:100%;aspect-ratio:1;min-width:0;min-height:min-content;padding:6px;border-radius:17px;border:1px solid #a15db9;background:linear-gradient(145deg,#52165e,#240d3e);color:white;font:700 clamp(12px,3.4vw,15px)/1.2 system-ui;white-space:normal;overflow-wrap:anywhere}
+.respuestas43 button span{font-size:25px;line-height:1.2}
+.respuestas43 button:active,.respuestas43 button:focus-visible{background:#133750;border-color:#26f6ea}
+@media(max-width:330px){.respuestas43{grid-template-columns:repeat(2,minmax(0,1fr))}}

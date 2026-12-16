@@ -1,6 +1,6 @@
-function cmStopControls(i,n){
+function cmStopControls(i,n,inicio=0){
   const btn=(a,label,path,disabled)=>`<button type="button" data-a="${a}" data-i="${i}" aria-label="${label} parada ${i+1}" ${disabled?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></button>`;
-  return `<div class="cm-move">${btn('up','Subir','M5 15l7-7 7 7',i===0)}${btn('dn','Bajar','M5 9l7 7 7-7',i===n-1)}${btn('del','Quitar','M6 6l12 12M6 18L18 6')}</div>`;
+  return `<div class="cm-move">${btn('up','Subir','M5 15l7-7 7 7',i===inicio)}${btn('dn','Bajar','M5 9l7 7 7-7',i===n-1)}${btn('del','Quitar','M6 6l12 12M6 18L18 6')}</div>`;
 }
 document.addEventListener('change',e=>{
   if(e.target.id!=='lugfoto'||!e.target.files.length)return;
