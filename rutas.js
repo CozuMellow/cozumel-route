@@ -237,7 +237,23 @@ const RT=(()=>{
       }
       salida.push(trazo.get(p.join(',')) || (esMuelle24(p)||i&&i<path.length-1?dibujo22(p):p))
     });
-    return salida
+    return sendero8(salida,posDe({id:'ced'}),posDe({id:'jd'}),acceso47)
+  }
+  function cedral25(){
+    const pueblo=posDe({id:'ced'}),jade=posDe({id:'jd'});
+    const acceso=pl(sendero8([acceso47,pueblo],pueblo,jade,acceso47));
+    const sendero=pl(sendero8([pueblo,jade],pueblo,jade,acceso47));
+    return `<g data-capa="el-cedral">
+      <g transform="translate(${pueblo.join(' ')}) rotate(7)" stroke="#edd6ae" stroke-width=".36" opacity=".9">
+        <path d="M-2.1 -.3 V-1.65 H1.65 V0 M-2.1 -.3 V1.7 H2.5 M-1 -1.65 V1.7 M.3 -1.65 V1.7 M1.65 0 V1.7 M-2.1 -1 H1.65 M-2.1 .82 H1.65"/>
+      </g>
+      <path d="M${acceso}" stroke="#45351e" stroke-width="1.08" opacity=".48"/>
+      <path d="M${acceso}" stroke="#f4dcb3" stroke-width=".66"/>
+    </g>
+    <g data-capa="cenote-jade">
+      <path d="M${sendero}" stroke="#493c28" stroke-width=".94" opacity=".52"/>
+      <path d="M${sendero}" stroke="#f1d8ab" stroke-width=".5"/>
+    </g>`
   }
   function carreteras21(){
     const eje=pl(LOOP.map(dibujo22)),accesoSG24=viaSG24().puntos;
@@ -248,6 +264,7 @@ const RT=(()=>{
         <path d="M138 152.3 Q140.6 147.95 144.7 145.35 M76.85 172.2 C79.3 171.95 81.5 173.8 83.15 173.18" stroke-width="1.04" opacity=".25"/>
         <path d="M138 152.3 Q140.6 147.95 144.7 145.35 M76.85 172.2 C79.3 171.95 81.5 173.8 83.15 173.18" stroke-width=".64" opacity=".88"/>
       </g>
+      ${cedral25()}
       <g data-capa="san-gervasio">
         <path d="M${pl(accesoSG24)}" stroke="#45351e" stroke-width="1.08" opacity=".48"/>
         <path d="M${pl(accesoSG24)}" stroke="#f4dcb3" stroke-width=".66"/>
@@ -341,10 +358,9 @@ const RT=(()=>{
     const R=o.R,v=o.view||[4,34,332,344];
     const k=Math.max(.14,Math.min(1,v[2]/332));
     let vehiculo='',g=`<g class="mundo41">${mar47(mid)}${carreteras21()}`;
-    const pueblo=posDe({id:'ced'}),jade=posDe({id:'jd'});
     g+=faros8(k)+(o.deco?nombreIsla22(mid):"");
     if(R&&R.ok){const prog=o.prog==null?0:o.prog,lw=4.6*k;
-      const caminos=carriles41({legs:R.legs.map(l=>({path:sendero8(camino22(l.path),pueblo,jade)}))},k);
+      const caminos=carriles41({legs:R.legs.map(l=>({path:camino22(l.path)}))},k);
       caminos.forEach((total,i)=>{
         const from=0,to=total.length;
         const path=total.slice(from,to);

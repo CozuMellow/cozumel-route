@@ -1,12 +1,14 @@
 // Caminos ilustrados. Nunca se usan para calcular distancia ni tiempos.
-function sendero8(path,pueblo,jade){
+function sendero8(path,pueblo,jade,entrada){
  const igual=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<.01;
  const out=[path[0]];
  for(let i=1;i<path.length;i++){
-  let a=path[i-1],b=path[i],rev=igual(a,jade);
+  let a=path[i-1],b=path[i],rev=igual(a,jade)||igual(b,entrada);
   if(rev)[a,b]=[b,a];
   const monte=igual(a,pueblo)&&igual(b,jade);
-  const curva=monte?[[.10,-.025],[.18,-.04],[.26,-.037],[.4,.01],[.48,.015],[.57,-.01],[.64,-.01],[.77,.036],[.88,.04]]:
+  const acceso=igual(a,entrada)&&igual(b,pueblo);
+  const curva=acceso?[[.30,-.048],[.53,-.078],[.62,-.08],[.69,-.073],[.81,-.05],[.91,-.025]]:
+    monte?[[.10,-.025],[.18,-.04],[.26,-.037],[.4,.01],[.48,.015],[.57,-.01],[.64,-.01],[.77,.036],[.88,.04]]:
     [];
   const x=b[0]-a[0],y=b[1]-a[1];
   for(const [u,v] of rev?curva.reverse():curva)out.push([a[0]+x*u-y*v,a[1]+y*u+x*v]);
