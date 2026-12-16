@@ -388,7 +388,8 @@ const RT=(()=>{
   function mapa(o){
     const mid=o.full?'full':'m'+(++MREGN%40);
     if(!o.full)MREG[mid]=o;
-    const R=o.R,v=o.view||[4,34,332,344];
+    // Margen de mar para Punta Molas solo en la tarjeta de Mi Tour.
+    const R=o.R,v=o.view||(!o.full&&R&&V.v==="cliente"?[1,19,338,359]:[4,34,332,344]);
     const k=Math.max(.14,Math.min(1,v[2]/332));
     let vehiculo='',g=`<g class="mundo41">${mar47(mid)}${carreteras21()}`;
     g+=faros8(k)+(o.deco?nombreIsla22(mid):"");
