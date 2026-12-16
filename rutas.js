@@ -192,13 +192,45 @@ const RT=(()=>{
   const pathLen=p=>{let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L};
   function cut(p,frac){const L=pathLen(p)*frac;let a=0,out=[p[0]];for(let i=1;i<p.length;i++){const d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(a+d>=L){const t=d?(L-a)/d:0;out.push([p[i-1][0]+(p[i][0]-p[i-1][0])*t,p[i-1][1]+(p[i][1]-p[i-1][1])*t]);return out}out.push(p[i]);a+=d}return out}
   // Los senderos son ilustrativos. El cálculo del recorrido solo usa LOOP.
+  const costaDibujo22=[
+    [77.6,179.5],[76.7,174.2],[77.1,170.2],[79.6,166.4],[82,162.6],
+    [84.4,157.3],[87.5,151.9],[89.6,148.9],[92.1,144.9],[94.7,140.5],
+    [96.4,136.3],[98.1,133.4],[99.6,131.3],[102.2,129.6],[104.1,128.4],TOWN
+  ];
+  // Proyectar únicamente el tramo urbano sobre el malecón de la ilustración.
+  // LOOP, los puntos GPS y los cálculos de distancia conservan su geometría.
+  const inicioCosta22=LOOP.length-costaDibujo22.length;
+  function dibujo22(p){
+    const [x,y]=p;
+    if(x<77||x>108||y<126||y>180)return p;
+    for(let j=inicioCosta22;j<LOOP.length-1;j++){
+      const [a,b]=LOOP[j],dx=LOOP[j+1][0]-a,dy=LOOP[j+1][1]-b;
+      const t=((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy);
+      if(t<0||t>1||Math.hypot(x-a-t*dx,y-b-t*dy)>.001)continue;
+      const i=j-inicioCosta22;
+      return costaDibujo22[i].map((v,k)=>v+t*(costaDibujo22[i+1][k]-v))
+    }
+    return p
+  }
+  function camino22(path){
+    const salida=[];
+    path.forEach((p,i)=>{
+      if(i){
+        const [x,y]=path[i-1], acceso=[[87.1,333],[85.3,337.8],[82.5,341.4],[78,346.1]];
+        if(x===87.9&&y===329.6&&p[0]===74.8&&p[1]===350.3)salida.push(...acceso);
+        if(x===74.8&&y===350.3&&p[0]===87.9&&p[1]===329.6)salida.push(...acceso.reverse())
+      }
+      salida.push(i&&i<path.length-1?dibujo22(p):p)
+    });
+    return salida
+  }
   function carreteras21(){
-    const eje=pl(LOOP);
-    const norte='M202.7 208.8 C206 203 209 202 211 199 S215 194 218 193 Q224 190 226 185 T233 177 Q236 175 240 173 T246 165 Q249 161 254 158 T259 152 Q262 147 265 143 T268 137 Q272 132 273 125 T278 112 Q279 108 282 105 T286 100 Q290 95 291 91 T295 85 Q299 80 299.6 75 T301 68 Q304 62 303 54';
-    const sur='M100 332.7 Q97 333 95 335 T90 337 Q86 338 84 341 T79 345 Q76 345 75 348 L72 352';
+    const eje=pl(LOOP.map(dibujo22));
+    const norte='M202.7 208.8 Q205 203 209 200 T215 194 Q218 191 224 189 T230 185 Q231 180 235 177 T242 171 Q247 169 249 165 L253 161 Q258 157 260 152 T265 144 L269 138 Q273 132 274 126 T277 115 Q278 110 283 105 T290 98 Q293 92 295 90 T299 84 Q300 79 302 76 T305 69 L308 64 Q310 61 311 55 L313.3 49.5';
+    const sur='M87.9 329.6 L87.1 333 85.3 337.8 82.5 341.4 78 346.1 74.8 350.3 Q72.5 353.8 69.9 359.1';
     return `<g pointer-events="none" fill="none" stroke-linecap="round" stroke-linejoin="round">
       <g data-capa="accesos" stroke="#edd5a6" stroke-width=".66">
-        <path d="M143.8 145.9 Q141.5 147.2 138 152.3 M83.7 173.2 L81.5 172.5"/>
+        <path d="M143.8 145.9 Q141.5 147.2 138 152.3 M83.7 173.2 Q80 172 76.9 172.2"/>
       </g>
       <g data-capa="senderos">
         <path d="${norte} ${sur}" stroke="#493c28" stroke-opacity=".52" stroke-width=".96"/>
@@ -252,26 +284,36 @@ const RT=(()=>{
     });
     const car=svg.querySelector('.cm-car'),i=Math.min(R.legs.length-1,Math.max(0,Math.floor(pg)));
     if(car){
-      const q=real||cut(R.legs[i].path,Math.max(0,Math.min(1,pg-i))).at(-1);
+      const q=real||cut(camino22(R.legs[i].path),Math.max(0,Math.min(1,pg-i))).at(-1);
       if(car.dataset?.k9)separar9(car,svg,q);
       car.style.transform='translate('+q[0]+'px,'+q[1]+'px)';
     }
   }
   // Punto fijo de la selva, independiente de la posición de los pines.
-  function nombreIsla19(){
+  function nombreIsla22(mid){
+    const piedra='piedra'+mid,relieve='relieve'+mid;
+    const texto='text-anchor="middle" font-family="Palatino Linotype, Book Antiqua, Georgia, serif" font-weight="bold" font-size="18" textLength="76" lengthAdjust="spacingAndGlyphs" stroke-linejoin="round" paint-order="stroke"';
     return `<g transform="translate(127 215) scale(.89)" pointer-events="none">
-          <text y="0" text-anchor="middle" font-family="Georgia, 'Palatino Linotype', serif" font-weight="bold" font-style="italic" font-size="18" letter-spacing=".6" fill="#fff3cd" stroke="#123d34" stroke-width="2.8" stroke-linejoin="round" paint-order="stroke">Cozumel</text>
-          <g transform="translate(0 22)" aria-hidden="true">
-            <ellipse rx="14" ry="2.2" fill="#133b39" opacity=".55"/>
-            <g stroke="#49322b" stroke-width=".9" stroke-linejoin="round">
-              <path fill="#dba96d" d="M-13 0v-3h3v-3h3v-3H7v3h3v3h3v3Z"/>
-              <path fill="#ffedc1" d="M-7-9v-6H7v6Z M-8-15v-2h4v-1h5v1h7v2Z"/>
-              <path fill="#49322b" d="M-2-9v-5h4v5Z"/>
-              <path fill="#ffe1a0" d="M-4 0l2-9h4l2 9Z"/>
-              <path fill="none" stroke-width=".65" d="M-10-3h20M-7-6H7M-5-15v6M5-15v6"/>
-            </g>
-          </g>
-      </g>`
+      <g class="recto41">
+        <defs>
+          <linearGradient id="${relieve}" x2=".16" y2="1">
+            <stop stop-color="#fff6d6"/><stop offset=".38" stop-color="#fce7ba"/>
+            <stop offset=".8" stop-color="#e4c58c"/><stop offset="1" stop-color="#c69c65"/>
+          </linearGradient>
+          <pattern id="${piedra}" width="7" height="6" patternUnits="userSpaceOnUse">
+            <path d="M0 1.7h2l.9.6 1.4-.4M4.5 5l1-.7H7M1 3.9l.6-.6" fill="none" stroke="#694522" stroke-width=".25" opacity=".4"/>
+            <path d="M.3 2h1.6L3 2.6M4.4 5.4l1-.8H7" fill="none" stroke="#fffbe4" stroke-width=".28" opacity=".8"/>
+            <circle cx="4.8" cy=".8" r=".29" fill="#795839" opacity=".5"/><circle cx="2.9" cy="4.5" r=".22" fill="#61472a" opacity=".5"/>
+          </pattern>
+        </defs>
+        <g aria-hidden="true">
+          <text ${texto} y="1.35" x=".42" fill="#52331c" stroke="#251e13" stroke-width="2.15">Cozumel</text>
+          <text ${texto} y=".72" fill="#946e46" stroke="#765134" stroke-width="1.25">Cozumel</text>
+        </g>
+        <text ${texto} fill="url(#${relieve})" stroke="#fff3c9" stroke-width=".48">Cozumel</text>
+        <text ${texto} fill="url(#${piedra})" aria-hidden="true">Cozumel</text>
+        <image href="img/cliente/templo.webp" x="-16.5" y="3.2" width="33" height="22" aria-hidden="true"/>
+      </g></g>`
   }
   function mapa(o){
     const mid=o.full?'full':'m'+(++MREGN%40);
@@ -280,9 +322,9 @@ const RT=(()=>{
     const k=Math.max(.14,Math.min(1,v[2]/332));
     let vehiculo='',g=`<g class="mundo41">${mar47(mid)}${carreteras21()}`;
     const pueblo=posDe({id:'ced'}),jade=posDe({id:'jd'});
-    g+=faros8(k)+(o.deco?nombreIsla19():"");
+    g+=faros8(k)+(o.deco?nombreIsla22(mid):"");
     if(R&&R.ok){const prog=o.prog==null?0:o.prog,lw=4.6*k;
-      const caminos=carriles41({legs:R.legs.map(l=>({path:sendero8(l.path,pueblo,jade)}))},k);
+      const caminos=carriles41({legs:R.legs.map(l=>({path:sendero8(camino22(l.path),pueblo,jade)}))},k);
       caminos.forEach((total,i)=>{
         const from=0,to=total.length;
         const path=total.slice(from,to);
@@ -293,7 +335,7 @@ const RT=(()=>{
         if(o.arrows||o.full||o.flow!==false)g+=flechas47(path,k);
         g+='</g>'
       });
-      if(o.prog!=null){const i=Math.min(R.legs.length-1,Math.floor(o.prog)),t=Math.min(1,o.prog-i),c=cut(R.legs[i].path,t),q=c[c.length-1];vehiculo=o.vehiculo?coche40(o.vehiculo,k,o.posicion40||q):`<g class="cm-car" style="transform:translate(${q[0]}px,${q[1]}px)"><circle r="${9*k}" fill="#39ff9c" opacity=".25"/><text y="${5*k}" font-size="${(o.mk||13)*k}" text-anchor="middle">🚙</text></g>`}
+      if(o.prog!=null){const i=Math.min(R.legs.length-1,Math.floor(o.prog)),t=Math.min(1,o.prog-i),c=cut(camino22(R.legs[i].path),t),q=c[c.length-1];vehiculo=o.vehiculo?coche40(o.vehiculo,k,o.posicion40||q):`<g class="cm-car" style="transform:translate(${q[0]}px,${q[1]}px)"><circle r="${9*k}" fill="#39ff9c" opacity=".25"/><text y="${5*k}" font-size="${(o.mk||13)*k}" text-anchor="middle">🚙</text></g>`}
       g+=gotas41(R,v,k,o.prog);
     }
     g+=vehiculo;

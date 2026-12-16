@@ -22,7 +22,7 @@ function gotas41(R,v,k,pg){
  const l=R.pts.map((p,i)=>({p:ids[i-1]==='tq'?[p[0]-28*k,p[1]+8*k]:[p[0],p[1]-21*k],i}));
  if(last>0&&Math.hypot(R.pts[0][0]-R.pts[last][0],R.pts[0][1]-R.pts[last][1])<.01)l.pop();
  const {puntos}=posicionesRuta(l,332*k,41);
- for(const q of puntos)if(Math.hypot(q[0]-72,q[1]-346)<22*k)q[0]=72+23*k;
+ for(const q of puntos)if(Math.hypot(q[0]-69.9,q[1]-359.1+9*(.25+.64*k))<23*k)q[0]=69.9+24*k;
  const lines=[],pins=[];
  l.forEach(({i},j)=>{
   const p=R.pts[i],[x,y]=puntos[j],fin=i===last,stop=i&&!fin;
