@@ -49,7 +49,8 @@ function vDatos(){
  ${telefono41('waJrc','Jeep Riders',d.waJrc)}${telefono41('waTaxi','Taxi',d.waTaxi)}
  <small>Si lo dejas vacío podrás elegir el contacto al compartir.</small></details>
  <details class="card"><summary>Recordatorio semanal</summary>
- <label>Aviso del sábado al abrir el panel<input type="time" data-me="sabado" value="${esc(d.sabado==='off'?'':d.sabado||'09:00')}"></label><small>Borra la hora para desactivarlo.</small></details></section>`
+ <label>Aviso del sábado al abrir el panel<input type="time" data-me="sabado" value="${esc(d.sabado==='off'?'':d.sabado||'09:00')}"></label><small>Borra la hora para desactivarlo.</small></details>
+ ${versionPanel()}</section>`
 }
 function permisoGPS(){
  if(!navigator.geolocation){toast('Ubicación no disponible');return}
