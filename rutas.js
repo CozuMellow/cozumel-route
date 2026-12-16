@@ -268,29 +268,23 @@ const RT=(()=>{
       car.style.transform='translate('+q[0]+'px,'+q[1]+'px)';
     }
   }
-  function sanGervasio([x,y],o,k){
-    // Reservar espacio para el pin sin mover la parada ni el camino.
-    const cerca=([a,b])=>Math.hypot(a-x,b-y)<27*k;
-    const pin=o.R?.pts?.some(cerca)||o.lugares?.some(l=>cerca(l.p));
-    const escala=.25+.64*k;
-    return `<g pointer-events="none" transform="translate(${x} ${y})"><g class="recto41">
-      <g transform="translate(${pin?34*escala:0} 0) scale(${escala})">
-        <title>San Gervasio</title>
-        <ellipse rx="14" ry="2.2" fill="#133b39" opacity=".55"/>
-        <g stroke="#49322b" stroke-width=".9" stroke-linejoin="round">
-          <path fill="#dba96d" d="M-13 0v-3h3v-3h3v-3H7v3h3v3h3v3Z"/>
-          <path fill="#ffedc1" d="M-7-9v-6H7v6Z M-8-15v-2h4v-1h5v1h7v2Z"/>
-          <path fill="#49322b" d="M-2-9v-5h4v5Z"/>
-          <path fill="#ffe1a0" d="M-4 0l2-9h4l2 9Z"/>
-          <path fill="none" stroke-width=".65" d="M-10-3h20M-7-6H7M-5-15v6M5-15v6"/>
-        </g>
-      </g></g></g>`
-  }
   // Punto fijo de la selva, independiente de la posición de los pines.
   function nombreIsla17(ancho){
     return `<g transform="translate(127 215)" pointer-events="none"><g class="recto41">
       <g data-nombre17 transform="scale(${.89*ancho/332})" style="transform-origin:0 0">
-        <g style="transform:scale(var(--ajuste-nombre,1));transform-origin:0 0"><text y="5" text-anchor="middle" font-family="Georgia, 'Palatino Linotype', serif" font-weight="bold" font-style="italic" font-size="18" letter-spacing=".6" fill="#fff3cd" stroke="#123d34" stroke-width="2.8" stroke-linejoin="round" paint-order="stroke">Cozumel</text></g>
+        <g style="transform:scale(var(--ajuste-nombre,1));transform-origin:0 0">
+          <text y="0" text-anchor="middle" font-family="Georgia, 'Palatino Linotype', serif" font-weight="bold" font-style="italic" font-size="18" letter-spacing=".6" fill="#fff3cd" stroke="#123d34" stroke-width="2.8" stroke-linejoin="round" paint-order="stroke">Cozumel</text>
+          <g transform="translate(0 22)" aria-hidden="true">
+            <ellipse rx="14" ry="2.2" fill="#133b39" opacity=".55"/>
+            <g stroke="#49322b" stroke-width=".9" stroke-linejoin="round">
+              <path fill="#dba96d" d="M-13 0v-3h3v-3h3v-3H7v3h3v3h3v3Z"/>
+              <path fill="#ffedc1" d="M-7-9v-6H7v6Z M-8-15v-2h4v-1h5v1h7v2Z"/>
+              <path fill="#49322b" d="M-2-9v-5h4v5Z"/>
+              <path fill="#ffe1a0" d="M-4 0l2-9h4l2 9Z"/>
+              <path fill="none" stroke-width=".65" d="M-10-3h20M-7-6H7M-5-15v6M5-15v6"/>
+            </g>
+          </g>
+        </g>
       </g></g></g>`
   }
   function mapa(o){
@@ -298,10 +292,9 @@ const RT=(()=>{
     if(!o.full)MREG[mid]=o;
     const R=o.R,v=o.view||[4,34,332,344];
     const k=Math.max(.14,Math.min(1,v[2]/332));
-    const sg=o.sg9||posDe({id:'sg'});
     let vehiculo='',g=`<g class="mundo41">${mar47(mid)}${carreteras16(mid)}`;
     const pueblo=posDe({id:'ced'}),jade=posDe({id:'jd'});
-    g+=faros8(k)+sanGervasio(sg,o,k)+(o.deco?nombreIsla17(v[2]):"");
+    g+=faros8(k)+(o.deco?nombreIsla17(v[2]):"");
     if(R&&R.ok){const prog=o.prog==null?0:o.prog,lw=4.6*k;
       const caminos=carriles41({legs:R.legs.map(l=>({path:sendero8(l.path,pueblo,jade)}))},k);
       caminos.forEach((total,i)=>{
