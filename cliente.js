@@ -63,7 +63,7 @@ function camino(t,en){
   /* el mapa va arriba; la tarjeta queda justo abajo y se pega arriba al deslizar (sin aparecer de golpe) */
   return `${RR.ok?`<div class="cmapa"><div class="mapc" data-tm="mapa">${rosa41(en)}${RT.mapa({R:RR,vehiculo:isLive(t)?marcaVehiculo40(t):null,prog:pg,live:!!t.run,deco:true,arrows:true})}</div><button type="button" class="cmh" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M4 4l6 6m10-6-6 6m6 10-6-6M4 20l6-6"/></svg>${L('Ver mapa en pantalla completa','View full-screen map')}</button></div>${tarjeta40(t,en)}`:''}<i class="centi"></i>
    <div class="camino ${muchas?'muchas':''} ${RR.ok?'conmapa':''}" data-tm="box">${plegable44(spotlight)}<div class="cab"><div><small data-tm="head"></small><b class="tot" data-tm="cl"></b></div><div class="reg"><small>${L('REGRESO EST. · HORA LOCAL','EST. RETURN · LOCAL TIME')}</small><b data-tm="ret"></b>${barcoCli(t)?plegable44(`<span class="retb">🚢 <b data-tm="retb" data-h="${barcoCli(t)}"></b> ${L('crucero','cruise ship')}</span>`):''}<div class="fx fxc"><div><span class="hlr">🕒 ${L('Ahora','Now')} <b data-tm="hl">${clock(Date.now())}</b></span>${barcoCli(t)?`<span class="hlr">🚢 <b data-tm="hb" data-h="${barcoCli(t)}">${clock(Date.now()+barcoCli(t)*36e5)}</b></span>`:''}</div></div></div></div>
-   ${plegable44(cnow)}${ptsH}${plegable44(abordo(t,L)+relojes(t,L,1))}</div>`;
+   ${plegable44(relojes(t,L,1))}${plegable44(cnow)}${ptsH}${plegable44(abordo(t,L))}</div>`;
 }
 // Bienvenida del cliente. Comparte datos y acciones con las otras pestañas.
 function bienvenidaCM(t,en,L,hora,name){

@@ -87,11 +87,13 @@ const pestanas=(()=>{
   limpiar();
   if(mostrar(i))soltar(true);else activar(i)
  }
- // En la ficha el navegador no debe escalar el documento. El SVG ampliado
+ // El panel y la ficha se mantienen a escala. El mapa ampliado
  // gestiona sus dos punteros directamente, sin cancelar su captura.
  function protegerEscala(e){
-  if(!e.cancelable||!(fmAbierto()||V.v==='cliente'||CLIENTE))return;
-  if(e.type==='touchmove'&&(e.touches.length<2||e.target.closest?.('#fmmap')))return;
+  if(!e.cancelable)return;
+  const zona=e.target.closest?.('#app, #fullmap');
+  if(!zona&&!fmAbierto()&&V.v!=='cliente'&&!CLIENTE)return;
+  if(e.type==='touchmove'&&(e.touches.length<2||e.target.closest?.('#fmmap, .cm-crop canvas')))return;
   e.preventDefault()
  }
  for(const tipo of ['gesturestart','gesturechange','touchmove']){
@@ -100,7 +102,7 @@ const pestanas=(()=>{
  function inicio(e){
   if(fin)return;
   limpiar();
-  if(e.touches.length>1&&V.v==='cliente'&&!fmAbierto()){
+  if(e.touches.length>1&&!fmAbierto()&&(V.v==='cliente'||e.target.closest?.('#app'))){
    ignorarHasta=Date.now()+420;return
   }
   ignorarHasta=0;
