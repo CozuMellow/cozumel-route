@@ -35,14 +35,14 @@ export async function arrancarFirebase({firebaseConfig,ownerUid,appSdk,authSdk,s
  function login(msg='Entra con tu cuenta de Google para ver tu panel de tours.'){
   show(msg);const b=button('Entrar con Google',async()=>{b.disabled=true;try{
    if(loginPrueba&&conectarEmuladores){await loginPrueba(auth);return}
-   const p=new authSdk.GoogleAuthProvider();try{await authSdk.signInWithPopup(auth,p)}catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code))await authSdk.signInWithRedirect(auth,p);else throw e}
+   const p=new authSdk.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});try{await authSdk.signInWithPopup(auth,p)}catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code))await authSdk.signInWithRedirect(auth,p);else throw e}
   }catch(e){login('No se pudo entrar. '+(e.code||'Reintenta'))}finally{b.disabled=false}})
  }
  authSdk.getRedirectResult(auth).catch(()=>{});
  return new Promise(resolve=>authSdk.onAuthStateChanged(auth,async u=>{
   if(uidActual){if(u?.uid!==uidActual)close();return}
   if(!u){login();return}
-  if(!ownerUid||u.uid!==ownerUid){show('Esta cuenta no tiene acceso al panel.');button('Cerrar sesión',logout);return}
+  if(!ownerUid||u.uid!==ownerUid){show('Esta cuenta no tiene acceso al panel.'+(u.email?' Cuenta activa: '+u.email:''));button('Cerrar sesión y elegir otra cuenta',logout);return}
   uidActual=u.uid;try{resolve(await open('owner',u.uid))}catch(e){show('No fue posible iniciar el panel. Reintenta con conexión.');console.error(e)}
  }));
 }

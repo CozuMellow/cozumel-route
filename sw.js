@@ -2,7 +2,7 @@ importScripts('./gps-acciones.js');
 const raiz=self.registration.scope;
 // Service worker de CozuMellow Tours: permite instalar la app y abrirla aunque falle la señal.
 // Arranque con recursos de la versión instalada.
-const CACHE = 'tours-final-100-20261226-c2-av';
+const CACHE = 'tours-final-100-20261226-c2-auth';
 const FOTOS = 'tours-fotos'; // las fotos casi no cambian: se guardan aparte y no se borran al actualizar
 const BASE = [
   "./",
