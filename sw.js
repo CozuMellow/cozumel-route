@@ -1,42 +1,156 @@
+importScripts('./gps-acciones.js');
+const raiz=self.registration.scope;
 // Service worker de CozuMellow Tours: permite instalar la app y abrirla aunque falle la señal.
 // Arranque con recursos de la versión instalada.
-const CACHE = 'tours-final-100-20261216-arranque1';
+const CACHE = 'tours-final-100-20261226-c2-av';
 const FOTOS = 'tours-fotos'; // las fotos casi no cambian: se guardan aparte y no se borran al actualizar
 const BASE = [
-  './js/panel/actividades.js',
-  './js/interfaz/hora.js',
-  './js/interfaz/navegacion.js',
-  './js/interfaz/vistas.js',
-  './js/interfaz/recorrido.js',
-  './js/acciones/panel.js',
-  './js/acciones/reservas.js',
-  './js/acciones/lugares.js',
-  './js/acciones/recorrido.js',
-  './js/acciones/cliente.js',
-  './js/interfaz/eventos.js',
-  './js/datos/persistencia.js',
-  './js/datos/panel.js',
-  './js/datos/cliente.js',
-  './js/ayuda/ligas.js', './js/ayuda/panel.js', './js/ayuda/cliente.js', './js/ayuda/centro.js', './css/ayuda.css',
-  './js/costa8.js','./js/bitacora8.js','./css/revision8.css','./img/cliente/mantarraya.webp','./img/cliente/golondrina.webp','./img/cliente/atardecer.webp','./css/beta4.css','./js/cliente/calificaciones.js','./img/cliente/pez-angel.webp','./js/cliente/temporada.js','./css/temporada.css','./js/cliente/despedida.js','./css/despedida.css','./img/cliente/playa-estrellas.webp','./css/isla41.css','./js/panel/consulta.js','./css/historial.css','./js/panel/semanal.js','./js/panel/seguimiento.js','./isla41.js','./ubicacion.js','./recorrido40.js','./css/recorrido40.css','./img/estado-tour.webp','./pestanas.js','./img/faro.webp','./img/arrecife.webp','./img/bienvenida-jrc.webp','./gestion38.js','./accesos38.js','./portal38.js','./ajustes38.js','./inicio38.js','./css/operacion.css','./img/jeep-riders.jpg','./img/jeep-riders-sello.jpg','./experiencia.js','./cuentas.js','./img/cliente/templo.webp','./img/cliente/isla-malecon.webp','./controles.js','./img/bmc.webp','./playa.jpg','./costa.jpg', './', './index.html', './firebase.js', './config.js', './mapa.js', './estilos.css',
-  './css/tema.css',
-  './css/recorrido.css',
-  './css/tarjetas-y-selectores.css',
-  './css/inicio.css',
-  './css/mapa-y-ventanas.css',
-  './css/cliente.css',
-  './css/controles.css',
-  './css/movil.css', './utiles.js', './datos.js', './rutas.js', './qr.js', './js/panel/reservas.js',
-  './panel.js',
-  './js/panel/formulario.js',
-  './js/panel/historial.js',
-  './js/panel/ligas.js',
-  './js/panel/ventanas.js',
-  './js/panel/lugares.js',
-  './js/panel/gestion.js',
-  './js/panel/cruceros.js', './cronometro.js', './cliente.js', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
+  "./",
+  "./config.js",
+  "./accesos38.js",
+  "./ajustes38.js",
+  "./app.js",
+  "./apple-touch-icon.png",
+  "./avisos-tour.css",
+  "./avisos-tour.js",
+  "./cliente.js",
+  "./controles.js",
+  "./costa.jpg",
+  "./cronometro.js",
+  "./css/ayuda.css",
+  "./css/beta4.css",
+  "./css/cierres.css",
+  "./css/cliente.css",
+  "./css/controles.css",
+  "./css/despedida.css",
+  "./css/historial.css",
+  "./css/inicio.css",
+  "./css/iris4.css",
+  "./css/isla41.css",
+  "./css/jornada.css",
+  "./css/mapa-y-ventanas.css",
+  "./css/movil.css",
+  "./css/operacion.css",
+  "./css/panel-base.css",
+  "./css/panel-form.css",
+  "./css/panel-isla.css",
+  "./css/panel-jornada.css",
+  "./css/panel-listas.css",
+  "./css/panel-lugares.css",
+  "./css/panel-ventanas.css",
+  "./css/panel78.css",
+  "./css/recorrido-guia.css",
+  "./css/recorrido.css",
+  "./css/recorrido40.css",
+  "./css/revision8.css",
+  "./css/tarjetas-y-selectores.css",
+  "./css/tema.css",
+  "./css/temporada.css",
+  "./cuentas.js",
+  "./datos.js",
+  "./estilos.css",
+  "./experiencia.js",
+  "./favicon.png",
+  "./firebase-arranque.mjs",
+  "./firebase-compat.mjs",
+  "./firebase.js",
+  "./gestion38.js",
+  "./gps-acciones.js",
+  "./guia.css",
+  "./guia.js",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./icon-maskable-512.png",
+  "./img/arrecife.webp",
+  "./img/bf.webp",
+  "./img/bienvenida-jrc.webp",
+  "./img/bmc.webp",
+  "./img/bp.webp",
+  "./img/ced.webp",
+  "./img/cliente/atardecer.webp",
+  "./img/cliente/golondrina.webp",
+  "./img/cliente/isla-arena.webp",
+  "./img/cliente/isla-malecon.webp",
+  "./img/cliente/mantarraya.webp",
+  "./img/cliente/pez-angel.webp",
+  "./img/cliente/playa-estrellas.webp",
+  "./img/cliente/templo.webp",
+  "./img/cm.webp",
+  "./img/co.webp",
+  "./img/ct.webp",
+  "./img/estado-tour.webp",
+  "./img/faro.webp",
+  "./img/jd.webp",
+  "./img/jeep-riders-sello.jpg",
+  "./img/jeep-riders.jpg",
+  "./img/mb.webp",
+  "./img/pm.webp",
+  "./img/ps.webp",
+  "./img/rb.webp",
+  "./img/sg.webp",
+  "./img/th.webp",
+  "./img/tq.webp",
+  "./index.html",
+  "./inicio38.js",
+  "./isla.webp",
+  "./isla41.js",
+  "./js/acciones/cliente.js",
+  "./js/acciones/lugares.js",
+  "./js/acciones/panel.js",
+  "./js/acciones/recorrido.js",
+  "./js/acciones/reservas.js",
+  "./js/ayuda/centro.js",
+  "./js/ayuda/cliente.js",
+  "./js/ayuda/ligas.js",
+  "./js/ayuda/panel.js",
+  "./js/bitacora8.js",
+  "./js/cliente/calificaciones.js",
+  "./js/cliente/despedida.js",
+  "./js/cliente/temporada.js",
+  "./js/costa8.js",
+  "./js/datos/cliente.js",
+  "./js/datos/graficos.js",
+  "./js/datos/panel.js",
+  "./js/datos/persistencia.js",
+  "./js/interfaz/eventos.js",
+  "./js/interfaz/hora.js",
+  "./js/interfaz/navegacion.js",
+  "./js/interfaz/recorrido.js",
+  "./js/interfaz/vistas.js",
+  "./js/panel/actividades.js",
+  "./js/panel/consulta.js",
+  "./js/panel/cruceros.js",
+  "./js/panel/formulario.js",
+  "./js/panel/gestion.js",
+  "./js/panel/historial.js",
+  "./js/panel/jornada.js",
+  "./js/panel/ligas.js",
+  "./js/panel/llegadas.js",
+  "./js/panel/lugares.js",
+  "./js/panel/recorrido-guia.js",
+  "./js/panel/reservas.js",
+  "./js/panel/salida.js",
+  "./js/panel/seguimiento.js",
+  "./js/panel/semanal.js",
+  "./js/panel/ventanas.js",
+  "./manifest.webmanifest",
+  "./mapa.js",
+  "./panel.js",
+  "./pestanas.js",
+  "./playa.jpg",
+  "./portal38.js",
+  "./portal-firebase.mjs",
+  "./qr.js",
+  "./recorrido40.js",
+  "./rutas.js",
+  "./ubicacion.js",
+  "./utiles.js",
+  "./vendor/firebase-app.js",
+  "./vendor/firebase-auth.js",
+  "./vendor/firebase-firestore.js"
+];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(BASE.map(path => c.add(new Request(new URL(path,self.location.href),{cache:'reload'})).catch(error => {if (/\.(js|css|html|webp)$/.test(path)&&!path.includes('/img/')) throw error})))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(BASE.map(path => c.add(new Request(new URL(path,self.location.href),{cache:'reload'})).catch(error => {if (/\.(mjs|js|css|html|webp)$/.test(path)&&!path.includes('/img/')) throw error})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.open(CACHE).then(async next=>{
@@ -76,25 +190,39 @@ self.addEventListener('fetch', e => {
     }catch{return hit||Response.error()}
   })());
 });
-// Avisos push (los manda avisos/worker.js)
-self.addEventListener('push', e => {
-  let d = {};
-  try { d = e.data.json(); } catch {}
-  e.waitUntil(self.registration.showNotification(d.t || 'CozuMellow', { body: d.b || '', tag: d.tag, icon: 'icon-192.png', badge: 'favicon.png' }));
+// Mantener el contrato del Worker de Cloudflare que usa {t,b,tag}.
+self.addEventListener('push',e=>{let d;try{d=e.data.json()}catch{return}if(!d||typeof d.t!=='string'||!d.t.trim()||typeof d.b!=='string'||typeof d.tag!=='string')return;
+ const cliente=Object.prototype.hasOwnProperty.call(d,'tour');if(cliente&&(!claveTourAviso(d.tour)||!/^cm-cli:[a-f0-9]{64}$/.test(d.tag)||!Number.isSafeInteger(d.vence)||d.vence<=Date.now()||d.vence>Date.now()+6*60000))return;
+ e.waitUntil(self.registration.showNotification(d.t.slice(0,180),{body:d.b.slice(0,300),tag:d.tag.slice(0,180),icon:'icon-192.png',badge:'favicon.png',data:cliente?{tour:d.tour,vence:d.vence}:{guia:true}}))});
+self.addEventListener('notificationclick',event=>{
+ const data=event.notification.data||{};
+ if(data.gps){
+   event.notification.close();
+   if(!gpsAcciones.valida(data.gps))return;
+   // Tanto el cuerpo como el botón abren una revisión: nunca avanzan el tour solos.
+   event.waitUntil((async()=>{
+     if(!await gpsAcciones.guardar(raiz,data.gps))return;
+     const list=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+     const w=list.find(x=>gpsAcciones.esPanel(x.url,raiz));
+     if(w){await w.focus();w.postMessage({gpsPendiente:true})}
+     else await self.clients.openWindow(raiz)
+   })());
+   return
+ }
+ if(data.guia===true||(!data.tour&&!data.gps)){
+   event.notification.close();
+   event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{
+    const w=list.find(x=>gpsAcciones.esPanel(x.url,raiz));return w?w.focus():self.clients.openWindow(raiz)
+   }));
+   return
+ }
+ const k=data.tour;
+ event.notification.close();
+ if(!claveTourAviso(k)||data.vence!==undefined&&(!Number.isSafeInteger(data.vence)||data.vence<=Date.now()))return;
+ const dest=new URL(raiz);dest.searchParams.set('t',k);if(['yo','jrc','taxi'].includes(event.notification.data.modo))dest.searchParams.set('modo',event.notification.data.modo);
+ event.waitUntil(self.clients.matchAll({type:'window'}).then(list=>{
+   const w=list.find(x=>{const u=new URL(x.url);return u.origin===new URL(raiz).origin&&u.searchParams.get('t')===k});
+   return w?w.focus():self.clients.openWindow(dest.href)
+ }))
 });
-self.addEventListener('notificationclick', e => {
-  e.notification.close();
-  const g = e.notification.data && e.notification.data.gps;
-  if (g && e.action === 'gpsok') {
-    e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
-      const w = l.find(c => c.url.startsWith(self.registration.scope) && !c.url.includes('?t='));
-      if (w) { w.postMessage({ gps: g }); return; }
-      return self.clients.openWindow('./');
-    }));
-    return;
-  }
-  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(l => {
-    const w = l.find(c => c.url.startsWith(self.registration.scope) && !c.url.includes('?t='));
-    return w ? w.focus() : self.clients.openWindow('./');
-  }));
-});
+const claveTourAviso=k=>typeof k==='string'&&/^[A-Za-z0-9_-]{16,63}$/.test(k);

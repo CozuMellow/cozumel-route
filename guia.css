@@ -1,0 +1,193 @@
+#app .sheet:before{display:none}
+#app .sheet.bsh,#app .sheet.rg-hoja{height:100dvh;max-height:100dvh;top:0;bottom:0;border:0;border-radius:0;padding-top:max(10px,env(safe-area-inset-top))}
+#app.dia:has(.osHome){display:block!important;height:auto!important;overflow:visible;padding-top:8px}
+.osHome{display:grid;gap:9px;grid-template-columns:minmax(0,1fr);padding-bottom:calc(95px + env(safe-area-inset-bottom))}
+.osHome>.chips.wrap{display:flex;overflow:auto;flex-wrap:nowrap;scrollbar-width:none;gap:6px}
+.osHome>.chips.wrap button{flex:none}
+#app .osCard,.osList,.osMore{background:linear-gradient(140deg,#361547,#180c29);border:1px solid #754389;border-radius:19px;overflow:hidden}
+#app .osHero{display:grid;gap:3px;background:linear-gradient(90deg,#190826ec,#17052586 62%,transparent),url(img/bienvenida-jrc.webp) center 55%/cover;width:100%;color:white;text-align:left;min-height:140px;padding:16px;border:0;border-radius:0}
+.osHero strong{font-size:30px;overflow-wrap:anywhere}.osHero small{color:#ffadb9;font-weight:bold}.osHero .horas{color:#ffdf71;font-size:16px}
+#app .osRow,#app .osBtn,#app .osChat{border:0;margin:0;padding:9px;background:transparent;color:#fff;font-size:14px;min-height:42px;box-shadow:none}
+#app .osRow{width:100%;display:grid;grid-template-columns:30px 1fr 18px;gap:8px;align-items:center;text-align:left;border-radius:0;border-bottom:1px solid #ffffff1f;padding-inline:14px}
+.osRow small{display:block;color:#dfcce9;font-size:13px;overflow-wrap:anywhere}
+:is(.osRow,.osBtn,.osChat) svg{width:23px;height:23px;stroke:#66fff0;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.osLink,.osTools,.osTitle,.osDone{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.osLink,.osMore,.osList{padding:6px 12px}.osLink{flex-wrap:wrap}.osLink .osBtn,.osMore summary{color:#7af9f3!important}
+#app .osCard>.btn{position:static;width:calc(100% - 24px);margin:2px 12px;padding:11px;min-height:48px}
+#app .osTools button{flex:1;min-width:0;padding:7px 2px;white-space:normal;font-size:14px;min-height:44px}
+#app .osList .osBtn{display:block;width:100%;text-align:left;border-radius:0;border-bottom:1px solid #ffffff26;padding:15px;font-size:16px}
+.osMore summary{padding:10px}
+#app .osNav{position:fixed;bottom:0;inset-inline:0;margin:auto;max-width:600px;display:grid;grid-template-columns:repeat(5,1fr);padding:4px 3px calc(5px + env(safe-area-inset-bottom));background:linear-gradient(#30103f,#180924);border-top:1px solid #8f589e;z-index:18}
+#app .osNav button{display:flex;align-items:center;flex-direction:column;justify-content:flex-end;padding:0;min-height:49px;gap:4px;font-size:12px;font-weight:600}
+#app .osNav [aria-current=page]{color:#65f8ea}
+.osNav button:nth-child(3) svg{background:#49f4df;color:#180824;stroke:currentColor;border-radius:50%;padding:9px;width:39px;height:39px;margin-top:0}
+.osTitle>b{font-size:23px}.osTitle .osBtn{font-size:12px!important;color:#7dfdf5!important;min-height:30px!important}
+.osChat b{color:white;background:#eb2581;padding:3px 6px;border-radius:10px}
+.osClock{display:grid;grid-template-columns:1.15fr 1fr 1fr;border:1px solid #79528d;border-radius:13px;background:#1e0d2d;padding:6px 2px}
+.osClock span{color:white;font-size:12px;font-weight:500}.osClock span+span{border-left:1px solid #774a85}.osClock b{display:block;font-size:clamp(18px,5vw,24px);color:#ffde6b}
+#jTiempo>span{display:block;font-size:12px;color:#77fcd4;margin-top:4px}#jTiempo .osRisk{color:#ff91a4}#jTiempo .osLate{color:#ffc067}
+#app .osJ .jPasos button:enabled{background:#2c173f;box-shadow:none;color:white;border:1px solid #faf0ff}
+#app .osJ .jPasos .listo{color:#09322c;background:#61f6ad}
+#app .osJ .jTarea,.osDone{border:0;border-radius:0;border-bottom:1px solid #ffffff2b;background:none;padding:8px 1px;gap:5px;min-height:44px}
+.osDone,.jTarea[aria-pressed=true] b{color:#80ffbe}.osDone b{color:#ffe975}
+#app .osJ .jTarea[aria-pressed=false] b{color:#fff;font-size:0}
+#app .osJ .jTarea[aria-pressed=false] b:after{content:'○';font-size:23px}
+#app .osJ :is(.jCard,.rg-mapa,.rg-parada,#jAjustes,#jRuta,input,textarea){scroll-margin-block:245px 160px}
+#app .osJ.fase3{padding-bottom:calc(165px + env(safe-area-inset-bottom))}
+#app .osJ #jCerrar{position:fixed;bottom:calc(67px + env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:min(100%,600px);background:#210f30;border:0;border-radius:16px 16px 0 0;z-index:15;padding:8px 12px 14px}
+#app:has(.sheet) #jCerrar,#app .osJ:has(:is(input,textarea):focus) :is(.osNav,#jCerrar){display:none}
+#osBalance b{color:#76ffcc;display:block}.osCompact #app .osJ .rg-mapa .mapc{height:145px;overflow:hidden}
+.osCompact #app .osJ .rg-mapa .mapc svg:first-child{height:145px}
+body.osSol #app{font-weight:700;--muted:#fff;background:#10071c}
+.osSol #app :is(.osRow small,.osBtn,.jCard small,.jResumen span,.m,.osTools button){color:white;font-weight:700}
+.osSol #app :is(.osHero,.osHead,.osCard,.jCard,.rg-parada){background:#13071c!important;border-color:#fff}
+@media(max-height:570px){#app .osJ .osHead{position:static}}
+#app .osJ.fase2 :is(.jFila,.osTitle) button{min-height:32px;padding-block:2px}
+#app .osJ.fase2 .jResumen{padding:3px 8px;gap:2px}
+#app .osJ.fase2 .jResumen strong{font-size:17px}
+#app .osJ .osHead .osChat{padding:5px}
+.osChat:has(b) svg{animation:osPulse .8s ease-out 3 alternate}
+@keyframes osPulse{to{transform:scale(1.16)}}
+@media(prefers-reduced-motion:reduce){.osChat svg{animation:none!important}}
+#app .osJ .jResumen{overflow-wrap:anywhere}
+#app .osJ .rg-mapa .mapc>svg{height:min(33dvh,300px);width:100%}
+.osCompact #app .osJ .rg-mapa .mapc>svg{height:145px}
+#app .osHome .osCard .osRow{padding-block:6px}
+#app .osHome .osCard .osRow small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#app .osHome .osHero{min-height:126px;padding:12px 16px}
+#app .osHome .osHero .horas{font-size:14px}
+#app .osHome .osLink .osBtn{padding:4px;min-height:36px}
+#app .osHome>.chips.wrap{margin:0;justify-content:start;min-height:42px}
+#app .osHome .cab41{min-height:42px;margin:0}
+#app .osHome>.cal{margin:0}
+#app .osHome>.chips.wrap .chip{font-size:14px;padding:7px}
+#app .osHome .osLink{padding-block:3px}
+#app .osHome{gap:6px}
+#app .osHome .osRow small{line-height:1.2}
+#app .osHome .osMore{margin-bottom:8px}
+#app .osHome .osCard{overflow-wrap:anywhere}
+#app .osJ .osHead .jFila strong{min-width:0}
+#app .osJ:not(.fase3){padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+#app .osJ .osHead .osTitle{flex-wrap:wrap}
+#app .osJ .osHead .osTitle button{padding:3px}
+#app .osJ.fase3 .osHead .osTitle{justify-content:center}
+#app .osJ .jControl button.btn{line-height:1.2}
+#app .osJ .rg-parada.rg-activa{scroll-margin-top:240px}
+#app .osJ .rg-parada:not(.rg-activa):has(.jCompleta) .rg-foto{max-height:58px}
+body:has(.osNav,.osHead,.osHome) .osConexion{top:auto!important;bottom:calc(67px + env(safe-area-inset-bottom));inset-inline:0!important;margin:auto;width:min(100%,600px);max-width:100%!important;padding:6px!important;border-radius:0!important;font-size:11px!important;opacity:.94}
+body:has(.sheet,.cm-adminchat,.fase3) .osConexion{display:none}
+#app.dia .osLink.cliente36 button.osBtn{min-height:38px;padding:4px 8px}
+#app .osJ .osTools button{font-size:13px}
+dialog.cm-box{margin:auto!important;max-width:min(92vw,440px);padding:18px;border:1px solid #50ecda;border-radius:20px}
+dialog.cm-box .btn.ghost{margin-top:10px}
+#app:has(.osNav) .osNav .osBtn{line-height:1.18}
+
+/* La foto se funde con un fondo opaco. El contenido desplazado no se ve bajo el reloj. */
+#app .osJ .osHead{
+ --disco:clamp(38px,10.6vw,46px);
+ padding:calc(3px + env(safe-area-inset-top)) 9px 6px;gap:2px;
+ background:linear-gradient(180deg,#23082f75,#21062e70 28%,#260c38 62%,#1f0b30),
+  linear-gradient(90deg,#240933ba,transparent),var(--foto) center 30%/cover no-repeat,#240b34;
+ border:1px solid #a65aa4;border-top:0;border-radius:0 0 18px 18px;
+ box-shadow:0 5px 12px #12051ec9;isolation:isolate
+}
+#app .osJ .osHead #jGPS{background:#210d32dc;border:1px solid #bc80be85;padding:4px 8px;border-radius:20px}
+#app .osJ .jEtapas{gap:0;background:none;padding:0;margin-inline:-6px;isolation:isolate}
+#app .osJ .jEtapas span{
+ position:relative;padding:2px 0 3px;border:0;background:none;box-shadow:none;
+ font-size:clamp(10px,3.1vw,14px);font-weight:600
+}
+#app .osJ .jEtapas i{
+ display:grid;place-items:center;position:relative;box-sizing:border-box;
+ width:var(--disco);height:var(--disco);border-radius:50%;margin:0 auto 3px;
+ font-size:calc(var(--disco)*.58);line-height:1;border:2px solid #c997d7;
+ background:linear-gradient(145deg,#56246c,#250d35);box-shadow:0 2px 5px #180324
+}
+#app .osJ .jEtapas span+span:before{
+ content:"";position:absolute;top:calc(var(--disco)/2);right:50%;width:100%;
+ height:4px;background:#b17abf;z-index:-1
+}
+#app .osJ .jEtapas :is(.hecha,.ahora):before{background:#6ff4d2}
+#app .osJ .jEtapas .hecha i{border-color:#6ff4d2}
+#app .osJ .jEtapas .hecha i:after{position:absolute;right:-5px;bottom:-1px;width:16px;height:16px;border:1px solid #230934;font-size:12px}
+#app .osJ .jEtapas .ahora i{border:3px solid #67ffec;background:linear-gradient(145deg,#9c327e,#40135d);box-shadow:0 0 11px #47ffe68a}
+.osAuto{display:inline-block;transform:scaleX(-1);font-style:normal}
+#app .osJ .osClock{grid-template-columns:1fr 1.1fr .9fr;background:#190926;border-color:#864e92}
+#app .osJ .osClock b{font-size:clamp(16px,5vw,23px);white-space:nowrap}
+#app .osJ .rg-parada,#app .osHome .osList{background:linear-gradient(125deg,#411953,#270e39);border-color:#784389}
+#app .osJ .rg-parada.rg-activa,#app :is(.osHome,.osJ) .chip.on{
+ background:linear-gradient(120deg,#5e1e60,#371347 65%,#2d0f42)!important;
+ border-color:#fc87d9!important;box-shadow:inset 0 1px 9px #ff9bec19,0 2px 8px #18061f!important
+}
+#app .osJ .jPasos button:enabled{background:linear-gradient(#522060,#341641);border-color:#dfabe7}
+#app .osJ .jPasos button.listo{color:#7ffac2;background:#261435;border-color:#63e2b7}
+#app .osJ .osTools button{border-radius:14px;background:linear-gradient(#481955,#2c103d);border:1px solid #9359a2}
+#app .osNav{box-shadow:0 -5px 14px #15061f99}
+#app .osNav button{min-height:57px;gap:3px}
+#app .osNav button:not([aria-current=page]):nth-child(3) svg{background:#48145b;stroke:#72ffed;border:1px solid #ac65bf}
+#app .osNav button[aria-current=page] svg{filter:drop-shadow(0 0 4px #47ffe661)}
+#app .osJ :is(.rg-parada.rg-activa,#jRuta,.rg-mapa,.jCard,#jAjustes,.jConsent){scroll-margin-top:calc(252px + env(safe-area-inset-top))}
+@media(max-height:570px){#app .osJ :is(.rg-parada.rg-activa,#jRuta,.rg-mapa,.jCard,#jAjustes,.jConsent){scroll-margin-top:8px}}
+
+#app .osHome .gps-emite{margin:0;background:linear-gradient(120deg,#481652,#260d38);border-color:#884590}
+#app .osHome .gps-emite button{width:100%}
+#app .osJ .jTarea[aria-pressed=true]{background:#310f3d;color:#9fffdc}
+body:has(.osConexion:not([hidden])) #app :is(.osHome,.osJ:not(.fase3)){padding-bottom:calc(136px + env(safe-area-inset-bottom))}
+#app .osJ .osHead.osCosta{background-position:center,center,center top;background-size:cover,cover,100% auto}
+@media(max-width:360px){#app .osJ .osClock span{font-size:11px}#app .osJ .osTools button{font-size:12px}}
+
+/* Acciones del guía. Las fichas y los formularios conservan su ancho de lectura. */
+#app .osList,#app .osHome .osList,#app .cm-settings.ajustes37>.card,#app .osPendingGrid,#app .osTools{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0;background:none;border:0;border-radius:0;overflow:visible;align-items:stretch
+}
+#app .osPendingGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#app .osTools{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#app .osCard .osTools{padding:8px}
+#app .osList .osBtn,#app .cm-settings.ajustes37 .cm-pref,#app .osPendingGrid .osPending,#app :is(.osJ,.osHome) .osTools button{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;text-align:center;min-width:0;width:100%;height:auto;min-height:min-content;aspect-ratio:1;margin:0;padding:7px 3px;
+ color:#fff;background:linear-gradient(150deg,#491d5c,#251033);border:1px solid #925ca6;border-radius:8px;box-shadow:inset 0 1px #ffffff17;
+ font-size:clamp(.94rem,3.7vw,1.06rem);font-weight:650;line-height:1.18;white-space:normal;overflow-wrap:anywhere;text-wrap:balance
+}
+#app :is(.osJ,.osHome) .osTools button{font-size:clamp(.875rem,3.5vw,1rem)}
+#app :is(.osTools,.osList,.osPendingGrid,.cm-settings.ajustes37,.jFold>summary) svg{
+ width:27px;height:27px;flex:none;stroke:#71fff0;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;fill:none
+}
+#app .osList .osBtn[aria-pressed=true]{border-color:#71fff0;background:#124449}
+#app .osList .osBtn[data-a=logout] svg{stroke:#ffadbf}
+#app .cm-settings.ajustes37 .cm-pref>b{display:none}
+#app .cm-settings.ajustes37 .cm-pref span{font-size:inherit;min-width:0}
+#app .cm-settings.ajustes37 .cm-pref small,#app :is(.osPending,.osList) small{display:block;margin-top:3px;font-size:.875rem;line-height:1.22;color:#ecdaf7;font-weight:500}
+#app .osPending span{font-size:.94rem;font-weight:500}
+#app .osPending strong{font-size:1.15rem}
+#app .osJ details.jFold{display:block;padding:0 12px}
+#app .osJ details.jFold[open]{padding-bottom:12px}
+#app .jFold>summary{cursor:pointer;display:flex;gap:10px;align-items:center;min-height:52px;font-weight:700;font-size:1.06rem}
+#app .jFold>summary:after{content:'+';margin-left:auto;color:#71fff0;font-size:1.4rem}
+#app .jFold[open]>summary:after{content:'−'}
+#app .osSettings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#app .osSettings>:not(button){grid-column:1/-1}
+#app .osSettings>button{border-radius:8px;min-height:64px;white-space:normal;font-size:1rem}
+#app .osHome .osCard .osRow{font-size:1rem;padding-block:7px}
+#app .osHome .osCard .osRow small,#app .osJ .rg-parada :is(small,span),#app .osJ .jCard small,#app .osHome .osLink,#app .osJ .m{font-size:.94rem;line-height:1.28}
+#app .osJ .rg-parada strong{font-size:1.09rem;line-height:1.22}
+#app .osNav button,#app .osJ .jEtapas span,#app .osJ .osClock span{font-size:.875rem;font-weight:650}
+#app:not(.cli) :is(input:not([type=checkbox],[type=radio],[type=range]),textarea,select){font-size:max(16px,1rem)}
+#app:not(.cli) :is(button,summary,input,textarea,select,a):focus-visible{outline:3px solid #ffe276;outline-offset:-3px}
+#app :is(.osHome,.osJ) :is(.btn,.chip,.jEditar,.osBtn){border-radius:8px}
+#app .osHome .osHero{min-height:108px}
+#app [data-instalar30]{width:auto;display:block;margin:4px auto;min-height:44px;border-radius:8px;font-size:1rem}
+@media(max-width:21.5rem){
+ #app .osList,#app .osHome .osList,#app .cm-settings.ajustes37>.card,#app .osTools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app :is(.osJ,.osHome) .osTools button{aspect-ratio:auto;min-height:72px}
+ #app .osJ .jEtapas span,#app .osNav button{font-size:.8rem}
+}
+@media(min-width:36rem){
+ #app .osList,#app .osHome .osList,#app .cm-settings.ajustes37>.card,#app .osPendingGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #app .osList .osBtn,#app .cm-settings.ajustes37 .cm-pref,#app :is(.osJ,.osHome) .osTools button{max-width:158px;justify-self:center}
+}
+#app .cm-settings.ajustes37>.card{grid-auto-rows:auto}
+#app .osJ .jPasos button{height:auto;min-height:58px;font-size:.94rem;border-radius:8px}
+#app .osJ .jPasos .jAtras{font-size:1.45rem}
+#app .osJ .jPasos i{font-size:1.28rem}
+#app .osJ .jEditar{width:auto;justify-self:center;padding-inline:12px;min-height:44px;font-size:1rem}
+#app .cm-settings.ajustes37>.card{align-content:start;align-items:start} #app .cm-settings.ajustes37{align-content:start;grid-template-rows:auto auto;height:auto;min-height:0} #app .osList button[aria-pressed]{padding-block:2px;gap:3px}

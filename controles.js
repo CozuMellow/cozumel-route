@@ -27,8 +27,8 @@ async function cmCrop(src,reubicar=false){
   const d=document.createElement('dialog');
   d.className='cm-crop';
   d.setAttribute('aria-label','Encuadrar foto');
-  d.innerHTML=`<div class="top">Encuadrar foto<button class="x" aria-label="Cerrar">✕</button></div>
-    <p class="m">Arrastra la foto para moverla. Ajusta el zoom para elegir qué parte se verá.</p>
+  d.innerHTML=`<div class="top">Encuadrar foto<button data-cierre type="button" class="x" aria-label="Cerrar">✕</button></div>
+    <p class="m">Al mínimo se ve toda la foto. Arrástrala para moverla y ajusta el zoom para acercarte.</p>
     <canvas width="896" height="560"></canvas>
     <label>Zoom<input type="range" min="0" max="4" step="any" value="0"></label>
     <div class="two"><button class="btn ghost">↻ Girar</button><button class="btn ghost">Restablecer</button></div>
@@ -38,11 +38,6 @@ async function cmCrop(src,reubicar=false){
   const [exit,rotate,reset,ok]=d.querySelectorAll('button');
   const previo=reubicar?place.marco47:null;
   let angle=previo?.angle||0,x=previo?.x||0,y=previo?.y||0,drag=null,frame=0,marco;
-  function llenar(extra=1){
-    const w=angle%2?img.height:img.width,h=angle%2?img.width:img.height;
-    const relacion=Math.max(c.width/w,c.height/h)/Math.min(c.width/w,c.height/h);
-    zoom.value=4*Math.log(relacion*extra)/Math.log(4*relacion)
-  }
   function draw(){
     cancelAnimationFrame(frame);frame=0;
     const w=angle%2?img.height:img.width,h=angle%2?img.width:img.height;
@@ -50,7 +45,7 @@ async function cmCrop(src,reubicar=false){
     // El extremo izquierdo siempre conserva la imagen completa, incluso al girarla.
     const k=fit*Math.pow(4*cover/fit,Number(zoom.value)/4);
     const limit=(v,r)=>r<0.001?0:Math.min(r,Math.max(-r,v));
-    x=limit(x,(w*k-c.width)/2);y=limit(y,(h*k-c.height)/2);
+    x=limit(x,Math.abs(w*k-c.width)/2);y=limit(y,Math.abs(h*k-c.height)/2);
     marco={angle,zoom:+zoom.value,x,y,w:img.width*k,h:img.height*k};
     ctx.fillStyle='#101630';ctx.fillRect(0,0,c.width,c.height);
     ctx.save();ctx.translate(c.width/2+x,c.height/2+y);
@@ -65,7 +60,6 @@ async function cmCrop(src,reubicar=false){
   };
   c.onpointermove=e=>{
     if(drag?.id!==e.pointerId)return;
-    if(reubicar&&Math.max(marco.w,marco.h)<=c.width+.01&&Math.min(marco.w,marco.h)<=c.height+.01)llenar(1.12);
     const k=c.width/c.getBoundingClientRect().width;
     x+=(e.clientX-drag.x)*k;y+=(e.clientY-drag.y)*k;
     drag.x=e.clientX;drag.y=e.clientY;redraw();
@@ -90,6 +84,5 @@ async function cmCrop(src,reubicar=false){
   };
   d.showModal();
   if(previo){zoom.value=previo.zoom;draw()}
-  else if(reubicar){llenar();draw()}
   else center();
 }

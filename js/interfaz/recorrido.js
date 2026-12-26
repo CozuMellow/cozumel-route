@@ -36,7 +36,7 @@ function revisarCamino(){
  if(!frameCamino)frameCamino=requestAnimationFrame(()=>{frameCamino=0;flota()})
 }
 addEventListener('scroll',revisarCamino,{passive:true});
-function tick(){if(document.hidden)return;temporada42();ubicacion.actualizar();revisarSabado41();avisoConexion41();cuenta();
+function tick(){if(document.hidden)return;temporada42();ubicacion.actualizar();recorridoGuia.actualizar();jornada.tick();revisarSabado41();avisoConexion41();cuenta();
   document.querySelectorAll('[data-vence]').forEach(e=>{const v=e.querySelector('.vt'),s=faltaTxt(+e.dataset.vence-Date.now(),e.dataset.en==='1');if(v&&v.textContent!==s)v.textContent=s});
   const ahora=clock(Date.now());document.querySelectorAll('[data-tm=hl]').forEach(e=>{if(e.textContent!==ahora)e.textContent=ahora});
   document.querySelectorAll('[data-tm=hb]').forEach(e=>{const h=clock(Date.now()+e.dataset.h*36e5);if(e.textContent!==h)e.textContent=h});

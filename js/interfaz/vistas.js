@@ -36,25 +36,42 @@ function alinearResena34(){
 }
 function render(){
   if(!CLIENTE&&typeof bitacora8!=="undefined")bitacora8.revisar();
-  pestanas.validar();
+  jornada.recuperar();pestanas.validar();
   ubicacion.actualizar();if(V.v==="acceso")return;
   if(CLIENTE&&V.expirada){pintaCerrada();return}
   syncHist();pintaReloj();if(!CLIENTE){gpsSync();gpsPinta()}
+  if(!CLIENTE&&V.v!=='cliente'&&V.v!=='equipo')app().setAttribute('data-panel',V.v);
+  else app().removeAttribute('data-panel');
   const finCliente=V.v==='cliente'&&cerrada(tour(V.id)||{});
   app().classList.toggle('cm-farewell',!!finCliente);
   app().classList.toggle('cm-tour',V.v==='equipo'||V.v==='cliente'&&!finCliente&&clPage===1);
-  if(V.v==='nuevo')V.extras=document.querySelector('#opciones')?.open??V.extras;
+  if(V.v==='nuevo'){
+    V.extras=document.querySelector('#opciones')?.open??V.extras;
+    const otros=document.querySelector('#resPaso3 .lugLista details');
+    if(otros)V.masParadas=otros.dataset.abierto!==undefined&&otros.closest('.filtrando')?otros.dataset.abierto==='true':otros.open;
+  }
   registrarLectura();
+  const ventanaPrevia=app().querySelector('.sheet:has(>.contenidoHoja)')?.dataset.ventana;
   recordar38();const key=V.v+clPage+(finCliente?'fin':'');
   if(key!==lastV&&!(V.v==="cliente"&&lastV.startsWith("cliente")&&!finCliente)){const a=app();a.classList.remove('entra');void a.offsetWidth;a.classList.add('entra');clearTimeout(window.__en);window.__en=setTimeout(()=>a.classList.remove('entra'),200)}
   app().classList.toggle('dia',V.v==='dia');app().classList.toggle('cli',V.v==='cliente');app().classList.toggle('p0',V.v==='cliente'&&clPage===0&&!cerrada(tour(V.id)||{}));app().classList.toggle('p2',V.v==='cliente'&&clPage===2&&!cerrada(tour(V.id)||{}));MREGN=0;const html=VIEWS[V.v]()+(sheet?sheetHTML():'');if(html===lastHTML&&key===lastV){tick();return}lastHTML=html;app().innerHTML=html;
-  afterCM();alinearResena34();
+  guiaOS.modo();afterCM();alinearResena34();
+  if(!CLIENTE&&sheet&&typeof consultarAvisos==="function")consultarAvisos();
   document.querySelectorAll('textarea.crece').forEach(crece);
   tick();const hl=document.querySelector('.hilo');if(hl)hl.scrollTop=hl.scrollHeight;restaurar38();
+  const flotante=app().querySelector('.sheet:has(>.contenidoHoja)');
+  if(flotante){
+    const fondo=app().querySelector('main.jornada');
+    if(fondo)fondo.inert=true;
+    if(ventanaPrevia!==sheet)flotante.querySelector('.x')?.focus({preventScroll:true});
+  }else if(!sheet&&ventanaPrevia&&V.v==='jornada'){
+    app().querySelector('.jAccesos [data-dest="'+CSS.escape(ventanaPrevia)+'"]')?.focus({preventScroll:true});
+  }
   if(V.v==='datos'&&sheet==='gps37')comprobar37();
   flota();lastV=key;
   vigilaMapas();
   if(V.v==="cliente"&&!finCliente)pestanas.preparar();
+  if(typeof avisosTour!=="undefined")avisosTour.inicio();
 }
 let tT=0;function toast(m){const e=document.querySelector('#toast');e.textContent=m;e.className='on';clearTimeout(tT);tT=setTimeout(()=>e.className='',2600)}
 const escribiendo=()=>document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);

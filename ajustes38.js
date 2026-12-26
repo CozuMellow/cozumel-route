@@ -3,13 +3,29 @@ const offsets38=new Map();
 let pantalla38='',hoja38='';
 function recordar38(){
  if(!pantalla38)return;
- const root=app(),sheetEl=root.querySelector('.sheet');
+ const root=app(),sheetEl=root.querySelector('.sheet>.contenidoHoja')||root.querySelector('.sheet');
  const save=(key,el,y)=>{
  if(!el)return;
  offsets38.set(key,{y,top:el.scrollTop,x:el.scrollLeft,open:Array.from(el.querySelectorAll('details')).map(n=>n.open),
  inner:Array.from(el.querySelectorAll('.chips,.sqs,.g2u,.cm-quick,.pts,.calgrid')).map(n=>[n.scrollLeft,n.scrollTop])})
  };
  save(pantalla38,root,scrollY);
+ if(pantalla38.startsWith('jornada:')&&V.v==='jornada'){
+  let card=root.querySelector('.rg-parada.rg-activa');
+  // Al deshacer una salida, la ficha que crece es la anterior.
+  const run=tour(V.id)?.run;
+  const previo=root.querySelector('.jornada [data-a="jPaso"]')?.dataset.cur;
+  if(run&&run.cur<Number(previo)&&curSeg(tour(V.id)).k==='s'){
+   const i=run.segs.slice(0,run.cur).filter(x=>x.k==='s').length;
+   card=root.querySelector('#jParada'+i)
+  }
+  if(card){
+   const pos=card.getBoundingClientRect();
+   if(pos.bottom>0&&pos.top<innerHeight){
+    offsets38.get(pantalla38).card=[card.id,pos.top]
+   }
+  }
+ }
  if(hoja38)save(hoja38,sheetEl,sheetEl?.scrollTop)
 }
 function restaurar38(){
@@ -24,10 +40,13 @@ function restaurar38(){
   el.querySelectorAll('.chips,.sqs,.g2u,.cm-quick,.pts,.calgrid').forEach((n,i)=>{if(r.inner[i])[n.scrollLeft,n.scrollTop]=r.inner[i]});
   el.scrollTop=r.top;el.scrollLeft=r.x;return r.y
  };
- const y=restore(key,root),pane=root.querySelector('.sheet');
+ const y=restore(key,root),pane=root.querySelector('.sheet>.contenidoHoja')||root.querySelector('.sheet');
  if(pane&&sub)pane.scrollTop=restore(sub,pane);
  pantalla38=key;hoja38=sub;
- if(scrollY!==y)scrollTo({top:y,behavior:'instant'});
+ const anchor=same&&offsets38.get(key)?.card;
+ const card=anchor&&document.getElementById(anchor[0]);
+ const top=card?scrollY+card.getBoundingClientRect().top-anchor[1]:y;
+ if(scrollY!==top)scrollTo({top,behavior:'instant'});
  if(offsets38.size>60)offsets38.delete(offsets38.keys().next().value)
 }
 const consejos38={

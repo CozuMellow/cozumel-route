@@ -1,5 +1,5 @@
 /* Cada salida tiene un canal aleatorio separado de la conversación.
-   El navegador que comparte debe autorizar esa salida expresamente. */
+   Autorización por salida o preferencia explícita en el teléfono del guía. */
 const ubicacion=(()=>{
  let emisor=null,lector=null;
  const ahora=()=>Date.now();
@@ -62,6 +62,7 @@ const ubicacion=(()=>{
   if(s.p&&p.rumbo===null&&gDist([p.lat,p.lon],[s.p.lat,s.p.lon])>24)
     p.rumbo=Math.atan2((p.lon-s.p.lon)*.937,s.p.lat-p.lat)*180/Math.PI;
   if(p.rumbo===null)p.rumbo=s.p?.rumbo??0;
+  if(!CLIENTE&&salidaCM.posicion(tour(s.id),p,c.accuracy)){save();render()}
   if(s.enviando||ahora()-s.ultimo<12000)return;
   s.enviando=true;s.ultimo=ahora();s.p=p;
   publicar(s,p).then(()=>{
@@ -84,23 +85,61 @@ const ubicacion=(()=>{
   s.estado='Buscando señal GPS…';indicador();
   s.watch=navigator.geolocation.watchPosition(p=>leer(p,s),err=>{
     if(s!==emisor)return;
-    if(err.code===1){parar();if(!CLIENTE)save();render();toast('Ubicación sin permiso');return}
+    if(err.code===1){if(!CLIENTE){recordar(permiso,false);recordar(bloqueo({id:s.id,date:tour(s.id)?.date}),true)}parar();if(!CLIENTE)save();render();toast('Ubicación sin permiso');return}
     s.estado='Esperando mejor señal';indicador()
   },{enableHighAccuracy:true,maximumAge:5000,timeout:25000})
  }
- function activar(t){
+ const permiso='cm-gps-auto-jornada', bloqueo=t=>'cm-gps-pausa:'+t.id+':'+t.date;
+ function preferencia(k){try{return localStorage.getItem(k)==='1'}catch{return false}}
+ function recordar(k,v){try{localStorage.setItem(k,v?'1':'0')}catch{toast('No se pudo guardar la preferencia de GPS')}}
+ function auto(t){
+  return !!(t&&!t.demo48&&!CLIENTE&&!personal38&&!externo(t)&&!t.incidente?.pausa&&gpsOn()&&preferencia(permiso)&&!preferencia(bloqueo(t)))
+ }
+ function automatico(t){
+  if(!ready||!navigator.onLine||!auto(t)||!viva(t)||document.hidden||emisor)return;
+  activar(t,true);
+  if(misma(emisor,t))return true
+ }
+ function estado(t){
+  if(t.demo48)return 'Ruta simulada';
+  if(misma(emisor,t))return emisor.estado||'Buscando señal GPS…';
+  if(!viva(t))return 'GPS privado';
+  return auto(t)&&!navigator.onLine?'GPS sin conexión':'GPS sin compartir'
+ }
+ function opcion(t){
+  if(window.cmLocal)return "<small>Usa GPS privado en la barra superior para grabar en este dispositivo.</small>";
+  if(t.demo48)return '<small>Demostración · No se comparte tu ubicación real.</small>';
+  const on=preferencia(permiso);
+  return btnCM('jAuto',on?'✓ GPS automático · Desactivar':'Autorizar GPS automático','aria-pressed="'+on+'"','chip')+
+   '<small>En tus tours, comparte la ubicación de este teléfono con quienes tengan la liga desde «Voy en camino» hasta el final. Mantén la app visible.'+(!gpsOn()?' Activa Ubicación y GPS en Configuración.':'')+'</small>'
+ }
+ A.jAuto=()=>{
+  const t=tour(V.id);if(CLIENTE||!t||externo(t)||t.demo48||V.v!=='jornada')return false;
+  const on=!preferencia(permiso);recordar(permiso,on);
+  if(!on&&misma(emisor,t))parar();
+  if(on){recordar(bloqueo(t),false);automatico(t)}
+ };
+ function activar(t,autorizado=false,aceptado=false){
   if(!viva(t)||!navigator.geolocation||!navigator.onLine||!RT.ruta(t).ok)return;
   if(CLIENTE&&(!personal38||!externo(t)||!canal(t)?.llave))return;
   if(!CLIENTE&&externo(t))return;
   if(emisor&&emisor.id!==t.id){toast('Detén primero la ubicación de la otra salida');return}
   if(misma(emisor,t))return;
-  if(!confirm('¿Compartir la ubicación de este teléfono con quienes tienen la liga de '+first(t)+(camino(t)?' desde ahora y durante el tour':' durante este tour')+'? Mantén la app abierta. Puedes detenerlo en cualquier momento.'))return;
+  if(!aceptado&&!(autorizado&&auto(t))){
+   const nombre=first(t),clave=t.clave;
+   guiaOS.decision('Compartir ubicación','Quienes tengan la liga de '+nombre+' podrán ver tu ubicación durante el tour. Mantén la app abierta. Puedes detener el envío cuando quieras.','Compartir GPS',()=>{
+    const actual=tour(t.id);
+    if(actual&&actual.clave===clave&&first(actual)===nombre&&viva(actual))activar(actual,false,true)
+   });return
+  }
+  if(!CLIENTE)recordar(bloqueo(t),false);
   const s=emisor={id:t.id,equipo:!!personal38,firma:personal38&&{key:personal38.key,priv:personal38.priv},ultimo:0};
   if(!CLIENTE)preparar(t);
   s.g=canal(t);if(!s.g){parar(false);return}
   s.k=s.g.k;sensor(s)
  }
  function boton(t){
+  if(window.cmLocal)return "";
   if(!viva(t)||!RT.ruta(t).ok||(CLIENTE?!personal38||!t.gps40?.llave:externo(t)))return '';
   const activo=misma(emisor,t);
   return '<div class="gps-emite">'+btnCM('compartirGPS',activo?'◉ Detener GPS compartido':'📍 Compartir GPS del tour','data-id="'+esc(t.id)+'"','chip '+(activo?'on':''))+
@@ -108,7 +147,7 @@ const ubicacion=(()=>{
  }
  A.compartirGPS=d=>{
    const t=tour(d.id);if(!t)return false;
-   if(misma(emisor,t))parar();
+   if(misma(emisor,t)){if(!CLIENTE)recordar(bloqueo(t),true);parar()}
    else if(!navigator.onLine||!navigator.geolocation){toast('Revisa conexión y permisos de ubicación');return false}
    else activar(t)
  };
@@ -161,5 +200,5 @@ const ubicacion=(()=>{
  for(const evento of ['online','offline','pageshow'])addEventListener(evento,actualizar);
  document.addEventListener('visibilitychange',actualizar);
  addEventListener('pagehide',()=>{detenerSensor(emisor);desconectar()});
- return {canal,preparar,cerrarCanal,activar,boton,actualizar,punto,validar}
+ return {automatico,auto,estado,opcion,canal,preparar,cerrarCanal,activar,boton,actualizar,punto,validar}
 })();

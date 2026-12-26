@@ -126,9 +126,9 @@ function buzon38(){
 }
 function responder38(ref){
  const a=accesos38()[V.persona];
- modalCM(ref?'Resolver solicitud':'Mensaje privado',(ref?selCM('estado','Decisión',[['Aprobada','Aprobar'],['Rechazada','Rechazar']],'Aprobada')+'<small>Los cambios de la reserva se hacen manualmente desde tu panel.</small>':'')+areaCM('msg','Respuesta',''),v=>{
+ const dialogo=modalCM(ref?'Resolver solicitud':'Mensaje privado',(ref?selCM('estado','Decisión',[['Aprobada','Aprobar'],['Rechazada','Rechazar']],'Aprobada')+'<small>Los cambios de la reserva se hacen manualmente desde tu panel.</small>':'')+areaCM('msg','Respuesta',''),v=>{
  const txt=(v.estado?v.estado+' · ':'')+v.msg.trim();if(!txt||txt.length>800)return 'Escribe hasta 780 caracteres';
- API.sendMsg(a.key,'f',JSON.stringify({ref,txt})).catch(()=>toast('No se pudo responder'))
+ return enviarChatEquipo(dialogo,a.key,'f',JSON.stringify({ref,txt}))
  })
 }
 Object.assign(A,{acceso38:d=>{acceso38(d).catch(()=>toast('No se pudo actualizar. Revisa la conexión'));return false},copiar38:d=>{copiar(enlace38(accesos38()[d.id]));toast('Liga copiada');return false},resolver38:d=>{responder38(d.id);return false},respuesta38:()=>{responder38('');return false}});

@@ -1,0 +1,114 @@
+/* Guía. El reloj y los diálogos se montan fuera del contenedor de la vista. */
+body:has(#app[data-panel]){
+ --guia-detalle:#f1ddef;
+ --guia-texto:clamp(14px, .9rem, 17px);
+ --guia-titulo:800 italic clamp(19px,5vw,24px)/1.14 system-ui,sans-serif
+}
+#app[data-panel],body:has(#app[data-panel]) :is(#rj,dialog:not(#fullmap),.capver){
+ font-family:system-ui,sans-serif;
+ accent-color:#d87ba1
+}
+#app[data-panel] :is(button,a,summary,[role=button]):focus-visible,
+body:has(#app[data-panel]) :is(#rj,.capver) button:focus-visible{
+ outline:3px solid #ffda98;outline-offset:2px
+}
+#app[data-panel] :is(.sheet,.modal,.opcion37,.cm-settings) .top h2,
+body:has(#app[data-panel]) :is(#rj .top,#registro8 header,.salida-dialog header) :is(h2,h3){
+ font:var(--guia-titulo);color:#fff6f6;text-shadow:0 2px 4px #190326
+}
+
+/* Selector de hora. La entrada inválida mantiene el aviso rojo. */
+body:has(#app[data-panel]) #rj .sheet.reloj{
+ background:var(--pv-fondo);border-color:#ce76ae;color:#fff4fa;
+ max-height:96dvh;overflow-y:auto;overscroll-behavior:contain
+}
+body:has(#app[data-panel]) #rj .reloj>.top,
+body:has(#app[data-panel]) #registro8:not(.oscuro8) header{
+ background:var(--pv-franja),url(../img/cliente/atardecer.webp) right center/cover,#2b103f;
+ border:1px solid #ca73aa;border-radius:16px;box-shadow:var(--pv-luz);padding:7px 10px
+}
+body:has(#app[data-panel]) #rj .rbig{
+ background:#200e31;border-color:#a76496;color:var(--pv-oro);
+ box-shadow:inset 0 2px 7px #10051fa3
+}
+body:has(#app[data-panel]) #rj .rbig:focus-within{
+ border-color:var(--pv-oro);box-shadow:0 0 0 3px #ffc89542
+}
+body:has(#app[data-panel]) #rj .rin:not(.mal){color:#fff0cf;caret-color:var(--pv-oro)}
+body:has(#app[data-panel]) #rj .rtip{
+ font-size:var(--guia-texto);line-height:1.35;color:var(--guia-detalle);opacity:1
+}
+body:has(#app[data-panel]) #rj :is(.rap button,.chip,.x,.btn),
+body:has(#app[data-panel]) #calendario31 :is(.mes31,.pie31) button{
+ background:var(--pv-boton);color:var(--pv-oro);box-shadow:var(--pv-luz);
+ border:1px solid #ad6697;border-radius:14px;min-height:44px;font-weight:750
+}
+body:has(#app[data-panel]) #rj :is(.x,.ajustesHora46 .chip){
+ width:44px;min-width:44px;padding:0;font-size:24px
+}
+body:has(#app[data-panel]) #rj :is(.rap button.on,.chip.on,.btn),
+body:has(#app[data-panel]) .capver .btn:not(.danger,.bad,.pk){
+ background:var(--pv-activo);color:#fff4d8;border:1px solid #ffbc86;box-shadow:var(--pv-luz)
+}
+body:has(#app[data-panel]) :is(#rj,.capver) .btn:after{display:none}
+
+/* Calendario y vínculo del visitante. Los puntos conservan el estado real. */
+#app[data-panel].dia .osHome .calhead button{
+ min-height:38px!important;color:var(--pv-oro);box-shadow:var(--pv-luz)
+}
+#app[data-panel] .calgrid span,body:has(#app[data-panel]) #calendario31 .calgrid span{
+ font-size:13px;line-height:1.2;font-weight:700;color:var(--guia-detalle)
+}
+#app[data-panel] .calgrid .hoy,body:has(#app[data-panel]) #calendario31 .calgrid .hoy{
+ outline:2px solid #ffcc90;outline-offset:-2px
+}
+#app[data-panel] .calgrid .hoy:not(.sel),
+body:has(#app[data-panel]) #calendario31 .calgrid .hoy:not(.sel){
+ color:var(--pv-oro);box-shadow:inset 0 0 9px #ffae7938
+}
+#app[data-panel] .cliente36 button{
+ color:#ffe5bf;font-size:clamp(13px,3.6vw,15px);min-height:36px;gap:5px
+}
+#app[data-panel] .liga-ayuda{
+ font-size:var(--guia-texto);color:var(--guia-detalle);line-height:1.35
+}
+
+/* Cruceros. Cinco marcas alineadas con cifras de ancho estable. */
+#app[data-panel] .bsh .btl:before{
+ background:linear-gradient(90deg,#ce78af,#ffcf8b 55%,#ef8ab6)
+}
+#app[data-panel] .bsh .btl div{
+ font-size:clamp(12px,3.45vw,14px);color:var(--guia-detalle);line-height:1.35
+}
+#app[data-panel] .bsh .btl div i{
+ background:var(--pv-boton);border-color:#c87fa5;box-shadow:var(--pv-luz)
+}
+#app[data-panel] .bsh .btl div b{
+ font:700 clamp(13px,3.65vw,16px)/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums
+}
+#app[data-panel] .bsh .bpu{color:var(--pv-oro);font-size:15px;letter-spacing:.02em;flex-wrap:wrap}
+#app[data-panel] .bsh .bsh1 .n b{font-size:17px;line-height:1.25}
+#app[data-panel] .bsh :is(.bpu small,.bsh1 .n i,.bnot){
+ color:var(--guia-detalle);font-size:var(--guia-texto);line-height:1.35
+}
+#app[data-panel] .bsh .bres em{font-size:14px}
+#app[data-panel] .bsh .bres em.ok{color:#cbf4c2;border-color:#9bd89a}
+
+/* Preferencias, ayuda y ventanas auxiliares. */
+#app[data-panel] .opcion37 button.cm-pref{font-size:16px;line-height:1.25}
+#app[data-panel] :is(.ajustes37,.opcion37,.cm-settings) .cm-pref small,
+#app[data-panel] :is(.opcion37 .m,.opcion37 small,.tel41 small,[data-a=bpon] small),
+#app[data-panel=barcos] .li small,#app[data-panel=avisos] .li small,
+body:has(#app[data-panel]) dialog:not(#fullmap) :is(.m,small),
+body:has(#app[data-panel]) #lab48 .labTour small{
+ font-size:var(--guia-texto);line-height:1.35
+}
+#app[data-panel] .ajustes37 :is(.version37,.version37 small,.version37 .m){
+ font-size:13px;line-height:1.28;color:var(--guia-detalle)
+}
+#app[data-panel] .respuestas43 button{
+ font-size:var(--guia-texto);min-height:40px;line-height:1.3
+}
+body:has(#app[data-panel]) #registro8 [data-estado8]{color:var(--pv-oro)}
+body:has(#app[data-panel]) #registro8 .auto34 input[type=checkbox]{accent-color:#c65b8c}
+body:has(#app[data-panel])>.osConexion:not([hidden]){font-size:13px!important}

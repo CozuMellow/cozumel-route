@@ -12,7 +12,7 @@ document.addEventListener('input',e=>{if(!e.target.classList.contains('rin')||!r
   const h=Number(e.target.value.split(':')[0]);
   if(m!==null&&h>=1&&h<=12)m=m%720+(reloj.m>=720?720:0);
   e.target.classList.toggle('mal',m==null&&e.target.value!=='');if(m==null)return;reloj.m=m;
-  const r=e.target.closest('.reloj');r.querySelectorAll('.rap button').forEach(b=>b.classList.toggle('on',b.dataset.v===ampm(m)));r.querySelectorAll('[data-a=hh]').forEach(b=>b.classList.toggle('on',+b.dataset.n===Math.floor(m/60)));r.querySelectorAll('[data-a=hm]').forEach(b=>b.classList.toggle('on',+b.dataset.n===m%60))});
+  const r=e.target.closest('.reloj');r.querySelectorAll('.rap button').forEach(b=>marcaHora(b,b.dataset.v===ampm(m)));r.querySelectorAll('[data-a=hh]').forEach(b=>marcaHora(b,+b.dataset.n===Math.floor(m/60)));r.querySelectorAll('[data-a=hm]').forEach(b=>marcaHora(b,+b.dataset.n===m%60))});
 document.addEventListener('focusin',e=>{const x=e.target;if(!x.classList.contains('rin'))return;x.select();setTimeout(()=>{if(x.value===x.defaultValue)x.select()},0)});
 document.addEventListener('focusout',e=>{if(e.target.classList.contains('rin')&&reloj){e.target.value=hora12(reloj.m);e.target.classList.remove('mal')}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('rin'))e.target.blur()});
@@ -33,8 +33,8 @@ function deslizarHora34(x){
   reloj.m=a.hora?((a.m+pasos*60)%1440+1440)%1440:a.m-a.m%60+((a.m%60+pasos)%60+60)%60;
   x.value=hora12(reloj.m);x.classList.remove('mal');
   const r=x.closest('.reloj');
-  r.querySelectorAll('.rap button').forEach(b=>b.classList.toggle('on',b.dataset.v===ampm(reloj.m)));
-  r.querySelectorAll('[data-a=hm]').forEach(b=>b.classList.toggle('on',+b.dataset.n===reloj.m%60))
+  r.querySelectorAll('.rap button').forEach(b=>marcaHora(b,b.dataset.v===ampm(reloj.m)));
+  r.querySelectorAll('[data-a=hm]').forEach(b=>marcaHora(b,+b.dataset.n===reloj.m%60))
  };
  x.onpointerup=x.onpointercancel=e=>{
   const a=arrastre;if(!a||a.id!==e.pointerId)return;
@@ -43,6 +43,10 @@ function deslizarHora34(x){
   if(e.type==='pointercancel')reloj.m=a.m;
   x.blur();document.getElementById('rj')._h=null;pintaReloj()
  }
+}
+function marcaHora(b,on){
+  b.classList.toggle('on',on);
+  b.setAttribute('aria-pressed',String(on))
 }
 function pintaReloj(){
   let e=document.querySelector('#rj');const h=reloj?relojHTML():'';

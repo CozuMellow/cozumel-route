@@ -11,8 +11,40 @@ function vistaPin9(d,p){
 }
 /* los lugares en el orden de la vuelta a la isla (sentido del reloj); los que no tienen ubicación van al final */
 function lugOrden(){const k=c=>{const p=RT.posDe({id:c.id});return p?RT.enRuta(p).s:1e9};return LUG.map((c,i)=>[c,i]).sort((a,b)=>k(a[0])-k(b[0])||a[1]-b[1]).map(a=>a[0])}
+// El buscador trabaja sobre la lista ya ordenada y autorizada para cada vista.
+function listaLugares(items,titulo,accion,paradas=null){
+  const ruta=!accion,limite=ruta?items.length:6;
+  const grupo=filas=>'<div class="'+(ruta?'rutaLista':'sqs')+'">'+filas.map(c=>{
+    if(ruta)return c;
+    const orden=paradas?paradas.findIndex(s=>s.id===c.id)+1:0;
+    return cuadro(c,orden>0,`data-a="${accion}" data-id="${esc(c.id)}"`,orden)}).join('')+'</div>';
+  return `<section class="lugLista">
+    <p class="m">${titulo}</p>
+    ${items.length>limite||ruta&&items.length>6?'<input type="search" placeholder="Buscar lugar" aria-label="Buscar lugar" autocomplete="off" data-busca-lugar>':''}
+    <div role="status" class="lugEstado">${items.length?'':'No hay lugares disponibles.'}</div>
+    ${grupo(items.slice(0,limite))}
+    ${items.length>limite?`<details ${paradas&&V.masParadas?'open':''}><summary>Otros ${items.length-limite} lugares</summary>${grupo(items.slice(limite))}</details>`:''}
+  </section>`
+}
+document.addEventListener('input',e=>{
+  if(!e.target.matches?.('[data-busca-lugar]'))return;
+  const lista=e.target.closest('.lugLista'),mas=lista.querySelector('details');
+  const normalizar=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const q=normalizar(e.target.value.trim());
+  if(mas){
+    if(q&&!lista.classList.contains('filtrando'))mas.dataset.abierto=String(mas.open);
+    mas.open=!!q||mas.dataset.abierto==='true';
+  }
+  lista.classList.toggle('filtrando',!!q);
+  let encontrados=0;
+  for(const boton of lista.querySelectorAll('button')){
+    boton.hidden=!normalizar(boton.querySelector('.nm,.gr').textContent).includes(q);
+    if(!boton.hidden)encontrados++;
+  }
+  lista.querySelector('.lugEstado').textContent=q?(encontrados?`Coincidencias · ${encontrados}`:'Sin coincidencias'):'';
+});
 function vLugares(){
-  return topBar('Mis lugares')+`<button class="btn ghost cm-route" data-a="go" data-v="miruta">🗺️ Mi ruta · la vuelta a la isla</button>${actividades.resumen()}<p class="m">Toca un lugar para editarlo.</p><div class="sqs">${lugOrden().map(c=>cuadro(c,false,`data-a="lugedit" data-id="${c.id}"`)).join('')}<button class="sq" data-a="lugnuevo"><span class="ft">＋</span><span class="nm">Nuevo lugar</span></button></div>`;
+  return topBar('Mis lugares')+`<div class="osList"><button class="osBtn" data-a="go" data-v="miruta">${guiaOS.tile('route','Mi ruta')}</button><button class="osBtn" data-a="llegadasGPS">${guiaOS.tile('pin','Llegadas GPS')}</button><button class="osBtn" data-a="lugnuevo">${guiaOS.tile('plus','Nuevo lugar')}</button></div>${actividades.resumen()}${listaLugares(lugOrden(),'Toca un lugar para editarlo.','lugedit')}`;
 }
 function ubicacionLugar(d){
   const coords=d.g?.length===2?d.g:d.baseGPS||(d.id==='jd'?JADE47:d.id==='tq'?RANCHO_ALEJANDRA:null);
@@ -20,17 +52,17 @@ function ubicacionLugar(d){
   const vista=p?vistaPin9(d,p):null;
   const escala=(vista?.[2]||332)/200;
   const pin=p?`<g transform="translate(${p}) scale(${escala})"><circle r="5" fill="#ff5fc44d" stroke="#fff" stroke-width="1.25"/><circle r="2.3" fill="#ff3285" stroke="#341137" stroke-width=".7"/></g>`:'';
-  return `<p class="m">Ubicación en el mapa</p><p class="m">Toca el mapa para mover el punto. Zoom lo centra. Guarda para aplicar el cambio.</p><div class="two" style="grid-template-columns:repeat(5,1fr)">${[['aqui','Zoom'],['isla','Isla'],['n','Norte'],['c','Centro'],['s','Sur']].map(([k,t])=>`<button class="chip ${(d.z||'aqui')===k?'on':''}" style="padding:8px 2px;font-size:12.5px" data-a="lugz" data-v="${k}">${t}</button>`).join('')}</div>
+  return `<p class="m">Ubicación en el mapa</p><p class="m">Toca el mapa para mover el punto. Zoom lo centra. Guarda para aplicar el cambio.</p><div class="two" style="grid-template-columns:repeat(5,1fr)">${[['aqui','Zoom'],['isla','Isla'],['n','Norte'],['c','Centro'],['s','Sur']].map(([k,t])=>`<button class="chip ${(d.z||'aqui')===k?'on':''}" style="padding:8px 2px;font-size:14px;min-height:44px" data-a="lugz" data-v="${k}">${t}</button>`).join('')}</div>
   <div class="two" style="grid-template-columns:1fr"><button class="chip ${d.verLiga?'on':''}" data-a="luglink">🔗 Liga o coordenadas de Maps</button></div>
   ${d.verLiga?`<label>Liga de Google Maps o coordenadas<input data-lg="liga" value="${esc(d.liga||'')}" placeholder="https://www.google.com/maps/…@20.42,-86.97"></label><p class="m" id="ligahint">${d.liga&&!leeGPS(d.liga)?'⚠️ No pude leer esa liga. ':''}Las ligas cortas (maps.app.goo.gl) no se pueden leer. En Google Maps deja presionado el lugar: arriba salen las coordenadas; tócalas para copiarlas y pégalas aquí.</p>`:''}
   ${p?`<div class="mapc pinmap" data-pl="1">${RT.mapa({view:vista,sg9:d.id==='sg'?p:null,rancho9:d.id==='tq'?p:null,extra:[pin]})}</div><div class="card"><div class="m">${d.pendiente9?'CAMBIO SIN GUARDAR':d.g?'UBICACIÓN GUARDADA':'UBICACIÓN POR OMISIÓN'}</div>${coords?`<div class="big g" style="font-size:17px">${coords[0]}, ${coords[1]}</div>`:''}<div class="m">${d.id==='tq'?'Rancho Alejandra · acceso aproximado desde la Transversal<br>':''}≈ ${f1(e.s)} km del centro${e.d>.5?` · desvío ${f1(e.d)} km`:''}</div></div>`:'<p class="m">Sin ubicación: no saldrá en el mapa ni se calculará su manejo.</p>'}`}
 function vMiRuta(){
   const L=RT.LOOP,v=RT.vuelta(),poly=`<polyline vector-effect="non-scaling-stroke" points="${L.concat([L[0]]).map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="none" stroke="#ff5fc4" stroke-width="2.6"/><polyline vector-effect="non-scaling-stroke" class="cm-flow" points="${L.concat([L[0]]).map(q=>q.join(',')).join(' ')}" fill="none" stroke="white" stroke-width="1.1" stroke-dasharray="1.4 5.6" stroke-linecap="round"/>`;
   const con=LUG.map(c=>{const p=RT.posDe({id:c.id});return p?{c,p,e:RT.enRuta(p)}:null}).filter(Boolean).sort((a,b)=>a.e.s-b.e.s);
-  return `<div class="top"><span>🗺️ Mi ruta</span><button class="x" data-a="go" data-v="lugares" aria-label="Cerrar">✕</button></div>
+  return `<div class="top"><span>🗺️ Mi ruta</span><button data-cierre type="button" class="x" data-a="go" data-v="lugares" aria-label="Cerrar">✕</button></div>
   <div class="card c"><p class="m">LA VUELTA A LA ISLA</p><div class="big g">${v.km} km · ≈ ${hm(v.min)}</div><p class="m">sin paradas, en sentido del reloj ↻</p></div>
   <div class="mapc">${RT.mapa({deco:true,extra:[poly],lugares:con})}</div>
-  <p class="m">Tus lugares en orden · km desde el centro</p>${con.map(({c,e})=>`<button class="li cm-place" data-a="lugedit" data-id="${esc(c.id)}"><span class="ic">${esc(c.e||"📍")}</span><span class="gr">${esc(c.n)}</span><span class="g">km ${f1(e.s)}${e.d>.5?` <em>+${f1(e.d)}</em>`:''}</span> ›</button>`).join('')}<div class="gap"></div>`}
+  ${listaLugares(con.map(({c,e})=>`<button class="li cm-place" data-a="lugedit" data-id="${esc(c.id)}"><span class="ic">${esc(c.e||"📍")}</span><span class="gr">${esc(c.n)}</span><span class="g">km ${f1(e.s)}${e.d>.5?` <em>+${f1(e.d)}</em>`:''}</span> ›</button>`),'Tus lugares en orden · km desde el centro')}<div class="gap"></div>`}
 /* punto de encuentro y dónde los dejas (formulario k='d' y ficha k='e') */
 const GV={};
 function encMeet(o){const E=ENC[o.enc];if(E)o.meet=Object.assign({},o.meet,{es:E.es,en:E.en,mapa:''});else if(o.enc==='ho')o.meet=Object.assign({},o.meet,o.encK==='dir'?{es:'Pasamos por ti en'+(o.encN?': '+o.encN:' tu dirección'),en:'We pick you up at'+(o.encN?': '+o.encN:' your address'),mapa:''}:{es:'Pasamos por ti a tu hotel'+(o.encN?': '+o.encN:''),en:'We pick you up at your hotel'+(o.encN?': '+o.encN:''),mapa:''});o.meetAuto=false}
@@ -55,7 +87,7 @@ function pkMapa(){
   return RT.mapa({view:PKV[PK.z]||undefined,lw:0,r:0,extra:[pin]})}
 function lugarHTML(){
   const w=PK.w,tit=w==='enc'?'¿Dónde los recoges?':'¿Dónde los dejas?',chip=(a,v,on,t,x='')=>`<button class="chip ${on?'on':''}" data-a="${a}" data-v="${v}" ${x}>${t}</button>`;
-  let h=`<div class="top"><span>${w==='enc'?'🏨':'📍'} ${tit}</span><button class="x" data-a="close" aria-label="Cerrar">✕</button></div>`;
+  let h=`<div class="top"><span>${w==='enc'?'🏨':'📍'} ${tit}</span><button data-cierre type="button" class="x" data-a="close" aria-label="Cerrar">✕</button></div>`;
   if(PK.mode==='lista'){
     const q=(PK.q||'').toLowerCase(),nom=PK.tab==='m'?(S.hot||[]).filter(x=>!Object.values(HOT0).flat().some(y=>y.toLowerCase()===x.n.toLowerCase())).map(x=>x.n):HOT0[PK.tab]||[];
     h+=`<div class="two" style="grid-template-columns:repeat(4,1fr)">${[['n','Norte'],['c','Centro'],['s','Sur'],['m','Mis lugares']].map(([k,t])=>chip('pktab',k,PK.tab===k,t,'style="padding:9px 4px;font-size:13px"')).join('')}</div>
@@ -91,7 +123,7 @@ function pkUsar(){
   o.fin='ot';o.finN=PK.n.trim();o.finG=PK.g;sheet=null;PK=null}
 function vLugar(){
   const d=LD,f=d.nueva||fotoDe(d.f),c=(k,l,ph='')=>`<label>${l}<input data-lg="${k}" value="${esc(d[k]??'')}" placeholder="${ph}"></label>`,area=(k,l)=>`<label>${l}<textarea rows="3" data-lg="${k}">${esc(d[k]||'')}</textarea></label>`;
-  return `<div class="top"><span>${d.esNuevo?'Nuevo lugar':'Editar lugar'}</span><button class="x" data-a="go" data-v="${d.volver}" aria-label="Cerrar">✕</button></div>
+  return `<div class="top"><span>${d.esNuevo?'Nuevo lugar':'Editar lugar'}</span><button data-cierre type="button" class="x" data-a="go" data-v="${d.volver}" aria-label="Cerrar">✕</button></div>
   <input type="file" accept="image/*" id="lugfoto" hidden>
   ${f?`<button class="fotobox reubicar47" type="button" data-a="crop">
     ${fotoMarco47(d,f)||`<img src="${esc(f)}" alt="">`}<span>✥ Reubicar foto</span></button>

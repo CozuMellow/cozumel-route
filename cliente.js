@@ -1,8 +1,8 @@
 /* Ruta CozuMellow · Vista del cliente y despedida */
 /* ---------- despedida y liga cerrada ---------- */
 const instalada=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-/* abierta como app, o ya instalada desde este navegador (si la borra, el navegador vuelve a ofrecer instalarla) */
-const yaInstalada=()=>{if(instalada())return true;try{return !window.__bip&&localStorage.getItem('tc-inst')==='1'}catch(e){return false}};
+/* Ensayo solo marca como instalada una sesión confirmada por el navegador. */
+const yaInstalada=()=>instalada()||window.__instalada30===true;
 const iphone=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 function quitarHTML(en){
   const L=(es,e)=>en?e:es,os=iphone()?'iPhone':'Android';
@@ -18,7 +18,7 @@ function cmCabecera(en,tabs=true,pagina=clPage){
   const t=tour(V.id),unread=t&&pagina!==2?Math.max(0,t.chat.filter(m=>m.de!=='c').length-vistos(t)):0;
   const nav=[L('Bienvenida','Welcome'),L('Mi Tour','My Tour'),L('Contacto','Contact')];
   return `  <div class="cm-head cm-welcome">
-    ${V.own?`<button class="chip back" data-a="go" data-v="dia">‹ Volver a mi panel</button>`:''}
+    ${V.own?`<button class="chip back" data-a="go" data-v="dia">‹ ${L('Volver a mi panel','Back to my dashboard')}</button>`:''}
     <div class="cm-brand">${!tabs?"":t&&jeep(t)?'<span class="jrc-gracias">'+gracias(t,en)+'</span>':marca38(t)}
     <span class="ay-idioma"><button type="button" class="ay-publico" data-ayuda="" data-publico="${en?'en':'es'}" aria-label="${L('Ayuda del tour','Tour help')}">?</button><button data-a="lang" aria-label="${L('Cambiar a inglés','Switch to Spanish')}"><b class="${en?'sel':''}">EN</b><b class="${en?'':'sel'}">ES</b></button></span></div>
 
@@ -27,15 +27,23 @@ function cmCabecera(en,tabs=true,pagina=clPage){
 function cmGuia(en,fondo='golondrina'){
  return `<a class="cm-sky cm-local guia39 ${fondo}" target="_blank" rel="noopener" href="${GUIA}">
  <small>100% ${en?'FREE':'GRATIS'}</small><strong>${en?'Live the island like a local':'Vive la isla como un local'}</strong>
- <p>${en?'Beaches, food, ferry and weather.':'Playas, comida, ferry y clima.'}<br>${en?'No ads or sign-up.':'Sin anuncios y sin registro.'}</p>
+ <p>${en?'Beaches, food, ferry and weather.':'Playas, comida, ferry y clima.'}<br>${en?'Private test · Sign-in required.':'Ensayo privado · Requiere iniciar sesión.'}</p>
  <b>${en?'Open my free guide':'Abrir mi guía gratis'} ›</b></a>`
 }
-function cmCafe(en,t){if(externo(t))return '';
-  return `<a class="btn ghost cafe coni" href="${CAFE}" target="_blank" rel="noopener">${ICB}${en?'Buy me a coffee':'Invítame un café'}</a>`;
+function apoyo(en){
+ const marca='<b style="color:#41f6ec">CozuMellow</b>';
+ return '<span class="apoyo"><small>'+(en?'Behind this app is '+marca+', lots of love and way too much coffee.':'Detrás de esta app está '+marca+', mucho amor y demasiado café.')+' <span style="color:#ff75cc">♥</span></small><strong>'+(en?'Buy me a coffee':'Invítame un café')+'</strong></span>'
+}
+function contactoJRC(t,en){
+ const n=jeep(t)&&numeroJrc(S.datos?.waPublico);
+ return n?'<a class="btn ghost contactoJRC" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+n+'">'+ICW+'<span>Jeep Riders Cozumel<small>'+(en?'Contact the company':'Contactar a la compañía')+' ↗</small></span></a>':''
+}
+function cmCafe(en,t){
+  return `<a class="btn ghost cafe coni" href="${CAFE}" target="_blank" rel="noopener">${ICB}${apoyo(en)}</a>`;
 }
 function vFin(t,en,head){
  const vencida=closedCM(t)||!!(V.own&&V.after);
- const ver=V.own?btnCM('after',V.after?'Ver despedida':'Ver al vencer la liga'):'';
+ const ver=V.own&&!V.simulado?btnCM('after',V.after?(en?'View farewell':'Ver despedida'):(en?'Preview expired link':'Ver al vencer la liga')):'';
  return head+ver+cierre42(t,en,vencida)
 }
 /* ---------- vista del cliente ---------- */
@@ -61,7 +69,7 @@ function camino(t,en){
   const spotlight=live?`<div class="cm-spot">${photo?fotoMarco47(place,photo)||`<img src="${esc(photo)}" alt="">`:''}<div><small>${L('Estás aquí','You are here')} · ${r.segs.slice(0,r.cur+1).filter(z=>z.k==='s').length} ${L('de','of')} ${n}</small><b>${esc(en&&place&&place.en?place.en:live.n)}</b></div></div>`:'';
   const cnow=`<div class="cnow"><span data-tm="foot"></span><b data-tm="falta"></b></div>`;
   /* el mapa va arriba; la tarjeta queda justo abajo y se pega arriba al deslizar (sin aparecer de golpe) */
-  return `${RR.ok?`<div class="cmapa"><div class="mapc" data-tm="mapa">${rosa41(en)}${RT.mapa({R:RR,vehiculo:isLive(t)||acercamiento?marcaVehiculo40(t):null,prog:pg,live:!!r||acercamiento,deco:true,arrows:true})}</div><button type="button" class="cmh" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M4 4l6 6m10-6-6 6m6 10-6-6M4 20l6-6"/></svg>${L('Ver mapa en pantalla completa','View full-screen map')}</button></div>${tarjeta40(t,en)}`:''}<i class="centi"></i>
+  return `${RR.ok?`<div class="cmapa"><div class="mapc" data-tm="mapa">${rosa41(en)}${RT.mapa({R:RR,vehiculo:isLive(t)||acercamiento?marcaVehiculo40(t):null,prog:pg,live:!!t.run||acercamiento,deco:true,arrows:true})}</div><button type="button" class="cmh" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M4 4l6 6m10-6-6 6m6 10-6-6M4 20l6-6"/></svg>${L('Ver mapa en pantalla completa','View full-screen map')}</button></div>${tarjeta40(t,en)}`:''}<i class="centi"></i>
    <div class="camino ${muchas?'muchas':''} ${RR.ok?'conmapa':''}" data-tm="box">${plegable44(spotlight)}<div class="cab"><div><small data-tm="head"></small><b class="tot" data-tm="cl"></b></div><div class="reg"><small>${L('REGRESO EST. · HORA LOCAL','EST. RETURN · LOCAL TIME')}</small><b data-tm="ret"></b>${barcoCli(t)?plegable44(`<span class="retb">🚢 <b data-tm="retb" data-h="${barcoCli(t)}"></b> ${L('crucero','cruise ship')}</span>`):''}<div class="fx fxc"><div><span class="hlr">🕒 ${L('Ahora','Now')} <b data-tm="hl">${clock(Date.now())}</b></span>${barcoCli(t)?`<span class="hlr">🚢 <b data-tm="hb" data-h="${barcoCli(t)}">${clock(Date.now()+barcoCli(t)*36e5)}</b></span>`:''}</div></div></div></div>
    ${plegable44(relojes(t,L,1))}${plegable44(cnow)}${ptsH}${plegable44(abordo(t,L))}</div>`;
 }
@@ -71,20 +79,20 @@ function bienvenidaCM(t,en,L,hora,name){
   const step=etapa(t), keys=['mail','check','car','play','flag'], idx=en?2:1;
   const meet=t.meet[en?'en':'es']||t.meet.es||t.meet.en||'';
   const unread=t.chat.filter(m=>m.de!=='c').length>vistos(t);
-  const saved=yaInstalada();
+  const saved=yaInstalada(),personas=(+t.a||0)+(+t.n||0);
   return `${cmCabecera(en,true,0)}<div class="cm-welcome" lang="${en?'en':'es'}">
     ${jeep(t)?`<header class="cm-sky jrc-noche">
       <span class="jrc-cielo" aria-hidden="true">${cielo42()}</span>
       <h1>${L('¡Hola','Hi')}${name?', '+name:''}!</h1>
       <p>${esc(saludo38(t,en))}</p>
-      <small lang="en">Powered by <b>CozuMellow</b></small>
+      <small>${L('Creado por','Powered by')} <b>CozuMellow</b></small>
     </header>`:`<header class="cm-sky"><h1>${L('¡Hola','Hi')}${name?', '+name:''}!</h1><p>${gracias(t,en)} ${esc(saludo38(t,en))}</p></header>`}
     ${avisoSaldo(t,en)}<section><div class="cm-state">${L('Estado del tour','Tour status')}<b>${ETAPAS[step-1][idx]}</b></div>
     <ol>${ETAPAS.map((s,i)=>`<li class="${i<step?'passed':''}" ${i+1===step?'aria-current="step"':''}><i>${icon(keys[i])}</i>${s[idx]}</li>`).join('')}</ol></section>
     <section class="cm-info"><b>${L('TU TOUR','YOUR TOUR')} · ${dayName(t.date,en?'en':'es')}</b>
     <div>${icon('pin')}<strong>${hora}</strong>${meet?`<span>${esc(meet)}</span>`:''}</div>
     ${t.ind?`<p>💡 ${esc(t.ind)}</p>`:''}
-    <div>${icon('people')}<span>${[t.a+t.n+' '+L('personas','people'),esc(veh(t)),esc(t.ship)].filter(Boolean).join(' · ')}</span></div></section>
+    <div>${icon('people')}<span>${[personas+' '+(personas===1?L('persona','person'):L('personas','people')),esc(veh(t)),esc(t.ship)].filter(Boolean).join(' · ')}</span></div></section>
     <div class="cm-tools">
     <a href="${encUrl(t)}" target="_blank" rel="noopener">${icon('map')}${L('Punto de encuentro','Meeting point')}<small>Google Maps</small></a>
     <button data-a="clp" data-i="1">${icon('route')}${L('Itinerario','Itinerary')}<small>${L('Paradas y horarios','Stops & times')}</small></button>
@@ -103,12 +111,12 @@ function vCliente(pagina=clPage){
   if(pagina===1){
     h+=avisoSaldo(t,en);
     const r=t.run,s=r&&!r.end?curSeg(t):null,done=r?r.segs.filter(x=>x.k==='s'&&x.e).length:0;
-    h+=`<div class="card cm-status"><img class="estado-atardecer" src="img/cliente/atardecer.webp" alt="" aria-hidden="true">${pasos(t,en)}</div>`;
+    h+=`<div class="card cm-status"><img class="estado-atardecer" width="1050" height="350" fetchpriority="high" src="img/cliente/atardecer.webp" alt="" aria-hidden="true">${pasos(t,en)}</div>`;
     h+=camino(t,en);
     h+=itinerario38(t,en,L);
 
     if(sugeridas(t).length){const cupo=cupoDe(t),lim=MAXT+(+t.mas||0),f=c=>{const co=costoAgregar(t,c);return{c,co,ok:co<=cupo}};
-      h+=`<div class="sec">✨ ${L('¿QUIERES AGREGAR ALGO?','WANT TO ADD SOMETHING?')}</div><div class="cupo">⏱️ ${L('Tu tour dura','Your tour is')} <b>≈ ${hm(planMin(t))}</b> ${L('de','of')} <b>${hm(lim)}</b> · ${cupo?L('caben','room for')+' <b>'+hm(cupo)+'</b>':L('ya no cabe nada más','nothing else fits')}</div><div class="sugs">`+sugeridas(t).map(f).map(({c,co,ok})=>{const fo=fotoDe(c.f),marco=fotoMarco47(c,fo),ya=(t.pedidos||[]).includes(c.id);return `<div class="sg ${ok||ya?'':'no'}"><span class="af" data-a="ficha" data-id="${c.id}" ${fo&&!marco?`style="background-image:url('${fo}')"`:''}>${fo?marco:esc(c.e||'📍')}</span><b>${esc(en?c.en:c.n)}</b>${ya?`<span class="m g">✓ ${L('Enviado','Sent')}</span>`:ok?`<button class="chip on" data-a="ask" data-id="${c.id}">＋ ${L('Pedir','Ask')}</button><span class="cost">+${hm(co)}</span>`:`<button class="chip" disabled>✕ ${L('No disponible','Not available')}</button><span class="why">${L('Suma ','Adds ')}${hm(co)}</span>`}</div>`}).join('')+`</div>`}
+      h+=`<div class="sec">✨ ${L('¿QUIERES AGREGAR ALGO?','WANT TO ADD SOMETHING?')}</div><div class="cupo">⏱️ ${L('Tu tour dura','Your tour is')} <b>≈ ${hm(planMin(t))}</b> ${L('de','of')} <b>${hm(lim)}</b> · ${cupo?L('caben','room for')+' <b>'+hm(cupo)+'</b>':L('ya no cabe nada más','nothing else fits')}</div><div class="sugs">`+sugeridas(t).map(f).map(({c,co,ok})=>{const fo=fotoDe(c.f),marco=fotoMarco47(c,fo),ya=(t.pedidos||[]).includes(c.id);return `<div class="sg ${ok||ya?'':'no'}"><span class="af" data-a="ficha" data-id="${c.id}" ${fo&&!marco?`style="background-image:url('${fo}')"`:''}>${fo?marco:esc(c.e||'📍')}</span><b>${esc(en&&c.en?c.en:c.n)}</b>${ya?`<span class="m g">✓ ${L('Enviado','Sent')}</span>`:ok?`<button class="chip on" data-a="ask" data-id="${c.id}">＋ ${L('Pedir','Ask')}</button><span class="cost">+${hm(co)}</span>`:`<button class="chip" disabled>✕ ${L('No disponible','Not available')}</button><span class="why">${L('Suma ','Adds ')}${hm(co)}</span>`}</div>`}).join('')+`</div>`}
     return h+cmGuia(en,'pez-angel');
   }
 
@@ -116,7 +124,7 @@ function vCliente(pagina=clPage){
     ${chatCM(t,false,en)}
     <section class="cm-others">${jeep(t)?ola40:""}<small>${externo(t)?L('Reservaciones · Fernando','Bookings · Fernando'):L('Otras formas de contactarme','Other ways to reach me')}</small>
     <div class="two cm-contact"><a class="btn ghost coni" target="_blank" rel="noopener" href="${waHref(L('¡Hola Fernando!','Hi Fernando!'))}">${ICW}WhatsApp ↗</a><a class="btn ghost coni" href="mailto:${esc((S.datos||{}).mail||PERFIL.mail)}">${ICM}${L('Correo','Email')} ↗</a></div>
-    ${cmGuia(en,'mantarraya')}</section>`;
+    ${contactoJRC(t,en)}<button class="btn ghost" data-a="avisosTour">🔔 ${L("Notificaciones del tour","Tour notifications")}</button>${cmGuia(en,'mantarraya')}</section>`;
 }
 // La vista del guía y cada dispositivo del visitante mantienen lecturas independientes.
 const lecturasCM=new Map();
@@ -179,3 +187,4 @@ function cielo42(){
  ];
  return `<svg class="luceros42" viewBox="0 0 100 60" preserveAspectRatio="none">${grupos.map(g=>`<g>${g.map(([x,y],i)=>`<circle cx="${x}" cy="${y*.6}" r="${i%3===0?.91:.56}"/>`).join('')}</g>`).join('')}</svg>`
 }
+

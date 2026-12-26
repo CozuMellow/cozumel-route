@@ -1,0 +1,60 @@
+/* Opción A. Solo salidas de ventana, nunca el control de tiempo, menú o rechazo.
+   La capa aísla las medidas de las reglas históricas de cada pantalla. */
+@layer cierreCircular {
+ button[data-cierre]{
+  box-sizing:border-box!important;
+  position:relative!important;
+  display:block!important;
+  flex:0 0 44px!important;
+  width:44px!important;height:44px!important;
+  min-width:44px!important;min-height:44px!important;
+  max-width:44px!important;max-height:44px!important;
+  padding:0!important;margin:0!important;
+  border:1px solid #e395ad!important;border-radius:50%!important;
+  background:linear-gradient(158deg,#591f58,#32123e 80%)!important;
+  box-shadow:inset 0 1px 2px #ffe2b85e,0 2px 5px #11042070!important;
+  font-size:0!important;line-height:0!important;
+  touch-action:manipulation;cursor:pointer
+ }
+ button[data-cierre]::before,button[data-cierre]::after{
+  content:"";pointer-events:none;position:absolute;top:50%;left:50%;
+  width:21px;height:2px;border-radius:2px;
+  background:#fff2dc!important;
+  transform:translate(-50%,-50%) rotate(45deg)
+ }
+ button[data-cierre]::after{transform:translate(-50%,-50%) rotate(-45deg)}
+ button[data-cierre]:focus-visible{outline:3px solid #ffdc9b!important;outline-offset:2px}
+ button[data-cierre]:active{filter:brightness(1.28)}
+ :is(.top,header):has(>button[data-cierre]){
+  display:flex;align-items:center;flex-wrap:nowrap!important;gap:8px!important;
+  padding-inline:10px!important;box-sizing:border-box
+ }
+ :is(.top,header):has(>button[data-cierre])>:is(span,h2,h3):first-child{
+  min-width:0;flex:1 1 auto;overflow-wrap:anywhere
+ }
+ .top:has(>button[data-cierre])>.ay-info{
+  flex:0 0 44px!important;width:44px!important;min-height:44px!important;
+  margin:0!important;align-self:center
+ }
+ /* La campana permanece centrada, independiente del ancho del botón. */
+ #cmAvisos .cmSalir[data-cierre]{inset:auto!important;grid-area:1/1;justify-self:end;z-index:1}
+ #avisoSalida button[data-cierre]{position:absolute!important;right:6px!important;top:5px!important}
+}
+/* En recorrido y hojas con contenido propio el padre ya mantiene la cabecera. */
+#app[data-panel] .sheet.bsh>.top,#app[data-panel] .hModal>.top,
+dialog.cm-box form>.top,dialog.cm-crop>.top,#lab48>.cabCierre,#cmAvisos>.cabAviso{
+ position:sticky;top:0;z-index:6;flex:none;isolation:isolate;
+ background-color:#300e39
+}
+dialog.cm-box form>.top,dialog.cm-crop>.top,#lab48>.cabCierre{
+ padding-block:7px;border:1px solid #ca73aa;border-radius:16px;
+ background:var(--pv-franja,linear-gradient(105deg,#280b37,#58204d)),var(--pv-arte,none) right center/cover,#300e39
+}
+#lab48>.cabCierre h3{margin:0}
+#cmAvisos>.cabAviso{display:grid;align-items:center;min-height:44px;border-radius:18px;padding-inline:10px}
+#cmAvisos .cmCampana{grid-area:1/1;justify-self:center}
+#avisoSalida{box-sizing:border-box;min-height:54px;padding-right:58px}
+#fullmap .fm-bot .fm-tip[data-z=x]{min-height:44px}
+@media(forced-colors:active){
+ button[data-cierre]::before,button[data-cierre]::after{forced-color-adjust:none;background:ButtonText!important}
+}

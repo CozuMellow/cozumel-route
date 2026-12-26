@@ -33,7 +33,8 @@ const accionesLugares = {
     if(liga?.trim())o.g=leeGPS(liga);
     const problema=actividades.validar(o);if(problema){toast(problema);return false}
     if(o.id==='tq')o.ranchoCoord1=true;
-    o.m=num(o.m)||60;o.e=o.e.trim()||'📍';
+    o.m=Number(o.m);o.e=(o.e||'').trim()||'📍';
+    if(!Number.isInteger(o.m)||o.m<5){toast('Usa minutos enteros, mínimo 5');return false}
     let foto;
     if(nueva){const id='p_'+uid();FOTOS[id]=nueva;o.f='fs:'+id;foto=()=>API.saveFoto(id,nueva)}
     const lista=LUG.some(c=>c.id===o.id)?LUG.map(c=>c.id===o.id?o:c):[...LUG,o];

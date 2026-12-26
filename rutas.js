@@ -70,7 +70,8 @@ const RT=(()=>{
   const KMPX=111.19/948.414,SPUR=1.1,LOOPKM=71;
   const PIERS={pm:[78.5,158.5],ssa:[82.5,153.5],pl:gps2px(...ENC.pl.g),fe:gps2px(...ENC.fe.g)};
   /* lugares de Arma tu tour (posición en píxeles del mapa; si das una ubicación en Mis lugares, esa manda) */
-  const POS0={ct:[101.7,128.9],co:[103,126.5],sg:gps2px(20.50166,-86.8476),pm:[140,134.5],jd:gps2px(...JADE47),ced:[61.9,260.1],rb:[132.4,285.7],ps:[74.8,350.3],cm:[137.4,294.6],tq:gps2px(...RANCHO_ALEJANDRA),mz:[202.7,208.8],cl:[193.6,221.6],cr:[179.8,239.1],sm:[166.4,258.7],mi:[124.9,311.7],mo:[105.6,326.5],ch:[49.3,230.9],tg:[63.9,199.1],mb:[77.9,178.8],bf:[198.8,205.4],th:[122,214],sn:[61.8,185.1],bp:[66,172.5],ce:[188,226]};
+  const POS0={ct:[101.7,128.9],co:[103,126.5],sg:gps2px(20.50166,-86.8476),pm:[140,134.5],jd:gps2px(...JADE47),ced:gps2px(20.36761,-86.99353),rb:[132.4,285.7],ps:[74.8,350.3],cm:[137.4,294.6],tq:gps2px(...RANCHO_ALEJANDRA),mz:[202.7,208.8],cl:[193.6,221.6],cr:[179.8,239.1],sm:[166.4,258.7],mi:[124.9,311.7],mo:[105.6,326.5],ch:[49.3,230.9],tg:[63.9,199.1],mb:[77.9,178.8],bf:[198.8,205.4],th:[122,214],sn:[61.8,185.1],bp:[66,172.5],ce:[188,226]};
+  // El Cedral predeterminado, OSM vía Mapcarta 19824150. posDe conserva el GPS del guía.
   // Ejes de OSM ya proyectados en mapa.js (MAPA.av y roads). Sentido horario.
   // SICT Datos Viales Quintana Roo 2025, vías 32 y 19. Promedio de ambos
   // sentidos cuando hay dos aforos. Son controles puntuales, no un levantamiento.
@@ -201,12 +202,11 @@ const RT=(()=>{
     const finSG24=posDe({id:'sg'});
     const [sx24,sy24]=finSG24;
     if(ultimoSG24?.x===sx24&&ultimoSG24.y===sy24)return ultimoSG24;
-    // Referencia con la Transversal horizontal. Solo cambia la proyección ilustrada.
-    const [x,y]=entradaSG,ang=Math.atan2(bSG[1]-aSG[1],bSG[0]-aSG[0]);
-    const escala=Math.hypot(sx24-x,sy24-y)/Math.hypot(24,737);
-    const c=Math.cos(ang)*escala,s=Math.sin(ang)*escala;
-    const puntos=[entradaSG,...[[54.5,-332],[109,-664],[109,-671],[104,-675],[80,-679],[74,-682],[49,-720],[24,-737]]
-      .map(([u,v])=>[x+c*u-s*v,y+s*u+c*v])];
+    // El ramal ilustrado conserva sus curvas, alineado al punto real de llegada.
+    const [x,y]=entradaSG,dx=sx24-x,dy=sy24-y,k=24**2+737**2;
+    const c=(24*dx-737*dy)/k,s=(737*dx+24*dy)/k;
+    const puntos=[entradaSG,...[[54.5,-332],[109,-664],[109,-671],[104,-675],[80,-679],[74,-682],[49,-720]]
+      .map(([u,v])=>[x+c*u-s*v,y+s*u+c*v]),finSG24];
     const trazo=new Map(caminoSG(finSG24).map((p,i)=>[p.join(','),puntos[i]]));
     return ultimoSG24={x:sx24,y:sy24,puntos,trazo}
   }
@@ -367,11 +367,11 @@ const RT=(()=>{
     }
   }
   // Punto fijo de la selva, independiente de la posición de los pines.
-  function nombreIsla22(mid){
+  function nombreIsla22(mid,escala){
     const piedra='piedra'+mid,relieve='relieve'+mid;
     const texto='text-anchor="middle" font-family="Palatino Linotype, Book Antiqua, Georgia, serif" font-weight="bold" font-size="18" textLength="76" lengthAdjust="spacingAndGlyphs" stroke-linejoin="round" paint-order="stroke"';
     return `<g transform="translate(127 215) scale(.89)" pointer-events="none">
-      <g data-capa="rotulo-isla">
+      <g data-capa="rotulo-isla" transform="scale(${escala})">
         <defs>
           <linearGradient id="${relieve}" x2=".16" y2="1">
             <stop stop-color="#fff6d6"/><stop offset=".38" stop-color="#fce7ba"/>
@@ -396,10 +396,10 @@ const RT=(()=>{
     const mid=o.full?'full':'m'+(++MREGN%40);
     if(!o.full)MREG[mid]=o;
     // Margen de mar para Punta Molas en Mi Tour y en el editor de paradas.
-    const R=o.R,v=o.view||(!o.full&&R&&(V.v==="cliente"||o.editor33)?[1,19,338,359]:[4,34,332,344]);
+    const R=o.R,v=o.view||[1,19,338,359];
     const k=Math.max(.14,Math.min(1,v[2]/332));
     let vehiculo='',g=`<g class="mundo41">${mar47(mid)}${carreteras21()}`;
-    g+=faros8(k)+(o.deco?nombreIsla22(mid):"");
+    g+=faros8(k)+(o.deco?nombreIsla22(mid,o.full?v[2]/(FZ?.v0[2]||338):1):"");
     if(R&&R.ok){const prog=o.prog==null?0:o.prog,lw=4.6*k;
       const caminos=carriles41({legs:R.legs.map(l=>({path:camino22(l.path)}))},k);
       caminos.forEach((total,i)=>{
@@ -430,15 +430,15 @@ const f1=n=>(Math.round(n*10)/10).toString().replace(/\.0$/,'');
 /* minutos de manejo del tramo i (0 = salida→1.ª parada, n = regreso): por distancia si hay ruta, si no los de siempre */
 function legMin(t,i){const R=RT.ruta(t);return R.ok&&R.legs[i]?R.legs[i].min:(+t.drive||0)}
 const manejoMin=t=>{const R=RT.ruta(t);return R.ok?R.min:(t.stops.length+1)*(+t.drive||0)};
-const CRU_URL='https://raw.githubusercontent.com/CozuMellow/Cozumel-cruceros/main/cruceros.json';
+const CRU_URL=location.hostname==='appassets.androidplatform.net'?'cruceros.json':'https://raw.githubusercontent.com/CozuMellow/Cozumel-cruceros/main/cruceros.json';
 
 /* ---- mapa a pantalla completa: zoom con dos dedos, arrastrar, tarjetas de paradas ---- */
 let FZ=null;
 function mapaFull(mid){
   const o=MREG[mid]||{},R=o.R&&o.R.ok?o.R:null,cli=V.v==='cliente',t=(cli||V.v==='equipo')?tour(V.id):(typeof sel==='function'?sel():null);
-  const en=cli&&t&&(clLang||t.lang)==='en',L=(es,e)=>en?e:es,v0=(o.view||[4,34,332,344]).slice();
+  const en=cli&&t&&(clLang||t.lang)==='en',L=(es,e)=>en?e:es,v0=(o.view||[1,19,338,359]).slice();
   clearTimeout(FZ?.cierre);clearTimeout(fzT);
-  FZ={o,v0,v:v0.slice(),pts:new Map(),R,volver:FZ?.volver||document.activeElement};
+  FZ={o,v0,anchoDibujo:v0[2],v:v0.slice(),pts:new Map(),R,volver:FZ?.volver||document.activeElement};
   let el=document.getElementById('fullmap');if(!el){el=document.createElement('div');el.id='fullmap';el.className='fullmap';document.body.appendChild(el)}
   let tt=`🗺️ ${L('Cozumel','Cozumel')}`,sub=L('La vuelta a la isla','Around the island'),chips='';
   if(R&&t){const n=t.stops.length,man=R.legs.reduce((x,l)=>x+l.min,0);
@@ -449,7 +449,7 @@ function mapaFull(mid){
     FZ.it=it;FZ.sel=-1;FZ.hint=L('Toca un círculo o las flechas para ver cada parada','Tap a circle or the arrows to see each stop');
     chips=`${o.vehiculo&&t?tarjeta40(t,en,true):''}<div class="rail40"><div class="fm-dots"  style="--n:${it.length};--avance:${100*(o.prog||0)/(it.length-1)}%"><em></em>${it.map((x,k)=>`<button class="fmd ${x.c}" style="--colorRuta:${tono48(k,it.length-1)}" data-fz="${k}" aria-label="${x.n}"><i>${x.i}</i></button>`).join('')}</div>
      </div><div class="fm-card"><button class="fm-ar" data-fzs="-1" aria-label="${L('Anterior','Previous')}">‹</button><div class="fm-cc" id="fmcc"><small>${FZ.hint}</small></div><button class="fm-ar" data-fzs="1" aria-label="${L('Siguiente','Next')}">›</button></div>`}
-  const sendero=[['jd','Jade'],['sg','San Gervasio']].filter(([id])=>o.lugares||R?.ids?.includes(id)).map(([,n])=>n).join(' / ');
+  const sendero=[['jd','Jade'],['sg','San Gervasio'],['ced','El Cedral']].filter(([id])=>o.lugares||R?.ids?.includes(id)).map(([,n])=>n).join(' / ');
   el.innerHTML=`<div class="fm-stage"><div class="escala47" aria-hidden="true"></div><div class="fm-map" id="fmmap">${RT.mapa(Object.assign({},o,{full:true,deco:true,arrows:true,view:FZ.v}))}</div></div>
    <section class="fm-bot" aria-label="${L('Controles del mapa','Map controls')}">
     <div class="fm-ctl">${rosa41(en)}<button data-z="+" aria-label="${L('Acercar','Zoom in')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-z="-" aria-label="${L('Alejar','Zoom out')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="isla" data-z="0" aria-label="${L('Toda la isla','Show entire island')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>${o.vehiculo&&isLive(t)?'<button type="button" class="seguirRuta" data-a="centrar40" aria-pressed="false">'+textoSeguir(en)+'</button>':''}</div>
@@ -459,7 +459,7 @@ function mapaFull(mid){
 
     </div>
     ${chips}
-    <div class="credito47">${sendero?sendero+L(' · trazo aproximado',' · approximate trail'):''}<span>© OpenStreetMap</span></div>
+    <div class="credito47">${L('Mapa ilustrado','Illustrated map')}${sendero?' · '+sendero+L(' (aprox.)',' (approx.)'):''}<span>© OpenStreetMap</span></div>
    </section>`;
   el.tabIndex=-1;el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',tt);
   document.documentElement.classList.add('fmopen');el.style.display='flex';el.focus({preventScroll:true});fzEv();cmSync(el);norte41.orientar();escala47();if(o.vehiculo)relojRuta(document);syncHist()}
@@ -496,7 +496,7 @@ function fzSet(v,redo){const ancho=FZ.v[2];FZ.v=fzClamp(v);const m=document.getE
     norte41.revisar();
     return
   }
-  if(redo){m.innerHTML=RT.mapa(Object.assign({},FZ.o,{full:true,deco:true,arrows:true,view:FZ.v}));cmSync(m);norte41.orientar();if(FZ.o.vehiculo)relojRuta(document);return}
+  if(redo&&FZ.anchoDibujo!==FZ.v[2]){FZ.anchoDibujo=FZ.v[2];m.innerHTML=RT.mapa(Object.assign({},FZ.o,{full:true,deco:true,arrows:true,view:FZ.v}));cmSync(m);norte41.orientar();if(FZ.o.vehiculo)relojRuta(document);return}
   const sv=m.querySelector('svg');if(sv)sv.setAttribute('viewBox',FZ.v.join(' '));norte41.revisar()}
 let fzT=0;const fzLater=()=>{clearTimeout(fzT);fzT=setTimeout(()=>{if(FZ)fzSet(FZ.v,true)},180)};
 function fzZoom(f,cx,cy){const v=FZ.v;if(cx==null){cx=v[0]+v[2]/2;cy=v[1]+v[3]/2}const w=v[2]/f,h=v[3]/f;fzSet([cx-(cx-v[0])/f,cy-(cy-v[1])/f,w,h]);fzLater()}

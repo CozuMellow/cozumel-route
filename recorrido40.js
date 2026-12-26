@@ -37,8 +37,8 @@ function proyeccion40(path,q){
  }
  return {fraccion:total?avance/total:0,metros:error*RT.KMPX*1000}
 }
-function calculo40(t,R){
- const p=ubicacion.punto(t),actual=!!p&&Date.now()-p.ts<45000&&navigator.onLine!==false;
+function calculo40(t,R,local=null){
+ const p=local||ubicacion.punto(t),actual=!!p&&Date.now()-p.ts<45000&&(!!local||navigator.onLine!==false);
  if(!t.run)return {p,actual,pg:0,q:p?RT.gps2px(p.lat,p.lon):null,fuera:true};
  let pg=progDe(t,R);
  const i=t.run.segs.slice(0,t.run.cur).filter(s=>s.k==='d').length,s=curSeg(t);
@@ -53,8 +53,8 @@ function calculo40(t,R){
  const km=tramo.km*(1-frac),min=Math.round(tramo.min*(1-frac)+(s.k==='s'?Math.max(0,left(s)/60000):0));
  return {p,q,actual,pg,fuera,destino,lugar,km,min}
 }
-function pintar40(t,R,raiz,mp,en){
- const z=calculo40(t,R),L=(a,b)=>en?b:a;
+function pintar40(t,R,raiz,mp,en,local=null){
+ const z=calculo40(t,R,local),L=(a,b)=>en?b:a;
  const visible=!!(t.run||z.q);
  let estado,destino,detalle;
  if(!t.run){

@@ -165,3 +165,29 @@ html:has(#app),body:has(#app),#app,html.fmopen,html.fmopen body,#fullmap .fm-bot
 .act-config .act-fila{padding-top:10px;border-top:1px solid var(--line)}
 .act-config .btn:disabled{opacity:.6}
 .act-seleccion .li{border-left:3px solid var(--aqua);margin-block:5px}
+.salida-op{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin:8px auto}
+.salida-dialog{color:#fff;background:linear-gradient(160deg,#38104c,#130b29);width:min(92vw,420px);max-height:88dvh;overflow:auto;border:1px solid #46eee3;border-radius:22px;padding:18px}
+.salida-dialog::backdrop{background:#060416bf}
+.salida-dialog form,.salida-dialog label{display:grid;gap:9px;color:white;margin:0}
+.salida-dialog select{width:100%;margin:0;min-height:46px}
+.salida-dialog label:has(input){display:flex;align-items:center;min-height:40px}
+.salida-dialog input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:#36f6cf}
+.salida-dialog p,.salida-dialog h2{margin:0}
+#avisoSalida{position:fixed;top:calc(env(safe-area-inset-top) + 10px);inset-inline:12px;max-width:440px;margin:auto;padding:14px 45px 14px 16px;z-index:2147483645;border-radius:17px;border:1px solid #45f5e3;box-shadow:0 8px 25px #07031aa6;background:#221039;color:white;font-weight:650;animation:avisoEntra .32s ease-out}
+#avisoSalida button{display:block;margin-top:6px;padding:8px 12px;background:#47f6dc;color:#14082b;border-radius:16px}
+#avisoSalida button:first-child{position:absolute;right:2px;top:0;background:transparent;color:white;font-size:23px}
+@keyframes avisoEntra{from{transform:translateY(-18px);opacity:0}}
+@media(prefers-reduced-motion:reduce){#avisoSalida{animation:none}}
+#gpsLlegadas{background:linear-gradient(150deg,#36124b,#160827);color:#fff;border:1px solid #65eee7;border-radius:22px;width:min(94vw,490px);max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;padding:0 15px 18px;box-sizing:border-box}
+#gpsLlegadas::backdrop{background:#060214ca}
+#gpsLlegadas header,#gpsLlegadas div,#gpsLlegadas label{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:9px 0;color:white}
+#gpsLlegadas header{justify-content:space-between;position:sticky;top:0;padding:10px 0;background:#321146;z-index:1;font-size:18px;margin-top:0}
+#gpsLlegadas article{padding:12px;border:1px solid #8d579f;background:#210e37;border-radius:16px;margin-top:12px;overflow-wrap:anywhere}
+#gpsLlegadas output,#gpsLlegadas b{color:#6fffe1}
+#gpsLlegadas small,#gpsLlegadas b,#gpsLlegadas output{display:block;line-height:1.45;margin:6px 0}
+#gpsLlegadas small{color:#e2d8ef;font-size:14px}
+#gpsLlegadas .chip{min-height:42px;flex:auto;text-align:center;white-space:normal;margin:0}
+#gpsLlegadas select{width:100%;margin:10px 0}
+#gpsLlegadas input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:#63ffe5}
+#gpsLlegadas [data-accion=usar]{background:#5ef5de;color:#160827}
+#gpsLlegadas [data-accion=borrar]{color:#ffcacc}

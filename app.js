@@ -30,13 +30,9 @@ setInterval(() => {
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', e => {
-    const gps = e.data && e.data.gps;
-    if (gps && !CLIENTE && ready && gpsHaz(gps)) {
-      save();
-      render();
-    }
+    if(e.data?.gpsPendiente)gpsRecuperar();
   });
-  if (location.protocol === 'https:') {
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-  }
+  window.addEventListener('focus',gpsRecuperar);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)gpsRecuperar()});
 }
+if ("serviceWorker" in navigator && window.isSecureContext) addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{}));

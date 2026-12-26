@@ -19,13 +19,13 @@ function calendario38(){
 }
 function notaEquipo38(sol){
  const t=tour(V.id),id=t?.id;
- modalCM(sol?'Avisar a Fernando':'Chat interno', (sol?selCM('motivo','Motivo',['Recibido','En camino','Cliente recogido','Cobro realizado','Tour terminado','Horario','Punto de encuentro','Paradas','Vehículo','Incidencia','Otro'].map(x=>[x,x]),'Recibido'):'')+areaCM('texto','Mensaje','')+'<small>Solo Fernando puede cambiar la salida.</small>',v=>{
+ const dialogo=modalCM(sol?'Avisar a Fernando':'Chat interno', (sol?selCM('motivo','Motivo',['Recibido','En camino','Cliente recogido','Cobro realizado','Tour terminado','Horario','Punto de encuentro','Paradas','Vehículo','Incidencia','Otro'].map(x=>[x,x]),'Recibido'):'')+areaCM('texto','Mensaje','')+'<small>Solo Fernando puede cambiar la salida.</small>',v=>{
   if(sol&&!tour(id))return 'Esta salida ya no está asignada';
   const txt=(sol?t.date+' · '+t.client+' · '+v.motivo+' · ':'')+v.texto.trim();
   if(!txt||txt.length>760)return 'Revisa el mensaje (máximo 760 caracteres)';
   const payload=JSON.stringify({tipo:sol?'sol':'nota',txt,id});
   if(payload.length>1000)return 'Acorta el mensaje';
-  API.sendMsg(personal38.key,'c',payload).then(()=>toast('Enviado a Fernando'),()=>toast('No se pudo enviar'))
+  return enviarChatEquipo(dialogo,personal38.key,'c',payload)
  })
 }
 function turno38(d){
@@ -45,10 +45,10 @@ Object.assign(A,{
  nota38:d=>{notaEquipo38(!!d.sol);return false},
  mensaje38:()=>{
   const sala=tour(V.id)?.sala38,p=personal38;
-  modalCM('Chat del tour',areaCM('txt','Mensaje al grupo',''),v=>{
+  const dialogo=modalCM('Chat del tour',areaCM('txt','Mensaje al grupo',''),v=>{
     if(!v.txt.trim()||v.txt.length>800)return 'Escribe entre 1 y 800 caracteres';
     if(tour(V.id)?.sala38?.id!==sala?.id)return 'Salida reasignada';
-    firmar38(p,sala.id,v.txt.trim()).then(txt=>API.sendMsg(sala.id,'c',txt)).catch(()=>toast('Mensaje no enviado'))
+    return enviarChatEquipo(dialogo,sala.id,'c',v.txt.trim(),p)
   });return false
  }
 });

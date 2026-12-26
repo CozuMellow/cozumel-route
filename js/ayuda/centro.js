@@ -11,7 +11,7 @@ const ayudaCM=(()=>{
     d.className='ay-centro';
     d.lang=en?'en':'es';
     d.setAttribute('aria-labelledby','ay-titulo');
-    d.innerHTML=`<header><h2 id="ay-titulo">${en?'Tour help':cliente?'Ayuda del tour':'Ayuda y glosario'}</h2><button type="button" aria-label="${en?'Close':'Cerrar ayuda'}" autofocus>✕</button></header><section></section>`;
+    d.innerHTML=`<header><h2 id="ay-titulo">${en?'Tour help':cliente?'Ayuda del tour':'Ayuda y glosario'}</h2><button data-cierre type="button" aria-label="${en?'Close':'Cerrar ayuda'}" autofocus>✕</button></header><section></section>`;
     const cuerpo=d.querySelector('section');
     const item=k=>`<div class="ay-color">${ligasCM.punto(k)}<div><strong>${leyenda[k][0]} · ${leyenda[k][1]}</strong><p>${leyenda[k][3]}</p></div></div>`;
     function lista(foco){

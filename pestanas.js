@@ -152,3 +152,4 @@ const pestanas=(()=>{
   if(par&&(V.v!=='cliente'||V.id!==par.id||V.expirada||sheet||!tour(V.id)||cerrada(tour(V.id))))limpiar()
  }}
 })();
+

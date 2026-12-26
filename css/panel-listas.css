@@ -1,0 +1,40 @@
+/* Reservas del guía. La ficha y las opciones tienen destinos independientes. */
+#app[data-panel] .cmReserva{
+ display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:0 6px;
+ padding:5px 10px 2px;background:var(--pv-fondo);border:1px solid #a05c91;
+ box-shadow:var(--pv-luz);border-radius:17px;color:#fff5ef;overflow-wrap:anywhere
+}
+#app[data-panel] .cmReserva button.cmAbrir{
+ display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 8px;padding:5px 0;margin:0;
+ background:none;border:0;box-shadow:none;color:inherit;text-align:left;line-height:1.3;
+ min-height:48px;white-space:normal;font-size:1rem;justify-content:space-between
+}
+#app[data-panel] .cmAbrir strong{font-size:1.1rem}
+#app[data-panel] .cmAbrir span{color:var(--pv-oro);font-size:.94rem;font-variant-numeric:tabular-nums}
+#app[data-panel] .cmAbrir span:last-child{color:#f2dbee;flex-basis:100%}
+#app[data-panel] .cmReserva>.chip{width:44px;height:44px;padding:0;font-size:1.15rem}
+#app[data-panel] .cmReserva details{grid-column:1/-1;border-top:1px solid #e195c036;min-width:0}
+#app[data-panel] :is(.cmReserva,.cmPago) summary{cursor:pointer;min-height:44px;line-height:1.4;padding:10px 0;font-size:.95rem;color:#ffdbb1}
+#app[data-panel] .cmReserva details[open]{padding-bottom:8px}
+#app[data-panel] .cmReserva small{display:block;font-size:.94rem;line-height:1.35}
+#app[data-panel] .cmReserva details .chip{display:block;margin-top:6px;color:#ffcccf;min-height:44px}
+#app[data-panel] .hBody :is(select,input){font-size:1rem;min-height:44px}
+#app[data-panel] .hPeriods:has([data-k=rango]){grid-template-columns:1fr 1.4fr 1fr 1.2fr}
+#app[data-panel] .hBody .hPeriods .chip{font-size:.9rem;min-height:44px}
+#app[data-panel] .hBody .hCard{padding:8px 10px;font-size:1rem;background:var(--pv-boton);box-shadow:var(--pv-luz);border:1px solid #995585;border-radius:14px}
+#app[data-panel] .hCard b,#app[data-panel] .hCard small{font-size:.94rem;color:var(--pv-oro)}
+#app[data-panel] .rpTexto :is(.rpTitulo,.rpSeccion){color:#ffbcd9}
+#app[data-panel] .osPendingGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+#app[data-panel] .osPendingGrid button.osPending{
+ display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 8px;text-align:left;
+ aspect-ratio:auto;padding:10px;text-wrap:wrap
+}
+#app[data-panel] .osPendingGrid .osPending svg{grid-row:1/3}
+#app[data-panel] .osPendingGrid .osPending span{grid-column:2/-1;line-height:1.35}
+#app[data-panel] .osPendingGrid .osPending small{margin:0;color:var(--pv-oro);font-size:.94rem}
+#app[data-panel] .cmCorte{padding:5px 0;font-weight:650;color:#ffdcaf;font-size:1rem}
+#app[data-panel] details.card.cmPago{padding:2px 12px}
+#app[data-panel] details.cmPago[open]{padding-bottom:12px}
+#app[data-panel] .cmPago summary b{display:block;color:#fff5ec;font-size:1rem}
+#app[data-panel] button[data-a=diaBono41]{padding:10px 12px;min-height:48px;font-size:1rem;line-height:1.35;text-align:left;overflow-wrap:anywhere}
+#app[data-panel] button[data-a=diaBono41][aria-pressed=true]{background:var(--pv-activo);border-color:#ffca91;color:#fff6e6}

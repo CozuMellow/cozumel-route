@@ -1,6 +1,6 @@
 /* ===== panel ===== */
 // La versión visible y la compilación son independientes de la caché y de S.mig.
-const VERSION_APP=Object.freeze({version:'1.0',compilacion:1,fecha:'2026-12-16'});
+const VERSION_APP=Object.freeze({version:'1.0',compilacion:2,fecha:'2026-12-26'});
 function versionPanel(){
   const {version,compilacion,fecha}=VERSION_APP;
   const dia=new Date(fecha+'T12:00:00-05:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Cancun'});
@@ -18,7 +18,7 @@ function barra(t,ctl,en){
    <div class="tbl"><span><i style="background:linear-gradient(90deg,#ff5fc4,#8b3dff,#2fe0c8)"></i>${L('Actividades','Activities')} ${hm(act)}</span><span><i class="mj"></i>${L('Manejo','Driving')} ${hm(man)} <small>(${RR.ok?f1(RR.km)+' km':(st.length+1)+'×'+dr+' min'})</small></span></div>`}
    ${ctl?`<div class="tbx"><span>${L('Tiempo extra','Extra time')}</span>${[0,30,60].map(m=>`<button class="chip ${(+t.mas||0)===m?'on':''}" data-a="mas" data-w="${ctl}" data-m="${m}">${m?'+'+hm(m):L('Sin extra','None')}</button>`).join('')}</div>`:t.mas?`<p class="m">${L('Incluye ','Includes ')}+${hm(t.mas)} ${L('extra acordado con tu guía','extra agreed with your guide')}</p>`:''}</div>`;
 }
-const GUIA='https://cozumellow.github.io/likealocal/';
+const GUIA='https://cozumellow-guia-ensayo.beefystork5.chatgpt.site/';
 const addDays=(d,n)=>{const[y,m,a]=d.split('-').map(Number);return ymd(new Date(y,m-1,a+n))};
 const num=v=>+String(v||'').replace(/,/g,'')||0;
 const CUR=['USD','MXN'];
@@ -30,20 +30,20 @@ const isSale=v=>Object.values(v.b||{}).some(x=>x>0);
 let S;
 const isJ=t=>t.quien==='jrc';
 const isT=t=>t.quien==='taxi';
-const ico=t=>isJ(t)?'🤝':isT(t)?'🚕':'🚙';
+const ico=t=>isJ(t)?'🤝':'<span class="osAuto">'+(isT(t)?'🚕':'🚙')+'</span>';
 /* vehículos que asignan en Jeep Riders */
 const UNIDADES={jeep:['Vader','Storm Trooper','Chilli Jeep','Marrufo Jeep','Rodolfo Jeep','Ferinco Jeep','Rooster Jeep','Carlos Franco Jeep','Alex Jeep'],buggy:['Marrufo Buggy','Rodolfo Buggy','Ferinco Buggy','Rooster Buggy','Cesar Buggy','Josh Buggy'],otro:['Gol','Tahoe']};
 const TIPOS={jeep:'🚙 Jeep',buggy:'🏎️ Buggy',otro:'🚗 Otro'};
 const veh=t=>(t.v==='taxi'?'Taxi':t.v==='buggy'?'Buggy':t.v==='otro'?'Otro':'Jeep')+(t.unidad&&t.v!=='taxi'?' · '+t.unidad:'');
 const jd=t=>t.jrc||(t.jrc={com:'',cur:'USD'});
-const tour=id=>S.tours.find(t=>t.id===id);
+const tour=id=>V.v==="cliente"&&V.simulado?.id===id?V.simulado:S.tours.find(t=>t.id===id);
 const dayTours=()=>S.tours.filter(t=>t.date===S.day&&t.estado!=='cancelado').sort((a,b)=>(startMin(a)??9999)-(startMin(b)??9999));
 const sel=()=>{const l=dayTours();let t=l.find(t=>t.id===S.sel);if(!t){t=l.find(isLive)||l[0];S.sel=t&&t.id}return t};
 
 /* ---------- vistas ---------- */
 let V={v:'dia'},sheet=null,draft=null,mode='msg',per='sem',rt='din',repMode='sem',clPage=0,clLang=null,sale=null,wk=0,ckT=0,who='yo',hv='lista',fq='todos',fe='todos',porBorrar=null,quitar=false;
 const app=()=>document.querySelector('#app');
-const topBar=(t,back='dia')=>`<div class="top"><span>${t}</span><button class="x" data-a="go" data-v="${back}" aria-label="Cerrar">✕</button></div>`;
+const topBar=(t,back='dia')=>`<div class="top"><span>${t}</span><button data-cierre type="button" class="x" data-a="go" data-v="${back}" aria-label="Cerrar">✕</button></div>`;
 const row=(i,t,v='',attr='')=>`<div class="li" ${attr}><div class="ic">${i}</div><div class="gr">${t}</div><div class="val">${v}</div></div>`;
 
 
@@ -93,9 +93,9 @@ function calHTML(calOpen=false,calM=0){
     <button data-n="-12" aria-label="Año anterior">«</button><button data-n="-1" aria-label="Mes anterior">‹</button>
     <strong aria-live="polite">${title}</strong>
     <button data-n="1" aria-label="Mes siguiente">›</button><button data-n="12" aria-label="Año siguiente">»</button>
-  </div>`:`<div class="calhead"><button data-a="calnav" data-n="-1" aria-label="Semana anterior">‹</button><button data-a="calexpand" aria-haspopup="dialog" aria-label="${title}, ver mes">${title} ▾</button><button data-a="caltoggle">Hoy</button><button data-a="calnav" data-n="1" aria-label="Semana siguiente">›</button></div>`;
+  </div>`:`<div class="calhead"><button data-a="calnav" data-n="-1" aria-label="Semana anterior">‹</button><button data-a="calexpand" aria-haspopup="dialog" aria-label="${title}, ver mes"><span class="osDate">${S.day.slice(-2)} </span>${title} ▾</button><button data-a="caltoggle">Hoy</button><button data-a="calnav" data-n="1" aria-label="Semana siguiente">›</button></div>`;
   return `<div class="cal">${head}
-  <div class="calgrid ${days.length>35?'r6':''}">${[...'DLMMJVS'].map(d=>`<span>${d}</span>`).join('')}${days.map(d=>{const dots=S.tours.filter(t=>t.date===d&&t.estado!=='cancelado').slice(0,3).map(t=>`<i class="${isJ(t)?'j':isT(t)?'tx':''}"></i>`).join(''),out=calOpen&&+d.slice(5,7)!==base.getMonth()+1;return `<button class="${d===S.day?'sel':''} ${d===today()?'hoy':''} ${out?'out':''}" data-a="pick" data-d="${d}" aria-label="${dayName(d,'es')}">${+d.slice(8)}<b>${dots}</b></button>`}).join('')}</div></div>`;
+  <div class="calgrid ${days.length>35?'r6':''}">${[...'DLMMJVS'].map(d=>`<span>${d}</span>`).join('')}${days.map(d=>{const dots=S.tours.filter(t=>t.date===d&&t.estado!=='cancelado').slice(0,3).map(t=>`<i class="${isJ(t)?'j':isT(t)?'tx':''}"></i>`).join(''),out=calOpen&&+d.slice(5,7)!==base.getMonth()+1;return `<button class="${d===S.day?'sel':''} ${d===today()?'hoy':''} ${out?'out':''}" data-a="pick" data-d="${d}" aria-pressed="${d===S.day}" aria-label="${dayName(d,'es')}${dots?', con tours':''}">${+d.slice(8)}<b>${dots}</b></button>`}).join('')}</div></div>`;
 }
 /* hora en que empieza y en que debe terminar (sin paradas se cuentan 5 h) */
 function horario(t){
@@ -106,6 +106,20 @@ function horario(t){
 }
 const cmLogo=`<strong><svg aria-hidden="true" viewBox="0 0 68 32"><path fill="#00f5ff" d="M0 25Q12 28 24 12Q45 -10 61 18Q41 4 27 21Q15 35 0 25"/><path fill="#ff43ce" d="M13 24Q27 6 43 17Q55 27 68 17Q59 36 40 24Q29 17 13 24"/></svg>CozuMellow</strong>`;
 const cmPaths={
+    copy:'M8 8h13v13H8zM4 16H3V3h13v1',
+    qr:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4m-7 4h3m4 0h.1',
+    openLink:'M13 4h7v7M20 4 9 15m0-10H4v15h15v-5',
+    receipt:'M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6m-6 5h6',
+    undo:'M9 4 3 10l6 6M3 10h11a7 7 0 0 1 7 7v3',
+    pause:'M8 4v16M16 4v16',
+    depart:'M3 12h18m-7-7 7 7-7 7',
+    ship:'M3 13l9-4 9 4-3 6-6-2-6 2zM6 11V5h12v6M12 5V2m0 8v7M2 22l5-1 5 1 5-1 5 1',
+    sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',
+    flask:'M8 2h8m-6 0v8L4 20q0 2 2 2h12q2 0 2-2l-6-10V2M8 15h8',
+    exit:'M10 3H3v18h7M9 12h13m-5-5 5 5-5 5',
+    time:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2',
+    edit:'M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4',
+    plus:'M12 4v16M4 12h16',
     ayuda37:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 9a3 3 0 1 1 4 2.83Q12 12.3 12 14M12 17v.2',
     settings:'M4 6h5m4 0h7M4 12h10m4 0h2M4 18h3m4 0h9M13 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
     calendar:'M3 5h18v16H3ZM3 10h18M7 2v6m10-6v6',
@@ -133,17 +147,12 @@ const cmIcon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${cmPaths[
 function vDia(){
   const l=dayTours(),t=sel();
   let h=cabecera41()+relojes(t,(es,e)=>es,0)+calHTML()+`
-  <div class="chips wrap">${l.map(x=>`<button class="chip ${t&&x.id===t.id?'on':''}" data-a="sel" data-id="${x.id}">${ico(x)} ${startMin(x)!=null?fromMin(startMin(x))+' ':''}${esc((x.client||'Sin nombre').split(' ')[0])}${x.estado==='terminado'?' ✓':''}</button>`).join('')}${t?'<button class="chip" data-a="new" aria-label="Nuevo tour">＋ Nuevo</button>':''}<button class="chip" data-a="barcosv" aria-label="Barcos">🚢 Barcos</button></div>`;
+  <div class="chips wrap"><div class="osBookings">${l.map(x=>`<button class="chip ${t&&x.id===t.id?'on':''}" data-a="sel" aria-pressed="${t?.id===x.id}" aria-label="${esc((startMin(x)!=null?fromMin(startMin(x))+' ':'')+(x.client||'Sin nombre'))}" data-id="${esc(x.id)}"><span class="osType">${ico(x)} </span>${startMin(x)!=null?fromMin(startMin(x))+' ':''}${esc((x.client||'Sin nombre').split(' ')[0])}${x.estado==='terminado'?' ✓':''}</button>`).join('')}</div>${t?'<button class="chip" data-a="new" aria-label="Nuevo tour">'+cmIcon('plus')+'</button>':''}<button class="chip" data-a="barcosv" aria-label="Barcos">${cmIcon('ship')}</button></div>`;
   const mk=(i,n,v,s='',c='')=>`<button class="tile" data-a="go" data-v="${v}"><i>${cmIcon(i)}</i><b>${n}</b><span class="${c}">${s}</span></button>`;
-  const neg=`<div class="sec mio">🔒 COZUMELLOW</div><div class="four seis">${mk('calendar','Mis tours','todos')}${mk('pin','Lugares','lugares')}${mk('chart','Historial','hist',S.tours.filter(x=>x.estado==='terminado'&&!x.reporte).length+' pendientes')}${(()=>{const c=t&&!isJ(t),ok=c&&Object.values(t.cierre).some(Boolean);return `<button class="tile" data-a="sheet" data-s="dinero"><i>${cmIcon('wallet')}</i><b>Dinero</b><span class="${c?ok?'g':'y':'g'}">${saldoPend().total?'$'+saldoPend().total:'Al día'}</span></button>`})()}${mk('star','Bonos','resenas',bonosRes().filter(x=>semanaCM(fechaBono(x))===semanaCM(today())).length+' esta semana','g')}${mk('settings','Configuración','datos')}</div>`;
-  const foot=`<details class="extra48"><summary aria-label="Más opciones">•••</summary><section><button type="button" class="ay-menu" data-ayuda="">ⓘ Ayuda y glosario</button><div class="foot">${t&&t.estado!=='terminado'&&!isLive(t)?'<button data-a="cancel">✕ Cancelar tour</button>':'<span></span>'}<button data-a="logout">Cerrar sesión</button></div><div class="foot mid"><span class="ver">CozuMellow Tour Guide · ${VERSION_APP.version}</span></div>`;
-  if(!t)return h+`<div class="card c">No hay tours este día.<button class="btn cm-add" data-a="new">＋ Agregar tour</button></div>`+neg+foot+'</section></details>';
+  const neg=`<div class="sec mio">🔒 COZUMELLOW</div><div class="four seis">${mk('calendar','Mis tours','todos')}${mk('pin','Lugares','lugares')}${mk('chart','Historial','hist',S.tours.filter(x=>x.estado==='terminado'&&!x.reporte).length+' pendientes')}${(()=>{const c=t&&!isJ(t),ok=c&&Object.values(t.cierre||{}).some(Boolean);return `<button class="tile" data-a="sheet" data-s="dinero"><i>${cmIcon('wallet')}</i><b>Dinero</b><span class="${c?ok?'g':'y':'g'}">${saldoPend().total?'$'+saldoPend().total:'Al día'}</span></button>`})()}${mk('star','Bonos','resenas',bonosRes().filter(x=>semanaCM(fechaBono(x))===semanaCM(today())).length+' esta semana','g')}${mk('settings','Configuración','datos')}</div>`;
+  const foot=`<details class="extra48"><summary aria-label="Más opciones">•••</summary><section><div class="foot">${t&&t.estado!=='terminado'&&!isLive(t)?'<button data-a="cancel">✕ Cancelar tour</button>':'<span></span>'}<button data-a="logout">Cerrar sesión</button></div><button type="button" class="ay-menu" data-ayuda="">ⓘ Ayuda y glosario</button><div class="foot mid"><span class="ver">CozuMellow Tour Guide · ${VERSION_APP.version} · Datos de este navegador</span></div>`;
+  if(!t)return guiaOS.home(h+`<div class="card c">No hay tours este día.<button class="btn cm-add" data-a="new">＋ Agregar tour</button></div>`+neg+jornada.boton(null)+foot+'</section></details>',null);
 
-  const nuevos=t.chat.length?t.chat.filter((m,i)=>m.de!=='f'&&i>=leidoPanel(t)).length:0;
-  const tile=(i,n,s,c,sh)=>`<button class="tile ${sh==='chat'&&nuevos?'cm-unread':''}" data-a="${sh==='cliente'?'cliente':'sheet'}" data-s="${sh}"><i>${cmIcon(i)}</i><b>${n}</b><span class="${c}">${s}</span></button>`;
-  const punto=t.meet.es||t.meet.en,lista=punto&&startMin(t)!=null;
-  h+=`<div class="sec cliente36">${ligasCM.cliente(t)}${startMin(t)!=null&&!t.run?`<span class="cd" data-cd="${dayTs(t.date,startMin(t))}"></span>`:''}</div><div class="card tarjeta" data-a="ficha_t" role="button" aria-label="Abrir información del tour"><div class="big">${esc(t.client||'Sin nombre')}<span class="ir">${isLive(t)?'En curso':t.estado==='terminado'?'Terminado':t.estado==='confirmado'?'Confirmado':'Pendiente'} ›</span></div>${horario(t)}<div class="m">👥 ${t.n?paxDet(t):t.a+t.n} · ${isT(t)?'🚕 <b class="y">Taxi 31</b>':'🚙 '+esc(veh(t))}${t.ship?' · 🚢 '+esc(t.ship):''}<br>📍 <span class="dos-l">${esc(punto||'Sin punto de encuentro')}</span></div>${pasos(t,false,true)}</div>
-  ${recoger(t)}${!isLive(t)?pedidosCM(t):""}<div class="five">${tile('map','Paradas',t.stops.length?'✓ '+t.stops.length:'Faltan',t.stops.length?'g':'y','paradas')}${tile('pin','Punto',lista?'✓ Listo':'Falta',lista?'g':'y','encuentro')}${tile('chat','Chat',nuevos?nuevos+' nuevos':'Al día',nuevos?'p':'g','chat')}${tile('link','Liga',closedCM(t)?'Cerrada':'Con QR','','liga')}${tile('eye','Vista','Ver','','cliente')}</div>`+ubicacion.boton(t)+referencia38(t)+neg;
-  h+=isLive(t)?`<button class="btn end" data-a="go" data-v="tour">⏱ VOLVER AL TOUR</button>`:t.estado==='terminado'?`<button class="btn end" data-a="detail" data-id="${t.id}">VER RESUMEN</button>`:`<div class="dos end"><button class="btn ghost" data-a="sheet" data-s="avisar">${cmIcon('bell')} Avisar</button><button class="btn" data-a="start">▶ EMPEZAR TOUR</button></div>`;
-  return h+foot+postCM(t)+'</section></details>';
+  return guiaOS.home(h,t);
 }
+

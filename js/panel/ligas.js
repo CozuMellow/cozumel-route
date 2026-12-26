@@ -3,9 +3,9 @@ const TRIP='/UserReviewEdit-g150809-d12845134-Jeep_Riders_Cozumel-Cozumel_Yucata
 const CAFE='https://buymeacoffee.com/cozumellow';
 /* iconos oficiales: el vaso es el mismo de la guía; el de WhatsApp viene del paquete simple-icons */
 const ICM='<svg class="bi ml" viewBox="-4 -4 32 32" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="M3 7l9 6.5L21 7"/></svg>';
-const ICB='<img class="bi" src="img/bmc.webp" alt="" width="30" height="30">';
+const ICB='<img class="bi" src="'+graficosCM.bmc+'" alt="" width="30" height="30">';
 const ICW='<svg class="bi wa" viewBox="-4 -4 32 32" aria-hidden="true"><path fill="#fff" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>';
-const ligaDe=t=>location.origin+location.pathname+'?t='+t.clave;
+const ligaDe=t=>location.origin+location.pathname+'?t='+t.clave+'&modo='+quienDe(t);
 const cerrada=t=>!!finVista(t);
 const first=t=>(t.client||'').trim().split(' ')[0];
 const waHref=txt=>{let n=((S.datos||{}).wa||PERFIL.wa||'').replace(/\D/g,'');if(n.length===10)n='52'+n;return'https://wa.me/'+n+'?text='+encodeURIComponent(txt)};
@@ -42,29 +42,29 @@ function qrCard(t){const url=ligaDe(t),cache=(jeep(t)?'jrc:':'')+url;qrImg(url,j
   return cv.toDataURL('image/png')}
 const qrTag=(t,w)=>`<img class="qr" style="width:${w}px" src="${qrImg(ligaDe(t),jeep(t))}" alt="Código QR de la liga">`;
 function ligaMsg(t){
- const en=t.lang==='en',n=first(t),url=ligaDe(t);
- return en?`Hi ${n}! 👋🌴 ${saludo38(t,true)} ${gracias(t,true)}
-
-🚙 *Your tour, your way!* See your meeting point, schedule, interactive map and live countdown. Message me to personalize your day.
-
-👉 *Please open your private tour link:*
-${url}
-You can also scan the QR code. Share this link only with family or friends in your group. Everyone with the link can see the itinerary and group chat.
-
-📲 I highly recommend tapping *Save your tour on your phone* before we meet. It’s free and optional, with no sign-up. Open it online first to keep saved details available offline. Live updates and chat require internet.
-
-You can also bookmark the link in Chrome or Safari or come back to this message. Feel free to remove the app after our adventure. See you soon! 🌴`:
- `¡Hola, ${n}! 👋🌴 ${saludo38(t,false)} ${gracias(t,false)}
-
-🚙 *¡Tu tour, a tu manera!* Consulta tu punto de encuentro, horarios, mapa interactivo y cuenta regresiva. Escríbeme para personalizar tu día.
-
-👉 *Abre tu enlace privado:*
-${url}
-También puedes escanear el QR. Compártelo solo con familiares o amigos de tu grupo. Todos podrán ver el itinerario y el chat compartido.
-
-📲 Te recomiendo mucho tocar *Guarda tu tour en tu celular* antes de vernos. Es gratis, opcional y sin registro. Ábrelo primero con internet para consultar la información guardada sin señal. El chat y las actualizaciones en vivo requieren conexión.
-
-También puedes guardarlo en favoritos en Chrome o Safari o volver a este mensaje. Al finalizar la aventura puedes borrar la app. ¡Nos vemos pronto! 🌴`
+ const en=t.lang==='en',L=(a,b)=>en?b:a;
+ const items=[
+  L('¡Hola, ','Hi ')+first(t)+'! 👋🌴 '+saludo38(t,en)+' '+gracias(t,en),
+  L('🚙 *¡Tu tour, a tu manera!*','🚙 *Your tour, your way!*'),
+  L('Descubre Cozumel a tu ritmo. ¡Personalicemos juntos tu aventura!','Discover Cozumel at your own pace. Let’s customize your adventure together!'),
+  '━━━━━━━━━━━━━━',
+  L('👇 *ABRE TU TOUR PRIVADO*','👇 *OPEN YOUR PRIVATE TOUR*'),
+  L('¡Todo lo que necesitas para tu aventura en un solo lugar!','Everything you need for your adventure in one place!'),
+  [L('📍 Punto de encuentro y horario','📍 Meeting point and schedule'),
+   L('🗺️ Itinerario personalizado y mapa interactivo','🗺️ Personalized itinerary and interactive map'),
+   L('⏱️ Cuenta regresiva y regreso estimado','⏱️ Live countdown and estimated return time'),
+   L('💬 Chat con tu guía','💬 Chat with your personal guide'),
+   jeep(t)&&numeroJrc(S.datos?.waPublico)&&L('🏢 Contacto directo con Jeep Riders Cozumel','🏢 Direct contact with Jeep Riders Cozumel')].filter(Boolean).join('\n'),
+  '🔗 '+ligaDe(t),
+  L('📷 También puedes escanear el código QR de arriba.','📷 Or scan the QR code above.'),
+  '━━━━━━━━━━━━━━',
+  L('📲 *Guarda tu tour en el teléfono*\nEs gratis, opcional y sin registro. Ábrelo primero con internet para consultar tu itinerario guardado sin conexión. El chat y las actualizaciones requieren internet.','📲 *Save your tour on your phone*\nFree, optional and no sign-up required. Open it online first to access your saved itinerary offline. Chat and live updates require internet.'),
+  L('👨‍👩‍👧‍👦 *¿Comparten la aventura?*\nSi viajas con amigos o familiares, comparte esta liga con ellos para que puedan seguir el itinerario, explorar el mapa y mantenerse en contacto.','👨‍👩‍👧‍👦 *Sharing the adventure?*\nTraveling with friends or family? Feel free to share this link with them so everyone can follow the itinerary, explore the interactive map and stay connected throughout the tour.'),
+  L('🔒 *Tu privacidad*\nComparte la liga solo con tu grupo. Quien tenga la liga podrá ver el itinerario y el chat grupal.','🔒 *Your privacy*\nPlease share this link only with members of your group. Anyone with the link can access your itinerary and group chat.'),
+  t.fotos&&L('📸 *¡Llévate tus recuerdos a casa!*\nAl finalizar tu tour, tus fotografías gratuitas estarán disponibles en Google Drive durante *30 días*. ¡Recuerda descargar tus favoritas antes de que termine ese plazo!','📸 *Take your memories home!*\nAfter your tour, your complimentary photos will be available on Google Drive for *30 days*. Make sure to download your favorites before they’re gone!'),
+  L('📱 *Cuando termine tu aventura*\nPuedes eliminar la app de tu teléfono cuando quieras. Sin compromisos, ¡solo grandes recuerdos!','📱 *Once your adventure is over*\nYou can safely remove the app from your phone whenever you like. No commitments, just great memories!'),
+  L('¡Nos vemos pronto en Cozumel! 🌴','See you soon in Cozumel! 🌴')];
+ return items.filter(Boolean).join('\n\n')
 }
 function enviarLiga(t){
   const txt=ligaMsg(t),bin=atob(qrCard(t).split(',')[1]),f=new File([Uint8Array.from(bin,c=>c.charCodeAt(0))],'tour-cozumellow.png',{type:'image/png'});
@@ -74,18 +74,19 @@ function enviarLiga(t){
   }else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();open(waHref(txt),'_blank','noopener');toast('QR descargado: adjúntalo en WhatsApp')}
 }
 function sheetLiga(t){
+ if(window.cmLocal)return '<section class="card"><b>🧪 Solo en este teléfono</b><p>Esta reserva de prueba no genera una liga pública.</p>'+btnCM("cliente","Vista del cliente","","btn")+'</section>';
  const off=closedCM(t),fin=t.estado==='cancelado';
- const estado=vigencia(t);
- const vista=btnCM('cliente','Vista del cliente','','btn ghost');
+ const estado=vigencia(t,false)+(off?"":'<div class="card" id="cmSuscripciones">🔔 Consultando avisos…</div>');
+ const vista=btnCM('cliente',guiaOS.tile('eye','Vista cliente'),'aria-label="Vista del cliente"','btn ghost osVista');
  if(off)return estado+`<div class="card c">El cliente ya no ve datos del tour.</div>`+
    (fin||!t.cerrada?'':btnCM('reabrir','Reactivar liga','','btn'))+vista+memoriaPanel(t);
  return estado+`
  <section class="card liga43">
   <button type="button" class="qr43" data-a="qrbig" aria-label="Ampliar código QR">${qrTag(t,190)}</button>
-  <p class="link">${esc(ligaDe(t))}</p>
+  <div class="dosLiga43 osAcciones">${btnCM('copy',guiaOS.tile('copy','Copiar liga'),'','btn ghost')}${btnCM('qrbig',guiaOS.tile('qr','Ampliar QR'),'','btn ghost')}
+  ${vista}<a class="btn ghost" href="${esc(ligaDe(t))}" target="_blank" rel="noopener">${guiaOS.tile('openLink','Abrir liga')}</a></div>
+  <details class="direccionLiga"><summary>Ver enlace</summary><p class="link">${esc(ligaDe(t))}</p></details>
   ${btnCM('enviar',ICW+' Enviar liga + QR','','btn')}
-  <div class="dosLiga43">${btnCM('copy','Copiar liga','','btn ghost')}${btnCM('qrbig','Ampliar QR','','btn ghost')}
-  ${vista}<a class="btn ghost" href="${esc(ligaDe(t))}" target="_blank" rel="noopener">Abrir liga ↗</a></div>
   ${t.enviada?'<small class="g">✓ Entrega confirmada</small>':btnCM('entregada','Confirmar liga entregada','','btn ghost')}
  </section>
  ${memoriaPanel(t)}

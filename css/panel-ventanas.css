@@ -1,0 +1,150 @@
+/* Temas compartidos entre pantallas y diálogos del guía. */
+body:has(#app[data-panel]){
+ --pv-fondo:linear-gradient(150deg,#411444,#230e36 66%,#180b2c);
+ --pv-boton:radial-gradient(ellipse at 45% -30%,#f89bb438,transparent 73%),linear-gradient(158deg,#591f58,#32123e 80%);
+ --pv-activo:linear-gradient(150deg,#9a4664,#552048 82%);
+ --pv-luz:inset 0 1px 2px #ffe2b85e,inset 0 -3px 6px #17052175,0 2px 5px #11042070;
+ --pv-franja:linear-gradient(95deg,#1a082def,#34123fab 54%,#38103537);
+ --pv-oro:#ffdc9b;
+}
+#app[data-panel]{--pv-arte:url(../img/cliente/atardecer.webp)}
+#app[data-panel=todos],#app[data-panel=nuevo],#app[data-panel=detalle]{--pv-arte:url(../img/bienvenida-jrc.webp)}
+#app[data-panel=hist],#app[data-panel=pagos],#app[data-panel=bono],#app[data-panel=resenas],#app[data-panel=cierre],#app[data-panel] .sheet[data-ventana=dinero]{--pv-arte:url(../img/faro.webp)}
+#app[data-panel] :is(.bsh,.cm-adminchat,[data-ventana=liga]),#app[data-panel=barcos]{--pv-arte:url(../img/cliente/mantarraya.webp)}
+#app[data-panel] :is(.opcion37,[data-ventana=encuentro],[data-ventana=paradas]),#app[data-panel=miruta]{--pv-arte:url(../img/cliente/pez-angel.webp)}
+#app[data-panel] :is(.sheet,.modal,.cm-adminchat),body:has(#app[data-panel]) dialog:not(#fullmap){
+ background:var(--pv-fondo);border-color:#ce76ae;color:#fff4fa;box-shadow:inset 0 1px 3px #ffdfbd47,0 -6px 28px #12031fc9
+}
+#app[data-panel]>.top:not(:has(+ :is(.cm-settings,.osList,.osPendingGrid))),
+#app[data-panel] :is(.sheet,.modal,.cm-adminchat,.hHead)>.top,
+body:has(#app[data-panel]) dialog:is(.ay-centro,.cm-box,.cm-crop)>:is(header,.top){
+ background:var(--pv-franja),var(--pv-arte,url(../img/cliente/golondrina.webp)) right 52%/cover,#2b103f;
+ border:1px solid #ca73aa;border-radius:16px;box-shadow:var(--pv-luz);padding:7px 10px;min-height:58px;
+ font:800 italic clamp(19px,5vw,24px)/1.14 system-ui;color:#fff6f6;text-shadow:0 2px 4px #190326;gap:6px;flex-wrap:nowrap;overflow-wrap:anywhere
+}
+#app[data-panel] :is(.sheet,.modal,.cm-adminchat,.hHead)>.top{min-height:54px;margin-bottom:8px}
+#app[data-panel] .cm-adminchat>.top{margin-bottom:0;min-height:48px;padding:4px 7px}
+#app[data-panel] .top>span{min-width:0;overflow-wrap:anywhere}
+#app[data-panel] .top :is(.chip,.x,.ay-info){flex-shrink:0;font-style:normal}
+#app[data-panel] :is(.sheet,.modal,.hBody) .card,#app[data-panel]>.card,#app[data-panel] .bsh1,#app[data-panel] .tl,#app[data-panel] .hTour,
+body:has(#app[data-panel]) :is(#lab48 .labTour,.ay-temas details){
+ background:linear-gradient(145deg,#47194f,#281035);border:1px solid #925183;border-radius:15px;box-shadow:inset 0 1px 3px #ffcce322,0 2px 5px #1a032c66
+}
+#app[data-panel] :is(.hBody,.sheet,.modal,.card,.cm-adminchat,label) :is(input:not([type=radio],[type=checkbox],[type=range],[type=file],[type=color]),select,textarea),#app[data-panel] #msg,
+body:has(#app[data-panel]) dialog :is(input:not([type=radio],[type=checkbox],[type=range],[type=file],[type=color]),select,textarea){
+ background:#210d31;color:#ffeff7;border-color:#ab6a9b;border-radius:12px;box-shadow:inset 0 2px 5px #12051f99;min-width:0;max-width:100%;accent-color:#df925d
+}
+#app[data-panel] :is(input,textarea,select):focus,body:has(#app[data-panel]) dialog :focus-visible{outline:2px solid #ffd393;outline-offset:1px}
+#app[data-panel] :is(input,textarea)::placeholder{color:#cdb7d3}
+#app[data-panel] :is(.sheet,.modal,.hBody,.card,.opcion37) :is(label,.m,small){line-height:1.35}
+#app[data-panel] :is(.sheet,.modal,.hBody,.card) .m{font-size:.93rem;color:#edd8f2}
+#app[data-panel] :is(.sheet,.modal,.hBody,.card) :is(h2,h3),body:has(#app[data-panel]) dialog :is(h2,h3){font:750 italic 19px/1.2 system-ui;color:var(--pv-oro)}
+/* Botones y estados. Mantener las acciones destructivas separadas. */
+#app[data-panel] :is(.chip,.btn.ghost,.cm-regreso button,.ay-info,.ay-menu,.cm-move button,.respuestas43 button,.top .x,.cm-pref,.rap button,.hHead [data-k=rep]):not(.pk,.danger,.bad,.on,[data-a=cancel],[data-a=hBorrar],[data-a=del],.osTools *,.osBookings *,.osList *,.ajustes37 *),
+body:has(#app[data-panel]) dialog :is(.chip,.btn.ghost,.x,.ay-mas,.labGrid button,.acciones34 button,.pie31 button,header button):not(.danger,.bad,.on,.pk){
+ background:var(--pv-boton);border:1px solid #b0699f;color:#fff1e5;box-shadow:var(--pv-luz);text-shadow:0 1px 2px #1e0426
+}
+#app[data-panel] :is(.chip,.btn):not(.osTools *,.osBookings *, .jControl *,.osCard>.btn,.cm-write *, .danger,.pk,.bad){
+ border-radius:13px;font-weight:700;line-height:1.22
+}
+#app[data-panel] .btn:not(.ghost,.pk,.danger,.bad,.cafe,.osCard>.btn,.jControl *),
+#app[data-panel] :is(.chip.on,.ck2 .yn .chip.on,.hHead [data-k=rep].on,.cm-regreso button[aria-pressed=true],.rap button.on,.cm-write button,.gps40 button,.sq.on,.jAcceso:last-child):not(.osExtras *,.osBookings *,.osTools *),
+body:has(#app[data-panel]) dialog :is(.btn:not(.ghost,.pk,.bad,.danger),.chip.on,.calgrid .sel,.acciones34 button:first-child,[data-accion=usar],.cmActivar){
+ background:var(--pv-activo);color:#fff2d6;border:1px solid #ffbd82;box-shadow:var(--pv-luz);text-shadow:0 1px 3px #2a061c
+}
+#app[data-panel] .btn:after,body:has(#app[data-panel]) dialog .btn:after{display:none}
+#app[data-panel] :is(.chip.on,.sq.on .nm,.ay-info,.ay-menu,.cm-pref svg,.hHead .chip.on,.bnav strong){color:var(--pv-oro)}
+#app[data-panel] :is(.top,.sheet,.modal) button.x[aria-label=Cerrar],body:has(#app[data-panel]) dialog :is(.x,.ay-centro header button){
+ background:var(--pv-boton);border:1px solid #e395ad;color:#ffe4cb;width:40px;height:40px;border-radius:50%;box-shadow:var(--pv-luz)
+}
+#app[data-panel] :is([data-a=hBorrar],[data-a=cancel],[data-a=cerrar],.cm-move [data-a=del]){background:linear-gradient(#662339,#42152c);color:#ffd7da;border:1px solid #eb899e}
+#app[data-panel] :is(button,.btn):disabled:not(.jPasos *){opacity:.65;cursor:default}
+#app[data-panel] :is(.btn,.chip,.osAcciones>*) svg:not(.foto47){flex-shrink:0}
+#app[data-panel] :is(.osAcciones,.cuatro,[data-a=mode],.osVista) svg{
+ width:24px;height:24px;stroke:#ffcb94;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;fill:none;pointer-events:none
+}
+#app[data-panel] .osAcciones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:stretch;margin:9px 0}
+#app[data-panel] .osAcciones.dosLiga43{grid-template-columns:repeat(4,minmax(0,1fr))}
+#app[data-panel] .sheet .osAcciones>.btn,#app[data-panel] .cuatro>[data-a=fq]{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin:0;min-width:0;width:100%;aspect-ratio:1;height:auto;min-height:min-content;
+ border-radius:15px;padding:6px 3px;font:700 clamp(13px,3.5vw,15px)/1.2 system-ui;text-align:center;white-space:normal;text-wrap:balance;overflow-wrap:anywhere;text-decoration:none
+}
+#app[data-panel] .sheet .osAcciones.dosLiga43>.btn{font-size:13px}
+#app[data-panel] .cuatro>[data-a=fq]{max-width:90px;justify-self:center}
+#app[data-panel] :is([data-a=mode],.osVista){display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px}
+#app[data-panel] .hHead nav .chip{display:flex;gap:5px;justify-content:center;align-items:center;font-size:14px}
+#app[data-panel] .hHead nav .chip svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round}
+body:has(#app[data-panel]) .ay-centro .ay-temas details{margin:7px 0;padding:0 10px}
+body:has(#app[data-panel]) .ay-centro .ay-temas details[open] summary,body:has(#app[data-panel]) #lab48 p{color:var(--pv-oro)}
+body:has(#app[data-panel]) #lab48 .labGrid button{min-height:44px;border-radius:13px}
+body:has(#app[data-panel]) #fullmap .fm-ctl button:not(.rosa41){background:var(--pv-boton)!important;color:#ffe1aa!important;box-shadow:var(--pv-luz)!important}
+body:has(#app[data-panel]) #fullmap .fm-ctl button[aria-pressed=true]:not(.rosa41){background:var(--pv-activo)!important}
+@media(max-width:370px){
+ #app[data-panel] .sheet .osAcciones.dosLiga43{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app[data-panel] .sheet .osAcciones.dosLiga43>.btn{aspect-ratio:auto;min-height:75px}
+ #app[data-panel] .hHead nav .chip{flex-direction:column;font-size:13px}
+ #app[data-panel] .osAcciones{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#app[data-panel] .osHome .osTools button[data-s=liga]{font-size:clamp(12px,3vw,13px)}
+#app[data-panel] .sheet.bsh .bnav button{min-width:44px;min-height:44px;padding:4px;flex:none}
+#app[data-panel] .cm-adminchat .cm-talk .msg.me:not(.cal){
+ background:linear-gradient(145deg,#843d69,#63264e);border:1px solid #d08eac;color:#fff8eb;box-shadow:var(--pv-luz)
+}
+#app[data-panel] .cm-adminchat .msg.me :is(small,time){color:#ffe4cb}
+#app[data-panel] .cm-adminchat .cm-write button{border-radius:50%}
+#app[data-panel] .osExtras .gps-emite button.on{background:linear-gradient(#8a345a,#571933);border-radius:13px;color:#fff1e5}
+#app[data-panel] .osExtras .gps-emite button:not(.on){background:transparent;color:var(--pv-oro);border:0;box-shadow:none}
+body:has(#app[data-panel]) :is(#calendario31 .calgrid button.sel,#registro8 .acciones34 button:first-child,#gpsLlegadas [data-accion=usar],#cmAvisos .cmActivar){
+ background:var(--pv-activo);color:#fff1dc;border:1px solid #ffbd82;box-shadow:var(--pv-luz)
+}
+/* Fuera de las vistas con barra inferior, el aviso ocupa su propia fila. */
+body:has(#app[data-panel]):not(:has(.osNav,.osHead,.osHome))>.osConexion:not([hidden]){
+ position:static!important;display:block;margin:5px auto 0;width:min(94%,400px);max-width:94%!important;
+ padding:8px!important;background:var(--pv-boton)!important;border-color:#ffbd82!important;color:#ffe0a5!important
+}
+body:has(#app[data-panel]):has(.sheet,.modal,.cm-adminchat,#fullmap[style*="display: flex"])>.osConexion:not([hidden]){display:none!important}
+
+/* Ventanas flotantes del guía. Las vistas de trabajo a pantalla completa conservan su espacio. */
+#app[data-panel] .sheet:not(.bsh,.rg-hoja),body:has(#app[data-panel]) #rj .sheet.reloj{
+ position:fixed;inset:0;margin:auto;box-sizing:border-box;
+ width:min(94vw,446px);max-width:calc(100vw - 24px);height:fit-content;
+ max-height:calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ padding:12px;overflow:auto;overscroll-behavior:contain;
+ border:1px solid #ce76ae;border-radius:22px;box-shadow:inset 0 2px 4px #ffe1c23b,0 14px 42px #0b001dd9
+}
+#app[data-panel] .sheet:not(.bsh,.rg-hoja)>.top,body:has(#app[data-panel]) #rj .reloj>.top{
+ position:sticky;top:0;z-index:5;flex:none;touch-action:pan-y
+}
+body:has(#app[data-panel]) #rj .reloj::before{display:none}
+#app[data-panel] .sheet[data-ventana=avisar] .m{margin:0;text-align:center}
+#app[data-panel] .sheet[data-ventana=avisar] .osAcciones{margin:2px 0}
+#app[data-panel] .sheet[data-ventana=avisar] .osAcciones>.btn{padding:5px 3px;gap:4px;font-size:clamp(13px,3.55vw,16px)}
+#app[data-panel] .barraAvisos{display:flex;justify-content:space-evenly;gap:6px;flex-wrap:wrap}
+#app[data-panel] .listaAvisos{display:grid;gap:7px}
+#app[data-panel] .filaAviso{
+ display:grid;grid-template-columns:24px 1fr 22px;gap:10px;align-items:center;text-align:left;
+ padding:11px;border:1px solid #ae639a;border-radius:15px;background:var(--pv-boton);box-shadow:var(--pv-luz);color:#fff5eb;font:500 16px/1.3 system-ui
+}
+#app[data-panel] .filaAviso svg{width:22px;height:22px;stroke:#ffce93;stroke-width:1.8;fill:none}
+#app[data-panel] .filaAviso small{display:block;font-size:14px;color:#eedcee;margin-top:3px;overflow-wrap:anywhere}
+dialog.editorAviso form textarea{min-height:64px;height:5em}
+dialog.editorAviso .two{grid-template-columns:1.45fr 1fr}
+dialog.editorAviso .two label{min-width:0}
+@media(max-width:350px){#app[data-panel] .sheet[data-ventana=avisar] .osAcciones{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* El contenido se recorta por debajo del banner, también en las esquinas. */
+#app[data-panel] .sheet:has(>.contenidoHoja){overflow:hidden;gap:0}
+#app[data-panel] .sheet:has(>.contenidoHoja)>.top{position:static}
+#app[data-panel] .sheet>.contenidoHoja{
+ display:flex;flex-direction:column;gap:9px;flex:0 1 auto;min-height:0;min-width:0;
+ overflow:auto;overscroll-behavior:contain;padding:4px;scroll-padding-block:8px
+}
+#app[data-panel] .contenidoHoja>*{flex:none;min-width:0}
+#app[data-panel] .contenidoHoja .osSettings{display:grid;gap:10px}
+#app[data-panel] .sheet .fechaLiga{display:block;font:650 14px/1.3 system-ui;color:#ffe0a6;margin-top:3px}
+#app[data-panel] .direccionLiga summary{cursor:pointer;min-height:44px;padding:10px;color:#ffe0ac;font-weight:700}
+#app[data-panel] .sheet:has(>.contenidoHoja :is(input,textarea):focus){
+ top:var(--cm-y,0px);bottom:calc(100dvh - var(--cm-height,100dvh) - var(--cm-y,0px));
+ max-height:calc(var(--cm-height,100dvh) - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom))
+}
+#app[data-panel] .sheet .jNotas textarea:focus{min-height:clamp(5rem,calc(var(--cm-height,100dvh) - 145px),8.5rem);max-height:clamp(5rem,calc(var(--cm-height,100dvh) - 145px),45dvh)}

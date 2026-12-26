@@ -1,0 +1,21 @@
+/* El texto sigue legible con fuente aumentada y durante el gesto entre pestañas. */
+#app.cli:has(>.tabs13) .cm-brand .jrc-gracias[data-wrap]{
+ white-space:normal;text-wrap:balance;overflow-wrap:anywhere;min-width:0
+}
+#app.cli:has(>.tabs13) .cm-brand:has(.jrc-gracias[data-wrap]){height:auto;max-height:none}
+#app.cli .cm-status>.estado-atardecer{width:100%;height:100%;object-fit:contain}
+#app .cm-talk .cm-write #say,#app .cm-talk .hilo .msg{
+ white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;overflow-x:hidden
+}
+/* El panel de conversación se centra en la parte visible al abrir el teclado. */
+#app[data-panel] .cm-adminchat{
+ top:calc(var(--cm-y,0px) + var(--cm-height,100dvh) / 2);
+ transform:translateY(-50%);width:min(94vw,500px);
+ height:min(720px,calc(var(--cm-height,100dvh) - 32px));
+ box-sizing:border-box;border:1px solid #ce76ae;border-radius:22px;
+ box-shadow:0 0 0 120vmax #100320bf,0 15px 42px #0f0610cc;
+ overflow-y:auto;overscroll-behavior:contain
+}
+#app[data-panel] .cm-adminchat .cm-talk{min-height:min(290px,60dvh)}
+#app[data-panel] .cm-adminchat .cm-write{flex-shrink:0}
+#app[data-panel] .cm-adminchat .cm-write #say{max-height:min(156px,calc(var(--cm-height,100dvh) * .23))}

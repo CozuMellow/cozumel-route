@@ -57,16 +57,14 @@ function avisosVoto46(){
  API.verVotos?.(rows=>{
   const nuevos=[];
   for(const {id,n} of rows){
-   if(!votos46.has(id)&&!inicial)nuevos.push(n);
+   if(!votos46.has(id)&&!inicial)nuevos.push({id,n});
    votos46.set(id,n)
   }
   inicial=false;
   if(ready)S.tours.forEach(publicarFin46);
   if(ready)repinta();
   if(nuevos.length){
-   const aviso=nuevos.length===1?'Nueva calificación · '+nuevos[0]+'/5':'Nuevas calificaciones · '+nuevos.length;
-   toast(aviso);
-   if(document.hidden&&window.Notification?.permission==='granted')navigator.serviceWorker?.ready.then(r=>r.showNotification('CozuMellow',{body:aviso})).catch(()=>{})
+   avisoGuiaUnaVez('calificacion',nuevos,x=>x.length===1?'Nueva calificación · '+x[0].n+'/5':'Nuevas calificaciones · '+x.length,document.hidden).catch(()=>{})
   }
  });
  API.verNotas?.(rows=>{for(const {id,nota} of rows)notas46.set(id,nota);if(ready)repinta()})

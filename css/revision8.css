@@ -117,6 +117,7 @@
 #app.p2 .cm-local.guia39.mantarraya :is(strong,p,b){max-width:58%;text-wrap:pretty}
 #app.p2 .cm-local.guia39.mantarraya small{top:5px;right:8px}
 
+
 /* Bienvenida conserva la altura natural si el texto necesita más espacio. */
 #app.cli.p0:has(>.tabs13){height:auto;min-height:var(--cm-height,100dvh)}
 #app.cli.p0>.cm-welcome[lang]{flex:1 0 auto;min-width:0}
@@ -131,6 +132,7 @@
 #app.cli.p0>.cm-welcome[data-ajuste="2"] .cm-save{min-height:38px;padding-block:4px}
 #app.cli.p0>.cm-welcome[data-ajuste="2"] .cm-tools>*{min-height:44px;padding-block:3px}
 #app.cli.p0>.cm-welcome[data-ajuste="2"] .cm-state{font-size:15px}
+
 
 /* Semana estable. El mes se abre fuera del flujo del panel. */
 html:has(#calendario31[open]){overflow:hidden}

@@ -9,10 +9,10 @@ const accionesReservas = {
   borrar:d=>{if(isLive(tour(d.id))){toast('Termina el tour antes de borrarlo');return false}porBorrar=d.id},
   noborrar:()=>{porBorrar=null},
   siborrar:()=>{const t=tour(porBorrar);porBorrar=null;if(!t)return;ubicacion.cerrarCanal(t);S.tours=S.tours.filter(x=>x!==t);if(S.sel===t.id)S.sel=null;delete lastT[t.id];
-    const no=()=>toast('No se pudo borrar. Revisa la conexión');API.delTour(t.id).catch(no);if(t.sala38)API.delPub(t.sala38.id).catch(no);if(t.clave){delete lastPub[t.clave];API.delPub(t.clave).catch(no);API.delPub(galleryKey(t)).catch(no);API.delPub(t.clave+'_fin').catch(no);API.borrarVoto?.(t.clave).catch(no);t.pedidos.forEach(p=>API.delPedido(t.clave+'_'+p).catch(()=>{}))}toast('Tour borrado')},
+    const no=()=>toast('No se pudo borrar. Revisa la conexión');API.delTour(t.id).catch(no);if(t.sala38)API.delPub(t.sala38.id).catch(no);if(t.clave){delete lastPub[t.clave];if(!API.modoFirebaseCompat)API.delPub(t.clave).catch(no);API.delPub(galleryKey(t)).catch(no);API.delPub(t.clave+'_fin').catch(no);API.borrarVoto?.(t.clave).catch(no);t.pedidos.forEach(p=>API.delPedido(t.clave+'_'+p).catch(()=>{}))}toast('Tour borrado')},
 
   open:d=>{const t=tour(d.id);if(t.estado==='terminado')V={v:'detalle',id:t.id};else if(t.estado==='cancelado'){toast('Ese tour está cancelado');return false}else{S.day=t.date;S.sel=t.id;V={v:'dia'}}},
-  cancel:()=>{const t=sel();if(armed!==t.id){armed=t.id;toast('Toca otra vez para cancelar el tour de '+t.client);setTimeout(()=>armed=0,4000);return false}armed=0;t.estado='cancelado';S.sel=null;toast('Tour cancelado')},
+  cancel:()=>{const t=sel();if(armed!==t.id){armed=t.id;toast('Toca otra vez para cancelar el tour de '+t.client);setTimeout(()=>armed=0,4000);return false}armed=0;t.estado='cancelado';sheet=null;S.sel=null;toast('Tour cancelado')},
 
   new:()=>{V={v:'nuevo'};mode='msg';draft=null},
   mode:d=>{mode=d.m;draft=d.m==='man'?Object.assign(blank(),{date:S.day,stops:[]}):null},

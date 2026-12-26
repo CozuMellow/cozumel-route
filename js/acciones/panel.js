@@ -20,7 +20,7 @@ const accionesPanel = {
   calnav:d=>{S.day=addDays(S.day,7*d.n);S.sel=null},
   pick:d=>{S.day=d.d;S.sel=null},
   sel:d=>{S.sel=d.id},
-  ficha_t:()=>{ckT=0;sheet='check'},
+  ficha_t:()=>jornada.abrir(sel()),
   sheet:d=>{sheet=d.s},
   close:()=>{sheet=null},
 
@@ -37,7 +37,7 @@ const accionesPanel = {
   vercap:d=>{const ver=x=>{if(!x){toast('No encontré la captura');return}const m=document.createElement('div');m.className='capver';m.innerHTML=`<img src="${x}" alt="Captura de la reseña"><button class="btn">CERRAR</button>`;m.querySelector('button').onclick=()=>m.remove();document.body.appendChild(m)};
     if(CAPS[d.id])ver(CAPS[d.id]);else API.getCap(d.id).then(x=>ver(CAPS[d.id]=x),()=>toast('Sin señal: no se pudo abrir'));return false},
   quitares:d=>{if(armed!=='res'+d.id){armed='res'+d.id;setTimeout(()=>armed=0,4000);toast('Toca otra vez para borrarla');return false}armed=0;S.resenas=S.resenas.filter(r=>r.id!==d.id);API.delCap(d.id).catch(()=>{})},
-  barcosv:()=>{BDAY=S.day;sheet='bdia';if(!BARCOS||BARCOS==='error')cargaBarcos()},
+  barcosv:()=>{BDAY=S.day;sheet='bdia';refrescarBarcos()},
   bdn:d=>{BDAY=addDays(BDAY||S.day,+d.n)},
   breintenta:()=>{cargaBarcos()},
   bdia:d=>{S.day=addDays(S.day,+d.n);S.sel=null},

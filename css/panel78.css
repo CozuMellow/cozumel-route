@@ -1,0 +1,39 @@
+/* Adaptación del parche panel78 de producción al panel real de la revisión 78.
+   No reemplaza jornada, mapas, GPS, avisos, tema exterior ni ventanas. */
+#app.dia>.osHome.panel78{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%;color:#fff}
+#app.dia .panel78>.chips.wrap{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;overflow:visible}
+#app.dia .panel78 .osBookings{display:flex;flex:1;min-width:0;gap:6px;overflow-x:auto;scrollbar-width:thin}
+#app.dia .panel78>.chips.wrap button.chip{flex:none;min-width:44px;min-height:44px}
+#app.dia .panel78 .osBookings button.chip{max-width:100%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#app.dia .panel78 .osCard .osHero{min-height:108px;font-size:16px;overflow-wrap:anywhere}
+#app.dia .panel78 .osHero strong{font-size:clamp(24px,7.3vw,30px)}
+#app.dia .panel78 .osHero .horas{font-size:14px}
+#app.dia .panel78 .osCard .osFacts .osRow{min-height:48px;grid-template-columns:23px minmax(0,1fr);gap:6px}
+#app.dia .panel78 .osCard .osFacts .osRow b{font-size:16px}
+#app.dia .panel78 .osCard .osFacts .osRow small{font-size:15px;white-space:normal;overflow-wrap:anywhere}
+#app.dia .panel78 .osCard .osLink{display:flex;flex-wrap:wrap;gap:4px;padding:3px 12px}
+#app.dia .panel78 .osLink button{min-height:44px;max-width:100%;white-space:normal}
+#app.dia .panel78 .osCard>.btn{min-height:48px;border-radius:8px;font-size:17px}
+#app.dia .panel78 .osCard .osTools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px}
+#app.dia .panel78 .osCard .osTools button{width:100%;max-width:100px;min-height:44px;aspect-ratio:1;border-radius:8px;padding:4px 2px;font:650 clamp(14px,3.5vw,16px)/1.2 system-ui;white-space:normal;overflow-wrap:anywhere}
+#app.dia .panel78 .osCard .osTools svg{width:23px;height:23px}
+#app.dia .panel78 .cab41{min-height:44px;animation:none}
+#app.dia .panel78 .cab41:before,#app.dia .panel78 .cab41:after{animation:none}
+#app.dia .panel78 .calhead button{min-width:38px}
+#app.dia .panel78 .calhead [data-a=calexpand]{white-space:normal;overflow-wrap:anywhere}
+#app.dia .panel78 .osExtras{flex-wrap:wrap}
+#app.dia .panel78 .osExtras :is(button,.gps-emite){min-height:44px}
+#app.dia .panel78 .osExtras .osProgreso{flex:1 1 125px}
+#app.dia>.osNav{max-width:430px}
+#app.dia>.osNav button{min-height:49px}
+#app.dia>.osNav button[aria-current=page]{color:#65f8ea}
+#app.mas .osMenu .osList .osBtn span{white-space:normal;overflow-wrap:anywhere}
+@media(max-height:800px){
+ #app.dia>.osHome.panel78{gap:5px}
+ #app.dia .panel78 .osCard .osTools button{aspect-ratio:auto;min-height:60px}
+ #app.dia .panel78 .osCard .osFacts .osRow{padding-block:5px}
+}
+@media(max-width:360px){
+ #app.dia .panel78 .osCard .osTools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app.dia .panel78 .osCard .osTools button{max-width:none;aspect-ratio:auto;min-height:70px}
+}

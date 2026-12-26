@@ -1,4 +1,4 @@
-// Los puntos introducidos por el guía siempre ganan.
+// El ensayo usa su propio catálogo. Los puntos introducidos por el guía siempre ganan.
 const actividades = (()=>{
  const aeropuerto='aeropuertoMonumentos';
  const iniciales={
@@ -37,7 +37,7 @@ const actividades = (()=>{
   <button class="btn" data-a="basesGPS" ${pend.length||hechas?'disabled':''}>${hechas?'✓ Predeterminadas guardadas':'Guardar las 22 como predeterminadas'}</button></details>`
  }
  async function guardarBases(){
-  if(guardando||CLIENTE||!listaGPS()||!confirm('¿Usar estos 22 puntos verificados como ubicaciones predeterminadas del catálogo? Podrás seguir editándolos.'))return;
+  if(guardando||CLIENTE||!listaGPS()||!confirm('¿Usar estos 22 puntos verificados como ubicaciones predeterminadas del ensayo? Podrás seguir editándolos.'))return;
   guardando=true;
   const originalesSet=new Set(originales());
   const l=LUG.map(c=>originalesSet.has(c)?{...c,baseGPS:c.g.slice()}:c);

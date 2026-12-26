@@ -9,20 +9,21 @@ const restante=t=>Math.max(0,Math.max(0,left(curSeg(t)))+t.run.segs.slice(t.run.
 /* duración planeada de todo el tour: paradas, manejo y lo que ajustes a mano */
 const planMin=t=>t.stops.length?segsOf(t).reduce((x,s)=>x+s.plan,0)+(+t.ajuste||0):0;
 function start(t){
-  if(restoCM(t)&&!confirm('Falta cobrar '+money(restoCM(t),divCM(t))+'. ¿Iniciar y cobrar después?'))return;
+  if(V.v!=='jornada'&&restoCM(t)&&!confirm('Falta cobrar '+money(restoCM(t),divCM(t))+'. ¿Iniciar y cobrar después?'))return;
   t.tarifa??=feeCM(t);
   if(!t.stops.length){toast('Primero agrega paradas');return}
-  const other=S.tours.find(x=>x.id!==t.id&&isLive(x)&&!externo(x)&&!externo(t));if(other){toast('Termina primero el tour de '+other.client);return}
+  const other=S.tours.find(x=>!x.demo48&&x.id!==t.id&&isLive(x)&&!externo(x)&&!externo(t));if(other){toast('Termina primero el tour de '+other.client);return}
   const segs=segsOf(t).map(s=>Object.assign(s,{lim:s.k==='s'?s.plan||DUR:s.plan}));
   segs[0].s=Date.now();t.run={segs,cur:0,start:Date.now()};if(typeof bitacora8!=='undefined')bitacora8.iniciar(t);t.estado='confirmado';V={v:'tour'};
+  delete t.incidente;
 }
-function step(t){
+function step(t,capturar=true){
   const r=t.run,s=curSeg(t),now=Date.now();
-  if(visitaAviso(t))return;
+  if(V.v!=='jornada'&&visitaAviso(t))return;
+  if(r.cur===r.segs.length-1&&V.v!=='jornada'&&restoCM(t)&&!confirm('Saldo pendiente. ¿Terminar de todos modos?'))return;
   if(s.pausedAt){s.p=(s.p||0)+now-s.pausedAt;delete s.pausedAt}
   s.e=now;
-  if(r.cur===r.segs.length-1&&restoCM(t)&&!confirm('Saldo pendiente. ¿Terminar de todos modos?')){delete s.e;return}
-  if(r.cur<r.segs.length-1){r.cur++;r.segs[r.cur].s=now}else{r.end=now;t.estado='terminado';V={v:'cierre',id:t.id}}
+  if(r.cur<r.segs.length-1){r.cur++;r.segs[r.cur].s=now;if(capturar)llegadasGPS.llegada(t,curSeg(t))}else{r.end=now;t.estado='terminado';if(V.v!=='jornada')V={v:'cierre',id:t.id};else jornada.arriba()}
 }
 /* cambia los minutos de una parada en el plan y en el cronómetro (tu cliente lo ve al momento) */
 function ponMin(t,i,v){const x=t.stops[i];if(!x)return;v=Math.max(1,Math.min(600,v));x.m=v;
@@ -106,11 +107,12 @@ function checkHTML(t){
   const l=checkList(t),r=t.run,c=t.chk||{},e=etapa(t),hb=(k,j,ms,lab)=>`<button class="hch" data-a="cktime" data-k="${k}" data-j="${j??''}">${lab} <b>${clock(ms)}</b> ✎</button>`;
   const yn=(k,on,ms)=>`<div class="li ck2 ${on?'ok':''}"><span class="gr">${k==='conf'?'✅ Liga entregada · confirmado':'🚙 Voy en camino'}${on&&ms?`<small>${hb(k,'',ms,'Hora')}</small>`:''}</span><span class="yn"><button class="chip ${on?'on':''}" data-a="ckyn" data-k="${k}" data-v="1">Sí</button><button class="chip ${on?'':'on no'}" data-a="ckyn" data-k="${k}" data-v="0">No</button></span></div>`;
   const listos=l.filter(x=>x.ok).length;
-  let h=pedidosCM(t)+`<div class="cm-check">${isT(t)?'🚕 Taxi':(t.v==='buggy'?'🏎️ ':t.v==='otro'?'🚗 ':'🚙 ')+esc(veh(t))} · ${listos} de ${l.length} listos<progress aria-label="Avance" value="${listos}" max="${l.length}"></progress></div>`;
+  let h=pedidosCM(t)+`<div class="cm-check"><span class="osAuto">${isT(t)?'🚕':t.v==='buggy'?'🏎️':t.v==='otro'?'🚗':'🚙'}</span> ${isT(t)?'Taxi':esc(veh(t))} · ${listos} de ${l.length} listos<progress aria-label="Avance" value="${listos}" max="${l.length}"></progress></div>`;
   h+=`<div class="li ck2 ok"><span class="gr">📥 Información recibida<small>Datos del tour guardados</small></span></div>`;
-  h+=yn('conf',e>=2,c.conf)+marcaCM(t,'nevera','Nevera recogida')+marcaCM(t,'vehiculo','Vehículo recogido')+yn('camino',e>=3,c.camino)+marcaCM(t,'localizado','Cliente localizado')+recoger(t);
+  h+=yn('conf',e>=2,c.conf)+marcaCM(t,'nevera','Nevera recogida')+marcaCM(t,'vehiculo','Vehículo recogido')+yn('camino',e>=3,c.camino)+salidaCM.controles(t)+marcaCM(t,'localizado','Cliente localizado')+recoger(t);
   h+=r?`<div class="li ck2 ok"><span class="gr">🤝 Cliente recogido<small>${hb('rec','',r.start,'Hora')}</small></span></div>`
       :`<button class="li ck2 sig" data-a="ck" data-k="recogido"><span class="gr">🤝 Cliente recogido<small>Toca para arrancar el cronómetro</small></span><span class="go">▶</span></button>`;
+  if(r&&!r.end&&!externo(t)&&curSeg(t)?.k==='s')h+=btnCM('llegadasGPS','📍 Ver llegada GPS','data-id="'+esc(curSeg(t).id)+'"','chip');
   if(r){r.segs.forEach((x,j)=>{if(x.k!=='s')return;const nom=`${ce(x.id)||'📌'} ${esc(x.n)}`,fin=!!r.end;
       if(x.e)h+=`<div class="li ck2 ok"><span class="gr">${nom}<small>${hb('s',j,x.s,'Llegaron')} · ${hb('e',j,x.e,'Salieron')}</small></span></div>`;
       else if(!fin&&(r.cur===j||r.cur===j-1)){const st=r.cur===j?'at':'go';
@@ -134,7 +136,7 @@ function deshacer(t){const r=t.run;if(!r)return toast('No hay nada que deshacer'
   if(r.end){delete r.end;const s=r.segs[r.cur];delete s.e;t.estado='confirmado';toast('↩ Tour reabierto');return}
   if(r.cur>0){const s=r.segs[r.cur];s.s=0;delete s.e;delete s.pausedAt;s.p=0;r.cur--;const p=r.segs[r.cur];delete p.e;toast('↩ Listo, se deshizo');return}
   if(armed!=='undo'+t.id){armed='undo'+t.id;setTimeout(()=>armed=0,4000);return toast('Toca otra vez para quitar "Cliente recogido"')}
-  armed=0;ubicacion.cerrarCanal(t);delete t.run;t.etapa=3;t.estado='confirmado';toast('↩ Cronómetro quitado')}
+  armed=0;delete t.run;t.etapa=3;t.estado='confirmado';toast('↩ Cronómetro quitado')}
 /* cambiar una hora del checklist con el selector de hora */
 function ckHoraOk(m){const t=sel(),r=t.run,c=t.chk||(t.chk={}),k=reloj.k,j=reloj.j,ts0=reloj.ts,dm=((m-toMin(clock(ts0)))%1440+2160)%1440-720,T=ts0+dm*6e4; /* cerca de medianoche no da la vuelta de día */
   const mal=()=>{toast('Esa hora no cuadra con las paradas de antes y después');return false};
@@ -149,10 +151,11 @@ function marca(k,j){
   if(k==='conf'||k==='camino'){
     if(e>=4)return aviso('El tour ya empezó');
     const n=k==='conf'?2:3,pon=e<n;
+    if(pon&&k==='camino'&&t.incidente)return aviso('Primero resuelve el imprevisto');
+    if(!pon&&t.incidente)return aviso('Reanuda el recorrido antes de cambiar el estado');
     t.etapa=pon?n:n-1;t.estado=t.etapa>1?'confirmado':'pendiente';
+    if(k==='camino'||e===3)salidaCM.etapaNueva(t,pon);
     if(pon){c[k]=Date.now();if(n===3&&!c.conf)c.conf=c[k];toast('✓ '+ETAPAS[n-1][1]+': tu cliente ya lo ve')}else{delete c[k];if(k==='conf')delete c.camino}
-    if(!pon)ubicacion.cerrarCanal(t);
-    else if(k==='camino'&&!externo(t)&&gpsOn()&&ready&&navigator.geolocation)ubicacion.activar(t);
     return;
   }
   if(k==='recogido'){
@@ -163,7 +166,7 @@ function marca(k,j){
   if(k==='parada'){
     if(!r||r.end)return r?false:aviso('Primero marca "Cliente recogido"');
     if(r.cur===j){step(t);return}
-    if(r.cur===j-1){step(t);toast('📍 Llegaron. Toca otra vez al salir');return}
+    if(r.cur===j-1){step(t);toast(V.v==='jornada'?'✓ Llegada registrada':'📍 Llegaron. Toca otra vez al salir');return}
     return r.cur>j?false:aviso('Primero marca la parada anterior');
   }
   if(k==='fin'){
@@ -182,6 +185,10 @@ function marca(k,j){
 
 /* ---------- avisos por GPS: con la app abierta, propone marcar "Llegamos" / "Terminado" (nunca marca solo) ---------- */
 const GP={w:null,t:null,dent:0,fuera:0,prop:null,no:{},err:0};
+const gpsCuenta=()=>API?.gpsCuenta?.()||null;
+const gpsPanel=()=>!CLIENTE&&!personal38&&ready&&gpsAcciones.cuentaOk(gpsCuenta());
+const gpsRaiz=()=>new URL("./",location.href).href;
+const gpsDestino=o=>JSON.stringify([o.id,o.n,o.g]);
 const gpsOn=()=>{try{return localStorage.getItem('cm_gps')!=='0'}catch(e){return true}};
 const gDist=(a,b)=>{const R=6371e3,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const gStop=id=>{const c=CAT[id];if(c&&gOk(c.g))return c.g;const p=RT.posDe({id});return p?RT.px2gps(p[0],p[1]):null};
@@ -192,40 +199,88 @@ function gObjetivo(t){const r=t.run;if(!r||r.end)return null;const s=r.segs[r.cu
   if(last)return{tipo:'fin',j:r.cur,n:backLabel(t),id:'',g:gFin(t)};
   const x=r.segs[r.cur+1];return{tipo:'at',j:r.cur,n:x.n,id:x.id,g:gStop(x.id)}}
 function gpsSync(){
-  const t=!CLIENTE&&gpsOn()&&'geolocation' in navigator?S.tours.find(x=>isLive(x)&&!externo(x)):null;
+  const t=gpsPanel()&&gpsOn()&&'geolocation' in navigator?S.tours.find(x=>!x.demo48&&!['cancelado','terminado'].includes(x.estado)&&isLive(x)&&!externo(x)):null;
   if(!t){if(GP.w!=null){navigator.geolocation.clearWatch(GP.w);GP.w=null}gpsQuita();return}
-  if(GP.prop&&(GP.prop.tid!==t.id||GP.prop.j!==t.run.cur))gpsQuita();
+  if(GP.prop&&!gpsVigente(GP.prop))gpsQuita();
+  if(window.cmLocal)return;
   if(GP.w==null)GP.w=navigator.geolocation.watchPosition(gpsLee,e=>{if(e.code===1&&!GP.err){GP.err=1;toast('📍 Sin permiso de ubicación: los avisos por GPS no funcionan')}},{enableHighAccuracy:true,maximumAge:10000,timeout:30000});
 }
 function gpsLee(p){
-  const t=S.tours.find(x=>isLive(x)&&!externo(x));if(!t||!gpsOn())return;const o=gObjetivo(t);if(!o||!o.g)return;
-  const acc=p.coords.accuracy||999;if(acc>300)return;
-  const d=gDist([p.coords.latitude,p.coords.longitude],o.g),R=Math.max(150,Math.min(350,acc*1.5)),key=t.id+':'+o.j+':'+o.tipo;
-  if(GP.key!==key){GP.key=key;GP.dent=0;GP.fuera=0}
-  if(o.tipo==='done'){const s=t.run.segs[o.j];GP.fuera=d>R+150?GP.fuera+1:0;if(GP.fuera>=2&&Date.now()-s.s>3*6e4)gpsPropone(t,o,key)}
-  else{GP.dent=d<=R?GP.dent+1:0;if(GP.dent>=2)gpsPropone(t,o,key)}
+  if(!gpsPanel()||!gpsOn())return;
+  const t=S.tours.find(x=>!x.demo48&&!['cancelado','terminado'].includes(x.estado)&&isLive(x)&&!externo(x));if(!t)return;const o=gObjetivo(t);if(!o||!o.g)return;
+  const acc=p.coords.accuracy;if(![p.coords.latitude,p.coords.longitude,acc,p.timestamp].every(Number.isFinite)||Math.abs(p.coords.latitude)>90||Math.abs(p.coords.longitude)>180||acc<0||p.timestamp>Date.now()){GP.desde=0;GP.fuera=GP.dent=0;return}
+  GP.err=0;recorridoGuia.lectura(t,p);
+  if(acc>65||Date.now()-p.timestamp>30000){GP.desde=0;GP.fuera=GP.dent=0;return}
+  const d=gDist([p.coords.latitude,p.coords.longitude],o.g),R=Math.max(150,Math.min(350,acc*1.5)),key=JSON.stringify([gpsCuenta(),t.id,t.run.start,o.j,t.run.segs[o.j].s,o.tipo,gpsDestino(o)]);
+  if(GP.key!==key){GP.key=key;GP.dent=0;GP.fuera=0;GP.desde=0;GP.base=null;GP.ultima=0;GP.reubicar=false}
+  if(o.tipo==='done'){
+    const now=p.timestamp||Date.now(),s=t.run.segs[o.j],pos=[p.coords.latitude,p.coords.longitude];
+    if(now<=GP.ultima)return;
+    if(now-GP.ultima>90000){GP.desde=0;GP.fuera=0}
+    GP.ultima=now;
+    // Referencia privada de esta visita, incluso si el pin del catálogo está desplazado.
+    if(!GP.base&&now>=s.s&&(now-s.s<180000||GP.reubicar)){GP.base=pos;GP.reubicar=false}
+    const distancia=GP.base?gDist(pos,GP.base):d;
+    if(distancia-acc<=300||now-s.s<180000){
+      GP.fuera=GP.desde=0;if(GP.prop?.key===key)gpsQuita();return
+    }
+    if(!GP.desde){GP.desde=now;GP.inicial=distancia}
+    if(++GP.fuera>=3&&now-GP.desde>=45000&&distancia>=GP.inicial+45)gpsPropone(t,o,key)
+  }
+  else{if(p.timestamp<=GP.ultima)return;if(p.timestamp-GP.ultima>30000)GP.dent=0;GP.ultima=p.timestamp;GP.dent=d<=R?GP.dent+1:0;if(GP.dent>=2)gpsPropone(t,o,key)}
 }
 function gpsPropone(t,o,key){
-  if(GP.no[key]||(GP.prop&&GP.prop.key===key))return;
+  if(GP.no[key]>Date.now()||(GP.prop&&GP.prop.key===key))return;
+  const q={cuenta:gpsCuenta(),tid:t.id,j:o.j,tipo:o.tipo,inicio:t.run.start,tramo:t.run.segs[o.j].s,destino:gpsDestino(o),fecha:Date.now()};
+  if(!gpsVigente(q))return;
+  gpsMostrar(q,t,o,key);
+  try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(x){}
+  if('Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(g=>{
+   if(GP.prop?.fecha!==q.fecha||!gpsVigente(q))return;
+   return g.showNotification(GP.prop.tit,{body:'Abre el panel para confirmar · '+(t.client||'Tour'),tag:'gps',renotify:true,icon:'icon-192.png',actions:[{action:'gpsok',title:'Revisar llegada o salida'}],data:{gps:q}})
+  }).catch(()=>{});
+}
+function gpsMostrar(q,t,o,key){
   const e=ce(o.id)||(o.tipo==='fin'?'🏁':'📍'),tit=o.tipo==='at'?`📍 Llegaste a ${o.n}`:o.tipo==='done'?`🚙 ¿Ya salieron de ${o.n}?`:`🏁 Llegaste: ${o.n}`,
     btn=o.tipo==='at'?'✅ Sí, llegamos':o.tipo==='done'?'✅ Terminado':'🏁 Terminar tour';
-  GP.prop={tid:t.id,j:o.j,tipo:o.tipo,key,tit,btn,e};gpsPinta();
-  try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(x){}
-  if('Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(g=>g.showNotification(tit,{body:'Toca para confirmar · '+(t.client||'Tour'),tag:'gps',renotify:true,icon:'icon-192.png',badge:'favicon.png',actions:[{action:'gpsok',title:btn}],data:{gps:{tid:t.id,j:o.j,tipo:o.tipo}}})).catch(()=>{});
+  GP.prop={...q,key,tit,btn,e};gpsPinta();
+}
+function gpsVigente(q){
+ if(!gpsPanel()||!gpsOn()||!gpsAcciones.valida(q)||q.cuenta!==gpsCuenta())return null;
+ const t=S.tours.find(x=>x.id===q.tid);
+ if(!t||t.demo48||['cancelado','terminado'].includes(t.estado)||externo(t)||!isLive(t)||t.run.start!==q.inicio||t.run.cur!==q.j||t.run.segs[q.j]?.s!==q.tramo)return null;
+ const o=gObjetivo(t);
+ return o&&o.tipo===q.tipo&&gpsDestino(o)===q.destino?{t,o}:null
+}
+let gpsLeyendo=false;
+async function gpsRecuperar(){
+ if(gpsLeyendo||!gpsPanel()||document.hidden)return;
+ gpsLeyendo=true;
+ try{
+  const cuenta=gpsCuenta(),q=await gpsAcciones.leer(gpsRaiz(),cuenta);
+  if(!q||cuenta!==gpsCuenta()||!gpsPanel())return;
+  const v=gpsVigente(q);
+  if(!v){await gpsAcciones.quitar(gpsRaiz(),q);return}
+  if(GP.prop&&gpsAcciones.clave(GP.prop)===gpsAcciones.clave(q))return;
+  const {t,o}=v,key=JSON.stringify([q.cuenta,t.id,q.inicio,q.j,q.tramo,q.tipo,q.destino]);
+  if(GP.no[key]>Date.now()){await gpsAcciones.quitar(gpsRaiz(),q);return}
+  gpsMostrar(q,t,o,key)
+ }catch{}finally{gpsLeyendo=false}
 }
 function gpsPinta(){
   let el=document.getElementById('gpsav');const p=GP.prop;
   document.body.classList.toggle('congps',!!p&&V.v!=='cliente');if(!p||V.v==='cliente'){if(el)el.remove();return}
   if(!el){el=document.createElement('div');el.id='gpsav';document.body.appendChild(el)}
-  const h=`<div class="ge">${p.e}</div><div class="gt"><b>${esc(p.tit)}</b><small>Aviso por GPS · confirma tú</small></div><div class="gb"><button class="btn" data-a="gpsok">${p.btn}</button><button class="btn ghost" data-a="gpsno">Ahora no</button></div>`;
+  const h=`<div class="ge">${p.e}</div><div class="gt"><b>${esc(p.tit)}</b><small>Aviso por GPS · confirma tú</small></div><div class="gb"><button class="btn" data-a="gpsok">${p.btn}</button><button class="btn ghost" data-a="gpsno">${p.tipo==='done'?'Sigo aquí':'Ahora no'}</button></div>`;
   if(el.dataset.k!==p.key+V.v){el.dataset.k=p.key+V.v;el.innerHTML=h}
 }
-function gpsQuita(){GP.prop=null;gpsPinta();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(g=>g&&g.getNotifications({tag:'gps'})).then(l=>(l||[]).forEach(n=>n.close())).catch(()=>{})}
+function gpsQuita(){const q=GP.prop;GP.prop=null;gpsPinta();if(!q)return;gpsAcciones.quitar(gpsRaiz(),q).catch(()=>{});if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(g=>g&&g.getNotifications({tag:'gps'})).then(l=>(l||[]).forEach(n=>{if(n.data?.gps&&gpsAcciones.clave(n.data.gps)===gpsAcciones.clave(q))n.close()})).catch(()=>{})}
 /* confirmar (desde el aviso de la app o desde la notificación) */
 function gpsHaz(q){
-  const t=S.tours.find(x=>x.id===q.tid);if(!t||!isLive(t)||t.run.cur!==q.j){gpsQuita();return false}
-  const o=gObjetivo(t);if(!o||o.tipo!==q.tipo){gpsQuita();return false}
-  const v=V;step(t);if(o.tipo!=='fin')V=v;
+  const valido=gpsVigente(q);if(!valido){gpsQuita();toast('El aviso GPS ya no corresponde al recorrido actual');return false}
+  const {t,o}=valido,v=V,antes=t.run.cur;step(t);
+  if(t.run.cur===antes&&!t.run.end)return false;
+  if(o.tipo!=='fin')V=v;
   toast(o.tipo==='at'?'📍 Llegaron a '+o.n:o.tipo==='done'?'✅ Terminado: van a la siguiente':'🏁 Tour terminado');
   gpsQuita();return true}
 

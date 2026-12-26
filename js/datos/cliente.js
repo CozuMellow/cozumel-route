@@ -50,10 +50,10 @@ function cliente(clave){
       if(fmAbierto()){clearTimeout(fzT);cierraFull()}
       document.querySelectorAll('.capver').forEach(el=>el.remove())
     }
-    t.sugeridas=t.porTour?o.sug||[]:[];if(API.pedir)abrirChatCM(t);S.tours=[t];S.datos={wa:o.wa,mail:o.mail};const L=Object.assign({},CAT,o.lug||{});setCat(Object.values(L).map(c=>Object.assign({},c,{sug:(o.sug||[]).includes(c.id)})));
+    t.sugeridas=t.porTour?o.sug||[]:[];if(API.pedir)abrirChatCM(t);S.tours=[t];S.datos={wa:o.wa,mail:o.mail,waPublico:o.waPublico||''};const L=Object.assign({},CAT,o.lug||{});setCat(Object.values(L).map(c=>Object.assign({},c,{sug:(o.sug||[]).includes(c.id)})));
     if(V.v!=='cliente'){V={v:'cliente',id:clave};try{clPage=[1,2].find(i=>i===+localStorage.getItem('tc-pag:'+clave))||0;const b=localStorage.getItem('tc-barco:'+clave);if(b!=null&&[-1,0,1].includes(+b))miBarco=+b}catch(e){}}
-    const renovarMapa=fmAbierto()&&FZ?.R&&!cerrada(t)&&(FZ.R!==RT.ruta(t)||!!FZ.o.vehiculo!==!!(isLive(t)||ubicacion.canal(t)));
-    repinta();
+    const renovarMapa=fmAbierto()&&FZ?.R&&!cerrada(t)&&FZ.R!==RT.ruta(t);
+    salidaCM.recibir(t);repinta();
     if(renovarMapa){
       const mapa=document.querySelector('[data-tm="mapa"] svg[data-mid]');
       if(mapa)mapaFull(mapa.dataset.mid);else cierraFull();

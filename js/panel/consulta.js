@@ -19,19 +19,14 @@ const consultaHist=(()=>{
    const l=S.tours.filter(t=>(pref.tipo==='todos'||quienDe(t)===pref.tipo)&&(pref.estado==='todos'||(pref.estado==='term'?t.estado==='terminado':!['cancelado','terminado'].includes(t.estado)))).sort((a,b)=>b.date.localeCompare(a.date));
    const pendientes=new Map();
    return '<div class="hFilt">'+selector('tipo','Tipo de tour')+selector('estado','Estado del tour')+'</div>'+(l.map(t=>{
-     const q=quienDe(t),m=startMin(t),id=esc(t.id),k=estK(t);
+     const q=quienDe(t),k=estK(t);
      let cobrar=false;
      if(q==='yo'&&k==='terminado'&&!t.pagado){
        const a=semanaCM(t.date);
        if(!pendientes.has(a))pendientes.set(a,liquidacion(a).pendiente>0);
        cobrar=pendientes.get(a)
      }
-     return `<article class="li tl hTour e-${k}" data-a="hFicha" data-id="${id}">
-      <div class="gr"><button class="hName" data-a="hFicha" data-id="${id}"><b>${esc(t.client||'Sin nombre')}</b><span>${short(t.date)}${m!=null?' · '+fromMin(m):''}</span></button>
-      <em class="est ${k}">${ESTI[k]}</em> <em class="q ${q}">${QUIEN[q][1]}</em> ${cobrar?'<em class="est cobrar">Por cobrar</em>':''}
-      ${califDe(t)?'<em class="est star">'+estrellas(califDe(t))+'</em>':''}
-      <div class="hBadges">${fichaResumen(t)}${ligasCM.ficha(t)}</div></div>
-      <button class="chip hDots" data-a="hMenu" data-id="${id}" aria-label="Opciones de ${esc(t.client)}">•••</button></article>`
+     return filaReservaCM(t,cobrar,true)
    }).join('')||'<p class="m c">No hay tours con estos filtros.</p>')
  }
  function intervalo(){
@@ -43,7 +38,7 @@ const consultaHist=(()=>{
  }
  function controles(rep){
    const [a,b]=intervalo(),p=V.periodoH||pref.periodo;
-   const ps=rep?{...periodos,rango:'Personalizado'}:periodos;
+   const ps=rep?{...periodos,rango:'Rango'}:periodos;
    const input=(k,n,d)=>`<label>${n}<input type="date" min="1900-01-01" max="9999-12-31" data-hdate="${k}" value="${d}"></label>`;
    return `<div class="hPeriods">${Object.entries(ps).map(([k,v])=>boton('hPeriodo',k,v,k===p)).join('')}</div>
    ${p==='rango'?'<div class="hFilt">'+input('desdeH','Desde',a)+input('hastaH','Hasta',b)+'</div>':
@@ -85,13 +80,13 @@ const consultaHist=(()=>{
    return controles(false)+cards.map(([k,i,n,v,,sub])=>btnCM('hCard',`<span>${i}</span><span class="gr">${n}${sub?'<small>'+sub+'</small>':''}</span><b>${v}</b> ›`,'data-k="'+k+'"','li hCard')).join('')+(card?modal(card[2],card[4]()):'')
  }
  function modal(n,body){
-   return `<div class="shade" data-a="hCerrar"></div><section class="modal hModal" role="dialog" aria-modal="true" aria-label="${esc(n)}"><div class="top"><span>${esc(n)}</span><button data-a="hCerrar" class="x" aria-label="Cerrar">✕</button></div>${body}</section>`
+   return `<div class="shade" data-a="hCerrar"></div><section class="modal hModal" role="dialog" aria-modal="true" aria-label="${esc(n)}"><div class="top"><span>${esc(n)}</span><button data-cierre type="button" data-a="hCerrar" class="x" aria-label="Cerrar">✕</button></div>${body}</section>`
  }
  function vista(){
    const h=topBar('Mi historial '+ayudaCM.info('historial','Cómo leer el historial'));
-   const tabs=[['lista','Tours'],['res','Resumen'],['rep','📤 Reporte']];
+   const tabs=[['lista','Tours'],['res','Resumen'],['rep','Reporte']];
    const t=V.hMenu&&tour(V.hMenu);
-   return `<header class="hHead">${h}<nav>${tabs.map(([k,n])=>boton('hTab',k,n,hv===k)).join('')}</nav></header>
+   return `<header class="hHead">${h}<nav>${tabs.map(([k,n])=>boton('hTab',k,guiaOS.tile(({lista:'calendar',res:'chart',rep:'receipt'})[k],n),hv===k)).join('')}</nav></header>
    <section class="hBody">${hv==='lista'?lista():hv==='res'?resumen():controles(true)+previewCM(true)}</section>`+
    (porBorrar?borrarHTML():t?modal(t.client,btnCM('editar','Editar tour','data-id="'+esc(t.id)+'"','btn')+btnCM('hBorrar','Eliminar tour','data-id="'+esc(t.id)+'"','btn ghost')):'')
  }

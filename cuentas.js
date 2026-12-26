@@ -9,7 +9,7 @@ const cuentaLocal=id=>{
  const n=p.base+sumCM(lista,v=>v.creditos),ciclos=Math.floor(n/p.meta),pagos=p.pagos||[];
  return {p,n,ciclos,pagos,lista}
 };
-function registroVisita(t,id){
+function registroVisita(t,id,incrustada=false){
  const local=CAT[id],antes=t.ventas.find(v=>v.local===id),p=antes?.tarifa||tasasCM(id),tipos=antes?.tipos||S.precios.botellas.map(b=>b.n);
  const html=fld('e','Personas que degustaron',antes?.e||0,'number','required')+tipos.map((n,i)=>fld('b'+i,'Botellas · '+n,antes?.b[n]||0,'number')).join('')+
  (p.modo!=='off'?fld('max','Mayor número de botellas en una sola compra',antes?.max||0,'number'):'')+'<p class="g" id="calculo"></p><small>Un registro por visita. Para anotar una visita sin comisión deja todo en cero.</small>';
@@ -19,18 +19,41 @@ function registroVisita(t,id){
  const importe=e*p.e+sumCM(tipos,(k)=>b[k]*num(p.p[tipos.indexOf(k)]))+(vol&&p.modo==='dinero'?p.extra:0);
  return {local:id,fecha:antes?.fecha||Date.now(),n,b,max,e,creditos,importe,mon:p.mon,tipos,tarifa:{...p,pagos:[]}}
  }
- const d=modalCM(local?.n||'Visita',html,v=>{
+ const guardarVisita=v=>{
  const r=calcular(v);if(r.max>r.n||![r.max,r.e,...Object.values(r.b)].every(Number.isInteger))return 'Revisa las cantidades de botellas y personas';
  const prev=cuentaLocal(id).ciclos;
  if(antes)Object.assign(antes,r);else t.ventas.push(r);
- const now=cuentaLocal(id);toast(now.ciclos>prev?'🎉 ¡Bono conseguido!':'✓ Visita guardada');
- });
+ const now=cuentaLocal(id);if(!incrustada?.zona||now.ciclos>prev)toast(now.ciclos>prev?'🎉 ¡Bono conseguido!':'✓ Visita guardada');
+ };
+ if(incrustada==='ficha'){
+  const contador=(k,n,v)=>`<div class="jNum"><span>${esc(n)}</span><button type="button" data-ajuste="-1" aria-label="Restar ${esc(n)}">−</button><input aria-label="${esc(n)}" name="${k}" type="number" min="0" max="9999" step="1" inputmode="numeric" value="${num(v)}"><button type="button" data-ajuste="1" aria-label="Sumar ${esc(n)}">+</button></div>`;
+  const campo=(k,n,v)=>`<label>${n}<input type="number" name="${k}" inputmode="decimal" step=".01" min="0" value="${v??''}"></label>`;
+  const campos=tequilaCM(id)?contador('e','Degustaciones',antes?.e)+tipos.map((n,i)=>contador('b'+i,n,antes?.b[n])).join('')+(p.modo!=='off'?contador('max','Mayor compra',antes?.max):''):
+    '<div class="jImportes">'+campo('consumo','Consumo',antes?.consumo)+campo('importe','Comisión',antes?.importe)+'</div><select aria-label="Moneda" name="mon">'+['MXN','USD'].map(m=>'<option '+(m===antes?.mon?'selected':'')+'>'+m+'</option>').join('')+'</select>';
+  return '<div class="jVenta" data-local="'+esc(id)+'"><strong>🔒 Ventas y comisión</strong>'+campos+'<output aria-live="polite">'+(antes?resumenVenta(antes):'Privado · Se guarda al escribir')+'</output></div>'
+ }
+ if(incrustada?.zona){
+  const {zona}=incrustada,campos=[...zona.querySelectorAll('input,select')],v=Object.fromEntries(campos.map(x=>[x.name,x.value]));
+  if(campos.some(x=>!x.validity.valid||!Number.isFinite(+x.value)&&x.name!=='mon'))return 'Revisa las cantidades';
+  if(tequilaCM(id))return guardarVisita(v);
+  const r={local:id,fecha:antes?.fecha||Date.now(),e:0,b:{},creditos:0,n:0,importe:num(v.importe),consumo:num(v.consumo),mon:v.mon};
+  if(antes)Object.assign(antes,r);else t.ventas.push(r);
+  return
+ }
+ if(incrustada){
+  const zona='jVisita-'+id;
+  if(incrustada===true)return '<details id="'+esc(zona)+'"><summary>'+esc(local?.n||'Visita')+(antes?' ✓':' · Registrar visita')+'</summary>'+html.replace('id="calculo"','')+btnCM('jVisita','Guardar visita','data-local="'+esc(id)+'"')+'</details>';
+  const valores=Object.fromEntries([...document.getElementById(zona).querySelectorAll('input')].map(x=>[x.name,x.value]));
+  if(Object.values(valores).some(x=>+x<0))return 'Revisa las cantidades';
+  return guardarVisita(valores)
+ }
+ const d=modalCM(local?.n||'Visita',html,guardarVisita);
  const update=()=>{const r=calcular(Object.fromEntries(new FormData(d.querySelector('form'))));d.querySelector('#calculo').textContent='🔒 '+money(r.importe,r.mon)+' · '+r.creditos+' para el bono'};
  d.oninput=update;update()
 }
-function visitaBtn(t,id){
+function visitaBtn(t,id,icono=false){
  const v=t.ventas.find(x=>x.local===id);
- return btnCM('visita',esc(CAT[id]?.n||'Tequilera')+' · '+(v?'✓ '+v.e+' degustaciones · '+v.n+' bot. · '+money(v.importe,v.mon):'Registrar visita'),`data-id="${t.id}" data-local="${esc(id)}"`,'btn ghost')
+ return btnCM('visita',(icono?cmIcon('pin'):'')+esc(CAT[id]?.n||'Tequilera')+' · '+(v?'✓ '+v.e+' degustaciones · '+v.n+' bot. · '+money(v.importe,v.mon):'Registrar visita'),`data-id="${t.id}" data-local="${esc(id)}"`,'btn ghost')
 }
 function localesCM(){
  const list=LUG.filter(c=>tequilaCM(c.id));
@@ -56,7 +79,7 @@ function localCfg(id){
 }
 function estacionamiento(t){
  const l=t.parking||[];
- return `<div class="card"><b>🅿️ Estacionamientos · ${money(t.cierre.estM,'MXN')}</b><div class="chips wrap">${parkingCM().map((x,i)=>btnCM('park','＋ '+esc(x.n)+' $'+x.p,'data-i="'+i+'"',/maya/i.test(x.n)&&/maya/i.test([t.pier,t.meet?.es].join(' '))?'chip on':'chip')).join('')}${btnCM('parkOtro','Otro')}${btnCM('parkCfg','⚙ Tarifas')}</div>
+ return `<div class="card"><b>🅿️ Estacionamientos · ${money(t.cierre.estM,'MXN')}</b><div class="chips wrap">${parkingCM().map((x,i)=>btnCM('park','＋ '+esc(x.n)+' $'+x.p,'data-i="'+i+'"',/maya/i.test(x.n)&&/maya/i.test([t.pier,t.meet?.es].join(' '))?'chip on':'chip')).join('')}${V.v==='jornada'?jornada.parking():btnCM('parkOtro','Otro')+btnCM('parkCfg','⚙ Tarifas')}</div>
  ${(t.parking||parkPrev(t)).map((x,i)=>row('🅿️',esc(x.n)+' · $'+x.p,btnCM('parkDel','Quitar','data-i="'+i+'"'))).join('')}</div>`
 }
 const parkPrev=t=>num(t.cierre.estM)?[{n:'Registro anterior',p:num(t.cierre.estM),unidades:t.cierre.estN||1}]:[];
@@ -97,7 +120,8 @@ function semanasCM(){
 }
 function pagosHTML(){
  const weeks=semanasCM();
- return topBar('Pagos de Jeep Riders')+saldoHTML()+weeks.map(w=>`<details class="card"><summary>${w.a} – ${w.b} · ${estadoSemana(w)} · ${money(w.pendiente,'MXN')}</summary>
+ const abiertas=weeks.filter(w=>w.pendiente>0).length;
+ return topBar('Pagos de Jeep Riders')+saldoHTML()+`<div class="cmCorte">${abiertas} de ${weeks.length} semanas por cobrar</div>`+weeks.map(w=>`<details class="card cmPago"><summary>${short(w.a)} – ${short(w.b)} · ${w.b.slice(0,4)}<b>${estadoSemana(w)} · ${money(w.pendiente,'MXN')}</b></summary>
  <p>Generado ${w.total} · Recibido ${w.recibido} MXN</p>${Object.entries(w.conceptos).map(([k,v])=>row('·',labelsCM[k],(k==='salida'?w.previo:0)+sumCM(w.pagos.filter(x=>x.k===k),x=>x.monto)+' / '+v)).join('')}
  ${w.pagos.map(x=>row('✓',esc(x.persona+' · '+x.metodo+' · '+x.fecha+' · '+x.monto+' · '+(labelsCM[x.k]||'General')+' '+x.notas),btnCM('quitaPago','Anular','data-id="'+x.id+'"'))).join('')}
  ${w.pendiente>0?btnCM('pagoCM','Registrar pago','data-fecha="'+w.a+'"'):''}${btnCM('semReporte','Ver reporte','data-fecha="'+w.a+'"')}</details>`).join('')
@@ -150,8 +174,8 @@ function pdfCM(){
 }
 function finanzasCM(t){
  const v=t?.ventas||[],pend=semanasCM().reduce((n,w)=>n+Math.max(0,w.pendiente),0);
- return `<div class="card"><b>Pagos pendientes · ${money(pend,'MXN')}</b></div>${t&&!isJ(t)?btnCM('cierre','Cierre y gastos','data-id="'+t.id+'"','btn')+t.stops.filter(x=>tequilaCM(x.id)).map(x=>visitaBtn(t,x.id)).join(''):''}
- ${btnCM('go','Pagos de Jeep Riders','data-v="pagos"','btn ghost')}${btnCM('go','Tequileras y bonos','data-v="bono"','btn ghost')}${btnCM('sheet','Tarifas de salida','data-s="tarifas"','btn ghost')}`
+ return `<div class="card"><b>Pagos pendientes · ${money(pend,'MXN')}</b></div><div class="osAcciones">${t&&!isJ(t)?btnCM('cierre',guiaOS.tile('receipt','Cierre y gastos'),'data-id="'+t.id+'"','btn')+t.stops.filter(x=>tequilaCM(x.id)).map(x=>visitaBtn(t,x.id,true)).join(''):''}
+ ${btnCM('go',guiaOS.tile('wallet','Pagos Jeep Riders'),'data-v="pagos"','btn ghost')}${btnCM('go',guiaOS.tile('star','Tequileras y bonos'),'data-v="bono"','btn ghost')}${btnCM('sheet',guiaOS.tile('chart','Tarifas de salida'),'data-s="tarifas"','btn ghost')}</div>`
 }
 function visitaAviso(t){
  const s=curSeg(t);
@@ -192,3 +216,33 @@ Object.assign(A,{
  imagenCM:()=>{if(!listo41(reporteCM().w))return false;const files=paginasCM().map((c,i)=>new File([Uint8Array.from(atob(c.toDataURL().split(',')[1]),x=>x.charCodeAt(0))],'Reporte-'+(i+1)+'.png',{type:'image/png'}));if(navigator.canShare?.({files}))navigator.share({files}).catch(()=>{});else files.forEach(f=>descargarCM(f,f.name));return false},
  pdfCM:()=>{if(listo41(reporteCM().w))pdfCM();return false}
 })
+
+function totalVenta(v){
+ if(tequilaCM(v.local)&&!v.importe&&!S.precios.locales?.[v.local]&&
+   (v.e&&!S.precios.entrada||S.precios.botellas.some(b=>v.b[b.n]&&!b.p)))return 'Revisa las tarifas';
+ return money(v.importe,v.mon)
+}
+function resumenVenta(v){
+ return '✓ '+(totalVenta(v)==='Revisa las tarifas'?'':'Comisión ')+totalVenta(v)+(tequilaCM(v.local)?' · '+v.n+(v.n===1?' botella':' botellas'):'')+' · Guardado'
+}
+function editarVenta(el){
+ const zona=el.closest('.jVenta');
+ if(!zona||CLIENTE||V.v!=='jornada')return;
+ const t=tour(V.id),id=zona.dataset.local;
+ if(!t?.stops.some(x=>x.id===id))return;
+ const error=registroVisita(t,id,{zona}),out=zona.querySelector('output');
+ if(error){out.textContent=error+' · Sin guardar';zona.dataset.error='1';return}
+ delete zona.dataset.error;
+ const venta=t.ventas.find(x=>x.local===id);
+ out.textContent=resumenVenta(venta);
+ const editar=zona.closest('.jCompleta')?.querySelector('.jEditar');
+ if(editar)editar.textContent='🔒 '+totalVenta(venta)+' · Editar';
+ save()
+}
+document.addEventListener('input',e=>{if(e.target.closest('.jVenta'))editarVenta(e.target)});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.jNum [data-ajuste]');if(!b)return;
+ const el=b.parentElement.querySelector('input');
+ el.value=Math.max(0,Math.min(9999,num(el.value)+Number(b.dataset.ajuste)));
+ editarVenta(el)
+});

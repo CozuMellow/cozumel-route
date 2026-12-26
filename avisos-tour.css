@@ -1,0 +1,32 @@
+#cmAvisos{box-sizing:border-box;width:min(91vw,400px);max-width:none;max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:24px 19px 18px;margin:auto;background:radial-gradient(ellipse at 50% 0,#4e2067,transparent 65%),linear-gradient(145deg,#290e40,#140923);color:white;border:1px solid #9555af;border-top:3px solid #45f7ec;border-radius:25px;text-align:center;box-shadow:0 16px 55px #080113bf;font:16px/1.4 system-ui}
+#cmAvisos::backdrop{background:#08021bcc;backdrop-filter:blur(4px)}
+#cmAvisos .cmSalir{position:absolute;right:12px;top:12px;border-radius:50%;border:1px solid #be77c1;background:#431948;color:white;width:44px;height:44px;font-size:20px}
+#cmAvisos .cmCampana{font-size:33px}
+#cmAvisos h2{color:#fff;font:800 clamp(21px,6vw,25px)/1.15 system-ui;text-wrap:balance;margin:9px 0}
+#cmAvisos p{margin:9px 0 16px;font-size:15px;color:#f2e7ff}
+#cmAvisos .cmActivar{border:none;border-radius:16px;min-height:54px;width:100%;padding:10px;font:750 17px system-ui;color:#130e30;background:linear-gradient(110deg,#55ffce,#23dafa)}
+#cmAvisos .cmActivar:disabled{opacity:.65}
+#cmAvisos [role=status]:empty{display:none}
+#cmAvisos section{margin-top:18px;padding:15px 12px;background:#101731a6;border:1px solid #356374;border-radius:17px;text-wrap:pretty}
+#cmAvisos b{display:block;color:#71faea;text-wrap:balance}
+#cmAvisos section p{margin:7px 0 0;font-size:14px}
+#cmAvisos{width:min(94vw,440px);padding:clamp(14px,3.5vh,32px) clamp(14px,4.6vw,22px);max-height:92dvh}
+#cmAvisos[open]{display:flex;flex-direction:column;justify-content:space-evenly;min-height:min(80dvh,680px);gap:14px}
+#cmAvisos>*{flex-shrink:0}
+#cmAvisos .cmSalir{border:none;background:transparent;font-size:16px;color:#ebd9f1;top:4px;right:4px}
+#cmAvisos .cmSalir:focus-visible{outline:2px solid #e9ceff}
+#cmAvisos h2{font-size:clamp(25px,7vw,31px);margin:0;outline:none}
+#cmAvisos .cmCampana{font-size:44px;line-height:1.1;transform-origin:50% 10%}
+#cmAvisos ul{display:grid;gap:10px;padding:0;margin:0;align-self:center;font:550 clamp(16px,4.6vw,20px)/1.3 system-ui;text-align:left}
+#cmAvisos li{display:flex;align-items:center;gap:9px}
+#cmAvisos .cmActivar{min-height:60px;font-size:clamp(19px,5vw,22px)}
+#cmAvisos section{margin:0;padding:14px 12px}
+#cmAvisos section b{font-size:clamp(18px,5vw,21px);line-height:1.25}
+#cmAvisos section p{font-size:clamp(16px,4.2vw,18px);line-height:1.36}
+@keyframes avisoPulso{50%{box-shadow:0 0 20px #36ffdf88}}
+@keyframes avisoTimbre{25%{transform:rotate(12deg)}75%{transform:rotate(-12deg)}}
+@media(prefers-reduced-motion:no-preference){
+ #cmAvisos .cmActivar:enabled{animation:avisoPulso 2.2s ease-in-out 2}
+ #cmAvisos .cmCampana{animation:avisoTimbre .55s ease-in-out 2}
+}
+@media(max-height:690px){#cmAvisos[open]{gap:9px;justify-content:flex-start;padding-block:14px}#cmAvisos .cmCampana{font-size:34px}}

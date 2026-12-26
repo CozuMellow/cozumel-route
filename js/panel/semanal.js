@@ -38,6 +38,70 @@ function reporteCM(){
  const w=liquidacion(a,b,t?.id);
  return w.fijo?{w,text:w.fijo.text}:informe41(w)
 }
+const ocupadaCap=new Set();
+function estadoCap(r){
+ if(!r||typeof r.id!=='string'||!/^[a-zA-Z0-9_-]{1,120}$/.test(r.id))return null;
+ return API.tieneCap?.(r.id)??null
+}
+function botonesCap(r){
+ if(!r||!API.tieneCap)return '';
+ const existe=estadoCap(r),attr='data-id="'+esc(r.id||'')+'"';
+ if(existe===null)return '<small>Captura sin verificar · Reabre con conexión</small>';
+ if(ocupadaCap.has(r.id))return '<small>Procesando captura…</small>';
+ return '<div class="rpFila">'+(existe?
+  btnCM('abrirCap41','Ver captura',attr,'btn ghost')+btnCM('quitarCap41','Quitar captura',attr,'btn ghost'):
+  btnCM('adjuntarCap41','Adjuntar captura',attr,'btn ghost'))+'</div>'
+}
+async function imagenCap(file){
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>15000000)throw Error('Formato');
+ const im=await createImageBitmap(file);
+ // El lienzo conserva la proporción y evita enviar metadatos del archivo original.
+ const cv=document.createElement('canvas'),scale=Math.min(1,1920/Math.max(im.width,im.height));
+ try{
+  cv.width=Math.max(1,Math.round(im.width*scale));cv.height=Math.max(1,Math.round(im.height*scale));
+  const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.drawImage(im,0,0,cv.width,cv.height)
+ }finally{im.close()}
+ return cv.toDataURL('image/jpeg',.82)
+}
+async function operarCap(id,accion){
+ if(!/^[A-Za-z0-9_-]{1,120}$/.test(id)||ocupadaCap.has(id)||!API.tieneCap||!S.resenas.some(r=>r.id===id))return;
+ ocupadaCap.add(id);
+ try{await accion()}
+ catch{toast('No se pudo confirmar la captura. Reabre con conexión y revisa el bono.')}
+ finally{ocupadaCap.delete(id);if(V.v==='resenas')render()}
+}
+function adjuntarCap41({id}){
+ const input=document.createElement('input');input.type='file';input.accept='image/png,image/jpeg,image/webp';
+ input.onchange=()=>{
+  const file=input.files?.[0];
+  if(file)operarCap(id,async()=>{
+   const img=await imagenCap(file);
+   await API.saveCap(id,img);toast('Captura privada guardada')
+  })
+ };
+ input.click();return false
+}
+function abrirCap41({id}){
+ operarCap(id,async()=>{
+  const src=await API.getCap(id);
+  if(!src||V.v!=='resenas')return;
+  const m=document.createElement('dialog'),img=document.createElement('img'),b=document.createElement('button');
+  m.className='capver';m.style.cssText='border:0;box-sizing:border-box;margin:auto;width:100%;max-width:100%;height:100dvh;max-height:100dvh;padding-top:calc(58px + env(safe-area-inset-top))';img.style.cssText='object-fit:contain;min-height:0;max-height:100%';img.alt='Captura de la reseña';img.src=src;
+  m.setAttribute('role','dialog');m.setAttribute('aria-label','Captura privada');m.setAttribute('aria-modal','true');
+  const header=document.createElement('header');
+  header.style.cssText='position:absolute;right:0;top:max(8px,env(safe-area-inset-top))';
+  b.type='button';b.className='x';b.dataset.cierre='';b.setAttribute('aria-label','Cerrar');b.textContent='✕';
+  b.onclick=()=>m.close();
+  m.onclose=()=>{m.remove();document.querySelector('[data-a="abrirCap41"][data-id="'+id+'"]')?.focus()};
+  header.append(b);m.append(header,img);document.body.appendChild(m);m.showModal();b.focus()
+ });return false
+}
+function quitarCap41({id}){
+ if(confirm('¿Borrar solo esta captura? Se conserva el bono.'))operarCap(id,async()=>{
+  await API.delCap(id);toast('Captura eliminada')
+ });return false
+}
 function vResenas(){
  const a=V.semana||semanaCM(today()),w=liquidacion(a);
  const dias=new Map();
@@ -46,17 +110,20 @@ function vResenas(){
   dias.get(t.date).push(t)
  }
  const bonos=bonosRes(),lista=[],prev=[];
+ let marcados=0;
  for(const [date,l] of dias){
   const r=bonos.find(v=>v.date===date);
   if(date>w.b||date<a&&r&&r.corte!==a)continue;
-  (date<a?prev:lista).push(btnCM('diaBono41',`<span>${short(date)} · ${esc(l.map(t=>t.client).join(', '))}${date<a&&r?'<small>Bono atrasado</small>':''}</span><b>${r?'✓':'○'}</b>`,'data-date="'+date+'" aria-pressed="'+!!r+'"','li ck2 '+(r?'ok':'')))
+  if(date>=a&&r)marcados++;
+  (date<a?prev:lista).push(btnCM('diaBono41',`<span>${short(date)} · ${esc(l.map(t=>t.client).join(', '))}${date<a&&r?'<small>Bono atrasado</small>':''}</span><b>${r?'✓':'○'}</b>`,'data-date="'+date+'" aria-pressed="'+!!r+'"','li ck2 '+(r?'ok':''))+botonesCap(r))
  }
  return topBar('Bonos por reseñas')+`<section class="card"><b>${short(a)} – ${short(w.b)} · ${money(w.conceptos.bono,'MXN')}</b>
- <p>Marca una vez por día de servicio si viste 5★ y tu nombre en TripAdvisor u otra plataforma. $100 MXN por día.</p>
+ <div class="cmCorte">${marcados} de ${lista.length} días marcados esta semana</div>
+ <p>Marca cada día de servicio con una reseña de 5★ que mencione tu nombre. $100 MXN por día.</p>
  <a class="btn ghost" href="https://www.tripadvisor.com/Attraction_Review-g150809-d12845134-Reviews-Jeep_Riders_Cozumel_Tours-Cozumel_Yucatan_Peninsula.html" target="_blank" rel="noopener">Abrir TripAdvisor ↗</a></section>
  ${lista.join('')||'<p>Sin salidas propias terminadas esta semana.</p>'}
- ${w.rs.filter(r=>r.date<a&&!dias.has(r.date)).map(r=>'<p>★ '+esc(r.date)+' · Bono atrasado</p>').join('')}
- <details class="card"><summary>Días anteriores · ${prev.length}</summary>${prev.join('')}</details>
+ ${w.rs.filter(r=>r.date<a&&!dias.has(r.date)).map(r=>'<p>★ '+esc(r.date)+' · Bono atrasado</p>'+botonesCap(r)).join('')}
+ ${prev.length?`<details class="card"><summary>Días anteriores · ${prev.length}</summary>${prev.join('')}</details>`:''}
  ${btnCM('semReporte','Ver reporte semanal','data-fecha="'+a+'"','btn')}`
 }
 function chequeo41(w){
@@ -101,6 +168,7 @@ function listo41(w){
 }
 document.addEventListener('change',e=>{if(e.target.id==='mes41'&&e.target.value){V.mes=e.target.value;render()}});
 function acciones41(){consultaHist.init();Object.assign(A,{
+ adjuntarCap41,abrirCap41,quitarCap41,
  bonos41:d=>{V={v:'resenas',semana:d.a41}},
  diaBono41:d=>{
   const l=S.tours.filter(t=>propios(t)&&t.date===d.date);if(!l.length)return false;
@@ -108,6 +176,9 @@ function acciones41(){consultaHist.init();Object.assign(A,{
   let a=r?semanaCM(fechaBono(r)):semanaCM(today());
   if(r){
    if(registro41(a).fijo||registro41(a).enviado||liquidacion(a).recibido||!r.corte){toast('Bono ya registrado o protegido');return false}
+   if(API.tieneCap&&(ocupadaCap.has(r.id)||estadoCap(r)!==false)){
+    toast(estadoCap(r)?'Quita primero la captura del bono':'Verifica la captura con conexión antes de quitar el bono');return false
+   }
    if(!confirm('¿Quitar este bono del reporte?'))return false;
    S.resenas=S.resenas.filter(x=>x!==r)
   }else{

@@ -38,18 +38,19 @@ function panel(){
     Object.entries(ICO4).forEach(([id,[a,b]])=>{const c=l.find(x=>x.id===id);if(c&&c.e===a)c.e=b});
     setCat(l.map(completar38));guardaLugares();save()};
   escucharTema42();
-  const listo=()=>{if(!hayTours||!hayExtra)return;ready=true;migra();if(JSON.stringify(extra())!==lastExtra)save();mezcla();S.tours.forEach(publicarFin46);procesarVotos46();repinta()};
+  const listo=()=>{if(!hayTours||!hayExtra||API.modoFirebaseCompat&&!hayLug)return;
+    if(API.modoFirebaseCompat){const primera=!ready;ready=true;if(primera){for(const t of S.tours)bundlesCompat.set(t.id,JSON.stringify([sinLocal(t),pubDe(t)]));lastExtra=JSON.stringify(extra());queueMicrotask(gpsRecuperar)}mezcla();procesarVotos46();repinta();return}ready=true;queueMicrotask(gpsRecuperar);migra();if(JSON.stringify(extra())!==lastExtra)save();mezcla();S.tours.forEach(publicarFin46);procesarVotos46();repinta()};
   avisosVoto46();
   API.watchExtra(x=>{if(x){S.precios=x.precios||S.precios;S.datos=x.datos||{};S.resenas=x.resenas||[];S.hot=x.hoteles||[];S.mig=x.mig|0;lastExtra=JSON.stringify(extra())}hayExtra=true;listo()},sinPermiso);
   // Mis lugares
-  const usa=(l,guardado=true)=>{catalogoGuardado=guardado;setCat(actividades.cargar(l.map(c=>guardado?{...c}:completar38(c))));hayLug=true;migra();if(ready){S.tours.forEach(publicar);publicarEquipo38();if(V.v!=='lugar'&&V.v!=='nuevo')repinta()}};
+  const usa=(l,guardado=true)=>{catalogoGuardado=guardado;setCat(actividades.cargar(l.map(c=>guardado?{...c}:completar38(c))));hayLug=true;if(API.modoFirebaseCompat){listo();return}migra();if(ready){S.tours.forEach(publicar);publicarEquipo38();if(V.v!=='lugar'&&V.v!=='nuevo')repinta()}};
   let copiado=false;
   setTimeout(()=>precarga(),1500);
-  API.watchLug(l=>{if(l){usa(l);precarga();return}if(copiado)return;copiado=true;API.watchCat(r=>{if(r&&r.length)usa(r.map(c=>Object.assign({},c)),false);else{hayLug=true;migra()}},()=>{hayLug=true;migra()})},()=>{});
-  API.watchPerfil(o=>{if(o){PERFIL=Object.assign({},PERFIL,o);if(ready){S.tours.forEach(publicar);repinta()}}},()=>{});
-  API.watchTours(l=>{lastT={};l.forEach(t=>lastT[t.id]=JSON.stringify(t));S.tours=l.map(t=>Object.assign({stops:[],ventas:[],cierre:{},no:[],chat:[],pedidos:[]},t));hayTours=true;listo()},sinPermiso);
+  API.watchLug(l=>{if(l){usa(l);precarga();return}if(API.modoFirebaseCompat){hayLug=true;listo();return}if(copiado)return;copiado=true;API.watchCat(r=>{if(r&&r.length)usa(r.map(c=>Object.assign({},c)),false);else{hayLug=true;migra()}},()=>{hayLug=true;migra()})},()=>{});
+  API.watchPerfil(o=>{if(o){PERFIL=Object.assign({},PERFIL,o);if(ready){if(!API.modoFirebaseCompat)S.tours.forEach(publicar);repinta()}}},()=>{});
+  API.watchTours(l=>{lastT={};l.forEach(t=>lastT[t.id]=JSON.stringify(t));S.tours=l.map(t=>Object.assign({stops:[],ventas:[],cierre:{},no:[],chat:[],pedidos:[]},t));if(API.modoFirebaseCompat&&ready){for(const t of S.tours)if(!API.tourPendiente(t.id))bundlesCompat.set(t.id,JSON.stringify([sinLocal(t),pubDe(t)]))}hayTours=true;listo()},sinPermiso);
   API.watchPush(o=>{PUSH=Object.assign({subs:[],off:[]},o||{});if(ready)repinta()},()=>{});
   if(puedeAvisos())navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(s=>{miSub=s?s.endpoint:'';if(ready)repinta()}).catch(()=>{});
-  API.watchAllChats(l=>{CHATS=l;if(ready){mezcla();S.tours.forEach(publicarFin46);procesarVotos46();repinta()}},()=>{});
+  API.watchAllChats(l=>{CHATS=l;if(ready){mezcla();if(!API.modoFirebaseCompat)S.tours.forEach(publicarFin46);procesarVotos46();repinta()}},()=>{});
   API.watchPedidos(l=>{PEDS=l;if(ready){mezcla();procesarVotos46();repinta()}},()=>{});
 }

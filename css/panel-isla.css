@@ -1,0 +1,212 @@
+/* Panel del guía. La ilustración, la luz y el contenido usan capas independientes. */
+#app:not(.cli) {
+ --borde-isla:#e079b9;--sol-isla:#ffe098;--luz-isla:inset 0 1px 1px #ffe1f65c,inset 0 0 12px #f14daa26,0 3px 9px #12032280;
+ --vidrio-isla:linear-gradient(155deg,#58205e,#32123f 66%,#240e36);
+}
+#app:not(.cli) :is(.osMenu,.cm-settings,.osPendingGrid,.osJ,.osHome){color:#fff6f3}
+#app:not(.cli) .top:has(+ :is(.cm-settings,.osList,.osPendingGrid)),#app .osMenu>.top{
+ min-height:clamp(76px,13dvh,115px);padding:10px 14px;border:1px solid var(--borde-isla);border-radius:18px;
+ background:linear-gradient(95deg,#17072bed,transparent 90%),var(--escena-isla,url(../img/cliente/golondrina.webp)) right center/cover;
+ box-shadow:var(--luz-isla);text-shadow:0 2px 5px #190b2d
+}
+#app .osMenu>.top{--escena-isla:url(../img/cliente/mantarraya.webp)}
+#app .top:has(+ .osPendingGrid){--escena-isla:url(../img/cliente/atardecer.webp)}
+#app .top:has(+ .osList){--escena-isla:url(../img/cliente/pez-angel.webp)}
+#app:not(.cli) .top:has(+ :is(.cm-settings,.osList,.osPendingGrid))>span,#app .osHome .osHero strong,#app .osJ .osTitle>b{
+ font:800 italic clamp(22px,6.3vw,30px)/1.08 system-ui;letter-spacing:-.025em;text-shadow:0 2px 5px #160829
+}
+#app.dia .osHome .cab41{border:1px solid #ba6aae;border-radius:15px;background:linear-gradient(90deg,#260c39bf,#28134061,#250c3bad),url(../img/cliente/atardecer.webp) center 51%/cover;box-shadow:var(--luz-isla);min-height:44px;padding:0 46px}
+#app.dia .osHome .cab41:has([data-instalar30]){padding-left:77px}
+#app.dia .osHome .cab41 strong{font:800 italic clamp(17px,5vw,25px)/1.15 system-ui}
+#app.dia .osHome .cab41 strong svg{width:30px}
+#app.dia .cab41 [data-instalar30]{position:absolute;inset:0 auto 0 0;margin:0;min-height:40px;background:#270c3e70;color:#ffe6ac;border:0;border-right:1px solid #ffcdce4d;padding:3px 6px;font-size:13px;font-weight:700;box-shadow:none}
+#app.dia .osHome>.cal{padding:3px 5px;border-color:#9e548f;background:var(--vidrio-isla);box-shadow:var(--luz-isla)}
+#app.dia .osHome .calhead button{min-height:32px;color:#ffdfab;background:#270d3999;border-color:#c670a899}
+#app.dia .osHome .calgrid button.sel,#app.dia .osHome>.chips .chip.on{background:linear-gradient(#90416b,#602554);color:#fff3c3;border:1px solid #ffbf86;box-shadow:inset 0 1px 5px #fabf8b50,0 1px 6px #190827}
+#app.dia .osHome>.chips.wrap{min-height:38px;gap:5px;align-items:center}
+#app.dia .osHome>.chips.wrap button.chip{font:650 clamp(12px,3.3vw,14px)/1.15 system-ui;min-height:36px;padding:5px 7px;border-radius:12px;white-space:nowrap}
+#app .osHome .osCard{border:1px solid #f378c2;border-radius:19px;box-shadow:var(--luz-isla),0 0 8px #fa4acc2b;background:linear-gradient(145deg,#43164c,#240d36 73%)}
+#app .osHome .osCard.osTaxi{--portada:url(../img/cliente/isla-malecon.webp)}
+#app .osHome .osCard.osGuia{--portada:url(../img/faro.webp)}
+#app .osHome .osCard .osHero{
+ padding:10px 14px;min-height:clamp(100px,15dvh,154px);gap:2px;align-content:center;
+ background:linear-gradient(90deg,#1b062cf0,transparent 90%),linear-gradient(0deg,#390e47,transparent 38%),var(--portada,url(../img/bienvenida-jrc.webp)) center 52%/cover;
+ text-shadow:0 2px 4px #18061d;font-weight:600;font-size:15px
+}
+#app .osHero small{color:#ffd49f;font-weight:750;font-size:14px}
+#app .osHero .horas{font-variant-numeric:tabular-nums;color:#ffdf9d}
+.osFacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 9px;border-block:1px solid #ed9bcb45}
+#app .osHome .osCard .osFacts .osRow{grid-template-columns:22px minmax(0,1fr);gap:5px;padding:6px;min-height:52px;font-size:0;border:0}
+#app .osFacts .osRow:nth-child(odd){border-right:1px solid #efafdc36!important}
+#app .osFacts .osRow:nth-child(-n+2){border-bottom:1px solid #efafdc36!important}
+#app .osFacts .osRow svg{width:20px;height:20px;stroke:#ffbc9e}
+#app .osFacts .osRow span{min-width:0}
+#app .osFacts .osRow b{font:750 15px/1.1 system-ui;color:#fff1e1}
+#app .osHome .osCard .osFacts .osRow small{font:500 14px/1.23 system-ui;color:#f2def4;white-space:nowrap;text-overflow:ellipsis;display:block}
+#app .osHome .osCard .osLink{padding:0 10px;min-height:36px}
+#app .osHome .osLink .osBtn,#app .osMore summary{color:#ffda97!important}
+#app .osHome .osCard>.btn,#app .osJ .jControl>.btn,#app:not(.cli) .sheet .btn:not(.ghost,.danger,.bad,[disabled]){
+ color:#fff8e4;border-radius:14px;border:1px solid #ffc297;
+ background:linear-gradient(106deg,#56164a9c,#4a1238c4 55%,#8f325678),url(../img/cliente/atardecer.webp) center 53%/cover;
+ text-shadow:0 2px 3px #301029;box-shadow:inset 0 2px 3px #ffdfa55e,inset 0 -4px 7px #310b439e,0 3px 7px #14052299;
+ font:800 italic 17px/1.2 system-ui;min-height:44px;padding:8px
+}
+#app .osHome .osCard>.btn:after,#app .osJ .jControl>.btn:after{display:none}
+#app .osHome .osTools,#app .osJ .osTools{grid-template-columns:repeat(4,minmax(0,1fr));justify-items:center;gap:5px}
+#app .osHome .osTools{padding:7px 8px 9px}
+#app :is(.osHome,.osJ) .osTools button,#app .osList button.osBtn,#app .cm-settings.ajustes37 button.cm-pref,#app .osPendingGrid button.osPending{
+ --tono:#ffcb94;--brillo:#ffa15129;
+ background:radial-gradient(ellipse at 50% -20%,var(--brillo),transparent 76%),linear-gradient(163deg,#531c58,#2a0e40 72%,#381448);
+ border:1px solid #a85d9f;border-radius:15px;box-shadow:inset 0 1px 2px #ffd6ed47,inset 0 -3px 5px #1e073966,0 2px 4px #1206219e;
+ text-shadow:0 1px 3px #1c0528;font-family:system-ui;font-weight:700
+}
+#app :is(.osTools,.osList,.cm-settings.ajustes37,.osPendingGrid)>button:nth-child(3n+2),#app .cm-settings .card button:nth-child(3n+2){--tono:#ffafd4;--brillo:#ff77b932}
+#app :is(.osTools,.osList,.osPendingGrid)>button:nth-child(3n),#app .cm-settings .card button:nth-child(3n){--tono:#a7e6df;--brillo:#76dbff27}
+#app :is(.osTools,.osList,.cm-settings.ajustes37,.osPendingGrid,.jFold) button>svg,#app .jFold>summary svg{stroke:var(--tono,#ffc799);filter:drop-shadow(0 2px 2px #190621)}
+#app :is(.osHome,.osJ) .osTools button{max-width:74px;min-height:0;aspect-ratio:1;padding:3px 0;gap:4px;font-size:clamp(12px,3.27vw,14px);white-space:nowrap}
+#app :is(.osHome,.osJ) .osTools button svg{width:23px;height:23px}
+#app .osMenu .osList,#app .cm-settings.ajustes37>.card{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:8px 0}
+#app .osMenu .osList .osBtn,#app .cm-settings.ajustes37 button.cm-pref{max-width:124px;justify-self:center;font-size:clamp(13px,3.5vw,15px);line-height:1.15}
+#app .osMenu .osList button[aria-pressed=true]{border-color:#ffcf84;background:linear-gradient(135deg,#8d3867,#4e1c52)}
+#app .osExtras{display:flex;align-items:center;gap:6px}
+#app .osExtras:has(details[open]){display:grid}
+#app .osExtras :is(.gps-emite,.osMore){flex:1;margin:0;padding:0;border-radius:14px;background:var(--vidrio-isla);box-shadow:var(--luz-isla);border:1px solid #a35596}
+#app .osExtras .gps-emite button,#app .osExtras summary{min-height:42px;padding:10px 3px;font:700 14px/1.3 system-ui;text-align:center;background:none;color:#ffdda7;box-shadow:none;border:0}
+#app .osExtras .gps-emite button.on{color:#ffd5df;background:#81294c}
+#app .osExtras .osMore[open]{padding:8px}
+#app .osNav{background:linear-gradient(#361343e8,#190b2bfa),url(../img/cliente/playa-estrellas.webp) center/cover;border-color:#ad5c9d}
+#app .osNav button.osBtn{font-size:13px;min-height:51px;justify-content:center}
+#app .osNav button.osBtn svg{stroke:#ecc4df}
+#app .osNav button.osBtn[aria-current=page]{color:#ffdf9b}
+#app .osNav button.osBtn[aria-current=page] svg{stroke:#ffda90;filter:drop-shadow(0 0 4px #ffa24482)}
+#app .osNav button.osBtn:nth-child(3) svg{background:linear-gradient(#74305f,#391545);border:1px solid #ffbb9b;box-shadow:var(--luz-isla);padding:6px;width:32px;height:32px}
+#app .osHome{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+body:has(.osConexion:not([hidden])) #app .osHome{padding-bottom:calc(102px + env(safe-area-inset-bottom))}
+.osDate{display:none}
+@media(max-height:790px){
+ #app.dia .osHome .osCard .osHero{min-height:96px;padding-block:6px}
+ #app.dia .osHome{gap:4px}
+ #app.dia .osHome .osTools button{max-width:64px}
+}
+@media(max-width:340px){
+ #app .osMenu .osList,#app .cm-settings.ajustes37>.card{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app :is(.osHome,.osJ) .osTools button{white-space:normal}
+}
+body:has(.osConexion:not([hidden])) #app.dia .osHome{padding-bottom:calc(102px + env(safe-area-inset-bottom))}
+#app.dia .osHome>.chips.wrap{display:grid;grid-template-columns:minmax(0,1fr) 39px 39px;overflow:visible}
+#app.dia .osHome .osBookings{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:thin}
+#app.dia .osHome>.chips.wrap .osBookings .chip{padding-inline:4px;flex:1 0 auto;font-size:13px}
+#app.dia .osHome>.chips.wrap>.chip{display:grid;place-items:center;padding:0;min-height:39px;background:var(--vidrio-isla);border:1px solid #b466a7;box-shadow:var(--luz-isla)}
+#app.dia .osHome>.chips.wrap>.chip svg{width:21px;height:21px;stroke:#ffdb99;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#app .osHome .osCard .osFacts .osRow:first-child small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2}
+#app .osMenu .osList .osBtn span{white-space:nowrap}
+#app .osMenu .osList .osBtn small{font-size:13px}
+#app .osMenu .osList .osBtn{min-width:0}
+@media(max-height:680px){
+ #app.dia .osHome .osCard .osHero{min-height:84px;gap:0;padding-block:4px}
+ #app.dia .osHome .osCard .osFacts .osRow{min-height:43px;padding:3px}
+ #app.dia .osHome .osCard .osFacts .osRow:first-child small{-webkit-line-clamp:1}
+ #app.dia .osHome .osTools button{max-width:60px}
+ #app.dia .osHome .osTools{padding-block:4px}
+ #app.dia .osHome{gap:3px}
+}
+#app.dia .osHome .osBookings:has(>:nth-child(3)) .osType{display:none}
+#app.dia .osHome>.chips.wrap .osBookings:has(>:nth-child(3)) .chip{font-size:12px;padding-inline:3px}
+#app.dia .osHome>.chips.wrap .osBookings:not(:has(>:nth-child(2))) .chip{flex-grow:0;max-width:100%;text-overflow:ellipsis;overflow:hidden}
+#app .osHome .osBookings:empty+button{grid-column:3}
+#app.dia .osHome .cab41{background-image:linear-gradient(90deg,#260c39bf,#28134061,#250c3bad),url(../img/faro.webp);background-position:center 62%}
+#app .osJ .jEtapas .ahora i,#app .osJ .jEtapas .hecha i{border-color:#ffc384;background:linear-gradient(145deg,#863a64,#3f1747);box-shadow:inset 0 2px 4px #ffb77257,0 2px 6px #1c0729}
+#app .osJ .jEtapas :is(.hecha,.ahora):before{background:linear-gradient(#ffdea3,#d58871)}
+#app .osJ .jEtapas .ahora{color:#ffe1a6}
+#app .osJ .jFold,#app .osJ .rg-parada{border-color:#aa5c99;box-shadow:var(--luz-isla)}
+#app .osJ .rg-parada.rg-activa{border-color:#f8af92;box-shadow:var(--luz-isla)}
+#app .osJ .jFold summary:after{color:#ffcd95}
+#app .osJ .jFold summary{font:750 italic 17px/1.2 system-ui}
+#app .osHome .osMore[open] .osBtn,#app .osJ .osSettings>button{border-radius:13px;border:1px solid #ab649e;background:var(--vidrio-isla);box-shadow:var(--luz-isla);color:#ffdfb8}
+/* La semana se mide aun cuando la vista compacta solo muestra la fecha. */
+#app.dia .osHome>.cal{position:relative}
+#app.dia .osHome .calgrid{margin:0;padding-top:3px}
+#app.dia .osHome.sinSemana .calgrid{position:absolute;visibility:hidden;pointer-events:none;inset:0 5px auto}
+#app.dia .osHome.sinSemana .osDate{display:inline}
+#app.dia .osHome:not(.sinSemana) .calhead button[data-a=calexpand]{color:#ffdda0}
+#app.dia .osHome .osCard .osFacts .osRow:nth-child(2) small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2}
+#app .osJ .osHead .jFila button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:14px;min-height:44px;padding:5px 10px;color:#ffefcb;background:linear-gradient(#51204ee6,#250c38ea);border:1px solid #c786af;box-shadow:var(--luz-isla)}
+#app .osJ .osHead .jFila [data-a=jPanel]{font:750 16px/1.1 system-ui;white-space:nowrap;border-color:#ffc18b;background:linear-gradient(145deg,#873759,#43163e 85%)}
+#app .osJ .osHead .jFila svg{width:21px;height:21px;stroke:#ffdc99}
+#app .osJ .osHead .jFila .osChat{min-width:44px}
+#app .osJ .osHead .jFila #jGPS{color:#ffdfb0;font:650 13px/1.2 system-ui;margin-left:auto;min-width:0}
+#app .osJ .osHead .osTitle{justify-content:flex-start;align-items:baseline;flex-wrap:nowrap;gap:10px;padding:3px 2px 5px}
+#app .osJ .osHead .osTitle :is(b,strong){font:800 italic clamp(21px,6vw,26px)/1.18 system-ui;letter-spacing:-.02em;text-shadow:0 2px 5px #150420}
+#app .osJ .osHead .osTitle strong{font-weight:700;color:#ffda95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#app .osJ .osHead .osTitle strong:before{content:'·';margin-right:10px;color:#f5aebf}
+#app .osJ .osHead .jEtapas .hecha,#app .osJ .osHead .osClock+span:not(.osLate,.osRisk),#app .osJ .rg-parada>div:nth-child(2)>small{color:#ffce9c}
+#app .osJ .jPasos{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;justify-items:center}
+#app .osJ .jPasos button:is(:enabled,:disabled){
+ aspect-ratio:1;width:100%;max-width:86px;min-height:0;height:auto;border-radius:17px;gap:6px;
+ font:750 clamp(12px,3.35vw,15px)/1.15 system-ui;white-space:nowrap;
+ color:#fff2db;background:linear-gradient(155deg,#713460,#361444 80%);box-shadow:var(--luz-isla);border:1px solid #cc85ae
+}
+#app .osJ .jPasos button svg{width:25px;height:25px;fill:none;stroke:#ffcc91;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#app .osJ .jPasos .jPasoFicha:enabled{background:linear-gradient(155deg,#aa5259,#642346 80%);border-color:#ffcb86}
+#app .osJ .jPasos button:disabled{background:#25132f;color:#c2aec8;border-color:#6d506e;box-shadow:inset 0 2px 5px #12062180}
+#app .osJ .jPasos button:disabled svg{stroke:currentColor}
+#app .osJ .jPasos button.listo:disabled{color:#ffdf9e;border-color:#ba8456;background:#48223d}
+#app .osJ .jPasos button:active:enabled{transform:translateY(1px);box-shadow:inset 0 2px 5px #180423}
+#app .osJ .jHoras{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;border-block:1px solid #ffbbd03d;padding-block:6px;background:#1e0a2f52}
+#app .osJ .jHoras>div+div{border-left:1px solid #ffbbd03d}
+#app .osJ .jHoras small{display:block;color:#f0d3e1;font:600 clamp(12px,3.4vw,15px)/1.3 system-ui}
+#app .osJ .jHoras b{display:block;color:#ffe3a7;font:750 clamp(16px,4.45vw,21px)/1.3 system-ui;font-variant-numeric:tabular-nums}
+#app .osJ .jHoras #jCuenta{color:#ffda99}
+#app .osJ .jCompleta>.jEditar,#app .osJ .jNum button{color:#ffe1a9;background:var(--vidrio-isla);border:1px solid #ce80a3;box-shadow:var(--luz-isla);border-radius:13px}
+#app .osJ .jCompleta>.jEditar{display:block;margin:auto;font:700 15px/1.2 system-ui}
+#app .osJ .rg-parada{scroll-margin-top:calc(278px + env(safe-area-inset-top))}
+#app .osJ .rg-parada.rg-activa{scroll-margin-top:calc(278px + env(safe-area-inset-top))}
+#app .osNav button.osBtn:nth-child(3):not([aria-current=page]) svg,#app.dia .osHome .cab41 .bell41 svg{stroke:#ffd2a7}
+@media(max-height:570px){#app .osJ .rg-parada,#app .osJ .rg-parada.rg-activa{scroll-margin-top:8px}}
+@media(min-height:681px) and (max-height:790px){
+ #app.dia .osHome .osCard .osFacts .osRow{padding-block:4px;min-height:46px}
+ #app.dia .osHome .osCard .osHero{padding-block:4px;min-height:92px}
+ #app.dia .osHome .osCard .osTools{padding-block:5px}
+}
+
+/* Encuadre completo. El degradado prolonga el cielo en pantallas bajas. */
+#app.dia .osHome .osCard.osJeep .osHero{
+ background-color:#150831;
+ background-image:linear-gradient(90deg,#18082e 0%,#18082ec7 32%,#18082e12 66%),linear-gradient(0deg,#260b39a6,transparent 35%),url(../img/bienvenida-jrc.webp);
+ background-size:cover,cover,contain;
+ background-position:center,center,right center;
+ background-repeat:no-repeat
+}
+#app.dia .osHome>.cal{padding-block:calc(3px + var(--aire-dia,0px))}
+#app.dia .osHome .osCard :is(.osFacts,.osTools){margin-block:var(--aire-dia,0px)}
+
+/* Estado siempre visible y acceso directo a los avisos del tour. */
+#app.dia .osExtras{gap:5px}
+#app.dia .osExtras .gps-emite{flex:0 0 max(110px,33%);min-width:0}
+#app.dia .osExtras .gps-emite button.chip{padding:3px 1px;font-size:clamp(13px,3.4vw,15px);white-space:normal;line-height:1.15}
+#app.dia .osExtras :is(.osProgreso,.osAvisar){
+ display:grid;align-items:center;box-sizing:border-box;height:44px;min-width:0;
+ padding:0;border:1px solid #b16aa3;border-radius:14px;color:#ffe09d;
+ background:var(--vidrio-isla);box-shadow:var(--luz-isla)
+}
+#app.dia .osExtras .osAvisar{
+ flex:0 0 44px;justify-items:center;border-color:#ffca85;
+ background:linear-gradient(160deg,#9f3765,#5a123f 65%,#3a102f);
+ box-shadow:inset 0 2px 4px #ffabcd66,0 2px 5px #17051c
+}
+#app.dia .osAvisar svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#app.dia .osExtras .osProgreso{position:relative;flex:1;grid-template-columns:repeat(5,minmax(0,1fr))}
+#app.dia .osProgreso:before{
+ content:"";position:absolute;left:10%;right:10%;bottom:7px;height:2px;
+ background:linear-gradient(90deg,#ffdb89 var(--avance),#957d9e var(--avance))
+}
+#app.dia .osProgreso span{display:grid;justify-items:center;gap:3px;position:relative}
+#app.dia .osProgreso span:after{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+#app.dia .osProgreso i{display:grid;place-items:center;width:24px;height:24px;font:normal clamp(15px,4.4vw,19px)/1 system-ui}
+#app.dia .osProgreso .pendiente{color:#bba7c7}
+#app.dia .osProgreso .pendiente i{filter:grayscale(1);opacity:.62}
+#app.dia .osProgreso .actual i{border-radius:50%;background:#6c3146;box-shadow:0 0 0 1px #ffdc82,0 0 9px #ffbc59}
+#app.dia .osProgreso .actual:after{background:#fff9cf;box-shadow:0 0 6px 2px #ffb536}
+#app.dia .osExtras button:focus-visible{outline:2px solid #ffdb89;outline-offset:1px}
+#app.dia .osExtras button:active{transform:translateY(1px)}
+@media(max-width:339px){#app.dia .osExtras .gps-emite{flex-basis:28%}}

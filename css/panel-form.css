@@ -1,0 +1,31 @@
+/* Nuevo y Editar tour comparten la navegación, incluso al leer un mensaje. */
+#resFormulario [hidden]{display:none!important}
+#resFormulario,.resInicio{overflow-wrap:anywhere}
+#resResumen{margin:10px 0;color:#ffefd7;font-size:15px;font-weight:650;line-height:1.4}
+#resFormulario .resPasos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1.5vw,9px)}
+#resFormulario .resAcciones{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:14px auto}
+#resFormulario :is(.resPasos,.resAcciones) button{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+ border-radius:16px;border:1px solid #ba729f;background:var(--pv-boton);box-shadow:var(--pv-luz);
+ color:#fff4fa;font:inherit;font-weight:700;line-height:1.15;min-width:0;padding:6px 1px;
+}
+#resFormulario .resPasos button{font-size:clamp(13px,3.65vw,15px);min-height:62px}
+#resFormulario .resAcciones button{font-size:15px;min-height:74px;flex:1 1 82px;max-width:144px;padding:7px}
+#resFormulario .resPasos [aria-current=step],#resFormulario .resAcciones [data-a=savenew]:not([data-send]){
+ background:var(--pv-activo);border-color:#ffcc90;color:#fff2c6;box-shadow:var(--pv-luz),0 0 12px #ff99773d
+}
+#resFormulario :is(.resPasos,.resAcciones,.resMensaje) svg,.resInicio .leer svg{
+ width:24px;height:24px;vertical-align:middle;fill:none;stroke:var(--pv-oro);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round
+}
+#resFormulario button:focus-visible,.resInicio button:focus-visible{outline:3px solid #ffdc9b;outline-offset:1px}
+#resTitulo{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:14px 0 8px;color:#fff1dd;font-size:clamp(19px,5.6vw,23px);font-weight:800;font-style:italic}
+#resTitulo span{font-size:15px;font-style:normal;color:var(--pv-oro);white-space:nowrap}
+#resFormulario .resMensaje summary{color:var(--pv-oro);line-height:44px;font-size:16px;cursor:pointer}
+#app[data-panel=nuevo] :is(#resFormulario,.resInicio) :is(label,input,select,textarea){min-width:0;font-size:16px}
+#app[data-panel=nuevo] #resFormulario :is(.m,.nm,small){font-size:14px;line-height:1.3}
+#app[data-panel=nuevo] #resFormulario .chip:not(.paleta40 *){min-height:44px;white-space:normal}
+#app[data-panel=nuevo] #resFormulario [data-a=quien]{min-height:58px;font-size:15px;padding:5px}
+#app[data-panel=nuevo] .resInicio [data-a=mode]{min-height:78px}
+#app[data-panel=nuevo] #resFormulario .lugLista button.sq.on{
+ border-color:#ffe1a0;box-shadow:inset 0 0 0 2px #ffd78c;background:linear-gradient(#8a3b62,#471637)
+}

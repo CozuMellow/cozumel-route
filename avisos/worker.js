@@ -1,3 +1,4 @@
+import {crearAvisosCliente} from './cliente.mjs';
 // CozuMellow: enviador de avisos (Cloudflare Worker).
 // Cada minuto revisa Firestore y manda notificaciones push al celular de Fernando.
 // Secreto necesario: FIREBASE_KEY (el JSON de la cuenta de servicio). Aquí no hay claves.
@@ -79,11 +80,11 @@ export async function cifrar(sub, texto) {
   const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, aes, join(enc.encode(texto), Uint8Array.of(2)));
   return join(salt, Uint8Array.of(0, 0, 16, 0), Uint8Array.of(pub.length), pub, data);
 }
-async function enviar(v, sub, aviso) {
+export async function enviar(v, sub, aviso, cliente = false) {
   const key = await crypto.subtle.importKey('jwk', JSON.parse(v.priv), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
   const body = jwtPart({ typ: 'JWT', alg: 'ES256' }) + '.' + jwtPart({ aud: new URL(sub.endpoint).origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: APP });
   const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(body));
-  const r = await fetch(sub.endpoint, { method: 'POST', headers: { authorization: `vapid t=${body}.${b64u(sig)}, k=${v.pub}`, 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: '1800', urgency: 'high' }, body: await cifrar(sub, JSON.stringify(aviso)) });
+  const r = await fetch(sub.endpoint, { method: 'POST', ...(cliente?{redirect:'error',signal:AbortSignal.timeout(8000)}:{}), headers: { authorization: `vapid t=${body}.${b64u(sig)}, k=${v.pub}`, 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: cliente?String(Math.max(0,Math.min(300,Math.floor((aviso.vence-Date.now())/1000)))):'1800', urgency: 'high', ...(cliente&&typeof aviso.tag==='string'&&/^cm-cli:[a-f0-9]{64}$/.test(aviso.tag)?{topic:aviso.tag.slice(7,39)}:{}) }, body: await cifrar(sub, JSON.stringify(aviso)) });
   return r.status;
 }
 
@@ -185,12 +186,25 @@ export async function revisar(env, now = Date.now()) {
   return { avisos: mandar.length, estados };
 }
 
+// Adaptador REST con precondiciones atomicas. No usa documentos del guia para suscripciones cliente.
+export function serviciosCliente(env, overrides={}) {
+ const request=overrides.fsReq||((path,init)=>fsReq(env,path,init));
+ const read=async path=>{const r=await request('/'+path);if(r.status===404)return null;if(!r.ok)throw Error('read');const j=await r.json();return {value:obj(j.fields),version:j.updateTime}};
+ const conflicto=async r=>r.status===409||r.status===412||r.status===400&&['FAILED_PRECONDITION','ALREADY_EXISTS','ABORTED'].includes((await r.clone().json().catch(()=>null))?.error?.status);
+ const name=path=>'projects/'+(overrides.projectId||JSON.parse(env.FIREBASE_KEY).project_id)+'/databases/(default)/documents/'+path;
+ const cas=async(path,version,value)=>{const empty=!Object.keys(value.devices||{}).length;if(empty&&!version)return true;const currentDocument=version?{updateTime:version}:{exists:false};const write=empty?{delete:name(path),currentDocument}:{update:{name:name(path),fields:fields(value)},currentDocument};const r=await request(':commit',{method:'POST',body:JSON.stringify({writes:[write]})});if(await conflicto(r)||r.status===404)return false;if(!r.ok)throw Error('write');return true};
+ const q=async(parent,structuredQuery)=>{const r=await request(parent+':runQuery',{method:'POST',body:JSON.stringify({structuredQuery})});if(!r.ok)throw Error('query');return (await r.json()).filter(x=>x.document).map(x=>doc(x.document))};
+ const due=async(collection,now,n)=>q('',{from:[{collectionId:collection}],where:where('next','LESS_THAN_OR_EQUAL',{integerValue:String(now)}),orderBy:[{field:{fieldPath:'next'},direction:'ASCENDING'}],limit:n});
+ return crearAvisosCliente({store:{read,cas,due},publico:async k=>(await read('publico/'+k))?.value, mensajes:(k,from)=>q('/chats/'+k,{from:[{collectionId:'msgs'}],where:where('t','GREATER_THAN_OR_EQUAL',{timestampValue:new Date(from).toISOString()}),orderBy:[{field:{fieldPath:'t'},direction:'ASCENDING'}],limit:100}),clavePublica:overrides.clavePublica||(async()=> (await vapid(env)).pub),enviar:overrides.enviar||(async(sub,notice)=>enviar(await vapid(env),sub,notice,true)),clock:overrides.clock});
+}
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(revisar(env).then(r => console.log(JSON.stringify(r)), e => console.error(e.message)));
+    if(env.CLIENT_PUSH_ENABLED==='1')ctx.waitUntil(serviciosCliente(env).revisar().then(r=>console.log('Cliente',JSON.stringify(r)),()=>console.error('Cliente: revision no confirmada')));
   },
   // GET /clave: llave pública que usa la app para suscribirse (no es secreta)
   async fetch(req, env) {
+    if(new URL(req.url).pathname==='/cliente/v1'){if(env.CLIENT_PUSH_ENABLED!=='1')return new Response(JSON.stringify({ok:false,error:'servicio'}),{status:503,headers:{'access-control-allow-origin':'https://cozumellow.github.io','cache-control':'no-store','content-type':'application/json'}});return serviciosCliente(env).fetch(req)}
     const h = { 'access-control-allow-origin': 'https://cozumellow.github.io', 'content-type': 'application/json' };
     if (new URL(req.url).pathname !== '/clave') return new Response(JSON.stringify({ ok: true, app: 'cozumellow-avisos' }), { headers: h });
     try { return new Response(JSON.stringify({ key: (await vapid(env)).pub }), { headers: h }); }

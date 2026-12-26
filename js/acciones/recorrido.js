@@ -30,11 +30,11 @@ const accionesRecorrido = {
   cks:d=>{const t=sel(),r=t.run,j=+d.j;if(!r||r.end)return false;const st=r.cur===j?'at':r.cur===j-1?'go':'';
     if(d.v===st)return false;
     if(d.v==='at'&&st==='go'){step(t);toast('📍 Llegaron')}
-    else if(d.v==='done'){if(st==='go')step(t);step(t);toast('✅ Terminado: van a la siguiente')}
+    else if(d.v==='done'){if(st==='go')step(t,false);step(t);toast('✅ Terminado: van a la siguiente')}
     else if(d.v==='go'&&st==='at')deshacer(t)},
   ckundo:()=>{deshacer(sel())},
   gpsok:()=>{if(!GP.prop||!gpsHaz(GP.prop))return false},
-  gpsno:()=>{if(GP.prop)GP.no[GP.prop.key]=1;gpsQuita();return false},
+  gpsno:()=>{if(GP.prop){GP.no[GP.prop.key]=GP.prop.tipo==='done'?Date.now()+600000:Infinity;GP.base=null;GP.desde=GP.fuera=0;GP.reubicar=true}gpsQuita();return false},
   gpstog:()=>{
     const b=document.querySelector('[data-a="gpstog"]');
     if(!b||b.disabled)return false;
@@ -44,7 +44,7 @@ const accionesRecorrido = {
   },
   cktime:d=>{const t=sel(),r=t.run,c=t.chk||{},j=+d.j,k=d.k;const ts=k==='conf'||k==='camino'?c[k]:k==='rec'?r.start:k==='s'?r.segs[j].s:k==='e'?r.segs[j].e:r.end;if(!ts)return false;
     reloj={w:'chk',k,j,ts,m:toMin(clock(ts)),t:{conf:'Hora de confirmación',camino:'Hora de salida',rec:'Hora de recogida',s:'Hora de llegada',e:'Hora de salida',end:'Hora de término'}[k]}},
-  ckt:d=>{ckT=+d.i},
+  ckt:d=>recorridoGuia.elegir(+d.i),
   ttot:d=>{const t=sel(),n=+d.n;if(n<0&&(t.run?restante(t)/60000:planMin(t))<15)return false;t.ajuste=(+t.ajuste||0)+n},
   tmin:d=>{const t=sel(),i=+d.i,s=t.run&&t.run.segs.filter(s=>s.k==='s')[i],v=(s?s.lim:+t.stops[i].m||DUR)+ +d.n;if(v<5)return false;ponMin(t,i,v)},
 };
@@ -54,10 +54,16 @@ function primeraEditable(t){
  if(t.run?.end||['terminado','cancelado'].includes(t.estado))return t.stops.length;
  return t.run?t.run.segs.slice(0,t.run.cur+1).filter(x=>x.k==='s').length:0
 }
-function editarParada(t,i,paso){
+function editarParada(t,i,paso,confirmado=false){
  const inicio=primeraEditable(t),j=i+paso,n=t.stops.length;
  if(!Number.isInteger(i)||i<inicio||j<inicio||i>=n||j>=n)return false;
- if(!paso&&!confirm('¿Quitar '+t.stops[i].n+' de este tour?'))return false;
+ if(!paso&&!confirmado){
+  const parada=t.stops[i];
+  guiaOS.decision('Quitar parada','¿Quitar '+parada.n+' de este tour?','Quitar parada',()=>{
+   if(tour(t.id)!==t||t.stops[i]!==parada)return 'El itinerario cambió. Vuelve a revisarlo.';
+   editarParada(t,i,0,true)
+  });return false
+ }
  const stops=t.stops.slice();
  if(paso)[stops[i],stops[j]]=[stops[j],stops[i]];
  else stops.splice(i,1);

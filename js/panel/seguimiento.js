@@ -71,7 +71,7 @@ function cabecera41(){
  return `<div class="cm-brand cab41">${cmLogo}${n?btnCM('go',cmIcon('bell')+'<b>'+n+'</b>','data-v="pendientes" aria-label="Pendientes"','bell41'):''}</div>`
 }
 acciones41();
-VIEWS.pendientes=()=>topBar('Pendientes')+(recordatorio41()?btnCM('semReporte','Revisar bonos y preparar reporte del sábado','data-fecha="'+semanaCM(today())+'"','btn'):'')+(total38()?btnCM('go','Solicitudes del equipo · '+total38(),'data-v="accesos"'):'')+alertasCM();
+VIEWS.pendientes=()=>topBar('Pendientes','mas')+(recordatorio41()?btnCM('semReporte','Revisar bonos y preparar reporte del sábado','data-fecha="'+semanaCM(today())+'"','btn'):'')+(total38()?btnCM('go','Solicitudes del equipo · '+total38(),'data-v="accesos"'):'')+ '<div class="osPendingGrid">'+(alertasCM()||'<p>Sin pendientes por ahora.</p>')+'</div>';
 const ladas41=['52','1','34','44','33','49','39','55','57','54','51','56','502','506','501','507'];
 function telefono41(key,label,raw=''){
  const num=String(raw||'').replace(/\D/g,'').replace(/^00/,'').replace(/^521(?=\d{10}$)/,'52');
@@ -109,12 +109,6 @@ function revisarSabado41(){
  if(!recordatorio41()||ultimoAviso41===fecha)return;
  ultimoAviso41=fecha;
  const el=document.querySelector('.cab41');if(el)el.outerHTML=cabecera41();
- try{
-  if(localStorage.getItem('sabado41')===fecha)return;
-  localStorage.setItem('sabado41',fecha)
- }catch{}
- toast('Sábado · Revisa TripAdvisor y prepara tu reporte');
- if(activado()&&navigator.serviceWorker){
-  navigator.serviceWorker.getRegistration?.().then(r=>r?.showNotification('CozuMellow',{body:'Revisa las reseñas y prepara tu reporte semanal.',tag:'sabado41'})).catch(()=>{})
- }
+ // Conservar el indicador antiguo del día sin apropiarlo como historial de otra cuenta.
+ avisoGuiaUnaVez('sabado',[{id:fecha}],()=> 'Sábado · Revisa TripAdvisor y prepara tu reporte',activado()).catch(()=>{})
 }

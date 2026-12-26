@@ -50,8 +50,8 @@ function cierre42(t,en,vencida){
  ${qrFinal46||(qrFinal46=codigoResena())}${link42(en)}</div>`:''}
  ${hecho?tarjetaVoto46(t,en):''}
  ${galleryCM(t,en)}
- ${t&&!externo(t)?`<a class="coffee42" href="${CAFE}" target="_blank" rel="noopener">${ICB} ${L('Invítame un café','Buy me a coffee')}</a>`:''}
+ ${t?`<a class="coffee42" href="${CAFE}" target="_blank" rel="noopener">${ICB} ${apoyo(en)}</a>`:''}
  ${cmGuia(en,'arrecife')}
- <footer>Made with <span>♥</span> in Cozumel · Powered by <b>CozuMellow</b></footer></section>`
+ <footer>${L('Hecho con','Made with')} <span>♥</span> ${L('en Cozumel · Por','in Cozumel · Powered by')} <b>CozuMellow</b></footer></section>`
 }
 function cmCaducada(en,t=fin46||memories?.marca){return cierre42(t,en,true)}

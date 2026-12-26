@@ -42,12 +42,18 @@ function rosa41(en){
 const norte41=(()=>{
  let activo=false,angulo=0,temporizador,pendiente=0,token=0;
  let objetivo=null,anterior=0,fuente='',lectura=0;
- function factor(w){return activo?1-.22*Math.max(0,Math.min(1,(w-210)/122)):1}
+ function factor(w){return activo||FZ?.manual||FZ?.seguir?1-.28*Math.max(0,Math.min(1,(w-210)/128)):1}
  // El mapa y los símbolos reciben el mismo ángulo en el mismo fotograma.
  // Limitar el cambio a los símbolos evita propagar estilos a toda la ruta.
  function aplicar(el,v,giro,escala){
   el.style.transformOrigin=(v.x+v.width/2)+'px '+(v.y+v.height/2)+'px';
   el.style.transform='rotate('+(-giro)+'deg) scale('+escala+')';
+  // Contrarrestar el zoom y la reducción de encuadre sin anular el giro de la isla.
+  const rotulo=el.querySelector?.('[data-capa="rotulo-isla"]');
+  if(rotulo){
+   const valor='scale('+(v.width/(FZ?.v0[2]||v.width)/escala)+')';
+   if(rotulo.getAttribute('transform')!==valor)rotulo.setAttribute('transform',valor)
+  }
   for(const pin of el.querySelectorAll('.recto41'))pin.style.transform='rotate('+giro+'deg)'
  }
  function orientar(){
@@ -147,8 +153,10 @@ const norte41=(()=>{
  }
  document.addEventListener('visibilitychange',revisar);addEventListener('pagehide',detener);
  function girar(delta){
+  const primerGiro=!FZ.manual;
   FZ.manual=((activo?angulo:FZ.manual||0)-delta)%360;
-  if(activo||temporizador){detener();temporizador=0}else orientar()
+  if(activo||temporizador){detener();temporizador=0}else orientar();
+  if(primerGiro||!FZ.manual)medir()
  }
  return {cambiar,detener,revisar,vector,orientar,girar}
 })();

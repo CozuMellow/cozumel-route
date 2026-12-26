@@ -17,39 +17,42 @@ async function activaAvisos(){
     toast('✓ En un minuto te llega un aviso de prueba');render();
   }catch(e){toast('No se pudo activar. Revisa la conexión')}
 }
-function vAvisos(){const on=activado();return topBar('Notificaciones','datos')+`<p class="m">Te llegan aunque la app esté cerrada.</p>`+AVISOS.map(([k,i,t,s])=>row(i,`${t}<small>${s}</small>`,PUSH.off.includes(k)?'<b style="opacity:.6">○ No</b>':'<b style="color:#7dffb0">● Sí</b>',`data-a="avtipo" data-k="${k}"`)).join('')+`<button class="btn" data-a="avactivar">${on?'✓ ACTIVADOS · PROBAR':'ACTIVAR AVISOS'}</button>`}
+function vAvisos(){const on=activado();return topBar('Avisos','datos')+`<p class="m">Te llegan aunque la app esté cerrada.</p>`+AVISOS.map(([k,i,t,s])=>row(i,`${t}<small>${s}</small>`,PUSH.off.includes(k)?'<b style="opacity:.6">○ No</b>':'<b style="color:#7dffb0">● Sí</b>',`data-a="avtipo" data-k="${k}"`)).join('')+`<button class="btn" data-a="avactivar">${on?'✓ ACTIVADOS · PROBAR':'ACTIVAR AVISOS'}</button>`}
 /* ---------- selector de hora ---------- */
 let reloj=null; // {w:'draft'|'enc', m: minutos desde medianoche}
 const hora12=m=>`${Math.floor(m/60)%12||12}:${pad(m%60)}`,ampm=m=>m<720?'AM':'PM';
 const btnHora=(w,v)=>`<button type="button" class="chip hbtn" data-a="hora" data-w="${w}" data-v="${v}">${toMin(v)==null?'Escoger hora':hora12(toMin(v))+' '+ampm(toMin(v))} 🕒</button>`;
 function relojHTML(){
-  const m=reloj.m,b=(txt,a,n,on)=>`<button type="button" class="chip${on?' on':''}" data-a="${a}" data-n="${n}" aria-label="${a==='hmas'?(n<0?'Restar ':'Sumar ')+Math.abs(n)+' minutos':n+' minutos'}">${txt}</button>`;
-  return `<div class="relojbg"><div class="sheet reloj"><div class="top"><span>${reloj.t||'Hora de encuentro'}</span><button class="x" data-a="hno" aria-label="Cerrar">✕</button></div>
-  <div class="rbig"><input class="rin" type="text" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="Escribe la hora" value="${hora12(m)}"><span class="rap">${['AM','PM'].map(x=>`<button type="button" data-a="hapv" data-v="${x}" class="${ampm(m)===x?'on':''}">${x}</button>`).join('')}</span></div><p class="m c rtip">Desliza la hora o los minutos ↕ · Toca para escribir</p>
+  const m=reloj.m,b=(txt,a,n,on)=>`<button type="button" class="chip${on?' on':''}" data-a="${a}" data-n="${n}" ${a==='hm'?'aria-pressed="'+on+'"':''} aria-label="${a==='hmas'?(n<0?'Restar ':'Sumar ')+Math.abs(n)+' minutos':n+' minutos'}">${txt}</button>`;
+  return `<div class="relojbg"><div class="sheet reloj" role="dialog" aria-labelledby="tituloReloj"><div class="top"><span id="tituloReloj">${reloj.t||'Hora de encuentro'}</span><button data-cierre type="button" class="x" data-a="hno" aria-label="Cerrar">✕</button></div>
+  <div class="rbig"><input class="rin" type="text" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="Escribe la hora" value="${hora12(m)}"><span class="rap">${['AM','PM'].map(x=>`<button type="button" data-a="hapv" aria-pressed="${ampm(m)===x}" data-v="${x}" class="${ampm(m)===x?'on':''}">${x}</button>`).join('')}</span></div><p class="m c rtip">Desliza la hora o los minutos ↕ · Toca para escribir</p>
  <div class="ajustesHora46"><div>${b('−','hmas',-60)}<b>Hora</b>${b('+','hmas',60)}</div><div>${b('−','hmas',-5)}<b>5 min</b>${b('+','hmas',5)}</div></div>
  <div class="g4">${[0,15,30,45].map(x=>b(':'+pad(x),'hm',x,x===m%60)).join('')}</div>
  <button class="btn" data-a="hok">Confirmar hora</button></div></div>`;
 }
 function vDatos(){
- const item=(icon,title,hint,attrs)=>`<button type="button" class="cm-pref" ${attrs}>${cmIcon(icon)}<span>${title}<small>${esc(hint)}</small></span><b aria-hidden="true">›</b></button>`;
+ const item=(icon,title,hint,attrs)=>`<button type="button" class="cm-pref" ${attrs}>${cmIcon(icon)}<span title="${esc(hint)}">${title}${['link','bell','star'].includes(icon)?'<small>'+esc(hint.split(' · ')[0])+'</small>':''}</span><b aria-hidden="true">›</b></button>`;
  const ir=v=>`data-a="go" data-v="${v}"`,abrir=s=>`data-a="sheet" data-s="${s}" aria-haspopup="dialog"`;
  return topBar('Configuración')+`<section class="cm-settings ajustes37"><div class="card">
  ${item('id','Guías','Equipo Jeep Riders',ir('guias'))}
  ${item('car','Vehículos','Jeep, buggy y otros',ir('flota'))}
- ${item('link','Accesos y ligas',total38()+' solicitudes pendientes',ir('accesos'))}
+ ${item('link','Accesos y ligas',total38()+' pendientes',ir('accesos'))}
  ${item('chat','Respuestas rápidas',plantillas().length+' mensajes · Editar y ordenar',ir('rapidas'))}
- ${item('bell','Notificaciones',activado()?'Activas · Elegir avisos':'Activar y elegir avisos',ir('avisos'))}
+ ${item('mail','Avisos al cliente',avisosGuia().length+' mensajes · Editar y ordenar',abrir('catalogoAvisos'))}
+ ${item('bell','Mis notificaciones',activado()?'Activas · Elegir avisos':'Activar y elegir avisos',ir('avisos'))}
  ${item('pin','Ubicación y GPS','Avisos de llegada y salida',abrir('gps37'))}
- ${item('route','Recorridos GPS privados','Grabar, consultar y exportar recorridos','data-bitacora aria-haspopup="dialog"')}
+ ${item('route','Rutas GPS privadas','Grabar, consultar y exportar recorridos','data-bitacora aria-haspopup="dialog"')}
  ${item('star','Temporada',temas42[actual42]||temas42.off,abrir('tema37'))}
- ${item('mail','Datos de contacto','WhatsApp y correo electrónico',abrir('contacto37'))}
- ${item('calendar','Recordatorio semanal','Aviso del sábado al abrir el panel',abrir('semana37'))}
+ ${item('mail','Contacto','WhatsApp y correo electrónico',abrir('contacto37'))}
+ ${item('calendar','Aviso semanal','Aviso del sábado al abrir el panel',abrir('semana37'))}
  ${item('ayuda37','Ayuda y glosario','Funciones, colores e iconos','data-ayuda="" aria-haspopup="dialog"')}
  </div>${versionPanel()}</section>`
 }
 function opciones37(tipo){
  const d=S.datos||{};
  if(tipo==='contacto37')return ['Datos de contacto',`<p>Visibles en la liga del cliente</p>${telefono41('wa','Mi WhatsApp',d.wa||PERFIL.wa)}
+ ${telefono41('waPublico','Jeep Riders · WhatsApp para clientes',d.waPublico)}
+ <small>Visible en Contacto para tours propios y referidos. Deja vacío para ocultarlo.</small>
  <label>Mi correo<input type="email" data-me="mail" value="${esc(d.mail??PERFIL.mail)}"></label>
  <p>Privados · para compartir por WhatsApp</p>
  ${telefono41('waJrc','Jeep Riders',d.waJrc)}${telefono41('waTaxi','Taxi',d.waTaxi)}
@@ -85,11 +88,24 @@ const QUIEN={yo:['🚙','Mi tour'],jrc:['🤝','Referido'],taxi:['🚕','Taxi']}
 const quienDe=t=>isJ(t)?'jrc':isT(t)?'taxi':'yo';
 const ESTADO={pendiente:'Pendiente',confirmado:'Confirmado',terminado:'Terminado',cancelado:'Cancelado'};
 const estK=t=>isLive(t)?'curso':ESTADO[t.estado]?t.estado:'pendiente',ESTI={pendiente:'⏳ Pendiente',confirmado:'✅ Confirmado',curso:'🌴 En curso',terminado:'🏁 Terminado',cancelado:'✖ Cancelado'};
+function filaReservaCM(t,cobrar,hist=false){
+  const q=quienDe(t),m=startMin(t),id=esc(t.id),k=estK(t),nombre=esc(t.client||'Sin nombre');
+  const extra=[q==='taxi'?'':esc(veh(t)),q==='yo'&&t.civ?'Civitatis':'',califDe(t)?estrellas(califDe(t)):k==='terminado'?'Sin calificar':''].filter(Boolean);
+  const datos=extra.join(' · ')+fichaResumen(t)+ligasCM.ficha(t);
+  return `<article class="cmReserva">
+    <button class="cmAbrir" data-a="${hist?'hFicha':'open'}" data-id="${id}">
+      <strong>${nombre}</strong><span>${short(t.date)}${m!=null?' · '+fromMin(m):''}</span>
+      <span>${ESTI[k]} · ${QUIEN[q][1]}${cobrar?' · Por cobrar':''}</span>
+    </button>
+    ${hist?`<button class="chip" data-a="hMenu" data-id="${id}" aria-label="Opciones de ${nombre}">•••</button>`:`<button class="chip" data-a="editar" data-id="${id}" aria-label="Editar a ${nombre}">✎</button>`}
+    ${datos||!hist?`<details><summary>Detalles${hist?'':' y opciones'}</summary>${datos}${hist?'':`<button class="chip" data-a="borrar" data-id="${id}">Borrar tour</button>`}</details>`:''}
+  </article>`
+}
 function listaTours(){
   const l=[...S.tours].sort((a,b)=>a.date<b.date?1:-1).filter(t=>(fq==='todos'||quienDe(t)===fq)&&(fe==='todos'||(fe==='term'?t.estado==='terminado':t.estado!=='terminado'&&t.estado!=='cancelado')));
-  return `<div class="cuatro">${[['todos','📋','Todos'],...Object.entries(QUIEN).map(([k,v])=>[k,...v])].map(([k,i,n])=>`<button class="chip ${fq===k?'on':''}" data-a="fq" data-k="${k}"><i>${i}</i>${n}</button>`).join('')}</div>
+  return `<div class="cuatro">${[['todos','📋','Todos'],...Object.entries(QUIEN).map(([k,v])=>[k,...v])].map(([k,i,n])=>`<button class="chip ${fq===k?'on':''}" data-a="fq" data-k="${k}">${guiaOS.tile(({todos:'calendar',yo:'route',jrc:'people',taxi:'car'})[k],n)}</button>`).join('')}</div>
   <div class="chips mid">${[['todos','Cualquiera'],['prox','Próximos'],['term','Terminados']].map(([k,n])=>`<button class="chip ${fe===k?'on':''}" data-a="fe" data-k="${k}">${n}</button>`).join('')}</div>
-  ${l.map(t=>{const q=quienDe(t),m=startMin(t);return `<div class="li tl e-${estK(t)}" data-a="open" data-id="${t.id}"><div class="ic">${QUIEN[q][0]}</div><div class="gr">${esc(t.client||'Sin nombre')}<small>${short(t.date)}${m!=null?' · '+fromMin(m):''}</small><em class="est ${estK(t)}">${ESTI[estK(t)]}</em>${quienDe(t)==='yo'&&t.estado==='terminado'&&!t.pagado&&liquidacion(semanaCM(t.date)).pendiente>0?' <em class="est cobrar">💰 Por cobrar</em>':''}${t.estado==='terminado'?(califDe(t)?` <em class="est star">${estrellas(califDe(t))}</em>`:' <em class="est nocal">Sin calificar</em>'):''} <em class="q ${q}">${QUIEN[q][1]}</em>${q==='taxi'?'':` <em class="q v">${esc(veh(t))}</em>`}${t.civ&&q==='yo'?' <em class="q civ">Civitatis</em>':''}${fichaResumen(t)}${ligasCM.ficha(t)}</div><button class="chip" data-a="editar" data-id="${t.id}" aria-label="Editar">✏️</button><button class="chip" data-a="borrar" data-id="${t.id}" aria-label="Borrar">🗑️</button></div>`}).join('')||'<p class="m c">No hay tours aquí.</p>'}`;
+  ${l.map(t=>filaReservaCM(t,quienDe(t)==='yo'&&t.estado==='terminado'&&!t.pagado&&liquidacion(semanaCM(t.date)).pendiente>0)).join('')||'<p class="m c">No hay tours aquí.</p>'}`;
 }
 function vTodos(){return topBar('Mis tours')+listaTours()+(porBorrar?borrarHTML():'')}
 function borrarHTML(){
