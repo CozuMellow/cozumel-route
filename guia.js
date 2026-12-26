@@ -92,14 +92,18 @@ const guiaOS=(()=>{
   const estado=isLive(t)?'En curso':t.estado==='terminado'?'Terminado':t.estado==='confirmado'?'Confirmado':'Pendiente';
 
   const R=RT.ruta(t);
+  // La terminal procede de la reserva o del horario del barco de ese día; nunca del punto de encuentro.
+  const muelles=t.p==='cru'&&t.ship?[...new Set(delDia(t.date).filter(x=>x[0]===t.ship&&x[4]).map(x=>muelleDe(x[4])||x[4]))]:[];
+  const terminal=t.p==='cru'?(t.pier|| (muelles.length===1?muelles[0]:'Por confirmar')):'';
+  const barco=(t.ship||'Sin barco')+(terminal?' · Terminal: '+(muelleDe(terminal)||terminal):'');
   return '<section class="osHome panel78">'+h+
    '<article class="osCard '+(isT(t)?'osTaxi':isJ(t)?'osGuia':'osJeep')+'"><button class="osHero" data-a="ficha_t"><small>'+estado+' ›</small><strong>'+esc(t.client||'Reserva')+'</strong><span>'+esc(isT(t)?'Taxi 31':isJ(t)?'Referido · '+guiaDe(t):'Jeep Riders')+' · '+((+t.a||0)+(+t.n||0))+' '+((+t.a||0)+(+t.n||0)===1?'pasajero':'pasajeros')+'</span>'+horario(t)+'</button>'+
    '<div class="osFacts">'+crear('pin','Encuentro',t.meet?.es||t.meet?.en||'Elegir punto','sheet','data-s="encuentro"')+
-   editar('car','Vehículo',veh(t))+crear('flag','Crucero',t.ship||'Sin barco','sheet','data-s="encuentro"')+
+   editar('car','Vehículo',veh(t))+crear('flag','Crucero',barco,'sheet','data-s="encuentro"')+
    crear('map','Recorrido',t.stops.length+' paradas'+(R.ok?' · '+f1(R.km)+' km':''),'sheet','data-s="paradas"')+
-   '</div><div class="osLink cliente36">'+ligasCM.cliente(t)+menu('liga','Liga y QR ›')+'</div>'+
+   '</div><div class="osLink cliente36">'+ligasCM.cliente(t)+'</div>'+
    (jornada.boton(t)?jornada.boton(t).replace('☀ Comenzar mi jornada','Iniciar jornada'):t.estado==='terminado'?b('detail','Ver resumen',ed,'btn'):externo(t)?'':b('ficha_t','Confirmar reserva','','btn'))+
-   '<div class="osTools">'+(puede?b('editar',tile('edit','Editar'),ed):b('ficha_t',tile('id','Ficha')))+menu('chat',tile('chat','Chat '+(avisos(t)||'')))+menu('liga',tile('link','Compartir'))+b('cliente',tile('eye','Vista'))+'</div></article>'+
+   '<div class="osTools">'+(puede?b('editar',tile('edit','Editar'),ed):b('ficha_t',tile('id','Ficha')))+menu('chat',tile('chat','Chat '+(avisos(t)||'')))+menu('liga',tile('link','Liga y QR'))+b('cliente',tile('eye','Vista'))+'</div></article>'+
    referencia38(t)+recoger(t)+pedidosCM(t)+'<div class="osExtras">'+ubicacion.boton(t).replace('📍 Compartir GPS del tour','Compartir GPS').replace('◉ Detener GPS compartido','Detener GPS')+
    estadoDia(t)+'</div>'+postCM(t)+'</section>'+nav()
  }

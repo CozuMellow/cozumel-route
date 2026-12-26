@@ -51,7 +51,7 @@ const recorridoGuia=(()=>{
    (actual&&V.v!=='jornada'?'<div class="rg-sigue">Después · '+esc(sig?.n||backLabel(t))+'</div>':'')+
    '<div class="rg-titulo" id="jRuta"><strong>Itinerario</strong><span>'+n+' de '+t.stops.length+' visitas</span></div>'+
    (t.stops.length?t.stops.map((x,i)=>parada(t,x,i,visitas)).join(''):'<p>Agrega paradas desde Mi panel.</p>')+
-   '<div class="rg-regreso">🏁 '+esc(backLabel(t))+(V.v==='jornada'?jornada.regreso(t):'')+'</div></section>'
+   '<div class="rg-regreso"><div class="rg-regreso-banner"><span class="rg-regreso-icon" aria-hidden="true">🏁</span><div class="rg-regreso-texto"><strong>'+esc(backLabel(t))+'</strong><p>'+esc(mensajeRegreso(t,false))+'</p></div></div>'+(V.v==='jornada'?jornada.regreso(t):'')+'</div></section>'
  }
  function hoja(t,ayuda){
   const contenido=ckT===3?vista(t):[checkHTML,tiemposCtl,infoTour][ckT](t);

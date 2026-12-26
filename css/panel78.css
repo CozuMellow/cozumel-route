@@ -11,8 +11,10 @@
 #app.dia .panel78 .osCard .osFacts .osRow{min-height:48px;grid-template-columns:23px minmax(0,1fr);gap:6px}
 #app.dia .panel78 .osCard .osFacts .osRow b{font-size:16px}
 #app.dia .panel78 .osCard .osFacts .osRow small{font-size:15px;white-space:normal;overflow-wrap:anywhere}
-#app.dia .panel78 .osCard .osLink{display:flex;flex-wrap:wrap;gap:4px;padding:3px 12px}
-#app.dia .panel78 .osLink button{min-height:44px;max-width:100%;white-space:normal}
+#app.dia .panel78 .osCard .osLink{display:flex;justify-content:center;align-items:center;padding:4px 12px;min-width:0}
+#app.dia .panel78 .osLink button[data-cliente36]{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;min-height:48px;max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:7px 10px;border:1px solid #d69ab670;border-radius:12px;background:#30133899;font-size:clamp(16px,4.4vw,19px);font-weight:800;line-height:1.25;color:#fff1df;gap:8px}
+#app.dia .panel78 .osLink button[data-cliente36][data-claves^="instalada"]{border-color:#cb97ff;background:#4e267c85;color:#f4dfff}
+#app.dia .panel78 .osLink .liga-punto{width:13px;height:13px}
 #app.dia .panel78 .osCard>.btn{min-height:48px;border-radius:8px;font-size:17px}
 #app.dia .panel78 .osCard .osTools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px}
 #app.dia .panel78 .osCard .osTools button{width:100%;max-width:100px;min-height:44px;aspect-ratio:1;border-radius:8px;padding:4px 2px;font:650 clamp(14px,3.5vw,16px)/1.2 system-ui;white-space:normal;overflow-wrap:anywhere}

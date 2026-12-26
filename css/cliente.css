@@ -191,3 +191,8 @@ html:has(#app),body:has(#app),#app,html.fmopen,html.fmopen body,#fullmap .fm-bot
 #gpsLlegadas input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:#63ffe5}
 #gpsLlegadas [data-accion=usar]{background:#5ef5de;color:#160827}
 #gpsLlegadas [data-accion=borrar]{color:#ffcacc}
+
+/* El último tramo conserva el banner y deja respirar su mensaje personalizado. */
+#app .cm-tour .act.fin{padding:14px 10px;gap:8px;min-height:112px}
+#app .cm-tour .act.fin .ab{flex:1;min-width:0;padding:8px 6px}
+.cm-tour .act.fin .mensaje-regreso{color:#fff3e7;font-size:clamp(14px,3.8vw,16px);line-height:1.4;overflow-wrap:anywhere}

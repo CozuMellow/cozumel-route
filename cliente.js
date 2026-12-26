@@ -175,7 +175,7 @@ function itinerario38(t,en,L){
           ${ola40}
         </span>
       </button>`
-    }).join('')+(t.stops.length?`<div class="act fin">${ola40}<span class="ab"><b>${esc(backLabel(t,en))}</b>${at!=null?`<small>🕒 ≈ ${fromMin(at+legMin(t,t.stops.length)+(+t.ajuste||0))}</small>`:''}</span></div>`:'')+`<p class="m c">${L('Horas aproximadas: pueden moverse un poco.','Approximate times: they may shift a little.')}</p>`;
+    }).join('')+(t.stops.length?`<div class="act fin">${ola40}<span class="ab"><b>${esc(backLabel(t,en))}</b><span class="mensaje-regreso">${esc(mensajeRegreso(t,en))}</span>${at!=null?`<small>🕒 ≈ ${fromMin(at+legMin(t,t.stops.length)+(+t.ajuste||0))}</small>`:''}</span></div>`:'')+`<p class="m c">${L('Horas aproximadas: pueden moverse un poco.','Approximate times: they may shift a little.')}</p>`;
  return h
 }
 

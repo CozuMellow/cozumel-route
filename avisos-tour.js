@@ -20,7 +20,8 @@ const avisosTour=(()=>{
    </ul>
    <button class="cmActivar"></button><p role="status" aria-live="polite"></p>
    <section><b>📸 ${L('¡Quédate con los recuerdos, no con la app!','Keep the memories, not the app!')}</b>
-   <p>${L('Si tomamos fotos, tendrás 30 días para descargarlas. Después del tour puedes eliminar la app.','If we take photos, you’ll have 30 days to download them. You can remove the app after your tour.')} 🌴</p></section>`;
+   <p>${L('Si tomamos fotos, tendrás 30 días para descargarlas.','If we take photos, you’ll have 30 days to download them.')}</p>
+   <p>${L('¡No te preocupes! Instalar la app es opcional. Si la instalas, puedes desinstalarla al terminar tu tour.','Don’t worry! Installing the app is optional. If you install it, you can uninstall it after your tour.')} 🌴</p></section>`;
   const b=d.querySelector('.cmActivar'),status=d.querySelector('[role=status]');
   const etiqueta=()=>{b.textContent=activo(t)?L('Desactivar avisos del tour','Turn off tour alerts'):L('Activar notificaciones','Enable notifications')};
   etiqueta();

@@ -44,26 +44,14 @@ const qrTag=(t,w)=>`<img class="qr" style="width:${w}px" src="${qrImg(ligaDe(t),
 function ligaMsg(t){
  const en=t.lang==='en',L=(a,b)=>en?b:a;
  const items=[
-  L('¡Hola, ','Hi ')+first(t)+'! 👋🌴 '+saludo38(t,en)+' '+gracias(t,en),
-  L('🚙 *¡Tu tour, a tu manera!*','🚙 *Your tour, your way!*'),
-  L('Descubre Cozumel a tu ritmo. ¡Personalicemos juntos tu aventura!','Discover Cozumel at your own pace. Let’s customize your adventure together!'),
-  '━━━━━━━━━━━━━━',
-  L('👇 *ABRE TU TOUR PRIVADO*','👇 *OPEN YOUR PRIVATE TOUR*'),
-  L('¡Todo lo que necesitas para tu aventura en un solo lugar!','Everything you need for your adventure in one place!'),
-  [L('📍 Punto de encuentro y horario','📍 Meeting point and schedule'),
-   L('🗺️ Itinerario personalizado y mapa interactivo','🗺️ Personalized itinerary and interactive map'),
-   L('⏱️ Cuenta regresiva y regreso estimado','⏱️ Live countdown and estimated return time'),
-   L('💬 Chat con tu guía','💬 Chat with your personal guide'),
-   jeep(t)&&numeroJrc(S.datos?.waPublico)&&L('🏢 Contacto directo con Jeep Riders Cozumel','🏢 Direct contact with Jeep Riders Cozumel')].filter(Boolean).join('\n'),
-  '🔗 '+ligaDe(t),
-  L('📷 También puedes escanear el código QR de arriba.','📷 Or scan the QR code above.'),
-  '━━━━━━━━━━━━━━',
-  L('📲 *Guarda tu tour en el teléfono*\nEs gratis, opcional y sin registro. Ábrelo primero con internet para consultar tu itinerario guardado sin conexión. El chat y las actualizaciones requieren internet.','📲 *Save your tour on your phone*\nFree, optional and no sign-up required. Open it online first to access your saved itinerary offline. Chat and live updates require internet.'),
-  L('👨‍👩‍👧‍👦 *¿Comparten la aventura?*\nSi viajas con amigos o familiares, comparte esta liga con ellos para que puedan seguir el itinerario, explorar el mapa y mantenerse en contacto.','👨‍👩‍👧‍👦 *Sharing the adventure?*\nTraveling with friends or family? Feel free to share this link with them so everyone can follow the itinerary, explore the interactive map and stay connected throughout the tour.'),
-  L('🔒 *Tu privacidad*\nComparte la liga solo con tu grupo. Quien tenga la liga podrá ver el itinerario y el chat grupal.','🔒 *Your privacy*\nPlease share this link only with members of your group. Anyone with the link can access your itinerary and group chat.'),
-  t.fotos&&L('📸 *¡Llévate tus recuerdos a casa!*\nAl finalizar tu tour, tus fotografías gratuitas estarán disponibles en Google Drive durante *30 días*. ¡Recuerda descargar tus favoritas antes de que termine ese plazo!','📸 *Take your memories home!*\nAfter your tour, your complimentary photos will be available on Google Drive for *30 days*. Make sure to download your favorites before they’re gone!'),
-  L('📱 *Cuando termine tu aventura*\nPuedes eliminar la app de tu teléfono cuando quieras. Sin compromisos, ¡solo grandes recuerdos!','📱 *Once your adventure is over*\nYou can safely remove the app from your phone whenever you like. No commitments, just great memories!'),
-  L('¡Nos vemos pronto en Cozumel! 🌴','See you soon in Cozumel! 🌴')];
+  L('¡Hola, ','Hi ')+first(t)+'! 👋 '+saludo38(t,en),
+  L('🔗 *ABRE TU TOUR PRIVADO*','🔗 *OPEN YOUR PRIVATE TOUR*')+'\n'+ligaDe(t),
+  L('👨‍👩‍👧‍👦 Comparte la liga con tus amigos y familiares que viajan contigo. Podrán seguir el tour y ver el chat.','👨‍👩‍👧‍👦 Share the link with friends and family traveling with you. They can follow the tour and see the chat.'),
+  L('📍 Encuentro, horarios, itinerario, mapa y chat con tu guía. También puedes escanear el QR.','📍 Meeting point, schedule, itinerary, map and guide chat. You can also scan the QR.'),
+  jeep(t)&&numeroJrc(S.datos?.waPublico)&&L('🏢 Contacto con Jeep Riders dentro de tu tour.','🏢 Contact Jeep Riders within your tour.'),
+  L('📱 Instalar es gratis y opcional, sin registro. Abre primero con internet para usar sin conexión. El chat y las actualizaciones necesitan internet. Puedes desinstalarla al terminar.','📱 Free, optional installation, no sign-up. Open online first for offline access. Chat and updates need internet. Uninstall after the tour if you wish.'),
+  t.fotos&&L('📸 Si tomamos fotos, podrás descargarlas durante 30 días.','📸 If we take photos, you have 30 days to download them.')
+ ];
  return items.filter(Boolean).join('\n\n')
 }
 function enviarLiga(t){

@@ -22,6 +22,13 @@ const money=(v,c)=>(c==='MXN'?'$':'US$')+Number(v||0).toLocaleString('en-US',{ma
 
 /* ---------- plan del tour ---------- */
 function backLabel(p,en){if(p.fin)return en?'Drop-off: '+finNom(p,1):'Los dejamos en: '+finNom(p);if(p.enc==='ho')return en?'Back to your hotel':'Regreso al hotel';if(en)return p.p==='cru'?'Back to the cruise pier':p.p==='fer'?'Back to the ferry pier':'Back'+(p.place?' to '+p.place:'');return p.p==='cru'?'Regreso al muelle de cruceros':p.p==='fer'?'Regreso al muelle de ferris':'Regreso'+(p.place?' a '+p.place:'')}
+// Cierre amable del itinerario: no implica que el tour ya haya terminado.
+function mensajeRegreso(t,en){
+ const nombre=String(t.client||'').trim().split(/\s+/)[0];
+ const saludo=nombre?nombre+', ':'';
+ return en?saludo+(nombre?'enjoy':'Enjoy')+' this last stretch and take a little piece of Cozumel home in your heart.':saludo+(nombre?'disfruta':'Disfruta')+' este último tramo y llévate un pedacito de Cozumel en el corazón.';
+}
+
 function meetDefault(p){
   if(p.p==='cru')return{es:'A la salida del muelle de cruceros'+(p.pier?' '+p.pier:''),en:'As you walk out of the cruise pier'+(p.pier?' ('+p.pier+')':'')};
   if(p.p==='fer')return{es:'A la salida del muelle de los ferris, en el centro',en:'As you leave the downtown ferry pier'};
