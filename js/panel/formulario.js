@@ -52,8 +52,8 @@ function mostrarPasoReserva(i){
   form.querySelector('.resCabecera').innerHTML=navReserva(i);
   const siguiente=form.querySelector('.resSiguiente');
   const ultimo=i===pasosReserva.length-1;
-  siguiente.hidden=ultimo;
-  form.querySelectorAll('.resAcciones [data-a=savenew]').forEach(el=>el.hidden=!ultimo);
+  siguiente.disabled=ultimo;
+  form.querySelectorAll('.resAcciones [data-a=savenew]').forEach(el=>{el.disabled=!ultimo;if(el.dataset.send)el.hidden=!ultimo});
   siguiente.dataset.resPaso=i+1;
   document.getElementById('resTitulo').focus({preventScroll:true});
   form.querySelector('.resCabecera').scrollIntoView({block:'nearest'});
@@ -92,15 +92,15 @@ function vNuevo(){
   ${barcoCampo(d,'d')}${d.p==='cru'&&d.ship&&!isT(d)?barcoChips(d,'dbarco'):''}${encSel(d,'d')}${indCampo(d,'d')}
     </section>
     ${seccion(3)}
-  ${d.lang==='en'?d.stops.map((s,i)=>s.id?'':`<label>“${esc(s.n)}” en inglés<input data-sen="${i}" value="${esc(s.en||'')}" placeholder="Write it in English"></label>`).join(''):''}  <p class="m">Paradas (toca para elegir)</p>${barra(d,'draft')}${actividades.seleccion(d)}${paradasPendientesHTML(d)}${listaLugares(ordenCM(d),'Lugares disponibles','dstop',d.stops)}<div class="sqs"><button class="sq" data-a="lugnuevo"><span class="ft">＋</span><span class="nm">Nuevo lugar</span></button></div>
+  ${d.lang==='en'?d.stops.map((s,i)=>s.id?'':`<label>“${esc(s.n)}” en inglés<input data-sen="${i}" value="${esc(s.en||'')}" placeholder="Write it in English"></label>`).join(''):''}  <p class="m">Paradas (toca para elegir)</p>${barra(d,'draft')}${actividades.seleccion(d)}${paradasPendientesHTML(d)}${listaLugares(ordenCM(d),'Lugares disponibles','dstop',d.stops,true)}
     ${!d.run&&d.estado!=='terminado'?`<p class="m">Regreso desde la última parada</p>${opcionesRegreso(d,'draft')}`:''}
     </section>
     ${seccion(4)}
     ${ajustesTour(d)}${j?comBox(d,'draft'):''}${duraCampo(d,'d')}${opcionesExtra(d)}
     </section>
     <div class="resAcciones">
-      <button type="button" class="resSiguiente" data-res-paso="${i+1}" ${i===4?'hidden':''}>${cmIcon('route')} Siguiente</button>
-      <button type="button" data-a="savenew" ${i!==4?'hidden':''}>${cmIcon('check')} ${d.editar?'Guardar cambios':'Guardar'}</button>
+      <button type="button" class="resSiguiente" data-res-paso="${i+1}" ${i===4?'disabled':''}>${cmIcon('route')} Siguiente</button>
+      <button type="button" data-a="savenew" ${i!==4?'disabled':''}>${cmIcon('check')} ${d.editar?'Guardar cambios':'Guardar'}</button>
       ${j&&!d.editar?`<button type="button" data-a="savenew" data-send="1" ${i!==4?'hidden':''}>${ICW} Enviar a Jeep Riders</button>`:''}
     </div>
   </div>`;

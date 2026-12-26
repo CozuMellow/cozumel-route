@@ -71,7 +71,7 @@ const actividades = (()=>{
   const nuevas=filas(c);
   if(nuevas.length>1){
    t.rt=1;
-   if(!t.stops.length&&!t.fin)t.vueltaCompleta=false;
+   if(!t.stops.length&&!t.fin&&t.vueltaCompleta==null)t.vueltaCompleta=false;
    t.man=true
   }
   t.stops.push(...nuevas);

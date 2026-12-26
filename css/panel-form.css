@@ -3,14 +3,14 @@
 #resFormulario,.resInicio{overflow-wrap:anywhere}
 #resResumen{margin:10px 0;color:#ffefd7;font-size:15px;font-weight:650;line-height:1.4}
 #resFormulario .resPasos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1.5vw,9px)}
-#resFormulario .resAcciones{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:14px auto}
+#resFormulario .resAcciones{display:flex;flex-direction:column;gap:9px;margin:14px auto;width:100%}
 #resFormulario :is(.resPasos,.resAcciones) button{
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
  border-radius:16px;border:1px solid #ba729f;background:var(--pv-boton);box-shadow:var(--pv-luz);
  color:#fff4fa;font:inherit;font-weight:700;line-height:1.15;min-width:0;padding:6px 1px;
 }
 #resFormulario .resPasos button{font-size:clamp(13px,3.65vw,15px);min-height:62px}
-#resFormulario .resAcciones button{font-size:15px;min-height:74px;flex:1 1 82px;max-width:144px;padding:7px}
+#resFormulario .resAcciones button{font-size:17px;min-height:54px;width:100%;max-width:none;flex-direction:row;gap:10px;padding:10px}
 #resFormulario .resPasos [aria-current=step],#resFormulario .resAcciones [data-a=savenew]:not([data-send]){
  background:var(--pv-activo);border-color:#ffcc90;color:#fff2c6;box-shadow:var(--pv-luz),0 0 12px #ff99773d
 }
@@ -42,3 +42,4 @@
 #app[data-panel=nuevo] .resParadaPendiente span{flex:1 1 120px;overflow-wrap:anywhere}
 #app[data-panel=nuevo] .resParadaPendiente small{display:block}
 #app[data-panel=nuevo] .resParadaPendiente button{min-height:44px}
+#resFormulario .resAcciones button:disabled{opacity:.48;cursor:default;box-shadow:none}

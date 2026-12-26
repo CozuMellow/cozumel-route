@@ -15,8 +15,8 @@ const accionesReservas = {
   cancel:()=>{const t=sel();if(armed!==t.id){armed=t.id;toast('Toca otra vez para cancelar el tour de '+t.client);setTimeout(()=>armed=0,4000);return false}armed=0;t.estado='cancelado';sheet=null;S.sel=null;toast('Tour cancelado')},
 
   new:()=>{V={v:'nuevo'};mode='msg';draft=null},
-  mode:d=>{mode=d.m;draft=d.m==='man'?Object.assign(blank(),{date:S.day,stops:[]}):null},
-  read:()=>{const x=document.querySelector('#msg').value.trim();if(!x){toast('Pega primero el mensaje');return false}draft=auto38(x);const leidas=draft.stops;draft.stops=[];const pendientes=[];pendientesReserva.set(draft,pendientes);
+  mode:d=>{mode=d.m;draft=d.m==='man'?Object.assign(blank(),{date:S.day,stops:[],vueltaCompleta:true}):null},
+  read:()=>{const x=document.querySelector('#msg').value.trim();if(!x){toast('Pega primero el mensaje');return false}draft=auto38(x);draft.vueltaCompleta=true;const leidas=draft.stops;draft.stops=[];const pendientes=[];pendientesReserva.set(draft,pendientes);
     for(const s of leidas){
       const c=CAT[s.id];
       if(!c){if(!pendientes.some(p=>normal38(p.n)===normal38(s.n)))pendientes.push({...s,id:'',m:+s.m||DUR});continue}

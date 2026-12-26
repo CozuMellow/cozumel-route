@@ -1,6 +1,6 @@
 /* ===== panel ===== */
 // La versión visible y la compilación son independientes de la caché y de S.mig.
-const VERSION_APP=Object.freeze({version:'1.0',compilacion:2,fecha:'2026-12-26'});
+const VERSION_APP=Object.freeze({version:'1.0',compilacion:3,fecha:'2026-12-26'});
 function versionPanel(){
   const {version,compilacion,fecha}=VERSION_APP;
   const dia=new Date(fecha+'T12:00:00-05:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Cancun'});
@@ -93,7 +93,7 @@ function calHTML(calOpen=false,calM=0){
     <button data-n="-12" aria-label="Año anterior">«</button><button data-n="-1" aria-label="Mes anterior">‹</button>
     <strong aria-live="polite">${title}</strong>
     <button data-n="1" aria-label="Mes siguiente">›</button><button data-n="12" aria-label="Año siguiente">»</button>
-  </div>`:`<div class="calhead"><button data-a="calnav" data-n="-1" aria-label="Semana anterior">‹</button><button data-a="calexpand" aria-haspopup="dialog" aria-label="${title}, ver mes"><span class="osDate">${S.day.slice(-2)} </span>${title} ▾</button><button data-a="caltoggle">Hoy</button><button data-a="calnav" data-n="1" aria-label="Semana siguiente">›</button></div>`;
+  </div>`:`<div class="calhead"><button data-a="calmes" data-n="-1" aria-label="Mes anterior">«</button><button data-a="calnav" data-n="-1" aria-label="Semana anterior">‹</button><button data-a="calexpand" aria-haspopup="dialog" aria-label="${title}, ver mes"><span class="osDate">${S.day.slice(-2)} </span>${title} ▾</button><button data-a="caltoggle">Hoy</button><button data-a="calnav" data-n="1" aria-label="Semana siguiente">›</button><button data-a="calmes" data-n="1" aria-label="Mes siguiente">»</button></div>`;
   return `<div class="cal">${head}
   <div class="calgrid ${days.length>35?'r6':''}">${['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'].map(d=>`<span>${d}</span>`).join('')}${days.map(d=>{const dots=S.tours.filter(t=>t.date===d&&t.estado!=='cancelado').slice(0,3).map(t=>`<i class="${isJ(t)?'j':isT(t)?'tx':''}"></i>`).join(''),out=calOpen&&+d.slice(5,7)!==base.getMonth()+1;return `<button class="${d===S.day?'sel':''} ${d===today()?'hoy':''} ${out?'out':''}" data-a="pick" data-d="${d}" aria-pressed="${d===S.day}" aria-label="${dayName(d,'es')}${dots?', con tours':''}">${+d.slice(8)}<b>${dots}</b></button>`}).join('')}</div></div>`;
 }

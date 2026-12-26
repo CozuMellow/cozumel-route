@@ -20,13 +20,11 @@ const jornada=(()=>{
    else{S.day=t.date;S.sel=t.id}
   }else if(inicial&&V.v==='dia'&&!sheet){
    inicial=false;
-   const x=apto(t)?t:S.tours.find(a=>!a.demo48&&apto(a)&&(isLive(a)||etapa(a)===3));
+   const elegido=sel();const x=elegido&&apto(elegido)&&elegido.id===actual?elegido:null;
    if(x)entrar(x)
   }
  }
  function boton(t){
-  const activa=actual&&tour(actual);
-  if(apto(activa)&&activa.id!==t?.id&&!activa.demo48)return btnCM('jEntrar','▶ Retomar jornada · '+esc(first(activa)),'data-id="'+esc(activa.id)+'"','btn end');
   return apto(t)?btnCM('jEntrar',actual===t.id||isLive(t)||etapa(t)===3?'▶ Retomar jornada':t.estado==='terminado'?'Completar cierre':'☀ Comenzar mi jornada','data-id="'+esc(t.id)+'"','btn end'):''
  }
  const arriba=()=>requestAnimationFrame(()=>{app().scrollTop=0;window.scrollTo(0,0)});
@@ -213,8 +211,7 @@ const jornada=(()=>{
    guiaOS.nav()+'</main>'
  }
  function abrir(t){
-  const activa=actual&&tour(actual);
-  if(!apto(t)||apto(activa)&&activa.id!==t.id&&!activa.demo48&&(isLive(activa)||etapa(activa)===3))return recorridoGuia.abrir(t);
+  if(!apto(t))return recorridoGuia.abrir(t);
   entrar(t);arriba()
  }
  function ejecutar(d){
@@ -301,7 +298,6 @@ const jornada=(()=>{
    const t=tour(V.id);(t.tareas??={}).efectivo=0;save();render()
   }
   if(V.v==='jornada'&&e.target.id==='jDrive'){tour(V.id).borradorDrive=e.target.value;save()}});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&actual&&V.v==='dia'&&!sheet&&!CLIENTE&&ready){inicial=true;render()}});
  VIEWS.jornada=vista;
  return {ventana,abrir,recuperar,boton,tick,arriba,avanzar,parking,ficha,regreso}
 })();

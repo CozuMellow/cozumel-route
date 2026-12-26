@@ -43,3 +43,11 @@ body:has(#app[data-panel]) #fullmap .credito47{flex-wrap:wrap;row-gap:2px;line-h
 #app[data-panel] [data-ventana=paradas] #opciones .check38{background:#572049;color:#ffe3a8;border-color:#ffdfaa}
 body:has(#app[data-panel]) #fullmap .fm-bot{background:var(--pv-fondo)}
 body:has(#app[data-panel]) #fullmap .fm-bot .fm-ar{background:var(--pv-boton);border-color:#cb85a7;box-shadow:var(--pv-luz)}
+
+#app[data-panel] .lugLista .sqs{grid-auto-rows:1fr}
+#app[data-panel] .lugLista .sq[data-a=lugnuevo] .ft{font-size:32px;color:var(--pv-oro)}
+#app[data-panel=lugar] textarea.lugDescripcion{min-height:12em;resize:vertical;line-height:1.45}
+#app[data-panel] .encGrupo{margin:12px 0;padding:12px;border:1px solid #ba729f;border-radius:14px;background:#260e3799}
+#app[data-panel] .encGrupo h3{font-size:19px;color:var(--pv-oro);margin:0 0 10px;line-height:1.3}
+#app[data-panel] .encDestino{border-color:#7cbcb9}
+#app[data-panel] .encDestino h3{color:#a8eee4}

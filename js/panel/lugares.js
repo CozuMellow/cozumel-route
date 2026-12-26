@@ -12,7 +12,7 @@ function vistaPin9(d,p){
 /* los lugares en el orden de la vuelta a la isla (sentido del reloj); los que no tienen ubicación van al final */
 function lugOrden(){const k=c=>{const p=RT.posDe({id:c.id});return p?RT.enRuta(p).s:1e9};return LUG.map((c,i)=>[c,i]).sort((a,b)=>k(a[0])-k(b[0])||a[1]-b[1]).map(a=>a[0])}
 // El buscador trabaja sobre la lista ya ordenada y autorizada para cada vista.
-function listaLugares(items,titulo,accion,paradas=null){
+function listaLugares(items,titulo,accion,paradas=null,nuevo=false){
   const ruta=!accion,limite=items.length;
   const grupo=filas=>'<div class="'+(ruta?'rutaLista':'sqs')+'">'+filas.map(c=>{
     if(ruta)return c;
@@ -20,7 +20,7 @@ function listaLugares(items,titulo,accion,paradas=null){
     // Si está seleccionada, mostrar la duración planificada del tour, no la predeterminada del catálogo.
     const grupoActividad=orden&&paradas.filter(s=>s.actividad===c.id);
     const minutos=orden?(grupoActividad.length?grupoActividad.reduce((n,s)=>n+(+s.m||0),0):+paradas[orden-1].m):+c.m;
-    return cuadro(orden?{...c,m:minutos}:c,orden>0,`data-a="${accion}" data-id="${esc(c.id)}"`,orden)}).join('')+'</div>';
+    return cuadro(orden?{...c,m:minutos}:c,orden>0,`data-a="${accion}" data-id="${esc(c.id)}"`,orden)}).join('')+(nuevo?cuadro({n:'Nuevo lugar',e:'＋'},false,'data-a="lugnuevo"'):'')+'</div>';
   return `<section class="lugLista">
     <p class="m">${titulo}</p>
     ${items.length>6?'<input type="search" placeholder="Buscar lugar" aria-label="Buscar lugar" autocomplete="off" data-busca-lugar>':''}
@@ -41,13 +41,14 @@ document.addEventListener('input',e=>{
   lista.classList.toggle('filtrando',!!q);
   let encontrados=0;
   for(const boton of lista.querySelectorAll('button')){
+    if(boton.dataset.a==='lugnuevo'){boton.hidden=false;continue}
     boton.hidden=!normalizar(boton.querySelector('.nm,.gr').textContent).includes(q);
     if(!boton.hidden)encontrados++;
   }
   lista.querySelector('.lugEstado').textContent=q?(encontrados?`Coincidencias · ${encontrados}`:'Sin coincidencias'):'';
 });
 function vLugares(){
-  return topBar('Mis lugares')+`<div class="osList"><button class="osBtn" data-a="go" data-v="miruta">${guiaOS.tile('route','Mi ruta')}</button><button class="osBtn" data-a="llegadasGPS">${guiaOS.tile('pin','Llegadas GPS')}</button><button class="osBtn" data-a="lugnuevo">${guiaOS.tile('plus','Nuevo lugar')}</button></div>${actividades.resumen()}${listaLugares(lugOrden(),'Toca un lugar para editarlo.','lugedit')}`;
+  return topBar('Mis lugares')+`<div class="osList"><button class="osBtn" data-a="go" data-v="miruta">${guiaOS.tile('route','Mi ruta')}</button><button class="osBtn" data-a="llegadasGPS">${guiaOS.tile('pin','Llegadas GPS')}</button></div>${actividades.resumen()}${listaLugares(lugOrden(),'Toca un lugar para editarlo.','lugedit',null,true)}`;
 }
 function ubicacionLugar(d){
   const coords=d.g?.length===2?d.g:d.baseGPS||(d.id==='jd'?JADE47:d.id==='tq'?RANCHO_ALEJANDRA:null);
@@ -78,8 +79,9 @@ function encSel(o,k){
    pk=(w,on,t,m='')=>`<button class="chip ${on?'on':''}" style="text-align:left" data-a="pk" data-k="${k}" data-w="${w}" data-m="${m}">${t}</button>`,
    sum=(w)=>{const n=o[w+'N'],g=o[w+'G'];return `${esc(n||(w==='enc'?'Hotel o dirección':'Otro lugar'))} ✎${g?'':'<small style="display:block;opacity:.7">Falta poner el pin</small>'}`};
   const dir=o.enc==='ho'&&o.encK==='dir',hot=o.enc==='ho'&&!dir,txt=!o.enc&&((o.meet||{})[o.lang]||(o.meet||{}).es);
-  return `<p class="m">Punto de encuentro</p><div class="encs">${['pm','pl','fe'].map(c=>chip('enc',c,o.enc===c,ENC[c].e+' '+ENC[c].n)).join('')}${pk('enc',hot,'🏨 '+(hot?sum('enc'):'Hotel'),'')}${pk('enc',dir,'📍 '+(dir?sum('enc'):'Otra dirección'),'pin')}</div>${txt?`<p class="m">Del mensaje: “${esc(txt)}”. Elige un botón para ponerlo en el mapa.</p>`:''}
-  <p class="m">¿Dónde los dejas al final?</p><div class="encs">${chip('fin','',!o.fin,'↩ Donde salimos')}${['pm','pl','fe'].map(c=>chip('fin',c,o.fin===c,ENC[c].e+' '+ENC[c].n)).join('')}${pk('fin',o.fin==='ot','📍 '+(o.fin==='ot'?sum('fin'):'Otro lugar (restaurante, su casa…)'),'pin')}</div>`}
+  const nombre=c=>c==='pm'?'7-Eleven · Puerta Maya / SSA':ENC[c].n;
+  return `<section class="encGrupo encRecogida"><h3>Punto de encuentro</h3><div class="encs">${['pm','pl','fe'].map(c=>chip('enc',c,o.enc===c,ENC[c].e+' '+nombre(c))).join('')}${pk('enc',hot,'🏨 '+(hot?sum('enc'):'Hotel'),'')}${pk('enc',dir,'📍 '+(dir?sum('enc'):'Otra dirección'),'pin')}</div>${txt?`<p class="m">Del mensaje: “${esc(txt)}”. Elige un botón para ponerlo en el mapa.</p>`:''}
+  </section><section class="encGrupo encDestino"><h3>¿Dónde los dejas al final?</h3><div class="encs">${chip('fin','',!o.fin,'↩ Donde salimos')}${['pm','pl','fe'].map(c=>chip('fin',c,o.fin===c,ENC[c].e+' '+nombre(c))).join('')}${pk('fin',o.fin==='ot','📍 '+(o.fin==='ot'?sum('fin'):'Otro lugar (restaurante, su casa…)'),'pin')}</div></section>`}
 /* ---- ventana para elegir hotel o poner el pin ---- */
 const HOT0={n:['Suites Turquesa','Hotel B Unique','Meliá Cozumel','Playa Azul','El Cozumeleño','The Westin','Zel Cozumel'],c:['Hotel Plaza Cozumel','Hotel Kiin','Luna Azul'],s:['Cozumel Palace','Casa del Mar','Presidente InterContinental','Occidental Grand','Dreams Cozumel Cape','Allegro Cozumel','Iberostar Waves']};
 const PKV={isla:null,n:[85,75,80,60],c:[80,100,50,50],s:[20,120,110,110]};
@@ -125,7 +127,7 @@ function pkUsar(){
     PK=Object.assign({},PK,{w:'fin',mode:'lista',tab:'n',n:'',g:null,txt:'',msg:'',z:'isla',mismo:false});return}
   o.fin='ot';o.finN=PK.n.trim();o.finG=PK.g;sheet=null;PK=null}
 function vLugar(){
-  const d=LD,f=d.nueva||fotoDe(d.f),c=(k,l,ph='')=>`<label>${l}<input data-lg="${k}" value="${esc(d[k]??'')}" placeholder="${ph}"></label>`,area=(k,l)=>`<label>${l}<textarea rows="3" data-lg="${k}">${esc(d[k]||'')}</textarea></label>`;
+  const d=LD,f=d.nueva||fotoDe(d.f),c=(k,l,ph='')=>`<label>${l}<input data-lg="${k}" value="${esc(d[k]??'')}" placeholder="${ph}"></label>`,area=(k,l)=>`<label>${l}<textarea class="lugDescripcion" rows="6" data-lg="${k}">${esc(d[k]||'')}</textarea></label>`;
   return `<div class="top"><span>${d.esNuevo?'Nuevo lugar':'Editar lugar'}</span><button data-cierre type="button" class="x" data-a="go" data-v="${d.volver}" aria-label="Cerrar">✕</button></div>
   <input type="file" accept="image/*" id="lugfoto" hidden>
   ${f?`<button class="fotobox reubicar47" type="button" data-a="crop">

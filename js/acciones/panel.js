@@ -18,6 +18,7 @@ const accionesPanel = {
   calexpand:()=>{abrirCalendario31();return false},
   caltoggle:()=>{S.day=today();S.sel=null},
   calnav:d=>{S.day=addDays(S.day,7*d.n);S.sel=null},
+  calmes:d=>{const [y,m,a]=S.day.split('-').map(Number),n=Number(d.n);if(![-1,1].includes(n))return false;const fecha=new Date(y,m-1+n,1);fecha.setDate(Math.min(a,new Date(fecha.getFullYear(),fecha.getMonth()+1,0).getDate()));S.day=ymd(fecha);S.sel=null},
   pick:d=>{S.day=d.d;S.sel=null},
   sel:d=>{S.sel=d.id},
   ficha_t:()=>jornada.abrir(sel()),

@@ -15,7 +15,7 @@ const guiaOS=(()=>{
  A.osMapa=()=>{localStorage.setItem('compacto',localStorage.getItem('compacto')==='1'?'0':'1')};
  A.osNav=d=>{
   if(d.v==='jornada'){
-   const activa=tour(localStorage.getItem('cm-jornada-v1'));const t=activa&&jornada.boton(activa)?activa:sel();
+   const t=sel();
    if(!t){toast('Selecciona un tour');return false}
    if(!jornada.boton(t)){toast('Selecciona un tour confirmado de hoy');return false}
    return A.jEntrar({id:t.id})

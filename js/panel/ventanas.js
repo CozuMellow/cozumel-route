@@ -8,7 +8,7 @@ function opcionesRegreso(t,origen='panel'){
       <strong>${activa?'✓ ':''}${titulo}</strong>${tramo?`<span>${f1(tramo.km)} km · ${tramo.min} min</span>`:''}</button>`;
   };
   return `<div class="cm-regreso" role="group" aria-label="Recorrido de regreso">
-    ${opcion(false,'Regreso directo')}${opcion(true,'Vuelta completa')}
+    ${opcion(true,'Vuelta completa')}${opcion(false,'Regreso directo')}
     <small>${!t.stops.length?'Elige paradas para comparar distancia y tiempo.':!RT.ruta(t).ok?'Para calcular el regreso, todas las paradas deben tener ubicación.':seleccion?'Continúa en el sentido de la ruta '+(t.rev?'↺':'↻')+' hasta el destino final.':'Toma el camino más corto desde la última parada.'}</small>
   </div>`;
 }
