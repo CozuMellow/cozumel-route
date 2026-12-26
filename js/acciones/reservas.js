@@ -21,7 +21,7 @@ const accionesReservas = {
       const c=CAT[s.id];
       if(!c){if(!pendientes.some(p=>normal38(p.n)===normal38(s.n)))pendientes.push({...s,id:'',m:+s.m||DUR});continue}
       if(c.secuencia?.length){if(!draft.stops.some(x=>x.actividad===c.id||x.id===c.id))actividades.incluir(draft,c)}
-      else if(!draft.stops.some(x=>x.id===s.id))draft.stops.push({...s,m:DUR})
+      else if(!draft.stops.some(x=>x.id===s.id))draft.stops.push({...s,m:+c.m||DUR})
     }},
   mas:d=>{(d.w==='draft'?draft:sel()).mas=+d.m},
   dstop:d=>actividades.elegir(draft,d.id),

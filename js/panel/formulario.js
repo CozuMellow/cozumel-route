@@ -51,7 +51,9 @@ function mostrarPasoReserva(i){
   form.querySelectorAll('[data-res-seccion]').forEach(el=>el.hidden=+el.dataset.resSeccion!==i);
   form.querySelector('.resCabecera').innerHTML=navReserva(i);
   const siguiente=form.querySelector('.resSiguiente');
-  siguiente.hidden=i===pasosReserva.length-1;
+  const ultimo=i===pasosReserva.length-1;
+  siguiente.hidden=ultimo;
+  form.querySelectorAll('.resAcciones [data-a=savenew]').forEach(el=>el.hidden=!ultimo);
   siguiente.dataset.resPaso=i+1;
   document.getElementById('resTitulo').focus({preventScroll:true});
   form.querySelector('.resCabecera').scrollIntoView({block:'nearest'});
@@ -98,8 +100,8 @@ function vNuevo(){
     </section>
     <div class="resAcciones">
       <button type="button" class="resSiguiente" data-res-paso="${i+1}" ${i===4?'hidden':''}>${cmIcon('route')} Siguiente</button>
-      <button type="button" data-a="savenew">${cmIcon('check')} ${d.editar?'Guardar cambios':'Guardar'}</button>
-      ${j&&!d.editar?`<button type="button" data-a="savenew" data-send="1">${ICW} Enviar a Jeep Riders</button>`:''}
+      <button type="button" data-a="savenew" ${i!==4?'hidden':''}>${cmIcon('check')} ${d.editar?'Guardar cambios':'Guardar'}</button>
+      ${j&&!d.editar?`<button type="button" data-a="savenew" data-send="1" ${i!==4?'hidden':''}>${ICW} Enviar a Jeep Riders</button>`:''}
     </div>
   </div>`;
   return h;

@@ -16,8 +16,11 @@ function listaLugares(items,titulo,accion,paradas=null){
   const ruta=!accion,limite=items.length;
   const grupo=filas=>'<div class="'+(ruta?'rutaLista':'sqs')+'">'+filas.map(c=>{
     if(ruta)return c;
-    const orden=paradas?paradas.findIndex(s=>s.id===c.id)+1:0;
-    return cuadro(c,orden>0,`data-a="${accion}" data-id="${esc(c.id)}"`,orden)}).join('')+'</div>';
+    const orden=paradas?paradas.findIndex(s=>s.id===c.id||s.actividad===c.id)+1:0;
+    // Si está seleccionada, mostrar la duración planificada del tour, no la predeterminada del catálogo.
+    const grupoActividad=orden&&paradas.filter(s=>s.actividad===c.id);
+    const minutos=orden?(grupoActividad.length?grupoActividad.reduce((n,s)=>n+(+s.m||0),0):+paradas[orden-1].m):+c.m;
+    return cuadro(orden?{...c,m:minutos}:c,orden>0,`data-a="${accion}" data-id="${esc(c.id)}"`,orden)}).join('')+'</div>';
   return `<section class="lugLista">
     <p class="m">${titulo}</p>
     ${items.length>6?'<input type="search" placeholder="Buscar lugar" aria-label="Buscar lugar" autocomplete="off" data-busca-lugar>':''}
