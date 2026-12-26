@@ -16,14 +16,18 @@ const accionesReservas = {
 
   new:()=>{V={v:'nuevo'};mode='msg';draft=null},
   mode:d=>{mode=d.m;draft=d.m==='man'?Object.assign(blank(),{date:S.day,stops:[]}):null},
-  read:()=>{const x=document.querySelector('#msg').value.trim();if(!x){toast('Pega primero el mensaje');return false}draft=auto38(x);const leidas=draft.stops;draft.stops=[];
+  read:()=>{const x=document.querySelector('#msg').value.trim();if(!x){toast('Pega primero el mensaje');return false}draft=auto38(x);const leidas=draft.stops;draft.stops=[];const pendientes=[];pendientesReserva.set(draft,pendientes);
     for(const s of leidas){
       const c=CAT[s.id];
-      if(c?.secuencia?.length)actividades.incluir(draft,c);
-      else if(!s.id||!draft.stops.some(x=>x.id===s.id))draft.stops.push({...s,m:DUR})
+      if(!c){if(!pendientes.some(p=>normal38(p.n)===normal38(s.n)))pendientes.push({...s,id:'',m:+s.m||DUR});continue}
+      if(c.secuencia?.length){if(!draft.stops.some(x=>x.actividad===c.id||x.id===c.id))actividades.incluir(draft,c)}
+      else if(!draft.stops.some(x=>x.id===s.id))draft.stops.push({...s,m:DUR})
     }},
   mas:d=>{(d.w==='draft'?draft:sel()).mas=+d.m},
   dstop:d=>actividades.elegir(draft,d.id),
+  dstopQuitar:d=>{const i=Number(d.i),s=draft?.stops[i];if(!Number.isInteger(i)||!s||s.actividad||s.id&&CAT[s.id])return false;draft.stops.splice(i,1);RT.ordena(draft)},
+  dstopRevisar:d=>{const lista=draft&&pendientesReserva.get(draft),i=Number(d.i);if(!lista||!Number.isInteger(i)||i<0||i>=lista.length||!['usar','omitir'].includes(d.m))return false;const s=lista.splice(i,1)[0];if(d.m==='usar'){draft.stops.push(s);RT.ordena(draft)}},
+
   savenew:d=>{
     if(actividades.incompatibles(draft).length){toast('Revisa las paradas para el guía elegido');return false}
     draft.sugeridas=sugeridas(draft).map(x=>x.id);

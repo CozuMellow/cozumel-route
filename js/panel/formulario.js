@@ -18,7 +18,15 @@ const pasosReserva=[
   ['map','Ruta','Recorrido'],
   ['wallet','Pagos','Pagos y extras']
 ];
-const pasoReserva=new WeakMap(), textoReserva=new WeakMap();
+const pasoReserva=new WeakMap(), textoReserva=new WeakMap(), pendientesReserva=new WeakMap();
+// Una parada no reconocida se revisa antes de incluirla; los borradores previos siguen editables.
+function paradasPendientesHTML(d){
+ const lista=pendientesReserva.get(d)||[];
+ const fuera=d.stops.map((s,i)=>({s,i})).filter(({s})=>!s.actividad&&(!s.id||!CAT[s.id]));
+ const quitar=fuera.map(({s,i})=>`<div class="resParadaPendiente"><span>${esc(s.n)}<small>Sin ficha en Mis lugares</small></span><button type="button" class="chip" data-a="dstopQuitar" data-i="${i}">Quitar</button></div>`).join('');
+ const revisar=lista.map((s,i)=>`<div class="resParadaPendiente"><span>${esc(s.n)}</span><button type="button" class="chip" data-a="dstopRevisar" data-i="${i}" data-m="usar">Agregar</button><button type="button" class="chip" data-a="dstopRevisar" data-i="${i}" data-m="omitir">Omitir</button></div>`).join('');
+ return (quitar?'<section class="resParadasExtra"><h3>Paradas sin ficha</h3>'+quitar+'</section>':'')+(revisar?'<section class="resParadasExtra"><h3>Del mensaje · por revisar</h3><p class="m">No se agregan al itinerario hasta que las aceptes.</p>'+revisar+'</section>':'');
+}
 function resumenReserva(d){
   const n=+d.a + +d.n, fecha=(d.date||'').split('-').reverse().join('/');
   return [d.client.trim()||'Sin nombre',fecha,d.hora,n+(n===1?' pasajero':' pasajeros'),
@@ -63,7 +71,7 @@ document.addEventListener('click',e=>{
 },true);
 function vNuevo(){
   let h=draft?.editar?topBar('Editar tour',draft.vuelve):topBar('Nuevo tour');
-  const pegar=`<label>Mensaje de la reserva<textarea id="msg" rows="5" placeholder="Pega aquí el mensaje de WhatsApp o de la agencia">${esc(textoReserva.get(V)||'')}</textarea></label><button class="btn ghost leer" data-a="read">${cmIcon('chat')} Leer mensaje</button>`;
+  const pegar=`<label class="resTextoReserva">Mensaje de la reserva<textarea id="msg" rows="5" placeholder="Pega aquí el mensaje de WhatsApp o de la agencia">${esc(textoReserva.get(V)||'')}</textarea></label><button class="btn ghost leer" data-a="read">${cmIcon('chat')} Leer mensaje</button>`;
   if(!draft)return h+`<div class="resInicio"><div class="two"><button class="chip on" data-a="mode" data-m="msg">${guiaOS.tile('chat','Pegar mensaje')}</button><button class="chip" data-a="mode" data-m="man">${guiaOS.tile('edit','A mano')}</button></div>${pegar}</div>`;
   const d=draft,j=isJ(d),i=pasoReserva.get(d)??0;
   const seccion=k=>`<section id="resPaso${k}" data-res-seccion="${k}" aria-label="${pasosReserva[k][2]}" ${i===k?'':'hidden'}>`;
@@ -82,7 +90,7 @@ function vNuevo(){
   ${barcoCampo(d,'d')}${d.p==='cru'&&d.ship&&!isT(d)?barcoChips(d,'dbarco'):''}${encSel(d,'d')}${indCampo(d,'d')}
     </section>
     ${seccion(3)}
-  ${d.lang==='en'?d.stops.map((s,i)=>s.id?'':`<label>“${esc(s.n)}” en inglés<input data-sen="${i}" value="${esc(s.en||'')}" placeholder="Write it in English"></label>`).join(''):''}  <p class="m">Paradas (toca para elegir)</p>${barra(d,'draft')}${actividades.seleccion(d)}${listaLugares(ordenCM(d),'Lugares disponibles','dstop',d.stops)}<div class="sqs">${d.stops.filter(s=>!s.id).map(s=>cuadro({e:'📌',n:s.n},true,'')).join('')}<button class="sq" data-a="lugnuevo"><span class="ft">＋</span><span class="nm">Nuevo lugar</span></button></div>
+  ${d.lang==='en'?d.stops.map((s,i)=>s.id?'':`<label>“${esc(s.n)}” en inglés<input data-sen="${i}" value="${esc(s.en||'')}" placeholder="Write it in English"></label>`).join(''):''}  <p class="m">Paradas (toca para elegir)</p>${barra(d,'draft')}${actividades.seleccion(d)}${paradasPendientesHTML(d)}${listaLugares(ordenCM(d),'Lugares disponibles','dstop',d.stops)}<div class="sqs"><button class="sq" data-a="lugnuevo"><span class="ft">＋</span><span class="nm">Nuevo lugar</span></button></div>
     ${!d.run&&d.estado!=='terminado'?`<p class="m">Regreso desde la última parada</p>${opcionesRegreso(d,'draft')}`:''}
     </section>
     ${seccion(4)}

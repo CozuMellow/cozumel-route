@@ -13,14 +13,14 @@ function vistaPin9(d,p){
 function lugOrden(){const k=c=>{const p=RT.posDe({id:c.id});return p?RT.enRuta(p).s:1e9};return LUG.map((c,i)=>[c,i]).sort((a,b)=>k(a[0])-k(b[0])||a[1]-b[1]).map(a=>a[0])}
 // El buscador trabaja sobre la lista ya ordenada y autorizada para cada vista.
 function listaLugares(items,titulo,accion,paradas=null){
-  const ruta=!accion,limite=ruta?items.length:6;
+  const ruta=!accion,limite=items.length;
   const grupo=filas=>'<div class="'+(ruta?'rutaLista':'sqs')+'">'+filas.map(c=>{
     if(ruta)return c;
     const orden=paradas?paradas.findIndex(s=>s.id===c.id)+1:0;
     return cuadro(c,orden>0,`data-a="${accion}" data-id="${esc(c.id)}"`,orden)}).join('')+'</div>';
   return `<section class="lugLista">
     <p class="m">${titulo}</p>
-    ${items.length>limite||ruta&&items.length>6?'<input type="search" placeholder="Buscar lugar" aria-label="Buscar lugar" autocomplete="off" data-busca-lugar>':''}
+    ${items.length>6?'<input type="search" placeholder="Buscar lugar" aria-label="Buscar lugar" autocomplete="off" data-busca-lugar>':''}
     <div role="status" class="lugEstado">${items.length?'':'No hay lugares disponibles.'}</div>
     ${grupo(items.slice(0,limite))}
     ${items.length>limite?`<details ${paradas&&V.masParadas?'open':''}><summary>Otros ${items.length-limite} lugares</summary>${grupo(items.slice(limite))}</details>`:''}

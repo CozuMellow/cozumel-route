@@ -29,3 +29,16 @@
 #app[data-panel=nuevo] #resFormulario .lugLista button.sq.on{
  border-color:#ffe1a0;box-shadow:inset 0 0 0 2px #ffd78c;background:linear-gradient(#8a3b62,#471637)
 }
+
+/* Reserva inicial: el mensaje aprovecha el espacio libre del teléfono. */
+#app[data-panel=nuevo] .resInicio{display:flex;flex:1 1 auto;flex-direction:column;gap:10px;min-height:calc(100dvh - 112px)}
+#app[data-panel=nuevo] .resInicio .resTextoReserva{display:flex;flex:1 1 auto;flex-direction:column;gap:7px;min-height:0}
+#app[data-panel=nuevo] .resInicio #msg{display:block;flex:1 1 auto;min-height:max(180px,48dvh);resize:vertical;line-height:1.45;padding:12px}
+#app[data-panel=nuevo] .resInicio .leer{flex:0 0 auto;min-height:54px;margin-top:auto;margin-bottom:env(safe-area-inset-bottom,0px);font-size:18px}
+#app[data-panel=nuevo] .resMensaje #msg{min-height:35dvh;line-height:1.45;resize:vertical}
+#app[data-panel=nuevo] .resParadasExtra{margin:9px 0;padding:10px;border:1px solid #a76496;border-radius:12px;background:#260e3799}
+#app[data-panel=nuevo] .resParadasExtra h3{font-size:16px;margin:0 0 6px;color:var(--pv-oro)}
+#app[data-panel=nuevo] .resParadaPendiente{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid #b46a9650}
+#app[data-panel=nuevo] .resParadaPendiente span{flex:1 1 120px;overflow-wrap:anywhere}
+#app[data-panel=nuevo] .resParadaPendiente small{display:block}
+#app[data-panel=nuevo] .resParadaPendiente button{min-height:44px}
