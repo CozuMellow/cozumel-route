@@ -2,7 +2,7 @@ importScripts('./gps-acciones.js');
 const raiz=self.registration.scope;
 // Service worker de CozuMellow Tours: permite instalar la app y abrirla aunque falle la señal.
 // Arranque con recursos de la versión instalada.
-const CACHE = 'tours-final-100-20270101-c11-prueba';
+const CACHE = 'tours-final-100-20270101-c12-avisos';
 const FOTOS = 'tours-fotos'; // las fotos casi no cambian: se guardan aparte y no se borran al actualizar
 const BASE = [
   "./",
@@ -213,13 +213,34 @@ async function avisoPruebaGuia(d){
  }catch{}
  await registrarPruebaGuia(id,resultado)
 }
+// Los acuses son exclusivos de Avisar. Nunca transmiten el mensaje ni el endpoint.
+async function acuseCliente12(data,estado){
+ if(!claveTourAviso(data.tour)||!/^[a-f0-9]{64}$/.test(data.acuse||''))return;
+ for(let i=0;i<2;i++)try{
+  const r=await fetch('https://cozumellow-avisos.kukulcan-84.workers.dev/cliente/v1',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'acuse',tour:data.tour,token:data.acuse,estado}),credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(5500)});
+  if(r.ok||r.status<500)return
+ }catch{}
+}
+async function mostrarCliente12(d){
+ const data={tour:d.tour,vence:d.vence,acuse:d.acuse,ensayo:d.ensayo===true};
+ const o={body:d.b.slice(0,1000),tag:d.tag,data};
+ try{
+  await self.registration.showNotification(d.t.slice(0,180),{...o,icon:'icon-192.png',badge:'favicon.png'})
+ }catch{
+  try{await self.registration.showNotification(d.t.slice(0,180),o)}
+  catch{return acuseCliente12(data,'fallo')}
+ }
+ return acuseCliente12(data,'recibido')
+}
 // Mantener el contrato del Worker de Cloudflare que usa {t,b,tag}.
 self.addEventListener('push',e=>{let d;try{d=e.data.json()}catch{return}if(!d||typeof d.t!=='string'||!d.t.trim()||typeof d.b!=='string'||typeof d.tag!=='string')return;
  const cliente=Object.prototype.hasOwnProperty.call(d,'tour');if(cliente&&(!claveTourAviso(d.tour)||!/^cm-cli:[a-f0-9]{64}$/.test(d.tag)||!Number.isSafeInteger(d.vence)||d.vence<=Date.now()||d.vence>Date.now()+6*60000))return;
+ if(cliente&&/^[a-f0-9]{64}$/.test(d.acuse||'')){e.waitUntil(mostrarCliente12(d));return}
  if(!cliente&&/^x:[0-9]{13}$/.test(d.tag)){e.waitUntil(avisoPruebaGuia(d));return}
  e.waitUntil(self.registration.showNotification(d.t.slice(0,180),{body:d.b.slice(0,300),tag:d.tag.slice(0,180),icon:'icon-192.png',badge:'favicon.png',data:cliente?{tour:d.tour,vence:d.vence}:{guia:true}}))});
 self.addEventListener('notificationclick',event=>{
  const data=event.notification.data||{};
+ if(data.acuse)event.waitUntil(acuseCliente12(data,'abierto'));
  if(data.gps){
    event.notification.close();
    if(!gpsAcciones.valida(data.gps))return;
@@ -233,7 +254,7 @@ self.addEventListener('notificationclick',event=>{
    })());
    return
  }
- if(data.guia===true||(!data.tour&&!data.gps)){
+ if(data.ensayo===true||data.guia===true||(!data.tour&&!data.gps)){
    event.notification.close();
    event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{
     const w=list.find(x=>gpsAcciones.esPanel(x.url,raiz));return w?w.focus():self.clients.openWindow(raiz)

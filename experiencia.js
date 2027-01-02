@@ -133,7 +133,7 @@ function botonesAviso(t){
  const lista=avisosGuia(),en=t.lang==='en';
  const botones=lista.map(p=>btnCM('aviso',guiaOS.tile(p.icon,esc(p.n)),
   'data-t="'+esc(en?p.en:p.es)+'"','btn ghost')).join('');
- return '<p class="m">'+(lista.length?'Toca un aviso para enviarlo al chat en '+(en?'inglés':'español')+'.':'Aún no tienes avisos.')+'</p>'+
+ return '<p class="m">'+(lista.length?'Los avisos pueden verse en la pantalla bloqueada. Enviar en '+(en?'inglés':'español')+'.':'Aún no tienes avisos.')+'</p>'+
   '<div class="osAcciones">'+botones+'</div>'+
   btnCM('sheet','Editar avisos','data-s="catalogoAvisos"','chip')
 }

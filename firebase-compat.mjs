@@ -182,6 +182,13 @@ export function crearFirebaseCompat({sdk,db,modo,uid,ownerUid,authUid,clave,owne
   watchLug:(cb,e)=>setting('lugares',cb,e,v=>v?.items??null),watchCat:(cb,e)=>setting('lugares',cb,e,v=>v?.items??null),saveLug:async items=>{const ok=await saveSetting('lugares',{items,v:2});if(!ok)throw Error('Catálogo pendiente de confirmación');return true},
   watchPerfil:(cb,e)=>{privateOnly();return watchDoc(['ajustes','perfil'],cb,e)},
   watchPush:(cb,e)=>{privateOnly();return watchDoc(['ajustes','push'],cb,e)},
+  verAcuses(k,cb,e){
+   privateOnly();validTourKey(k);
+   return watchDoc(['push_clientes_v1',k],cb,e,v=>{
+    const devices=Object.values(v?.devices||{}).filter(d=>d.expires>clock());
+    return {n:devices.length,items:devices.flatMap(d=>(d.acuses||[]).map(({id,recibido,abierto,fallo})=>({id,recibido,abierto,fallo})))}
+   })
+  },
   async contarAvisosCliente(k){privateOnly();validTourKey(k);const v=row(await sdk.getDocFromServer(doc('push_clientes_v1',k)));return Object.values(v?.devices||{}).filter(d=>Number.isSafeInteger(d.expires)&&d.expires>clock()).length},
   async savePush(o){privateOnly();await sdk.setDoc(doc('ajustes','push'),o,{merge:true});return true},
   async saveFoto(id,d){privateOnly();validTourKey(id);await sdk.setDoc(doc('fotos',id),{d});return true},
@@ -195,9 +202,9 @@ export function crearFirebaseCompat({sdk,db,modo,uid,ownerUid,authUid,clave,owne
   async purgarGPS(k){privateOnly();if(!gpsKey(k))throw Error('Canal GPS inválido');const q=await sdk.getDocs(col('chats',k,'msgs'));for(let i=0;i<q.docs.length;i+=400){privateOnly();const b=sdk.writeBatch(db);q.docs.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}},
   watchChat(k,cb,e){clientCan(k);return list(col('chats',k,'msgs'),a=>cb(ordered(a)),e,message)},
   msgPendiente(k,de,txt){guard();return Object.values(readQ()).some(o=>o.kind==='chat'&&o.canal===k&&o.de===de&&o.txt===txt)},
-  sendMsg(k,de,txt){clientCan(k);if(!['f','c','g'].includes(de)||!owner&&de!=='c'||typeof txt!=='string'||!txt.trim()||txt.length>1000)throw Error('Mensaje inválido');
+  sendMsg(k,de,txt,aviso=false){clientCan(k);if(!['f','c','g'].includes(de)||!owner&&de!=='c'||typeof txt!=='string'||!txt.trim()||txt.length>1000)throw Error('Mensaje inválido');
    if(api.msgPendiente(k,de,txt))return flush().then(()=>!api.msgPendiente(k,de,txt));
-   const id=uuid();return enqueue('chat:'+id,{kind:'chat',id,canal:k,de,txt})},
+   const id=(aviso&&owner&&de==='f'?'av-':'')+uuid();return enqueue('chat:'+id,{kind:'chat',id,canal:k,de,txt})},
   watchPedidos(cb,e){privateOnly();return list(col('pedidos'),cb,e,d=>({...d.data(),pid:d.id}))},
   async pedir(k,id){clientCan(k);validTourKey(id);if(!owner&&(k!==clave&&k!==clave+'_fin'))throw Error('Liga inválida');await sdk.setDoc(doc('pedidos',k+'_'+id),{clave:k,id,t:sdk.serverTimestamp()});return true},
   async delPedido(id){privateOnly();validTourKey(id);await sdk.deleteDoc(doc('pedidos',id));return true},

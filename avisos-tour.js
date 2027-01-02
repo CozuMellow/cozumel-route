@@ -16,7 +16,7 @@ const avisosTour=(()=>{
    <ul>
     <li>🚙 <span>${L('Entérate cuando vaya en camino.', 'Know when I’m on my way.')}</span></li>
     <li>📍 <span>${L('Recibe avisos de llegada.', 'Get arrival alerts.')}</span></li>
-    <li>💬 <span>${L('Mantente al día durante tu tour.', 'Stay updated during your tour.')}</span></li>
+    <li>💬 <span>${L('Los avisos de tu guía pueden aparecer en la pantalla bloqueada. Tu guía verá si se reciben o se abren.', 'Guide alerts may appear on your lock screen. Your guide can see delivery and opening confirmations.')}</span></li>
    </ul>
    <button class="cmActivar"></button><p role="status" aria-live="polite"></p>
    <section><b>📸 ${L('¡Quédate con los recuerdos, no con la app!','Keep the memories, not the app!')}</b>
@@ -84,7 +84,47 @@ const avisosTour=(()=>{
  return {inicio,activo}
 })();
 const consultasAvisos=new Map();
+A.pruebaCliente12=()=>{
+ const boton=document.querySelector('[data-a="pruebaCliente12"]'),texto=document.getElementById('estadoCliente12');
+ if(!boton||boton.disabled||!texto||!activado()||CLIENTE)return false;
+ boton.disabled=true;texto.textContent='Preparando prueba…';
+ (async()=>{
+  try{
+   const r=await navigator.serviceWorker.ready,sub=await r.pushManager.getSubscription();
+   if(!sub||sub.endpoint!==miSub)throw Error();
+   const res=await fetch(ENVIADOR+'/cliente/v1',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'ensayo',sub:sub.toJSON()}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});
+   if(res.status===429){texto.textContent='Ya hay una prueba reciente. Espera antes de repetir.';return}
+   if(!res.ok||!(await res.json()).ok)throw Error();
+   texto.textContent='Bloquea la pantalla ahora. Espera hasta dos minutos y toca el aviso cuando llegue.'
+  }catch{texto.textContent='No se pudo solicitar la prueba. Comprueba conexión y registro.'}
+  finally{boton.disabled=false}
+ })();
+ return false
+};
+let salirAcuses12=null;
+function observarAcuses12(){
+ if(salirAcuses12)salirAcuses12();
+ const t=sel();
+ if(CLIENTE||!t||sheet!=='chat'||!API?.verAcuses||!document.querySelector('[data-acuse12]'))return;
+ const hilo=document.querySelector('.cm-adminchat .hilo');
+ if(!hilo)return;
+ const pintar=datos=>{
+  if(!hilo.isConnected||sel()?.id!==t.id)return;
+  for(const nodo of hilo.querySelectorAll('[data-acuse12]')){
+   const a=datos?.items?.filter(x=>x.id===nodo.dataset.acuse12)||[];
+   const n=a.filter(x=>x.recibido).length,m=a.filter(x=>x.abierto).length;
+   nodo.textContent=!datos?'Sin información de entrega':!datos.n?'Sin dispositivos registrados':!a.length?'Sin confirmación':[
+    'Recibido en '+n+' de '+a.length+' dispositivos',m?'Abierto en '+m:'',a.some(x=>x.fallo&&!x.recibido)?'Error al mostrar':''
+   ].filter(Boolean).join(' · ')
+  }
+ };
+ const quitar=API.verAcuses(t.clave,pintar,()=>pintar(null));
+ const observador=new MutationObserver(()=>{if(!hilo.isConnected)cerrar()});
+ function cerrar(){observador.disconnect();quitar();if(salirAcuses12===cerrar)salirAcuses12=null}
+ salirAcuses12=cerrar;observador.observe(document.getElementById('app'),{childList:true})
+}
 function consultarAvisos(){
+ if(sheet==='chat')observarAcuses12();
  const box=document.getElementById('cmSuscripciones'),t=sel();
  if(!box||!t||CLIENTE)return;
  if(window.cmLocal){box.textContent='🧪 Modo local · sin suscripciones remotas';return}

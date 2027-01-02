@@ -1,8 +1,8 @@
 // Comparte el envío en curso entre pulsaciones y conserva el resultado ante un doble toque.
 const enviosChat=new Map(),firmasEnCola=new Map();
 const enColaChat=en=>en?'Saved on this device. Pending confirmation.':'Guardado en este equipo. Pendiente de confirmación.';
-function enviarChat(canal,de,txt,firmante){
-  const key=JSON.stringify([canal,de,txt,!!firmante]);
+function enviarChat(canal,de,txt,firmante,aviso=false){
+  const key=JSON.stringify([canal,de,txt,!!firmante,aviso]);
   if(enviosChat.has(key))return enviosChat.get(key);
   const envio=Promise.resolve().then(async()=>{
     // La firma lleva un identificador aleatorio. Consultar la firma original antes de repetir.
@@ -14,7 +14,7 @@ function enviarChat(canal,de,txt,firmante){
       if(firmasEnCola.has(key))return false;
       pendiente=await firmar38(firmante,canal,txt)
     }else if(API.msgPendiente?.(canal,de,txt))return false;
-    const ok=await API.sendMsg(canal,de,pendiente);
+    const ok=await API.sendMsg(canal,de,pendiente,aviso);
     if(firmante&&ok===false)firmasEnCola.set(key,{canal,mensaje:pendiente});
     return ok
   });
@@ -75,8 +75,8 @@ const accionesCliente = {
     const t=sel(),texto=d.t?.trim();
     if(!t||!texto)return false;
     sheet=null;
-    enviarChat(canal38(t),'f',texto).then(ok=>{
-      toast(ok===false?enColaChat(false):'✓ Aviso enviado al chat')
+    enviarChat(canal38(t),'f',texto,null,true).then(ok=>{
+      toast(ok===false?enColaChat(false):'Aviso en el chat · Consulta la entrega ahí')
     },()=>toast('No se pudo guardar el aviso. Intenta de nuevo.'))
   },
   enviar:()=>{enviarLiga(sel());return false},
