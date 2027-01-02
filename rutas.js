@@ -182,12 +182,28 @@ const RT=(()=>{
   function ruta(t){
     if(!t||!t.rt||!t.stops||!t.stops.length)return{ok:false};
     const ps=t.stops.map(posDe);if(ps.some(p=>!p))return{ok:false};
-    const ced=posDe({id:"ced"}),s0=inicio(t),s1=finG(t)?llegada(t):s0,key=JSON.stringify([ps,ced,s0,s1,t.rev,t.man,vueltaCompleta(t),t.stops.map(x=>x.id)]);if(memo[key])return memo[key];
+    const cerrados=(t.run?.segs||[]).slice(0,t.run?.cur||0).filter(x=>x.k==='d');
+    const ced=posDe({id:"ced"}),s0=inicio(t),s1=finG(t)?llegada(t):s0,key=JSON.stringify([cerrados.map(x=>[x.to,x.plan]),ps,ced,s0,s1,t.rev,t.man,vueltaCompleta(t),t.stops.map(x=>x.id)]);if(memo[key])return memo[key];
     const pts=[s0].concat(ps,[s1]),sent=t.man?undefined:(t.rev?-1:1),legs=[],n=pts.length-1;
     for(let i=1;i<=n;i++){let s=i===1?undefined:sent;const a=pts[i-1],b=pts[i];
       if(i===1&&sent){const A=enRuta(a).s,B=t.stops[0].id==="sg"?8:ramal47(t.stops[0].id)?entrada47.s:enRuta(b).s,off=sent>0?((B-A)%LOOPKM+LOOPKM)%LOOPKM:((A-B)%LOOPKM+LOOPKM)%LOOPKM;s=off>LOOPKM-3?undefined:sent} /* si la 1.ª parada queda justo ahí, el camino corto */
       if(i===n)s=vueltaCompleta(t)?(t.rev?-1:1):undefined;
-      const leg=viaCedral47(a,b,t.stops[i-2]?.id,t.stops[i-1]?.id,s,ced);if(leg.path.length===1)leg.path.push(b);legs.push(leg)}
+      // Cuando se añade una parada fuera del orden automático durante la
+      // jornada, no forzar otra vuelta para volver a una parada anterior.
+      if(sent&&i>1&&i<n&&clave(t.stops[i-1],t)<clave(t.stops[i-2],t))s=undefined;
+      const calcular=dir=>viaCedral47(a,b,t.stops[i-2]?.id,t.stops[i-1]?.id,dir,ced);
+      let leg=calcular(s);
+      // Al pasar a orden manual puede cambiar el sentido por defecto.
+      // Conservar el sentido compatible con la duración original del
+      // tramo cerrado. No usar el tiempo real, que incluye demoras.
+      const previo=cerrados[i-1];
+      if(previo&&previo.to===t.stops[i-1]?.id&&previo.plan!==leg.min){
+        for(const dir of [1,-1]){
+          const candidato=calcular(dir);
+          if(candidato.min===previo.plan){leg=candidato;break}
+        }
+      }
+      if(leg.path.length===1)leg.path.push(b);legs.push(leg)}
     const r={ok:true,pts,ids:t.stops.map(x=>x.id),legs,km:legs.reduce((x,l)=>x+l.km,0),min:legs.reduce((x,l)=>x+l.min,0)};
     memo[key]=r;const ks=Object.keys(memo);if(ks.length>40)delete memo[ks[0]];return r}
   const pl=p=>p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');

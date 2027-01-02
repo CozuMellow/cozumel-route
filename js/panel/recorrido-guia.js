@@ -48,6 +48,7 @@ const recorridoGuia=(()=>{
   const actual=isLive(t)&&curSeg(t).k==='s';
   const sig=actual?r.segs.slice(r.cur+1).find(x=>x.k==='s'):null;
   return '<section class="rg-ruta">'+(V.v==='jornada'?'<div class="osTools">'+btnCM('osMapa',guiaOS.tile('map',localStorage.getItem('compacto')==='1'?'Mapa normal':'Reducir'))+btnCM('jIr',guiaOS.tile('pin','Parada'),'data-dest="actual"')+btnCM('jIr',guiaOS.tile('time','Tiempos'),'data-dest="jTiempos"')+btnCM('jIr',guiaOS.tile('wallet','Registrar'),'data-dest="jRegistro"')+'</div>':'')+mapa+
+   (V.v==='jornada'&&!CLIENTE?btnCM('sheet',t.stops.length-primeraEditable(t)>1?'↕ Reordenar paradas':'Ver paradas','data-s="paradas"','btn ghost'):'')+
    (actual&&V.v!=='jornada'?'<div class="rg-sigue">Después · '+esc(sig?.n||backLabel(t))+'</div>':'')+
    '<div class="rg-titulo" id="jRuta"><strong>Itinerario</strong><span>'+n+' de '+t.stops.length+' visitas</span></div>'+
    (t.stops.length?t.stops.map((x,i)=>parada(t,x,i,visitas)).join(''):'<p>Agrega paradas desde Mi panel.</p>')+
