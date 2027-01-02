@@ -61,6 +61,12 @@ function enviarLiga(t){
     navigator.share({files:[f],text:txt}).then(()=>registrarEntrega(t)).catch(e=>{if(e.name!=='AbortError')toast('No se pudo compartir. Usa “Copiar liga”')});
   }else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();open(waHref(txt),'_blank','noopener');toast('QR descargado: adjúntalo en WhatsApp')}
 }
+function smsLiga(t,texto){
+ // Conservar el prefijo escrito. Nunca deducir el país del idioma del cliente.
+ const tel=String(t.tel||'').replace(/[\s().-]/g,'');
+ const destino=/^\+?[0-9]{7,15}$/.test(tel)?tel:'';
+ return 'sms:'+destino+'?body='+encodeURIComponent(texto)
+}
 function sheetLiga(t){
  if(window.cmLocal)return '<section class="card"><b>🧪 Solo en este teléfono</b><p>Esta reserva de prueba no genera una liga pública.</p>'+btnCM("cliente","Vista del cliente","","btn")+'</section>';
  const off=closedCM(t),fin=t.estado==='cancelado';
@@ -68,11 +74,17 @@ function sheetLiga(t){
  const vista=btnCM('cliente',guiaOS.tile('eye','Vista cliente'),'aria-label="Vista del cliente"','btn ghost osVista');
  if(off)return estado+`<div class="card c">El cliente ya no ve datos del tour.</div>`+
    (fin||!t.cerrada?'':btnCM('reabrir','Reactivar liga','','btn'))+vista+memoriaPanel(t);
+ const mensaje=ligaMsg(t);
  return estado+`
  <section class="card liga43">
   <button type="button" class="qr43" data-a="qrbig" aria-label="Ampliar código QR">${qrTag(t,190)}</button>
-  <div class="dosLiga43 osAcciones">${btnCM('copy',guiaOS.tile('copy','Copiar liga'),'','btn ghost')}${btnCM('qrbig',guiaOS.tile('qr','Ampliar QR'),'','btn ghost')}
+  <div class="dosLiga43 osAcciones">${btnCM('copy',guiaOS.tile('copy','Copiar solo la liga'),'','btn ghost')}${btnCM('qrbig',guiaOS.tile('qr','Ampliar QR'),'','btn ghost')}
   ${vista}<a class="btn ghost" href="${esc(ligaDe(t))}" target="_blank" rel="noopener">${guiaOS.tile('openLink','Abrir liga')}</a></div>
+  <div class="dosLiga43 osAcciones" style="grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))">
+   <a class="btn ghost" href="${esc(smsLiga(t,mensaje))}">${guiaOS.tile('chat','Enviar por SMS')}</a>
+   ${btnCM('copyMsg',guiaOS.tile('copy','Copiar mensaje completo'),'','btn ghost')}
+  </div>
+  <details class="direccionLiga" data-mensaje-liga><summary>Ver mensaje completo</summary><p class="link" style="white-space:pre-wrap">${esc(mensaje)}</p></details>
   <details class="direccionLiga"><summary>Ver enlace</summary><p class="link">${esc(ligaDe(t))}</p></details>
   ${btnCM('enviar',ICW+' Enviar liga + QR','','btn')}
   ${t.enviada?'<small class="g">✓ Entrega confirmada</small>':btnCM('entregada','Confirmar liga entregada','','btn ghost')}

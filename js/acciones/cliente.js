@@ -87,5 +87,17 @@ const accionesCliente = {
   quitar:()=>{quitar=true},
   noquitar:()=>{quitar=false},
   wa:()=>{const t=tour(V.id),en=(clLang||t.lang)==='en';open(waHref(en?'Hi Fernando!':'¡Hola Fernando!'),'_blank','noopener');return false},
+  copyMsg:()=>{
+    const t=sel();
+    if(!t||CLIENTE||window.cmLocal||closedCM(t))return false;
+    copiar(ligaMsg(t)).then(()=>toast('✓ Mensaje completo copiado'),()=>{
+      const detalle=document.querySelector('[data-mensaje-liga]');
+      if(!detalle||sel()?.id!==t.id)return;
+      detalle.open=true;
+      detalle.scrollIntoView({block:'nearest'});
+      toast('Mantén presionado el mensaje para copiarlo')
+    });
+    return false
+  },
   copy:()=>{const l=ligaDe(sel());copiar(l).then(()=>toast('✓ Liga copiada'),()=>toast('Mantén presionada la liga para copiarla'));return false},
 };
