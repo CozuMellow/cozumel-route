@@ -10,18 +10,29 @@ const jornada=(()=>{
  function entrar(t){
   guardar(t.id);inicial=false;S.day=t.date;S.sel=t.id;V={v:'jornada',id:t.id};sheet=null
  }
+ // Solo al arrancar. Una elección explícita del guía tiene prioridad.
+ document.addEventListener('click',e=>{
+  if(ready&&!CLIENTE&&e.target.closest('[data-a]'))inicial=false
+ },true);
  function recuperar(){
   if(CLIENTE||!ready||personal38)return;
   const t=actual&&tour(actual);
   if(t&&apto(t)&&ubicacion.automatico(t))save();
   if(V.v==='jornada'){
    inicial=false;
-   if(!t||!apto(t)||t.id!==V.id){sheet=null;V={v:'dia'};guardar('')}
-   else{S.day=t.date;S.sel=t.id}
+   if(!t||!apto(t)||t.id!==V.id){
+    // Una lectura incompleta no significa que la jornada haya terminado.
+    inicial=!t&&!!actual&&actual===V.id;
+    sheet=null;V={v:'dia'};
+    if(t&&!apto(t))guardar('')
+   }else{S.day=t.date;S.sel=t.id}
   }else if(inicial&&V.v==='dia'&&!sheet){
-   inicial=false;
-   const elegido=sel();const x=elegido&&apto(elegido)&&elegido.id===actual?elegido:null;
-   if(x)entrar(x)
+   if(actual&&!t)return;
+   if(t&&apto(t)&&!t.demo48){entrar(t);return}
+   if(t)guardar('');
+   const activas=S.tours.filter(a=>!a.demo48&&apto(a)&&(isLive(a)||etapa(a)===3));
+   if(activas.length===1)entrar(activas[0]);
+   else if(S.tours.length)inicial=false
   }
  }
  function boton(t){
@@ -237,7 +248,7 @@ const jornada=(()=>{
   ultimo=Date.now();
   const t=tour(V.id),m=marks(t);
   if(t.run){
-   if(!t.run.end&&!t.run.cur)armed='undo'+t.id;
+   // deshacer() pide dos pulsaciones para quitar el inicio del tour.
    deshacer(t)
   }else if(etapa(t)===3){
    if(t.incidente){toast('Primero resuelve el imprevisto');return false}

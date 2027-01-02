@@ -1,6 +1,6 @@
 /* Firebase-compatible adapter; dependencies injected. No configuration, CDN, credentials or network bootstrap.
    Connection and identity are supplied by the verified application bootstrap. */
-export function crearFirebaseCompat({sdk,db,modo,uid,ownerUid,authUid,clave,ownerScope,storage,lock=fn=>fn(),online=()=>true,estado=()=>{},clock=()=>Date.now(),uuid=()=>crypto.randomUUID()}){
+export function crearFirebaseCompat({sdk,db,modo,uid,ownerUid,authUid,clave,ownerScope,storage,lock=fn=>fn(),syncLock=fn=>fn(),online=()=>true,estado=()=>{},clock=()=>Date.now(),uuid=()=>crypto.randomUUID()}){
  let closed=false; const subscriptions=new Set();
  const listen=(...args)=>{if(closed)return ()=>{};const i=typeof args[1]==="function"?1:2,cb=args[i],err=args[i+1];args[i]=v=>{if(!closed)cb(v)};args[i+1]=e=>{if(!closed)err?.(e)};const unsub=sdk.onSnapshot(...args);subscriptions.add(unsub);return ()=>{subscriptions.delete(unsub);unsub()}};
  const owner=modo==='owner', valid=v=>typeof v==='string'&&v.length>0&&v.length<=180&&!v.includes('/')&&!['.','..'].includes(v);
@@ -47,8 +47,25 @@ export function crearFirebaseCompat({sdk,db,modo,uid,ownerUid,authUid,clave,owne
    cb(v)
   },err)
  }
+ // Los cambios del guía se encolan sin esperar a que termine la red.
+ // Mantener el control de versiones ante escrituras de otras pestañas.
+ const propios=new Map();
  function enqueue(k,item,expectedToken){
-  guard();return Promise.resolve(lock(()=>{guard();const q=readQ(),prior=q[k];if(prior&&equal({...prior,token:null},{...item,token:null}))return;if(prior&&prior.token!==expectedToken&&(item.kind==="tour"||item.kind==="doc"))throw conflict();q[k]={...item,token:uuid()};putQ(q)})).then(()=>flush()).then(()=>!pending(k))
+  guard();
+  return Promise.resolve(lock(()=>{
+   guard();
+   const q=readQ(),prior=q[k];
+   if(prior&&equal({...prior,token:null},{...item,token:null}))return;
+   if(item.kind==='tour'||item.kind==='doc'){
+    if(prior&&prior.token!==expectedToken&&prior.token!==propios.get(k))throw conflict();
+    if(prior)item.base=prior.base;
+    else if(expectedToken&&propios.get(k)===expectedToken){
+     item.base=item.kind==='tour'?initial.get(item.id)??null:settingsBase.get(item.path[1])
+    }
+   }
+   q[k]={...item,token:uuid()};putQ(q);
+   if(item.kind!=='chat')propios.set(k,q[k].token)
+  })).then(()=>flush()).then(()=>!pending(k))
  }
  const conflict=()=>Object.assign(Error('Conflicto: cambios conservados'),{code:'compat-conflict'});
  async function apply(op){
@@ -87,13 +104,18 @@ export function crearFirebaseCompat({sdk,db,modo,uid,ownerUid,authUid,clave,owne
    for(const [k,op] of Object.entries(readQ())){
     try{
      await apply(op);guard();
-     const q=readQ();if(q[k]?.token===op.token){delete q[k];putQ(q)}
-     else if(q[k]?.kind==='tour'||q[k]?.kind==='doc'){q[k].base=op.value;putQ(q)}
+     await lock(()=>{
+      guard();
+      const q=readQ();
+      if(q[k]?.token===op.token){delete q[k];putQ(q)}
+      else if(q[k]?.kind==='tour'||q[k]?.kind==='doc'){q[k].base=op.value;putQ(q)}
+     })
     }catch(e){failure=e.code==='compat-conflict'?'Conflicto · cambios locales conservados':failure||'Pendiente · no confirmado'}
    }
-   estado(failure||'Sincronizado');return !failure
+   const pendiente=Object.keys(readQ()).length>0;
+   estado(failure||(pendiente?'Pendiente de sincronización':'Sincronizado'));return !failure&&!pendiente
   };
-  const locked=()=>lock(run);serial=serial.then(locked,locked);return serial
+  const locked=()=>syncLock(run);serial=serial.then(locked,locked);return serial
  }
  function guardarTour(t,pub){
   privateOnly();validTourKey(t?.id);validTourKey(t?.clave);

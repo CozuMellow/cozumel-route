@@ -15,14 +15,17 @@ function pubDe(t){
     if(sug.includes(id))for(const p of c.secuencia||[])if(CAT[p.id])lug[p.id]=actividades.publico(CAT[p.id])}});
   return limpio({activo:true,t:base,sug,lug,...(jeep(t)&&numeroJrc(d.waPublico)?{waPublico:'+'+numeroJrc(d.waPublico)}:{}),wa:d.wa||PERFIL.wa||'',mail:d.mail||PERFIL.mail});
 }
+let avisoReserva=null;
 const bundlesCompat=new Map();
 function publicar(t){
  if(API?.modoFirebaseCompat){
   const privado=sinLocal(t),o=pubDe(t),j=JSON.stringify([privado,o]);
   if(bundlesCompat.get(t.id)===j)return;
+  const avisar=avisoReserva===t.id;if(avisar)avisoReserva=null;
   bundlesCompat.set(t.id,j);
   Promise.resolve().then(()=>API.saveTourBundle(privado,o)).then(ok=>{
    if(!ok){if(bundlesCompat.get(t.id)===j)bundlesCompat.delete(t.id);toast('Reserva y liga pendientes de sincronización');return}
+   if(avisar&&bundlesCompat.get(t.id)===j)toast('✓ Reserva sincronizada');
    publicarFin46(t);publicGallery(t);
   }).catch(()=>{if(bundlesCompat.get(t.id)===j)bundlesCompat.delete(t.id);toast('No se pudo guardar la reserva y su liga')});
   return
@@ -32,7 +35,7 @@ const extra=()=>limpio({precios:S.precios,datos:S.datos||{},resenas:S.resenas||[
 function save(){
   if(CLIENTE||!ready)return;
   const fail=()=>toast('No se pudo guardar. Revisa la conexión');
-  for(const t of S.tours){if(API.modoFirebaseCompat&&bundlesCompat.get(t.id)===JSON.stringify([sinLocal(t),pubDe(t)]))continue;prepararSala38(t);ubicacion.preparar(t);const o=sinLocal(t),j=JSON.stringify(o);if(!API.modoFirebaseCompat&&lastT[t.id]!==j){lastT[t.id]=j;API.saveTour(o).catch(()=>{if(lastT[t.id]===j)delete lastT[t.id];fail()})}publicar(t)}
+  for(const t of S.tours){if(API.modoFirebaseCompat&&bundlesCompat.get(t.id)===JSON.stringify([sinLocal(t),pubDe(t)])){if(avisoReserva===t.id){avisoReserva=null;toast(API.tourPendiente(t.id)?'Reserva pendiente de sincronización':'Sin cambios nuevos')}continue;}prepararSala38(t);ubicacion.preparar(t);const o=sinLocal(t),j=JSON.stringify(o);if(!API.modoFirebaseCompat&&lastT[t.id]!==j){lastT[t.id]=j;API.saveTour(o).catch(()=>{if(lastT[t.id]===j)delete lastT[t.id];fail()})}publicar(t)}
   publicarEquipo38();
   const e=extra(),j=JSON.stringify(e);if(j!==lastExtra){lastExtra=j;API.saveExtra(e).catch(()=>{if(lastExtra===j)lastExtra=null;fail()})}
 }

@@ -9,6 +9,7 @@ const restante=t=>Math.max(0,Math.max(0,left(curSeg(t)))+t.run.segs.slice(t.run.
 /* duración planeada de todo el tour: paradas, manejo y lo que ajustes a mano */
 const planMin=t=>t.stops.length?segsOf(t).reduce((x,s)=>x+s.plan,0)+(+t.ajuste||0):0;
 function start(t){
+  if(t?.run){toast('Esta jornada ya tiene un recorrido registrado');return}
   if(V.v!=='jornada'&&restoCM(t)&&!confirm('Falta cobrar '+money(restoCM(t),divCM(t))+'. ¿Iniciar y cobrar después?'))return;
   t.tarifa??=feeCM(t);
   if(!t.stops.length){toast('Primero agrega paradas');return}

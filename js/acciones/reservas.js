@@ -28,13 +28,23 @@ const accionesReservas = {
   dstopQuitar:d=>{const i=Number(d.i),s=draft?.stops[i];if(!Number.isInteger(i)||!s||s.actividad||s.id&&CAT[s.id])return false;draft.stops.splice(i,1);RT.ordena(draft)},
   dstopRevisar:d=>{const lista=draft&&pendientesReserva.get(draft),i=Number(d.i);if(!lista||!Number.isInteger(i)||i<0||i>=lista.length||!['usar','omitir'].includes(d.m))return false;const s=lista.splice(i,1)[0];if(d.m==='usar'){draft.stops.push(s);RT.ordena(draft)}},
 
+  civCM:()=>{
+    if(!draft)return false;
+    draft.civ=!draft.civ;
+    if(draft.civ)draft.plataforma='Civitatis';
+    else if(draft.plataforma==='Civitatis')draft.plataforma=''
+  },
   savenew:d=>{
+    if(!draft)return false;
+    if(draft.editar&&(!tour(draft.editar)||isLive(tour(draft.editar)))){
+      toast('La reserva cambió o aún no está disponible. Conservamos el formulario');return false
+    }
     if(actividades.incompatibles(draft).length){toast('Revisa las paradas para el guía elegido');return false}
     draft.sugeridas=sugeridas(draft).map(x=>x.id);
     if(!preparar38(draft))return false;draft.operador=operador(draft);
     if(!draft.editar||tour(draft.editar)?.civ!==draft.civ)draft.tarifa=draft.civ?pagoCiv():pagoBase();
     if(!draft.client.trim()){toast('Escribe el nombre del cliente');return false}
-    if(draft.editar){const{editar,vuelve,chat,pedidos,...o}=draft,t=tour(editar);if(t){if(isJ(o)&&t.guiaId!==o.guiaId)(o.cambiosGuia??=[]).push({fecha:today(),nombre:o.guiaNombre||"Por confirmar"});Object.assign(t,o)}draft=null;V={v:vuelve};toast('✓ Cambios guardados');return}Object.assign(draft,{chat:[],pedidos:[],ventas:[],cierre:{}});S.tours.push(draft);if(isJ(draft)&&d.send)sendJrc(draft);S.day=draft.date;S.sel=draft.id;draft=null;V={v:'dia'}},
+    if(draft.editar){const{editar,vuelve,chat,pedidos,...o}=draft,t=tour(editar);if(t){if(isJ(o)&&t.guiaId!==o.guiaId)(o.cambiosGuia??=[]).push({fecha:today(),nombre:o.guiaNombre||"Por confirmar"});Object.assign(t,o)}avisoReserva=t.id;draft=null;V={v:vuelve};return}Object.assign(draft,{chat:[],pedidos:[],ventas:[],cierre:{}});avisoReserva=draft.id;S.tours.push(draft);if(isJ(draft)&&d.send)sendJrc(draft);S.day=draft.date;S.sel=draft.id;draft=null;V={v:'dia'}},
 
   dlang:d=>{draft.lang=d.l},
   dbarco:d=>{draft.barco=+d.h},tbarco:d=>{sel().barco=+d.h},

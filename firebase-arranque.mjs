@@ -21,13 +21,13 @@ export async function arrancarFirebase({firebaseConfig,ownerUid,appSdk,authSdk,s
   const scope=uid?await accountScope(uid):null;
   if(mode==='owner'&&auth.currentUser?.uid!==uid)return;
   const lockKey='cm-firebase:'+firebaseConfig.projectId+':'+(uid||clave);
-  api=crearFirebaseCompat({sdk,db,modo:mode,uid,ownerUid,authUid:()=>auth.currentUser?.uid||null,clave,ownerScope:scope,storage,lock:fn=>navigator.locks?navigator.locks.request(lockKey,fn):fn(),online:()=>navigator.onLine,estado:s=>{document.documentElement.dataset.firebaseEstado=s}});
+  api=crearFirebaseCompat({sdk,db,modo:mode,uid,ownerUid,authUid:()=>auth.currentUser?.uid||null,clave,ownerScope:scope,storage,lock:fn=>navigator.locks?navigator.locks.request(lockKey,fn):fn(),syncLock:fn=>navigator.locks?navigator.locks.request(lockKey+':sync',fn):fn(),online:()=>navigator.onLine,estado:s=>{document.documentElement.dataset.firebaseEstado=s}});
   stopApi=api.signOut.bind(api);api.signOut=logout;
   api.cerrarSesion=logout;api.serviciosProduccion=!conectarEmuladores;
   if(mode==='client'&&(!conectarEmuladores||transportAvisos))api.avisoCliente=async body=>{if(closing||body?.tour!==clave)throw Error('Liga distinta');if(transportAvisos&&conectarEmuladores)return transportAvisos(body);const r=await fetch(ENVIADOR+'/cliente/v1',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Avisos no disponibles');const data=await r.json();if(data?.ok!==true||closing)throw Error('Avisos no confirmados');return data};
   const retry=()=>{if(!closing&&navigator.onLine&&!document.hidden)api.flush().catch(()=>{})};
   addEventListener('online',retry,{signal:abort.signal});addEventListener('focus',retry,{signal:abort.signal});document.addEventListener('visibilitychange',retry,{signal:abort.signal});addEventListener('storage',e=>{if(e.key?.startsWith('cm-firebase-compat:v1:'))retry()},{signal:abort.signal});
-  status.hidden=true;status.replaceChildren();window.__tc({mode,clave,api});if(mode==='owner')llegadasGPS.iniciar();
+  status.hidden=true;status.replaceChildren();window.__tc({mode,clave,api});if(mode==='owner'){llegadasGPS.iniciar();retry()}
   // Solo la prueba local recibe las referencias para comprobar los documentos creados.
   if(conectarEmuladores)return {app,db,auth,api,mode};
  }
