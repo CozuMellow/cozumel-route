@@ -25,7 +25,7 @@ const guiaOS=(()=>{
  A.osSol=()=>{cambiar('sol');modo()};
  A.osLuz=()=>{cambiar('luz');modo()};
  let lock;
- // La semana ocupa el espacio libre solo si caben los controles y la barra inferior.
+ // La semana siempre se muestra. Solo el espacio sobrante se reparte en la ficha.
  let medida;
  function ajustarSemana(){
   if(medida)medida.disconnect();
@@ -38,12 +38,8 @@ const guiaOS=(()=>{
    // Medir con el espaciado mínimo para que la semana no oscile al redimensionar.
    inicio.style.removeProperty('--aire-dia');
    portada?.style.removeProperty('min-height');
-   const alto=inicio.offsetHeight-(inicio.classList.contains('sinSemana')?0:dias.offsetHeight);
-   const libre=document.documentElement.clientHeight-inicio.offsetTop-alto-6;
-   const semana=libre>=dias.offsetHeight;
-   inicio.classList.toggle('sinSemana',!semana);
    if(!portada)return;
-   const disponible=Math.max(0,libre-(semana?dias.offsetHeight:0));
+   const disponible=Math.max(0,document.documentElement.clientHeight-inicio.offsetTop-inicio.offsetHeight-6);
    // La ilustración original de Jeep Riders mide 1080 × 360.
    const base=portada.offsetHeight;
    const extra=Math.min(disponible,Math.max(0,Math.round(portada.clientWidth/3)-base));
