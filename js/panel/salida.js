@@ -32,7 +32,7 @@ const salidaCM=(()=>{
   if(t.incidente)return;
   if(ultimo(t)?.id.startsWith('espera'))evento(t,'sigue'+uid(),frases.sigue);
   else evento(t,'salida');
-  if(!t.demo48&&gpsOn()&&ready&&navigator.geolocation){if(ubicacion.auto(t))ubicacion.automatico(t);else if(V.v!=='jornada')ubicacion.activar(t)}
+  if(!t.demo48&&gpsOn()&&ready&&navigator.geolocation){if(ubicacion.auto(t))ubicacion.automatico(t);else ubicacion.activar(t)}
  }
  function posicion(t,p,error){
   if(!camino(t)||t.incidente||!encG(t)||!Number.isFinite(error)||error<0||error>100||![p?.lat,p?.lon].every(Number.isFinite)||Math.abs(p.lat)>90||Math.abs(p.lon)>180||lista(t).some(x=>x.id==='llegada'))return false;
