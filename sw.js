@@ -2,7 +2,7 @@ importScripts('./gps-acciones.js');
 const raiz=self.registration.scope;
 // Service worker de CozuMellow Tours: permite instalar la app y abrirla aunque falle la señal.
 // Arranque con recursos de la versión instalada.
-const CACHE = 'tours-final-100-20270101-c10-semana';
+const CACHE = 'tours-final-100-20270101-c11-prueba';
 const FOTOS = 'tours-fotos'; // las fotos casi no cambian: se guardan aparte y no se borran al actualizar
 const BASE = [
   "./",
@@ -190,9 +190,33 @@ self.addEventListener('fetch', e => {
     }catch{return hit||Response.error()}
   })());
 });
+// Diagnóstico de la última prueba del guía. No se conserva el contenido del aviso.
+async function registrarPruebaGuia(id,resultado){
+ try{
+  const c=await caches.open('cm-prueba-guia-v1');
+  await c.put(new URL('prueba-avisos-local',raiz).href,new Response(JSON.stringify({id,resultado})))
+ }catch{}
+}
+async function avisoPruebaGuia(d){
+ const id=Number(d.tag.slice(2));
+ let resultado='aceptado';
+ try{
+  await self.registration.showNotification(d.t.slice(0,180),{body:d.b.slice(0,300),tag:d.tag,icon:'icon-192.png',badge:'favicon.png',data:{guia:true},silent:false})
+ }catch{
+  try{
+   await self.registration.showNotification('Avisos activados',{body:'Prueba por internet de Ruta CozuMellow',tag:d.tag,data:{guia:true}})
+  }catch{await registrarPruebaGuia(id,'rechazado');return}
+ }
+ try{
+  const lista=await self.registration.getNotifications({tag:d.tag});
+  if(lista.some(n=>n.tag===d.tag))resultado='activo'
+ }catch{}
+ await registrarPruebaGuia(id,resultado)
+}
 // Mantener el contrato del Worker de Cloudflare que usa {t,b,tag}.
 self.addEventListener('push',e=>{let d;try{d=e.data.json()}catch{return}if(!d||typeof d.t!=='string'||!d.t.trim()||typeof d.b!=='string'||typeof d.tag!=='string')return;
  const cliente=Object.prototype.hasOwnProperty.call(d,'tour');if(cliente&&(!claveTourAviso(d.tour)||!/^cm-cli:[a-f0-9]{64}$/.test(d.tag)||!Number.isSafeInteger(d.vence)||d.vence<=Date.now()||d.vence>Date.now()+6*60000))return;
+ if(!cliente&&/^x:[0-9]{13}$/.test(d.tag)){e.waitUntil(avisoPruebaGuia(d));return}
  e.waitUntil(self.registration.showNotification(d.t.slice(0,180),{body:d.b.slice(0,300),tag:d.tag.slice(0,180),icon:'icon-192.png',badge:'favicon.png',data:cliente?{tour:d.tour,vence:d.vence}:{guia:true}}))});
 self.addEventListener('notificationclick',event=>{
  const data=event.notification.data||{};

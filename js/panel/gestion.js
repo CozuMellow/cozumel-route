@@ -4,6 +4,53 @@ let PUSH={subs:[],off:[]},miSub='';
 const puedeAvisos=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const activado=()=>puedeAvisos()&&Notification.permission==='granted'&&PUSH.subs.some(s=>s.endpoint===miSub);
 function guardaPush(o){PUSH=Object.assign({},PUSH,o);API.savePush(o).catch(()=>toast('No se pudo guardar. Revisa la conexión'))}
+// Solo se ejecuta al solicitar una prueba desde el panel privado.
+let temporizadorPrueba;
+function textoPruebaGuia(){
+ try{
+  const p=JSON.parse(localStorage.getItem('cm-prueba-guia-v1')||'null');
+  if(!p||p.id!==PUSH.prueba||Date.now()-p.id>30*60000||!activado())return '';
+  const local={activo:'activo en el navegador',aceptado:'aceptado por el navegador',rechazado:'bloqueado o no disponible'};
+  const remoto={activo:'recibido y activo en el navegador',aceptado:'recibido y aceptado por el navegador',rechazado:'recibido, pero el navegador no pudo mostrarlo'};
+  const pendiente=Date.now()-p.id<120000;
+  const red=remoto[p.red]||(pendiente?'esperando hasta dos minutos':'sin confirmación en este teléfono');
+  return 'Prueba local · '+local[p.local]+'. Internet · '+red+'.'
+ }catch{return ''}
+}
+async function leerPruebaGuia(){
+ clearTimeout(temporizadorPrueba);
+ if(CLIENTE||V.v!=='avisos'||!textoPruebaGuia())return;
+ try{
+  const p=JSON.parse(localStorage.getItem('cm-prueba-guia-v1'));
+  if(!p.red){
+   const c=await caches.open('cm-prueba-guia-v1');
+   const r=await c.match(new URL('prueba-avisos-local',location.href).href);
+   const dato=r&&await r.json();
+   if(dato?.id===p.id&&PUSH.prueba===p.id&&['activo','aceptado','rechazado'].includes(dato.resultado)){
+    p.red=dato.resultado;
+    localStorage.setItem('cm-prueba-guia-v1',JSON.stringify(p))
+   }
+  }
+  const el=document.getElementById('estadoPruebaGuia');
+  if(el)el.textContent=textoPruebaGuia();
+  if(!p.red&&Date.now()-p.id<120000&&V.v==='avisos')temporizadorPrueba=setTimeout(leerPruebaGuia,3000)
+ }catch{}
+}
+async function pruebaLocalGuia(reg,id){
+ const tag='cm-local-'+id;
+ let local='aceptado';
+ try{
+  await reg.showNotification('Ruta CozuMellow · Prueba local',{body:'Este aviso se generó en tu teléfono. La prueba por internet va por separado.',tag,data:{guia:true}})
+ }catch{local='rechazado'}
+ try{
+  if(local!=='rechazado'&&(await reg.getNotifications({tag})).some(n=>n.tag===tag))local='activo'
+ }catch{}
+ try{
+  if(PUSH.prueba!==id||CLIENTE)return;
+  localStorage.setItem('cm-prueba-guia-v1',JSON.stringify({id,local}));
+  leerPruebaGuia()
+ }catch{}
+}
 let registrandoAvisos=false,estadoAvisos='';
 async function activaAvisos(){
   if(registrandoAvisos||CLIENTE||window.cmLocal)return;
@@ -39,10 +86,12 @@ async function activaAvisos(){
     const subs=[...PUSH.subs.filter(x=>x.endpoint!==j.endpoint),registro].slice(-4);
     fallo='No se confirmó el registro en el servidor. Vuelve a intentar con conexión.';
     estado('Esperando confirmación del servidor. Mantén la conexión.');
-    if(await api.savePush({subs,prueba:Date.now()})===false)throw Error();
+    const prueba=Date.now();
+    if(await api.savePush({subs,prueba})===false)throw Error();
     if(API!==api||CLIENTE)return;
     miSub=j.endpoint;
-    PUSH={...PUSH,subs};
+    PUSH={...PUSH,subs,prueba};
+    pruebaLocalGuia(reg,prueba);
     estadoAvisos='Registro confirmado. Prueba solicitada. El aviso puede tardar un minuto.';
     toast('Prueba de notificación solicitada');
   }catch(e){
@@ -52,7 +101,7 @@ async function activaAvisos(){
     if(API===api&&V.v==='avisos')repinta()
   }
 }
-function vAvisos(){const on=activado();return topBar('Avisos','datos')+`<p class="m">Te llegan aunque la app esté cerrada.</p>`+AVISOS.map(([k,i,t,s])=>row(i,`${t}<small>${s}</small>`,PUSH.off.includes(k)?'<b style="opacity:.6">○ No</b>':'<b style="color:#7dffb0">● Sí</b>',`data-a="avtipo" data-k="${k}"`)).join('')+`<button class="btn" data-a="avactivar" ${registrandoAvisos?'disabled':''}>${registrandoAvisos?'REGISTRANDO…':on?'✓ ACTIVADOS · PROBAR':'ACTIVAR AVISOS'}</button><p role="status" class="m">${esc(estadoAvisos)}</p>`}
+function vAvisos(){const on=activado();if(on&&textoPruebaGuia())queueMicrotask(leerPruebaGuia);return topBar('Avisos','datos')+`<p class="m">La prueba solicita dos avisos, uno local y otro por internet.</p>`+AVISOS.map(([k,i,t,s])=>row(i,`${t}<small>${s}</small>`,PUSH.off.includes(k)?'<b style="opacity:.6">○ No</b>':'<b style="color:#7dffb0">● Sí</b>',`data-a="avtipo" data-k="${k}"`)).join('')+`<button class="btn" data-a="avactivar" ${registrandoAvisos?'disabled':''}>${registrandoAvisos?'REGISTRANDO…':on?'✓ ACTIVADOS · PROBAR':'ACTIVAR AVISOS'}</button><p role="status" class="m">${esc(estadoAvisos)}</p><p id="estadoPruebaGuia" role="status" class="m">${esc(textoPruebaGuia())}</p>`}
 /* ---------- selector de hora ---------- */
 let reloj=null; // {w:'draft'|'enc', m: minutos desde medianoche}
 const hora12=m=>`${Math.floor(m/60)%12||12}:${pad(m%60)}`,ampm=m=>m<720?'AM':'PM';
