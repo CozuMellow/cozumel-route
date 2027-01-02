@@ -4,20 +4,55 @@ let PUSH={subs:[],off:[]},miSub='';
 const puedeAvisos=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const activado=()=>puedeAvisos()&&Notification.permission==='granted'&&PUSH.subs.some(s=>s.endpoint===miSub);
 function guardaPush(o){PUSH=Object.assign({},PUSH,o);API.savePush(o).catch(()=>toast('No se pudo guardar. Revisa la conexión'))}
+let registrandoAvisos=false,estadoAvisos='';
 async function activaAvisos(){
-  if(!puedeAvisos()){toast('En iPhone, primero agrega la app a la pantalla de inicio');return}
+  if(registrandoAvisos||CLIENTE||window.cmLocal)return;
+  if(!puedeAvisos()){toast('Este navegador no admite avisos push');return}
+  const api=API;
+  registrandoAvisos=true;
+  let fallo='No se pudo conectar al servicio de avisos. Revisa tu conexión.';
+  const estado=s=>{estadoAvisos=s;if(V.v==='avisos')repinta()};
   try{
-    if(await Notification.requestPermission()!=='granted'){toast('No diste permiso para las notificaciones');return}
-    const r=await(await fetch(ENVIADOR+'/clave')).json(),reg=await navigator.serviceWorker.ready;
+    if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted'){
+      estado('Activa el permiso de notificaciones para este sitio en tu teléfono.');return
+    }
+    estado('Conectando con el servicio de avisos…');
+    const respuesta=await fetch(ENVIADOR+'/clave',{cache:'no-store',signal:AbortSignal.timeout(15000)});
+    if(!respuesta.ok)throw Error();
+    const r=await respuesta.json();
     const key=Uint8Array.from(atob(r.key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    if(key.length!==65||key[0]!==4)throw Error();
+    fallo='El teléfono no pudo registrar los avisos. Revisa los permisos del sitio y vuelve a intentar.';
+    let timer;
+    const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>{timer=setTimeout(reject,15000)})]).finally(()=>clearTimeout(timer));
     let s=await reg.pushManager.getSubscription();
+    if(s?.options?.applicationServerKey){
+      const actual=new Uint8Array(s.options.applicationServerKey);
+      if(actual.length!==key.length||actual.some((x,i)=>x!==key[i])){
+        estado('La suscripción usa otra clave. No se cambió la suscripción existente.');return
+      }
+    }
     if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
-    const j=s.toJSON();miSub=j.endpoint;
-    guardaPush({subs:[...PUSH.subs.filter(x=>x.endpoint!==miSub),{endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth}].slice(-4),prueba:Date.now()});
-    toast('✓ En un minuto te llega un aviso de prueba');render();
-  }catch(e){toast('No se pudo activar. Revisa la conexión')}
+    const j=s.toJSON();
+    if(!j.endpoint||!j.keys?.p256dh||!j.keys?.auth||API!==api||CLIENTE)throw Error();
+    const registro={endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth};
+    const subs=[...PUSH.subs.filter(x=>x.endpoint!==j.endpoint),registro].slice(-4);
+    fallo='No se confirmó el registro en el servidor. Vuelve a intentar con conexión.';
+    estado('Esperando confirmación del servidor. Mantén la conexión.');
+    if(await api.savePush({subs,prueba:Date.now()})===false)throw Error();
+    if(API!==api||CLIENTE)return;
+    miSub=j.endpoint;
+    PUSH={...PUSH,subs};
+    estadoAvisos='Registro confirmado. Prueba solicitada. El aviso puede tardar un minuto.';
+    toast('Prueba de notificación solicitada');
+  }catch(e){
+    estadoAvisos=e?.code==='permission-denied'?'El servidor rechazó el registro de avisos para esta cuenta.':fallo;
+  }finally{
+    registrandoAvisos=false;
+    if(API===api&&V.v==='avisos')repinta()
+  }
 }
-function vAvisos(){const on=activado();return topBar('Avisos','datos')+`<p class="m">Te llegan aunque la app esté cerrada.</p>`+AVISOS.map(([k,i,t,s])=>row(i,`${t}<small>${s}</small>`,PUSH.off.includes(k)?'<b style="opacity:.6">○ No</b>':'<b style="color:#7dffb0">● Sí</b>',`data-a="avtipo" data-k="${k}"`)).join('')+`<button class="btn" data-a="avactivar">${on?'✓ ACTIVADOS · PROBAR':'ACTIVAR AVISOS'}</button>`}
+function vAvisos(){const on=activado();return topBar('Avisos','datos')+`<p class="m">Te llegan aunque la app esté cerrada.</p>`+AVISOS.map(([k,i,t,s])=>row(i,`${t}<small>${s}</small>`,PUSH.off.includes(k)?'<b style="opacity:.6">○ No</b>':'<b style="color:#7dffb0">● Sí</b>',`data-a="avtipo" data-k="${k}"`)).join('')+`<button class="btn" data-a="avactivar" ${registrandoAvisos?'disabled':''}>${registrandoAvisos?'REGISTRANDO…':on?'✓ ACTIVADOS · PROBAR':'ACTIVAR AVISOS'}</button><p role="status" class="m">${esc(estadoAvisos)}</p>`}
 /* ---------- selector de hora ---------- */
 let reloj=null; // {w:'draft'|'enc', m: minutos desde medianoche}
 const hora12=m=>`${Math.floor(m/60)%12||12}:${pad(m%60)}`,ampm=m=>m<720?'AM':'PM';
